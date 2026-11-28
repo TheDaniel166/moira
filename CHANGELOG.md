@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Abū Maʿshar annual revolution profiles in Python and REST. Both charts
+  use the Almagest mean-Sun clock and planetary model, with birthplace
+  and Alcabitius as documented reconstruction choices.
+  [Source and worked checks](wiki/06_roadmap/WESTERN_TRACK_C_IMPLEMENTATION_PLAN_2026-11-28.md#almagest-table-model-and-verification)
 - REST coverage for planetary moon snapshots and bounded searches for
   transits, occultations, and eclipses of those moons. Added chart
   relocation, house and placement comparisons, sidereal charts with

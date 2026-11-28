@@ -8,6 +8,14 @@
   ],
   "capabilities": [
     {
+      "capability": "abu_mashar_annual_revolution",
+      "engine": ["moira._facade_predictive:PredictiveFacadeMixin.abu_mashar_annual_revolution","moira.western_revolutions:abu_mashar_annual_revolution"],
+      "witness": "tests/server/test_server_annual_revolution.py::test_rest_round_trips_engine_results_without_a_kernel",
+      "routes": [
+        {"operation":"POST /v1/western/annual-revolution","request":["birth_jd_ut1","ordinal","latitude","longitude"],"response":["policy","table_model","year_of_life","natal","revolution","profection","return_ascendant_overlay","house_unavailable_reason"]}
+      ]
+    },
+    {
       "capability": "fixed_star_conditions_and_network",
       "engine": ["moira.stars:star_chart_condition_profile","moira.stars:star_condition_network_profile"],
       "witness": "tests/server/test_server_section5_chart_evidence.py::test_fixed_star_conditions_match_shared_sovereign_positions",

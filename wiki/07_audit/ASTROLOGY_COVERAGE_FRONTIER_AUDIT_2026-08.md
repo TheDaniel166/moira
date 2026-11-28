@@ -398,7 +398,12 @@ versioned, optional, and decomposable into its observed components.
 
 ### 5.6 Western annual revolutions
 
-**Status:** Partial substrate; doctrine family absent
+**Status:** The Abū Maʿshar reconstruction is implemented in Python and REST.
+It applies the Almagest mean-Sun clock and seven classical longitudes to
+birthplace charts in Alcabitius houses. It returns the profected sign and
+year lord, the lord's natal and return placements, and the return Ascendant's
+ruler and natal house.
+[Track C source and worked checks](../06_roadmap/WESTERN_TRACK_C_IMPLEMENTATION_PLAN_2026-11-28.md#almagest-table-model-and-verification)
 **Strategic value:** Medium-high traditional expansion
 **Likely scope:** Medium-to-large
 
@@ -410,20 +415,9 @@ versioned, optional, and decomposable into its observed components.
 - a deep Tajika/Varshaphal system that must remain culturally and doctrinally
   distinct.
 
-**What is missing**
-
-- a named medieval/Arabic/Latin annual-revolution policy;
-- explicit natal-versus-revolution chart joins;
-- lord-of-the-year and revolution-specific testimony under an identified
-  lineage;
-- relocation and locality policy for the return chart;
-- source-owned worked examples independent of Moira.
-
-**Admission gate**
-
-Do not rename Tajika output as Western revolution doctrine. Select and cite an
-edition, preserve conflicting methods as named policies, and begin with typed
-components rather than a synthesized annual prediction.
+The evidence includes the Almagest solar, lunar and planetary worked
+calculations and the two Bate component replays. Each profile response
+returns the model, chart and testimony receipts.
 
 ---
 
@@ -571,8 +565,11 @@ REST routes.
 
 1. Birth-time rectification evidence model.
 2. Candidate-time sensitivity and event matrix.
-3. Western annual-revolution source dossier.
-4. Named revolution component profile.
+3. Abū Maʿshar annual revolution components implemented with verified
+   Almagest timing and longitudes, and replayed against Bate's printed
+   year lords and natal overlays.
+
+[Track C implementation checkpoint](../06_roadmap/WESTERN_TRACK_C_IMPLEMENTATION_PLAN_2026-11-28.md#implementation-checkpoint)
 
 ### Track D — strategic greenfield research
 

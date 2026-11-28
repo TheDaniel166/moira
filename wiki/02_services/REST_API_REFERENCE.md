@@ -21,10 +21,10 @@ have no registered route.
 
 <!-- BEGIN GENERATED REST SURFACE SUMMARY -->
 - Application: `Moira Server` `0.1.0`
-- Registered OpenAPI paths: 641
-- Registered OpenAPI operations: 641 (GET 61, POST 580)
+- Registered OpenAPI paths: 644
+- Registered OpenAPI operations: 644 (GET 62, POST 582)
 - Operational/meta paths: 4
-- Versioned `/v1` paths: 637
+- Versioned `/v1` paths: 640
 - OpenAPI path, when enabled by server configuration: `/openapi.json`
 - Interactive docs, when enabled by server configuration: `/docs` and `/redoc`
 - Generation source: `moira_server.app.create_app().openapi()` via `scripts/sync_rest_api_reference.py`
@@ -550,7 +550,27 @@ single interpretive synthesis.
 | Method | Path | Handler |
 |---|---|---|
 | POST | `/v1/western/chart-profile` | `western_chart_profile_route` |
+| POST | `/v1/western/annual-revolution` | `abu_mashar_annual_revolution_route` |
 | POST | `/v1/vedic/chart-profile` | `vedic_chart_profile_route` |
+
+### Abu Mashar Annual Revolution
+
+`POST /v1/western/annual-revolution` accepts `birth_jd_ut1`, a positive
+integer `ordinal`, and the birthplace's `latitude` and `longitude` in
+degrees north and east. Ordinal 1 begins year 2 of life. Both epochs must
+fall from noon at Alexandria on 1 Thoth, 1 Nabonassar
+(JD 1448637.9044675925) through the end of proleptic Gregorian year 9999.
+
+The `abu_mashar_almagest_v1` receipt supplies the Almagest mean-Sun
+clock and the seven classical geocentric tropical longitudes in both
+charts. The reconstruction uses the birthplace and Alcabitius cusps
+for both charts. The response includes the profected sign, placements
+of its domicile lord in both charts, the return Ascendant's ruler and
+its overlay in the natal houses. When a chart has no unique Alcabitius
+solution, the chart reports the reason and returns its planet longitudes
+with null house placements and angles. Related testimony fields have
+null values when required angles or houses are unavailable.
+[Source and verification](../06_roadmap/WESTERN_TRACK_C_IMPLEMENTATION_PLAN_2026-11-28.md#almagest-table-model-and-verification)
 
 ### Website Planet Pipeline Reduction Contract
 
@@ -4982,6 +5002,7 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `GET` | `/v1/website/chart-wheel/presets` | website-chart-wheel | `chart_wheel_presets_route_v1_website_chart_wheel_presets_get` |
 | `POST` | `/v1/website/chart-wheel/validate` | website-chart-wheel | `chart_wheel_validate_route_v1_website_chart_wheel_validate_post` |
 | `POST` | `/v1/website/parans/packet` | website-parans | `paran_packet_route_v1_website_parans_packet_post` |
+| `POST` | `/v1/western/annual-revolution` | western-profile | `abu_mashar_annual_revolution_route_v1_western_annual_revolution_post` |
 | `POST` | `/v1/western/chart-profile` | western-profile | `western_chart_profile_route_v1_western_chart_profile_post` |
 | `POST` | `/v1/yogas/evaluate` | yogas | `yogas_evaluate_route_v1_yogas_evaluate_post` |
 | `GET` | `/v1/yogas/extended/catalogue` | yogas | `yoga_extensions_catalogue_route_v1_yogas_extended_catalogue_get` |

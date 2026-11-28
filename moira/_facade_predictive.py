@@ -14,6 +14,7 @@ from typing import Any, Sequence
 
 from .constants import HouseSystem
 from .orbits import ApsidalDirection, OrbitalCenter, OrbitalFrame
+from .western_revolutions import AbuMasharAnnualRevolution, abu_mashar_annual_revolution
 
 
 def _facade_module() -> Any:
@@ -716,6 +717,12 @@ Canon: Moira Sovereign Facade Architecture; moira.predictive and related
         return _facade_module().solar_return(
             natal_sun_lon, year, reader=self._reader
         )
+
+    def abu_mashar_annual_revolution(
+        self, birth_jd_ut1: float, ordinal: int, latitude: float, longitude: float,
+    ) -> AbuMasharAnnualRevolution:
+        """Compute the birthplace reconstruction from the Almagest table model."""
+        return abu_mashar_annual_revolution(birth_jd_ut1, ordinal, latitude, longitude)
 
     def solar_return_chart(
         self,

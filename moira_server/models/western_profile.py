@@ -101,7 +101,17 @@ class WesternChartProfileResponse(_StrictModel):
     provenance: ProfileBundleProvenanceResponse
 
 
+class AbuMasharAnnualRevolutionRequest(_StrictModel):
+    """Birth epoch, return ordinal, and birthplace for the reconstruction."""
+
+    birth_jd_ut1: float = Field(strict=True, allow_inf_nan=False, description="UT1 Julian day of birth")
+    ordinal: int = Field(strict=True, ge=1, description="Completed mean-Sun cycles since birth")
+    latitude: float = Field(strict=True, ge=-90.0, le=90.0, allow_inf_nan=False)
+    longitude: float = Field(strict=True, ge=-180.0, le=180.0, allow_inf_nan=False)
+
+
 __all__ = [
+    "AbuMasharAnnualRevolutionRequest",
     "WesternChartProfileRequest",
     "WesternChartProfileResponse",
     "WesternProfileIncludeRequest",

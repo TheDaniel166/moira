@@ -1365,6 +1365,14 @@ from .aspect_events import (
     MoonConnectionFlow,
     moon_connection_flow_at,
 )
+from .western_revolutions import (  # noqa: E402
+    AbuMasharAnnualRevolution,
+    AnnualRevolutionChart,
+    AnnualRevolutionPlacement,
+    AnnualRevolutionProfection,
+    ReturnAscendantOverlay,
+    abu_mashar_annual_revolution,
+)
 from .western_electional import (
     LunarEclipticHemisphere,
     LunarLatitudeMotion,
@@ -1667,6 +1675,12 @@ from .mundane import (
 )
 
 __all__ = [
+    "AbuMasharAnnualRevolution",
+    "AnnualRevolutionChart",
+    "AnnualRevolutionPlacement",
+    "AnnualRevolutionProfection",
+    "ReturnAscendantOverlay",
+    "abu_mashar_annual_revolution",
     "GeometricPatternTemplate", "PatternGeometryTruth", "HARMONIC_PATTERN_PRESETS",
     "harmonic_pattern_templates", "triangle_template", "find_geometric_patterns",
     "PATTERN_ALIASES", "resolve_pattern",
