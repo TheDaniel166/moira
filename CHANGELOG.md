@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   use the Almagest mean-Sun clock and planetary model, with birthplace
   and Alcabitius as documented reconstruction choices.
   [Source and worked checks](wiki/06_roadmap/WESTERN_TRACK_C_IMPLEMENTATION_PLAN_2026-11-28.md#almagest-table-model-and-verification)
+- Birth-time evidence comparison for Lilly’s direct Midheaven trine in
+  Python and REST. Added birth-relative tropical solar returns by ordinal.
+  [Western Track C](wiki/06_roadmap/WESTERN_TRACK_C_IMPLEMENTATION_PLAN_2026-11-28.md)
 - REST coverage for planetary moon snapshots and bounded searches for
   transits, occultations, and eclipses of those moons. Added chart
   relocation, house and placement comparisons, sidereal charts with
@@ -120,6 +123,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Solar returns now resolve within the requested Gregorian UT1 year.
+  The REST search receipt comes from the same calculation as the return.
+  Varshaphal selects its year by the sidereal solar crossing.
 - The Python and native Type 13 paths follow NAIF's window encoding,
   centering, and TDB epoch conventions. The writer emits standard Type 13
   records, and known historical Moira identifiers retain their original

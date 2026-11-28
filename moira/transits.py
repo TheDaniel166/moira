@@ -25,7 +25,7 @@ External dependency assumptions:
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from ._strenum import StrEnum
@@ -73,7 +73,8 @@ __all__ = [
     # Core search functions
     "next_transit", "find_transits",
     "find_ingresses", "next_ingress", "next_ingress_into",
-    "solar_return", "solar_return_chart", "varshaphal", "varshaphal_chart", "lunar_return", "planet_return",
+    "solar_return", "solar_return_at_ordinal", "solar_return_chart", "varshaphal", "varshaphal_chart",
+    "lunar_return", "planet_return",
     "last_new_moon", "last_new_moon_with_truth",
     "last_full_moon", "last_full_moon_with_truth",
     "prenatal_syzygy", "find_lunar_phases",
@@ -1544,34 +1545,24 @@ def _sun_sidereal_longitude(
     return tropical_to_sidereal(sun_tropical, jd_ut, system=ayanamsa_system)
 
 
-def _find_sidereal_solar_return_crossing(
-    natal_sidereal_sun_lon: float,
-    jd_lo: float,
-    jd_hi: float,
-    reader: SpkReader,
-    ayanamsa_system: str | UserDefinedAyanamsa,
+def _refine_solar_crossing(
+    difference: Callable[[float], float],
+    jd_lo: float, jd_hi: float,
     tol_days: float,
-) -> float:
-    """Bisect one bracketed sidereal solar-return crossing."""
-
-    diff_lo = _signed_diff(
-        _sun_sidereal_longitude(jd_lo, reader, ayanamsa_system),
-        natal_sidereal_sun_lon,
-    )
+) -> tuple[float, float]:
+    """Refine an increasing solar-longitude crossing inside a local bracket."""
     for _ in range(60):
         jd_mid = (jd_lo + jd_hi) / 2.0
-        if jd_hi - jd_lo < tol_days:
+        if jd_hi - jd_lo <= tol_days or jd_mid in (jd_lo, jd_hi):
             break
-        diff_mid = _signed_diff(
-            _sun_sidereal_longitude(jd_mid, reader, ayanamsa_system),
-            natal_sidereal_sun_lon,
-        )
-        if diff_lo == 0.0 or diff_lo * diff_mid <= 0.0:
+        diff_mid = difference(jd_mid)
+        if diff_mid == 0.0:
+            return jd_mid, jd_mid
+        if diff_mid > 0.0:
             jd_hi = jd_mid
         else:
             jd_lo = jd_mid
-            diff_lo = diff_mid
-    return (jd_lo + jd_hi) / 2.0
+    return jd_lo, jd_hi
 
 
 # ---------------------------------------------------------------------------
@@ -2241,36 +2232,157 @@ def solar_return(
     policy: TransitComputationPolicy | None = None,
 ) -> float:
     """
-    Find the Julian Day of the solar return for a given year.
+    Find the first tropical solar return in the requested Gregorian UT1 year.
 
-    Parameters
-    ----------
-    natal_sun_lon : natal Sun longitude (degrees)
-    year          : calendar year of the return
-    reader        : SpkReader instance
-
-    Returns
-    -------
-    Julian Day (UT) of the exact solar return
+    January 1 at 00:00 belongs to the new year. Raise ValueError when
+    the year and caller's search limit contain no crossing. For a return
+    relative to a specific start epoch, use planet_return instead.
     """
+    return _solar_return_event(natal_sun_lon, year, reader=reader, policy=policy).jd_ut
+
+
+def _solar_return_event(
+    natal_sun_lon: float,
+    year: int,
+    *,
+    reader: SpkReader | None = None,
+    policy: TransitComputationPolicy | None = None,
+) -> TransitEvent:
+    """Find the calendar-owned crossing and preserve the actual search bracket."""
     if not math.isfinite(natal_sun_lon):
         raise ValueError("Transit input natal_sun_lon must be finite")
-    # The reader is only passed on: planet_return() acquires one if None.
-
-    # Start searching ~10 days before the expected date derived from the
-    # vernal equinox offset, then delegate to planet_return().
-    jd_approx  = julian_day(year, 3, 10, 0.0)
-    days_offset = (natal_sun_lon / 360.0) * TROPICAL_YEAR
-    jd_start   = jd_approx + days_offset - 10.0
-
-    return planet_return(
-        Body.SUN,
-        natal_sun_lon,
-        jd_start,
-        direction="direct",
-        reader=reader,
-        policy=policy,
+    policy = _validate_policy(policy)
+    if reader is None:
+        reader = get_reader()
+    target = natal_sun_lon % 360.0
+    crossing = _solar_year_crossing(year, target, lambda jd: _lon(Body.SUN, jd, reader), policy)
+    truth = TransitComputationTruth(
+        body=Body.SUN,
+        requested_target=natal_sun_lon,
+        direction_filter="direct",
+        search_motion="forward",
+        target_truth=_resolve_longitude_truth(natal_sun_lon, crossing.crossing_jd_ut, reader),
+        search_truth=crossing,
     )
+    classification = _classify_transit_computation_truth(
+        truth, wrapper_kind=TransitWrapperKind.SOLAR_RETURN,
+    )
+    relation = _build_transit_relation(truth)
+    return TransitEvent(
+        Body.SUN, target, crossing.crossing_jd_ut, "direct", truth, classification, relation,
+        _build_transit_condition_profile(classification, relation),
+    )
+
+
+def _solar_year_crossing(
+    year: int,
+    target: float,
+    longitude_at: Callable[[float], float],
+    policy: TransitComputationPolicy,
+) -> CrossingSearchTruth:
+    """Find the first solar longitude crossing in a Gregorian UT1 year."""
+    if type(year) is not int:
+        raise ValueError("Solar return year must be an integer")
+    year_start = julian_day(year, 1, 1)
+    year_end = julian_day(year + 1, 1, 1)
+    crossing = _solar_crossing_in_window(target, longitude_at, year_start, year_end, policy)
+    if crossing is None:
+        raise ValueError(f"No solar return to {target:.4f}° in the search window for {year}")
+    return crossing
+
+
+def _solar_crossing_in_window(
+    target: float,
+    longitude_at: Callable[[float], float],
+    start: float,
+    end: float,
+    policy: TransitComputationPolicy,
+) -> CrossingSearchTruth | None:
+    """Search for an increasing solar longitude in a half-open UT1 interval."""
+    max_days = _return_window_days(Body.SUN, policy)
+    step_days = policy.returns.step_days_override or _auto_step(Body.SUN)
+    tolerance = policy.returns.solver_tolerance_days
+    for value, name in ((max_days, "max_days"), (step_days, "step_days"),
+                        (tolerance, "solver_tolerance_days")):
+        _require_positive(value, name)
+    # A scan segment must be shorter than a solar quadrant so the signed
+    # difference brackets the target crossing and rejects its antipode.
+    step_days = min(step_days, 60.0)
+
+    start_lon = longitude_at(start)
+    forward_arc = (target - start_lon) % 360.0
+    # Keep a near-return seed for bounded searches. This estimate is less
+    # than a full orbit from the start, so the forward phase checks ownership.
+    jd_start = start + max(0.0, forward_arc * TROPICAL_YEAR / 360.0 - 10.0)
+    if jd_start >= end:
+        return None
+    lon = longitude_at(jd_start) if jd_start > start else start_lon
+    if (lon - start_lon) % 360.0 > forward_arc:
+        jd_start, lon = start, start_lon
+
+    def difference(jd: float) -> float:
+        return math.remainder(longitude_at(jd) - target, 360.0)
+
+    jd_end = min(end, jd_start + max_days)
+    jd = jd_start
+    diff = math.remainder(lon - target, 360.0)
+    while diff != 0.0 and jd < jd_end:
+        next_jd = min(jd + step_days, jd_end)
+        if next_jd <= jd:
+            raise ValueError("Solar return step_days is below Julian Day resolution")
+        next_diff = difference(next_jd)
+        if -90.0 < diff < 0.0 < next_diff < 90.0:
+            bracket_start, bracket_end = _refine_solar_crossing(difference, jd, next_jd, tolerance)
+            jd = min((bracket_start + bracket_end) / 2.0, math.nextafter(end, -math.inf))
+            break
+        jd, diff = next_jd, next_diff
+    else:
+        if diff != 0.0 or jd >= end:
+            return None
+        bracket_start = bracket_end = jd
+
+    return CrossingSearchTruth(
+        search_start_jd_ut=jd_start,
+        search_end_jd_ut=jd_end,
+        step_days=step_days,
+        bracket_start_jd_ut=bracket_start,
+        bracket_end_jd_ut=bracket_end,
+        crossing_jd_ut=jd,
+        solver_tolerance_days=tolerance,
+    )
+
+
+def solar_return_at_ordinal(
+    birth_jd_ut1: float,
+    ordinal: int,
+    *,
+    reader: SpkReader | None = None,
+) -> float:
+    """Find the tropical solar return by cycle from birth, which owns ordinal zero.
+
+    Ordinals 1 through 120 are solved within seven days of the corresponding
+    mean tropical anniversary. The anniversary centers delimit distinct solar
+    circuits and the represented UT1 root sets the civil date.
+    """
+    _require_finite_jd(birth_jd_ut1, "birth_jd_ut1")
+    if type(ordinal) is not int or not 0 <= ordinal <= 120:
+        raise ValueError("Solar return ordinal must be a whole number between 0 and 120")
+    if ordinal == 0:
+        return birth_jd_ut1
+    if reader is None:
+        reader = get_reader()
+
+    def longitude_at(jd: float) -> float:
+        return _lon(Body.SUN, jd, reader)
+
+    anniversary = birth_jd_ut1 + ordinal * TROPICAL_YEAR
+    crossing = _solar_crossing_in_window(
+        longitude_at(birth_jd_ut1), longitude_at, anniversary - 7, anniversary + 7,
+        TransitComputationPolicy(),
+    )
+    if crossing is None:
+        raise ValueError(f"No tropical solar return in anniversary window for ordinal {ordinal}")
+    return crossing.crossing_jd_ut
 
 
 def solar_return_chart(
@@ -2319,63 +2431,18 @@ def varshaphal(
     Find the Julian Day of the sidereal solar return used for a basic Varshaphal.
 
     This computes the Sun's natal sidereal longitude under the selected
-    ayanamsa, seeds from the tropical solar return in the requested calendar
-    year, then refines the exact sidereal return moment. It does not implement
-    broader Tajika doctrine such as Muntha, Sahams, or Tajika aspects.
+    ayanamsa and finds its first crossing in the Gregorian UT1 year. Sidereal
+    longitude determines ownership at the year boundary.
     """
     _require_finite_jd(birth_jd, "birth_jd")
     policy = _validate_policy(policy)  # reject a bad policy before touching the ephemeris
     if reader is None:
         reader = get_reader()
 
-    natal_sun_tropical = planet_at(Body.SUN, birth_jd, reader=reader).longitude
-    natal_sun_sidereal = tropical_to_sidereal(
-        natal_sun_tropical,
-        birth_jd,
-        system=ayanamsa_system,
-    )
-    jd_seed = solar_return(
-        natal_sun_tropical,
-        year,
-        reader=reader,
-        policy=policy,
-    )
+    def longitude_at(jd: float) -> float:
+        return _sun_sidereal_longitude(jd, reader, ayanamsa_system)
 
-    step_days = min(policy.returns.step_days_override or _auto_step(Body.SUN), 1.0)
-    search_radius = max(5.0, step_days * 4.0)
-    jd = jd_seed - search_radius
-    jd_end = jd_seed + search_radius
-    diff_prev = _signed_diff(
-        _sun_sidereal_longitude(jd, reader, ayanamsa_system),
-        natal_sun_sidereal,
-    )
-    if diff_prev == 0.0:
-        return jd
-
-    while jd < jd_end:
-        jd_next = min(jd + step_days, jd_end)
-        diff_next = _signed_diff(
-            _sun_sidereal_longitude(jd_next, reader, ayanamsa_system),
-            natal_sun_sidereal,
-        )
-        if diff_next == 0.0:
-            return jd_next
-        if diff_prev * diff_next < 0.0 and abs(diff_prev) < 90.0 and abs(diff_next) < 90.0:
-            return _find_sidereal_solar_return_crossing(
-                natal_sun_sidereal,
-                jd,
-                jd_next,
-                reader,
-                ayanamsa_system,
-                policy.returns.solver_tolerance_days,
-            )
-        jd = jd_next
-        diff_prev = diff_next
-
-    raise RuntimeError(
-        "Sidereal solar return not found within "
-        f"{search_radius:.1f} days of the tropical solar return seed for year {year}"
-    )
+    return _solar_year_crossing(year, longitude_at(birth_jd), longitude_at, policy).crossing_jd_ut
 
 
 def varshaphal_chart(

@@ -6,7 +6,7 @@ from dataclasses import replace
 import pytest
 
 import moira.transits as transits_module
-from moira.constants import Body, SIGNS, TROPICAL_YEAR
+from moira.constants import Body, SIGNS
 from moira.stars import star_at
 from moira.julian import jd_from_datetime, ut_to_tt
 from moira.nodes import true_node
@@ -57,6 +57,7 @@ from moira.transits import (
     planet_return,
     prenatal_syzygy,
     solar_return,
+    solar_return_at_ordinal,
     solar_return_chart,
     varshaphal,
     varshaphal_chart,
@@ -71,38 +72,76 @@ def _angle_diff(a: float, b: float) -> float:
     return abs((a - b + 180.0) % 360.0 - 180.0)
 
 
-def test_solar_return_uses_tropical_year_for_search_seed(monkeypatch: pytest.MonkeyPatch) -> None:
-    captured: dict[str, float | str | object | None] = {}
+def test_solar_return_civil_year_owns_earliest_crossing(monkeypatch: pytest.MonkeyPatch) -> None:
+    start = transits_module.julian_day(2024, 1, 1)
+    end = transits_module.julian_day(2025, 1, 1)
+    period = 365.25
 
-    def _fake_planet_return(
-        body: str,
-        target_lon: float,
-        jd_start: float,
-        direction: str = "direct",
-        reader: object | None = None,
-        policy: object | None = None,
-    ) -> float:
-        captured["body"] = body
-        captured["target_lon"] = target_lon
-        captured["jd_start"] = jd_start
-        captured["direction"] = direction
-        captured["reader"] = reader
-        captured["policy"] = policy
-        return 2460000.5
+    def longitude(body, jd, reader):
+        if body != Body.SUN:
+            return body % 360.0
+        return ((jd - start) * 360.0 / period) % 360.0
 
-    monkeypatch.setattr(transits_module, "planet_return", _fake_planet_return)
+    monkeypatch.setattr(transits_module, "_lon", longitude)
+    reader = object()
+    # This leap year contains two roots for these targets.
+    assert solar_return(0.0, 2024, reader) == start
+    assert solar_return(longitude(Body.SUN, start + 0.25, reader), 2024, reader) == pytest.approx(
+        start + 0.25, abs=1e-6, rel=0,
+    )
+    # The next New Year is in the next year. A short year can contain no root.
+    boundary_target = longitude(Body.SUN, end, reader)
+    assert solar_return(boundary_target, 2025, reader) == end
+    with pytest.raises(ValueError, match="No solar return"):
+        solar_return(longitude(Body.SUN, end + 0.1, reader), 2025, reader,
+                     TransitComputationPolicy(returns=ReturnSearchPolicy(default_max_days=0.05)))
+    with pytest.raises(ValueError, match="No solar return"):
+        solar_return(longitude(Body.SUN, end - 0.1, reader), 2025, reader)
+    exact_next_year = longitude(Body.SUN, transits_module.julian_day(2026, 1, 1), reader)
+    with pytest.raises(ValueError, match="No solar return"):
+        solar_return(exact_next_year, 2025, reader)
+    assert solar_return(exact_next_year, 2026, reader) == transits_module.julian_day(2026, 1, 1)
 
-    natal_sun_lon = 90.0
-    result = solar_return(natal_sun_lon, 2024, reader=None, policy=None)
 
-    jd_approx = transits_module.julian_day(2024, 3, 10, 0.0)
-    expected_start = jd_approx + (natal_sun_lon / 360.0) * TROPICAL_YEAR - 10.0
+def test_january_solar_return_agrees_with_a_local_longitude_bracket(planetary_reader) -> None:
+    from moira.cycles import bounded_return_series
+    from moira.locational_forecasting import relocated_solar_return
 
-    assert result == 2460000.5
-    assert captured["body"] == Body.SUN
-    assert captured["target_lon"] == natal_sun_lon
-    assert captured["direction"] == "direct"
-    assert captured["jd_start"] == pytest.approx(expected_start, abs=1e-12)
+    jd = transits_module.julian_day
+    target = planet_at(Body.SUN, jd(1990, 1, 10), reader=planetary_reader).longitude
+    oracle = bounded_return_series(
+        Body.SUN, target, jd(2024, 1, 1), jd(2024, 1, 20), reader=planetary_reader,
+    )
+    crossing = solar_return(target, 2024, reader=planetary_reader)
+    assert jd(2024, 1, 10) <= crossing < jd(2024, 1, 11)
+    assert len(oracle.events) == 1
+    assert crossing == pytest.approx(oracle.events[0].jd_ut1, abs=2e-6, rel=0)
+    assert _angle_diff(planet_at(Body.SUN, crossing, reader=planetary_reader).longitude, target) < 1e-5
+    chart = solar_return_chart(target, 2024, 40, -75, bodies=[Body.SUN], reader=planetary_reader)
+    relocated = relocated_solar_return(
+        target, 2024, 40, -75, 51.5, -0.1, bodies=[Body.SUN], reader=planetary_reader,
+    )
+    assert chart.jd_ut == relocated.source_chart.jd_ut == relocated.relocated_chart.jd_ut == crossing
+    assert chart.houses.asc != relocated.relocated_chart.houses.asc
+    assert chart.planets[Body.SUN] == relocated.relocated_chart.planets[Body.SUN]
+
+
+def test_solar_return_ordinal_is_owned_by_birth_cycle(planetary_reader) -> None:
+    from moira.cycles import bounded_return_series
+
+    jd = transits_module.julian_day
+    birth = jd(2016, 12, 31, 23.75)
+    target = planet_at(Body.SUN, birth, reader=planetary_reader).longitude
+    # An independent scan of consecutive roots ignores the anniversary seeds.
+    series = bounded_return_series(Body.SUN, target, birth, jd(2029, 1, 3), reader=planetary_reader)
+    assert len(series.events) == 12
+    assert solar_return_at_ordinal(birth, 0) == birth
+    for ordinal in (1, 2, 12):
+        epoch = solar_return_at_ordinal(birth, ordinal, reader=planetary_reader)
+        assert epoch == pytest.approx(series.events[ordinal - 1].jd_ut1, abs=2e-6, rel=0)
+    assert solar_return_at_ordinal(birth, 1, reader=planetary_reader) >= jd(2018, 1, 1)
+    with pytest.raises(ValueError, match="ordinal"):
+        solar_return_at_ordinal(birth, 121, reader=planetary_reader)
 
 
 def test_solar_return_chart_delegates_to_return_search_and_chart_assembly(
@@ -162,31 +201,23 @@ def test_solar_return_chart_delegates_to_return_search_and_chart_assembly(
     assert captured["chart_args"] == (2460123.25, 40.7128, -74.0060)
 
 
-def test_varshaphal_refines_sidereal_return_from_tropical_seed(
+def test_varshaphal_uses_sidereal_phase_at_the_year_boundary(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     birth_jd = 2451545.0
-    jd_seed = 2461000.0
+    year_start = transits_module.julian_day(2026, 1, 1)
 
     class _Planet:
         def __init__(self, longitude: float):
             self.longitude = longitude
 
-    def _fake_solar_return(
-        natal_sun_lon: float,
-        year: int,
-        reader: object | None = None,
-        policy: object | None = None,
-    ) -> float:
-        assert natal_sun_lon == pytest.approx(100.0)
-        assert year == 2026
-        return jd_seed
-
     def _fake_planet_at(body: str, jd: float, reader: object | None = None) -> _Planet:
         assert body == Body.SUN
         if abs(jd - birth_jd) < 1e-9:
             return _Planet(100.0)
-        return _Planet(99.0 + (jd - jd_seed))
+        # The tropical conjunction occurred before this year. A different
+        # sidereal offset puts the intended conjunction shortly after midnight.
+        return _Planet((100.1 + (jd - year_start) * 360.0 / 365.25) % 360.0)
 
     def _fake_tropical_to_sidereal(
         longitude: float,
@@ -195,15 +226,14 @@ def test_varshaphal_refines_sidereal_return_from_tropical_seed(
     ) -> float:
         if abs(jd - birth_jd) < 1e-9:
             return longitude - 20.0
-        return longitude - (20.0 - (jd - jd_seed))
+        return (longitude - 20.35) % 360.0
 
-    monkeypatch.setattr(transits_module, "solar_return", _fake_solar_return)
     monkeypatch.setattr(transits_module, "planet_at", _fake_planet_at)
     monkeypatch.setattr(transits_module, "tropical_to_sidereal", _fake_tropical_to_sidereal)
 
     result = varshaphal(birth_jd, 2026, reader=object())
 
-    assert result == pytest.approx(jd_seed + 0.5, abs=1e-6)
+    assert result == pytest.approx(year_start + 0.25 * 365.25 / 360.0, abs=1e-6, rel=0)
 
 
 def test_varshaphal_chart_delegates_to_varshaphal_and_chart_assembly(

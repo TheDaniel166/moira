@@ -14,6 +14,8 @@ from typing import Any, Sequence
 
 from .constants import HouseSystem
 from .orbits import ApsidalDirection, OrbitalCenter, OrbitalFrame
+from .rectification import RectificationEvidence, RectificationObservation, rectification_evidence
+from .transits import solar_return_at_ordinal
 from .western_revolutions import AbuMasharAnnualRevolution, abu_mashar_annual_revolution
 
 
@@ -712,11 +714,31 @@ Canon: Moira Sovereign Facade Architecture; moira.predictive and related
             body, sign, jd_start, reader=self._reader, max_days=max_days
         )
 
+    def rectification_evidence(
+        self,
+        birth_start: datetime,
+        birth_end: datetime,
+        latitude: float,
+        longitude: float,
+        observations: Sequence[RectificationObservation],
+        *,
+        step_seconds: int,
+    ) -> RectificationEvidence:
+        """Compare candidate births against supplied observations with the bound reader."""
+        return rectification_evidence(
+            birth_start, birth_end, latitude, longitude, observations,
+            step_seconds=step_seconds, reader=self._reader,
+        )
+
     def solar_return(self, natal_sun_lon: float, year: int) -> float:
         """Find the exact Julian Day of the Solar Return for a given year."""
         return _facade_module().solar_return(
             natal_sun_lon, year, reader=self._reader
         )
+
+    def solar_return_at_ordinal(self, birth_jd_ut1: float, ordinal: int) -> float:
+        """Find a tropical solar return by its cycle number from birth."""
+        return solar_return_at_ordinal(birth_jd_ut1, ordinal, reader=self._reader)
 
     def abu_mashar_annual_revolution(
         self, birth_jd_ut1: float, ordinal: int, latitude: float, longitude: float,

@@ -10,7 +10,7 @@ from moira.transits import (
     next_transit,
     _return_window_days,
     _auto_step,
-    solar_return as module_solar_return,
+    _solar_return_event,
     lunar_return as module_lunar_return,
     _planet_return_event,
 )
@@ -80,37 +80,13 @@ def compute_solar_return(engine: Moira, request: SolarReturnRequest):
                 solver_tolerance_days=(request.solver_tolerance_days or 1e-6),
             )
         )
-    # JD via module-level to reuse exact engine logic (including policy)
-    jd = module_solar_return(
+    event = _solar_return_event(
         request.natal_sun_lon,
         request.year,
         reader=_get_reader(engine),
         policy=policy,
     )
-    # For reduction truth: replicate small solar prep then next_transit (contained duplication
-    # of jd_start derivation from engine; see TRANSITS_BACKEND_STANDARD and planet_return).
-    # This captures the rich TransitEvent without modifying engine return functions.
-    reader = _get_reader(engine)
-    pol = policy or TransitComputationPolicy()
-    from moira.julian import julian_day
-    from moira.transits import TROPICAL_YEAR
-    jd_approx = julian_day(request.year, 3, 10, 0.0)
-    days_offset = (request.natal_sun_lon / 360.0) * TROPICAL_YEAR
-    jd_start = jd_approx + days_offset - 10.0
-    max_days = _return_window_days(Body.SUN, pol)
-    step = pol.returns.step_days_override or _auto_step(Body.SUN)
-    event = next_transit(
-        Body.SUN,
-        request.natal_sun_lon,
-        jd_start,
-        direction="direct",
-        max_days=max_days,
-        step_days=step,
-        reader=reader,
-        policy=pol,
-    )
-    computation_truth = event.computation_truth if event is not None else None
-    return jd, computation_truth
+    return event.jd_ut, event.computation_truth
 
 
 def compute_lunar_return(engine: Moira, request: LunarReturnRequest):

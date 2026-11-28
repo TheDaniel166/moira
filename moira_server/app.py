@@ -98,6 +98,7 @@ from .routers import (
     primary_directions_router,
     progressions_router,
     relationship_router,
+    rectification_router,
     stelliums_router,
     returns_router,
     shadbala_router,
@@ -195,6 +196,7 @@ def create_app(config: ServerConfig | None = None) -> FastAPI:
     app.include_router(transits_router)
     app.include_router(out_of_bounds_router)  # Out-of-bounds declination excursions
     app.include_router(returns_router)
+    app.include_router(rectification_router)
     app.include_router(batch_router)
     app.include_router(visibility_router)
     app.include_router(phenomena_router)

@@ -1,13 +1,72 @@
-# Western Track C annual revolutions
+# Western Track C implementation plan
 
-28 November 2026. Engine implementation checkpoint for the Abū Maʿshar
-reconstruction. [Western frontier audit](../07_audit/ASTROLOGY_COVERAGE_FRONTIER_AUDIT_2026-08.md#track-c--predictive-research-instruments)
+28 November 2026. Engine work packages and implementation checkpoint.
+
+[Track C in the Western frontier audit](../07_audit/ASTROLOGY_COVERAGE_FRONTIER_AUDIT_2026-08.md#track-c--predictive-research-instruments)
+identifies two gaps. Rectification compares candidate birth times using dated
+life-event evidence. Annual revolutions combines a solar return and natal
+chart under a named medieval policy. Each package closes independently when
+its calculation, Python and REST contracts, and source evidence are verified.
+
+The rectification comparison and modern return cycle checks were implemented
+first. The historical profile has its own mean-Sun timing requirement.
 
 ## Implementation checkpoint
 
-Implemented in Python and at `POST /v1/western/annual-revolution`. Both charts use the verified Almagest longitude model. Birthplace and Alcabitius are documented reconstruction choices.
+| Work package | Status |
+|---|---|
+| Birth-time rectification | Implemented for the single Lilly MC sinister-trine policy in Python and at `POST /v1/rectification/evidence`. |
+| Annual revolution timing | Civil-year ownership repaired. `solar_return_at_ordinal()` resolves a birth-relative tropical cycle independently of the return's civil year. |
+| Abū Maʿshar annual revolutions | Implemented in Python and at `POST /v1/western/annual-revolution`. Both charts use the verified Almagest longitude model. Birthplace and Alcabitius are documented reconstruction choices. |
 
-### Profection and cross-chart evidence
+### Lilly replay and implemented scope
+
+In the English merchant's example, Mars at 0°54′ Leo sends its forward
+trine to 0°54′ Sagittarius. Lilly interpolates 54/60 of the 63′ between
+237°48′ and 238°51′, adding 57′ to obtain 238°45′. Subtracting the
+printed MC right ascension of 222°10′ yields 16°35′. The degree-per-year
+key gives 16 years and 7 months, the reported age when the merchant went
+to his master. [Lilly's calculation](https://zodiac.stream/library/lilly/104-the-rectification-of-a-nativity-by-accidents-and-framing-of-an/)
+· [Printed merchant figure](https://zodiac.stream/library/lilly/178-the-nativity-of-an-english-merchant-astrologically-handled/)
+
+The birth figure prints Thursday 19 September 1616 at 14:24:30 local
+apparent time, latitude 53°. That date is 29 September proleptic Gregorian.
+The historical fixture projects the printed arc into the reported month of
+age, approximately 29 April through 29 May 1633 Gregorian. The event's
+exact day and the birth longitude are unspecified. An illustrative DE441
+probe treating the printed clock reading as UT1 and holding the printed
+MC right ascension gives Mars at about 120.7453° and an arc of about
+16.4186°. The approximation changes the result by about 0.165°, so the
+printed speculum is the reference for the historical replay. The DE441
+candidate fixture uses a separate, explicitly timed modern chart.
+
+The current policy projects a caller-supplied classical planet's +120°
+tropical ray at zero latitude and measures forward right ascension from the
+MC. That geometry uses the existing local-angle and coordinate reducers,
+then the existing Ptolemy arc-to-time key with a 120-year horizon. It does
+not need full chart, house-cusp or distributor calculation. Every sample has
+one row per observation. The limits are 24 hours, 241 birth samples, and 16
+observations, with both birth endpoints included. The REST clock input
+requires an explicit offset. Python can preserve named-zone clock input and
+checks skipped times by round trip. Comparisons and residuals use UTC, with
+exact points and half-open intervals. Observation state changes and ties
+describe the sampled evidence.
+
+### Return cycle evidence and annual-revolution research
+
+For the Sun of 10 January 1990, the 2024 return now falls on 10 January
+2024. The Python and REST paths share the solved epoch and the REST receipt
+uses its actual tolerance. Civil-year returns select the earliest crossing
+in the half-open Gregorian UT1 year, and a year without a crossing is
+reported explicitly. Varshaphal applies the same year ownership to
+sidereal longitude under the selected ayanamsa.
+
+A DE441 birth at 23:45 UT1 on 31 December 2016 returns for the first time
+on 1 January 2018. The twelfth return falls on 31 December 2028. The tests
+compare the ordinals against a continuous bounded-return scan and check
+that relocation keeps the return epoch and geocentric positions.
+
+#### Profection and cross-chart evidence
 
 In the 1559 Latin witness, Book I.5 describes a return figure with twelve
 cusps and the positions of both charts. Book I.6 asks where the return
@@ -40,7 +99,7 @@ Whole-sign houses from Sagittarius would instead place Pisces in house 4.
 The historic test should take Bate's printed cusps as inputs.
 [Bate, natal figure pp. 140–142 and annual figures pp. 238–252](https://biblio.ugent.be/publication/8672619)
 
-### Rules in the Arabic-based translation
+#### Rules in the Arabic-based translation
 
 The checked text is Abū Maʿshar's *On the Revolutions of the Years of
 Nativities*, in Benjamin Dykes's *Persian Nativities IV*. The translator
@@ -80,7 +139,7 @@ to the BnF images during the witness check.
 [Arabic transcription and translation, p. 110](https://www.academia.edu/24379875/The_Journey_of_Maps_and_Images_on_the_Silk_Road)
 · [BnF Arabe 2588](https://gallica.bnf.fr/ark:/12148/btv1b108856741)
 
-### Independent clock replay
+#### Independent clock replay
 
 The 1559 Latin witness, I.3, also calls for mean motions and the same
 tables. It prints 365 plus 1/4 less 1/100 days (365 days, 5h 45m 36s).
@@ -122,7 +181,7 @@ The preferred-year arithmetic is a separate reconstruction of I.4.31.
 A worked revolution from Abū Maʿshar with a reproducible epoch and table
 identity remains unverified.
 
-### Bate's location and house reconstruction
+#### Bate's location and house reconstruction
 
 Bate gives Mechelen for his natal figure. Use a common latitude of 51° N,
 obliquity of 23.55° and printed solar longitude of Aries 10°18′ for all
@@ -156,7 +215,7 @@ The profile adopts birthplace and Alcabitius as documented reconstruction
 choices. The historical evidence supporting those choices is the shared
 latitude and cusp fit above, together with Dykes's reading of locality.
 
-### Almagest table model and verification
+#### Almagest table model and verification
 
 The profile uses the model in Ptolemy's *Almagest* because I.4.31 names it as
 the authority for the preferred circuit. The same model supplies both
@@ -214,6 +273,83 @@ exercise the component joins and year-lord signs. Their epochs belong to
 his own table tradition. The profile returns the Almagest reconstruction
 and makes its mean-time and location conventions visible.
 
+## 1. Birth-time rectification evidence
+
+### Source and worked examples
+
+Start with William Lilly's 1647 *Christian Astrology*, Book III, rectification
+by dated events. The text discusses the precision of event dates and using
+directions involving the Ascendant or Midheaven. Select one reproducible
+direction and time key from that chapter. Transcribe the natal angle,
+promittor, aspect, motion, geometry, arc, key and event date from the
+worked material. Check the arc and its date independently. Record the
+historical calendar and clock convention, and any difference between the
+printed speculum and a chart recomputed with Moira's modern ephemeris.
+Verify any event-category-to-contact mapping before using it to select
+contacts automatically. [Lilly's rectification chapter](https://zodiac.stream/library/lilly/104-the-rectification-of-a-nativity-by-accidents-and-framing-of-an/)
+· [1647 edition catalogue](https://wellcomecollection.org/works/mgg37ncu)
+
+### Candidate comparison
+
+- Accept the birth location, a bounded interval of possible birth times and
+  a sampling resolution. Accept dated observations as named instants or
+  intervals and preserve their precision and origin. Use offset-aware
+  inputs and preserve the zone and explicit offset when converting a local
+  clock reading. Require disambiguation for a repeated clock time and
+  return a clear validation error for a skipped one.
+- Start with one versioned primary-direction policy. Reuse existing chart
+  construction, the primary-direction timeline and its arc-to-time
+  conversion. Bind the effective direction method, target, frame and key
+  explicitly. Compare the actual key receipt against the selected policy
+  so a fallback cannot change the result. Use supplied contacts for any
+  observation whose automatic mapping has yet to pass the source gate.
+  [Direction timeline](../../moira/primary_directions/timeline.py)
+  · [Time keys](../../moira/primary_directions/keys.py)
+- For each sampled birth time, return each observation's window, the
+  contact tested, the arc, the event epoch, and the signed difference
+  from the observation window when outside it. Distinguish an in-window
+  contact, a completed search without a match, and unavailable geometry
+  or resources. Preserve evidence for other candidates when a candidate
+  is unavailable. Show ties and changes between adjacent samples.
+- Include both endpoints of the birth-time range and record the actual
+  sampled instants and evaluation budget. Use half-open observation
+  intervals and a distinct representation for an exact observation instant.
+  Allow bounded resampling where the evidence changes. Describe
+  sensitivity only over the evaluated samples and report incomplete
+  comparisons explicitly. Give every observation a separate row, with
+  the evidence that distinguishes candidates visible to the caller.
+
+### Closure
+
+Reproduce Lilly's selected arithmetic and verify a synthetic or independently
+computed case where a known time shift moves a direction across an observation
+boundary. Exercise equally supported candidates, conflicting observations,
+variable event precision, unavailable candidates, and budget limits.
+Verify that the same candidate and observation inputs produce the same
+evidence in Python and REST. The deliverable is a reproducible comparison
+matrix with the assumptions and timing differences visible.
+
+## 2. Western annual revolutions
+
+### Source and worked examples
+
+Propose one Abū Maʿshar profile using Benjamin Dykes's translation from the
+Arabic in *Persian Nativities IV*. Verify how the chosen passages identify
+the annual cycle, profected place and lord of the year, natal-to-revolution
+relationships, and testimony in the revolution chart. Resolve the chart
+location, zodiac, house frame, dignity and aspect conventions at this gate.
+Keep distinct offices such as Lord of the Orb and Lord of the Turn under
+their own definitions. Use the existing Lord of the Turn notes if a source
+lead needs comparison. [Arabic-based translation](https://bendykes.com/product/pn4-on-the-revolutions-of-the-years-of-nativities/)
+· [Lord of the Turn research](../01_doctrines/lord_of_the_turn/lord_of_the_turn_doctrine.md)
+
+Freeze one worked natal/revolution pair with known inputs and expected
+component results and one case that changes a consequential input. Where
+a passage gives a rule without a complete chart, independently work the
+rule against a fixed set of chart inputs and identify the result as a
+reconstruction. Record the edition, sections, calendar, location and
+expected components before implementation.
+
 ### Implemented profile
 
 `abu_mashar_annual_revolution()` takes the birth UT1 Julian day, the
@@ -227,3 +363,23 @@ epoch remain available with a reason for the absent house geometry.
 [Engine profile](../../moira/western_revolutions.py)
 · [Table reconstruction](../../moira/_almagest.py)
 · [REST reference](../02_services/REST_API_REFERENCE.md#abu-mashar-annual-revolution)
+
+## 3. Engine and public contracts
+
+Use `moira/rectification.py` and `moira/western_revolutions.py` as provisional
+composition owners. Route them through the curated Python surface and
+reader-bound `Moira` methods. The proposed REST entry points are
+`POST /v1/rectification/evidence` and `POST /v1/western/annual-revolution`.
+Follow the established primary-directions and Western profile model,
+service and serializer structure.
+
+For each package, write focused unit tests for validation, interval and
+doctrine boundaries, replay the worked cases, and exercise the admitted
+model's chart composition and Python/REST evidence parity. Verify OpenAPI, policy
+identity, partial results and input bounds. Use the project `.venv` with
+kernel downloads disabled and strict known-issue checking. Run the adjacent
+direction or return tests for shared changes, including relocated returns
+and the Varshaphal seed if their shared search changes. Run lint and engine
+docstring checks on touched files. Update the REST reference and Track C
+status with the verified scope and cite the source packet and fixtures
+before marking each package closed.

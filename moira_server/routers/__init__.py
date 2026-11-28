@@ -73,6 +73,7 @@ from .pipeline import router as pipeline_router
 from .positions import router as positions_router
 from .progressions import router as progressions_router
 from .relationship import router as relationship_router
+from .rectification import router as rectification_router
 from .stelliums import router as stelliums_router
 from .returns import router as returns_router
 from .shadbala import router as shadbala_router
@@ -176,6 +177,7 @@ __all__ = [
     "relationship_router",
     "stelliums_router",
     "returns_router",
+    "rectification_router",
     "shadbala_router",
     "sidereal_router",
     "timelords_router",

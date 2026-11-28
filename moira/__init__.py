@@ -1365,6 +1365,15 @@ from .aspect_events import (
     MoonConnectionFlow,
     moon_connection_flow_at,
 )
+from .rectification import (  # noqa: E402
+    RectificationCandidate,
+    RectificationEvidence,
+    RectificationEvidenceRow,
+    RectificationObservation,
+    RectificationTransition,
+    rectification_evidence,
+)
+from .transits import solar_return_at_ordinal  # noqa: E402
 from .western_revolutions import (  # noqa: E402
     AbuMasharAnnualRevolution,
     AnnualRevolutionChart,
@@ -1681,6 +1690,13 @@ __all__ = [
     "AnnualRevolutionProfection",
     "ReturnAscendantOverlay",
     "abu_mashar_annual_revolution",
+    "RectificationCandidate",
+    "RectificationEvidence",
+    "RectificationEvidenceRow",
+    "RectificationObservation",
+    "RectificationTransition",
+    "rectification_evidence",
+    "solar_return_at_ordinal",
     "GeometricPatternTemplate", "PatternGeometryTruth", "HARMONIC_PATTERN_PRESETS",
     "harmonic_pattern_templates", "triangle_template", "find_geometric_patterns",
     "PATTERN_ALIASES", "resolve_pattern",

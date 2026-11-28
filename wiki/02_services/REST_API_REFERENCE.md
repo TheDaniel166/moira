@@ -21,10 +21,10 @@ have no registered route.
 
 <!-- BEGIN GENERATED REST SURFACE SUMMARY -->
 - Application: `Moira Server` `0.1.0`
-- Registered OpenAPI paths: 644
-- Registered OpenAPI operations: 644 (GET 62, POST 582)
+- Registered OpenAPI paths: 645
+- Registered OpenAPI operations: 645 (GET 62, POST 583)
 - Operational/meta paths: 4
-- Versioned `/v1` paths: 640
+- Versioned `/v1` paths: 641
 - OpenAPI path, when enabled by server configuration: `/openapi.json`
 - Interactive docs, when enabled by server configuration: `/docs` and `/redoc`
 - Generation source: `moira_server.app.create_app().openapi()` via `scripts/sync_rest_api_reference.py`
@@ -680,6 +680,7 @@ each `positions` entry:
 | POST | `/v1/returns/lunar` | `lunar_return_route` |
 | POST | `/v1/returns/planet` | `planet_return_route` |
 | POST | `/v1/returns/relocated` | `relocated_return_route` |
+| POST | `/v1/rectification/evidence` | `rectification_evidence_route` |
 | POST | `/v1/lunar-phases` | `lunar_phase_route` |
 | POST | `/v1/batch/charts` | `batch_charts_route` |
 | POST | `/v1/batch/charts/reduction` | `batch_charts_reduction_route` |
@@ -697,6 +698,25 @@ each `positions` entry:
 | POST | `/v1/visibility/point-source-threshold` | `point_source_visibility_threshold_route` |
 | POST | `/v1/visibility/tonight` | `visibility_tonight_route` |
 | POST | `/v1/visibility/twilight-sky-brightness` | `twilight_sky_brightness_route` |
+
+`POST /v1/returns/solar` uses the first tropical solar crossing in the
+requested Gregorian UT1 year. The year begins at January 1 00:00 UT1
+and excludes the start of the following year. A year without a crossing
+returns HTTP 422. The search receipt is from the same solution as the
+returned epoch and preserves the effective solver tolerance and bracket.
+
+`POST /v1/rectification/evidence` accepts `birth_start`, `birth_end`,
+`latitude`, `longitude`, `step_seconds`, and up to 16 `observations`.
+The birth interval can span up to 24 hours and yields at most 241 sampled
+instants, including its endpoints. Each observation supplies `id`,
+`source`, `promittor`, `precision`, `start`, and, for windows, `end`.
+Send date-times with explicit UTC offsets. An `exact` observation has only
+a start. `day`, `month`, `year`, and `interval` preserve the reported
+precision and compare against the explicit half-open window. The Lilly MC
+sinister-trine policy uses the supplied classical planet and one tropical
+year per degree of right ascension. The response includes the compared
+instants, timing residuals in seconds, unavailable rows, and zero-based
+indices for ties and changes between adjacent samples.
 
 The chart, transit, return, event, and progression batch endpoints accept
 up to 128 items per request. The Varga named/Shodashvarga batches and
@@ -4869,6 +4889,7 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `POST` | `/v1/progressions/secondary/reduction` | progressions | `secondary_progression_reduction_route_v1_progressions_secondary_reduction_post` |
 | `POST` | `/v1/progressions/time-key` | progressions | `time_key_progression_route_v1_progressions_time_key_post` |
 | `POST` | `/v1/progressions/time-key/reduction` | progressions | `time_key_progression_reduction_route_v1_progressions_time_key_reduction_post` |
+| `POST` | `/v1/rectification/evidence` | predictive | `rectification_evidence_route_v1_rectification_evidence_post` |
 | `POST` | `/v1/returns/lunar` | predictive | `lunar_return_route_v1_returns_lunar_post` |
 | `POST` | `/v1/returns/planet` | predictive | `planet_return_route_v1_returns_planet_post` |
 | `POST` | `/v1/returns/relocated` | predictive, astrocartography | `relocated_return_route_v1_returns_relocated_post` |

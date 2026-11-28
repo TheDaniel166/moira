@@ -368,7 +368,7 @@ than relying on incidental planet-compatible behavior.
 
 ### 5.5 Birth-time rectification evidence
 
-**Status:** Absent as a subsystem; strong substrate
+**Status:** First policy implemented, Lilly's direct MC sinister trine
 **Strategic value:** High practitioner utility, high epistemic risk
 **Likely scope:** Medium for evidence tooling; unacceptable as an automatic
 truth oracle
@@ -381,14 +381,13 @@ truth oracle
 - batch and event-search infrastructure;
 - exact angle, house, midpoint, and aspect calculations.
 
-**What is missing**
+**Implemented scope**
 
-- an immutable life-event input model with uncertainty windows;
-- generation of candidate birth-time intervals;
-- per-technique evidence receipts linked to each event and candidate;
-- sensitivity analysis showing which outputs materially change with time;
-- contradiction and missing-data reporting;
-- a neutral comparison matrix that does not fabricate a single correct time.
+The first policy provides immutable dated observations, candidate sampling,
+per-event arc and timing receipts, ties, state transitions, and missing-data
+reporting through Python and REST. Callers supply the promittor. Additional
+contacts and direction laws require their own source and fixture verification.
+[Track C implementation checkpoint](../06_roadmap/WESTERN_TRACK_C_IMPLEMENTATION_PLAN_2026-11-28.md#implementation-checkpoint)
 
 **Admission gate**
 
@@ -563,8 +562,8 @@ REST routes.
 
 ### Track C — predictive research instruments
 
-1. Birth-time rectification evidence model.
-2. Candidate-time sensitivity and event matrix.
+1. Lilly MC trine evidence model and candidate-time matrix implemented.
+2. Civil-year return selection and birth-relative solar-return ordinal implemented.
 3. Abū Maʿshar annual revolution components implemented with verified
    Almagest timing and longitudes, and replayed against Bate's printed
    year lords and natal overlays.

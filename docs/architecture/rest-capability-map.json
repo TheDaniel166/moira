@@ -8,6 +8,19 @@
   ],
   "capabilities": [
     {
+      "capability": "lilly_rectification_evidence",
+      "engine": ["moira._facade_predictive:PredictiveFacadeMixin.rectification_evidence","moira.rectification:rectification_evidence"],
+      "witness": "tests/server/test_server_rectification.py::test_rectification_route_matches_reader_bound_python",
+      "routes": [
+        {"operation":"POST /v1/rectification/evidence","request":["birth_start","birth_end","latitude","longitude","step_seconds","observations","promittor","precision"],"response":["lilly_mc_sinister_trine_v1","candidates","rows","arc_deg","residual_seconds","tie_groups","transitions","evaluation_budget"]}
+      ]
+    },
+    {
+      "capability": "birth_relative_solar_return_ordinal",
+      "engine": ["moira._facade_predictive:PredictiveFacadeMixin.solar_return_at_ordinal","moira.transits:solar_return_at_ordinal"],
+      "engine_only_reason": "This Python helper counts tropical solar circuits from the birth epoch. The REST solar-return route selects a crossing by Gregorian UT1 year."
+    },
+    {
       "capability": "abu_mashar_annual_revolution",
       "engine": ["moira._facade_predictive:PredictiveFacadeMixin.abu_mashar_annual_revolution","moira.western_revolutions:abu_mashar_annual_revolution"],
       "witness": "tests/server/test_server_annual_revolution.py::test_rest_round_trips_engine_results_without_a_kernel",

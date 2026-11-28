@@ -205,7 +205,8 @@ def test_return_routes_match_engine_selected_truth(
     # Include new controls (optional) to exercise reduction path
     solar_response = client_with_engine.post(
         "/v1/returns/solar",
-        json={"natal_sun_lon": natal.planets["Sun"].longitude, "year": 2001, "step_days": 0.5},
+        json={"natal_sun_lon": natal.planets["Sun"].longitude, "year": 2001,
+              "step_days": 0.5, "solver_tolerance_days": 1e-8},
     )
     lunar_response = client_with_engine.post(
         "/v1/returns/lunar",
@@ -225,9 +226,21 @@ def test_return_routes_match_engine_selected_truth(
 
     assert solar_response.status_code == 200
     assert solar_response.json()["return_type"] == "solar_return"
-    assert solar_response.json()["jd_ut"] == pytest.approx(solar_direct)
-    # Embedded computation truth now present (reduction visibility)
-    assert solar_response.json().get("computation_truth") is not None
+    solar_payload = solar_response.json()
+    assert solar_payload["jd_ut"] == pytest.approx(solar_direct, abs=1e-6, rel=0)
+    assert datetime.fromisoformat(solar_payload["datetime_utc"]).year == 2001
+    search = solar_payload["computation_truth"]["search_truth"]
+    assert search["solver_tolerance_days"] == 1e-8
+    assert search["crossing_jd_ut"] == solar_payload["jd_ut"]
+    assert search["bracket_end_jd_ut"] - search["bracket_start_jd_ut"] <= 1e-8
+
+    year_boundary_birth = datetime(2016, 12, 31, 23, 45, tzinfo=timezone.utc)
+    boundary_chart = moira_engine.chart(year_boundary_birth, bodies=["Sun"], include_nodes=False)
+    empty_year = client_with_engine.post(
+        "/v1/returns/solar", json={"natal_sun_lon": boundary_chart.planets["Sun"].longitude, "year": 2017},
+    )
+    assert empty_year.status_code == 422
+    assert "No solar return" in empty_year.text
 
     assert lunar_response.status_code == 200
     assert lunar_response.json()["return_type"] == "lunar_return"
