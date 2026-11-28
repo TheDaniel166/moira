@@ -45,6 +45,8 @@ class ObservanceProfileResponse(_StrictModel):
     fasting_source_url: str
     vow_start_rule: ObservanceVowTiming
     vow_source_url: str
+    paired_magha_date_admission: Literal["recurring_annual_full_nisitha"] | None = None
+    paired_magha_source_urls: tuple[str, str] | None = None
 
 
 class ObservanceBoundaryResponse(_StrictModel):

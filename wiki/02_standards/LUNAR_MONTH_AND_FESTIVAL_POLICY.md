@@ -258,8 +258,8 @@ regional solar festivals each require independent rule packets.
 
 **28 November 2026.** The engine exposes the ordinary date, selected-morning
 vow and conditional next-morning pāraṇa under
-`mahashivaratri_dharmasindhu_later_v1`. Exceptional month eligibility and
-pāraṇa outside the admitted geometry remain in source research.
+`mahashivaratri_dharmasindhu_later_v1`. It also admits the recurring annual
+date in one verified paired-Māgha case.
 
 Kāśīnātha Upādhyāya's *Dharmasindhu*, second Pariccheda, Māgha-māsa,
 Śivarātri and Pāraṇanirṇaya, was checked in the Sanskrit transcription
@@ -320,9 +320,8 @@ calculated geometry cases.
   structural policy, Pausha under the Eastern mapping, Magha under
   the North Western mapping, and Pausha/Magha under the dual profile.
   The Prasanthi Nilayam archive records Mahāśivarātri on 11 February.
-  That is an observed Kshaya-year date. The general rule for weighting
-  the two month identities remains to be established for a named
-  ritual lineage. [1983 event recording](https://saicast.org/1983/19830211Purna.html)
+  That is the institutional date used to check the paired-Māgha
+  annual branch. [1983 event recording](https://saicast.org/1983/19830211Purna.html)
   · [Dated discourse](https://saispeaks.sathyasai.org/discourse/ever-auspicious-lord)
 - The *Dharmasindhu* procedure places the vow in the morning after daily
   rites. *Śivapurāṇa*, Koṭirudrasaṃhitā 38.25–31, begins with the morning
@@ -369,27 +368,41 @@ Eastern regional mapping calls Māgha. The *Dharmasindhu* assigns half
 tithis to paired months and permits rites with no other occasion in
 intercalary months. Its worked ritual applications distinguish annual
 death rites, anniversaries and recurring Māgha-snāna. The
-*Smṛtimuktāvalī* affirms that duties of an omitted month can be performed
-in the paired lunation. The source decision still needed for this
-festival is whether and when to apply that duty rule to its entire
-vrata, including first observance, and how the half-tithi affects
-night selection. [Dharmasindhu, Kṣaya-māsa and Malamāsa](https://whm.cdsharma.in/dharma-nirnay?g=ds&p=1&t=path)
+*Puruṣārthacintāmaṇi* puts necessary duties assigned to either month
+in the paired lunation, keeps each act at its prescribed time, and
+limits the prohibition on beginning a vrata to its first undertaking.
+Its annual Śivarātri section identifies the recurring duty. The
+combined reading supports the February observance as the recurring
+annual date. The March tithi is in the added companion under the chosen
+paired naming and is excluded. The *Smṛtimuktāvalī* independently
+confirms that duties of an omitted month can be performed in the paired
+lunation. [Dharmasindhu, Kṣaya-māsa and Malamāsa](https://whm.cdsharma.in/dharma-nirnay?g=ds&p=1&t=path)
+· [Puruṣārthacintāmaṇi, Malamāsa and annual Śivarātri](https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/viShNubhaTTaH/puruShArthachintAmaNiH/)
 · [Smṛtimuktāvalī, Śūnyamāsa-nirṇaya](https://sa.wikisource.org/wiki/स्मृतिमुक्तावलिः)
 · [1983 event recording](https://saicast.org/1983/19830211Purna.html)
 
-At Kolkata in 2018, the later night's Niśītha ended at 00:15:44 IST,
-Caturdaśī at 00:46:48 and the following sunrise was at 06:08:47,
-all on 15 February. This differs from New York, where the ending
-precedes the selected Niśītha. *Puruṣārthacintāmaṇi* recognizes a
-scriptural exception for certain nighttime tithi-end observances.
-The *Dharmasindhu* combines its conditional time rule with a procedure
-that places bath and renewed worship at dawn after the vigil. The
-sources reviewed do not establish a precedence between the pre-dawn
-tithi ending and completion of the vigil for the selected later
-night, or for the neither-night fallback. Both cases remain
-`unsupported_rule` for pāraṇa.
+The following local times were replayed with DE441 and independently
+bisected elongation roots. The last-watch start below divides the
+solved physical night into four equal parts for comparison.
+
+| Selected night | Niśītha | Caturdaśī ends | Last watch starts | Following sunrise |
+| --- | --- | --- | --- | --- |
+| Kolkata, 14 Feb 2018 IST | 23:25:18–00:15:44 | 00:46:48 | 02:59:39 | 06:08:47 |
+| Jerusalem, 26 Feb 2025 UTC+02:00 | 23:26:24–00:16:41 | 05:25:09 | 03:00:06 | 06:08:40 |
+| New York, 26 Feb 2025 EST | 23:41:57–00:33:13 | 22:25:09 | 03:19:49 | 06:32:03 |
+
+The cases put the tithi ending before Niśītha, between Niśītha and the
+last watch, and within the last watch. *Puruṣārthacintāmaṇi* recognizes
+a scriptural exception for certain nighttime tithi-end observances.
+The *Dharmasindhu* also gives a dawn bath and renewed worship after
+the vigil. *Śivapurāṇa* 4.38.39–45 places worship in each watch and
+the next-morning rites before breaking the fast. The evidence leaves
+open how to sequence pāraṇa and completion of the vigil in the early
+ending branches, including the neither-night fallback. The three
+cases retain `unsupported_rule` for pāraṇa.
 [Puruṣārthacintāmaṇi, Śivarātri-pāraṇa](https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/viShNubhaTTaH/puruShArthachintAmaNiH/#:~:text=%E0%A4%87%E0%A4%A4%E0%A4%BF%20%E0%A4%B6%E0%A4%BF%E0%A4%B5%E0%A4%B0%E0%A4%BE%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A4%BF%E0%A4%AA%E0%A4%BE%E0%A4%B0%E0%A4%A3%E0%A4%A8%E0%A4%BF%E0%A4%B0%E0%A5%8D%E0%A4%A3%E0%A4%AF%E0%A4%83)
 · [Dharmasindhu, Pāraṇanirṇaya and Vrata procedure](https://whm.cdsharma.in/dharma-nirnay?g=ds&p=20&t=path)
+· [Śivapurāṇa 4.38.39–45](https://vedapath.app/en/shiva-purana/kotirudra/38)
 
 #### Implemented contract
 
@@ -419,9 +432,13 @@ The `vow` result identifies the selected morning and the sequence
 after daily rites. The `sunrise_tithi` field compares that sunrise with
 the physical tithi brackets and can report boundary uncertainty
 independently of the selected morning. For paired Māgha geometry,
-`date_result.paired_magha` carries both half-tithi boundaries for
-comparison. The date result still reflects the current intercalation
-admission.
+`date_result.paired_magha` carries both half-tithi boundaries. The
+recurring annual date is admitted when one night has full Niśītha
+coverage, its full window is in the Māgha half under both boundary
+calculations, and the other night has zero coverage. This gate
+introduces no choice of half-tithi system. Other paired geometries
+remain unsupported. The date admission supplies no paired-year vow
+or pāraṇa schedule.
 
 Conditional pāraṇa applies where the tithi spans the sunrise following
 the selected night. The practitioner supplies whether Darśa śrāddha
@@ -442,15 +459,18 @@ Readiness at 18:00 gives the end-of-tithi directive, as does applicable
 Darśa. The readiness times are worked inputs. In the New York
 neither-night fallback the ending precedes the selected Niśītha and
 the next sunrise. The evaluator retains the selected date and reports
-`unsupported_rule` for pāraṇa. The omitted-Māgha 1983 replay retains
-both the structural omission and the Dharmasindhu paired name, with
-`unsupported_rule` for the date.
+`unsupported_rule` for pāraṇa. The 1983 replay retains the structural
+omission and the Dharmasindhu paired name and selects 11 February for
+the recurring annual observance. The March companion returns
+`excluded_by_profile`.
 
 Verification covers [pure precedence and exact contacts](../../tests/unit/test_observances.py),
 [DE441 source and geometry cases](../../tests/integration/test_observances.py)
 and [HTTP/OpenAPI parity](../../tests/server/test_server_observances.py).
-The focused run passed 301 tests, including the adjacent daily Panchanga,
-lunar-month and Vedic export suites, with DE441 and downloads disabled.
+The ordinary and vow implementation passed 301 tests, including the
+adjacent daily Panchanga, lunar-month and Vedic export suites. The
+paired-year follow-up passed 187 observance and lunar-month tests.
+Both runs used DE441 with downloads disabled.
 
 ## 7. Verification and remaining boundary
 

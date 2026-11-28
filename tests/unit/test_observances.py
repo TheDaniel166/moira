@@ -1,22 +1,62 @@
 """Independent interval examples for the Dharmasindhu date precedence."""
+from dataclasses import replace
 from datetime import date, timezone
 
 import pytest
 
+from moira import ObservanceProfile, observance_catalogue
 from moira.observances import (
     ObservanceDateResult,
     ObservanceFastingContext,
     ObservanceNight,
+    ObservancePairedMaghaEvidence,
     _boundary,
     _Bracket,
     _coverage,
     _interval,
+    _paired_magha_night,
     _parana,
     _prefer_later,
     _sunrise_tithi,
 )
 
 _BASE = 2461087.5
+
+
+def test_observance_profile_accepts_the_published_constructor():
+    catalogued = observance_catalogue()[0]
+    profile = ObservanceProfile(
+        catalogued.rule_id, catalogued.name, catalogued.date_admission, catalogued.fasting_admission,
+        catalogued.amanta_month, catalogued.ordinary_purnimanta_month, catalogued.paksha,
+        catalogued.tithi_number, catalogued.night_muhurta, catalogued.equal_coverage_precedence,
+        catalogued.ayanamsa_system, catalogued.sunrise_definition, catalogued.date_source,
+        catalogued.date_source_url, catalogued.fasting_source_url, catalogued.vow_start_rule,
+        catalogued.vow_source_url,
+    )
+    assert profile == replace(
+        catalogued, paired_magha_date_admission=None, paired_magha_source_urls=None,
+    )
+
+
+@pytest.mark.parametrize(("elapsed", "elongation", "other_coverage", "admitted"), [
+    (0.25, 0.3, ("none",), True),
+    (0.25, 0.5, ("none",), True),
+    (0.25, 0.51, ("none",), False),
+    (0.51, 0.25, ("none",), False),
+    (0.25, 0.3, ("partial",), False),
+])
+def test_paired_magha_requires_the_same_sole_full_night_in_both_halves(
+    elapsed, elongation, other_coverage, admitted,
+):
+    zone = timezone.utc
+    window = _interval(_Bracket(_BASE + 0.5, _BASE + 0.5), _Bracket(_BASE + 0.6, _BASE + 0.6), zone)
+    full = ObservanceNight(date(1983, 2, 11), None, None, None, window, ("full",))
+    other = ObservanceNight(date(1983, 2, 10), None, None, None, None, other_coverage)
+    paired = ObservancePairedMaghaEvidence(
+        _boundary(_Bracket(_BASE + elapsed, _BASE + elapsed), zone),
+        _boundary(_Bracket(_BASE + elongation, _BASE + elongation), zone),
+    )
+    assert _paired_magha_night((other, full), paired) is (full if admitted else None)
 
 
 @pytest.mark.parametrize(("tithi", "expected"), [

@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from moira import ObservanceFastingContext, observance_catalogue
 from moira_server.app import create_app
 from moira_server.config import ServerConfig
-from moira_server.models.observances import ObservanceResponse
+from moira_server.models.observances import ObservanceProfileResponse, ObservanceResponse
 
 pytestmark = pytest.mark.loopback
 CATALOGUE = "/v1/panchanga/observances/catalogue"
@@ -37,9 +37,17 @@ def test_catalogue_openapi_and_distinct_admission_states(client):
     profile = response.json()[0]
     assert profile["rule_id"] == BODY["rule_id"]
     assert profile["date_admission"] == "ordinary_month_admitted"
+    assert profile["paired_magha_date_admission"] == "recurring_annual_full_nisitha"
+    assert len(profile["paired_magha_source_urls"]) == 2
     assert profile["fasting_admission"] == "conditional_ordinary_parana_admitted"
     assert profile["vow_start_rule"] == "selected_morning_after_daily_rites"
     assert profile["vow_source_url"].endswith("/kotirudra/38")
+    legacy_profile = ObservanceProfileResponse.model_validate({
+        name: value for name, value in profile.items()
+        if name not in {"paired_magha_date_admission", "paired_magha_source_urls"}
+    })
+    assert legacy_profile.paired_magha_date_admission is None
+    assert legacy_profile.paired_magha_source_urls is None
     schema = client.get("/openapi.json").json()
     assert schema["paths"][CATALOGUE]["get"]["tags"] == ["panchanga"]
     assert schema["paths"][EVALUATE]["post"]["tags"] == ["panchanga"]
@@ -89,5 +97,6 @@ def test_http_keeps_same_status_and_evidence_as_python(moira_engine, monkeypatch
         assert payload["vow"]["timing"] == "selected_morning_after_daily_rites"
         assert payload["vow"]["sunrise_tithi"] == "before_caturdashi"
     elif body["local_date"] == "1983-02-11":
+        assert payload["date_result"]["status"] == "selected"
         assert payload["vow"]["status"] == "unsupported_rule"
         assert payload["date_result"]["paired_magha"]["elongation_342_crossing"]

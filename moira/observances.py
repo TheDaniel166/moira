@@ -45,6 +45,8 @@ ObservanceReason = Literal[
     "winner_stable_across_brackets", "boundary_brackets_can_change_date",
     "no_local_caturdashi", "outside_magha", "month_boundary_ambiguous",
     "intercalation_rule_unverified", "civil_date_skipped", "solar_context_unavailable",
+    "paired_magha_full_nisitha", "paired_magha_nisitha_scope_unverified",
+    "paired_magha_ritual_timing_unverified", "post_kshaya_adhika_companion",
     "solar_bracket_unresolved", "night_sequence_unresolved",
     "missing_practitioner_context", "tithi_does_not_span_following_sunrise",
     "parana_boundary_brackets_overlap", "readiness_before_following_sunrise",
@@ -59,6 +61,10 @@ _SUNRISE = PanchangaSunriseDefinition.RASHTRIYA_UPPER_LIMB
 _COVERAGE_RANK = {"none": 0, "partial": 1, "full": 2}
 _PARANA_SOURCE = "https://whm.cdsharma.in/dharma-nirnay?g=ds&p=20&t=path"
 _VOW_SOURCE = "https://vedapath.app/en/shiva-purana/kotirudra/38"
+_PAIRED_MAGHA_SOURCES = (
+    "https://whm.cdsharma.in/dharma-nirnay?g=ds&p=1&t=path",
+    "https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/viShNubhaTTaH/puruShArthachintAmaNiH/",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,6 +88,8 @@ class ObservanceProfile:
     fasting_source_url: str
     vow_start_rule: ObservanceVowTiming
     vow_source_url: str
+    paired_magha_date_admission: Literal["recurring_annual_full_nisitha"] | None = None
+    paired_magha_source_urls: tuple[str, str] | None = None
 
 
 _PROFILE = ObservanceProfile(
@@ -91,6 +99,8 @@ _PROFILE = ObservanceProfile(
     "Dharmasindhu, Nirnaya Sagara 1888 edition, second Pariccheda, Magha-masa, Shivaratri",
     "https://whm.cdsharma.in/dharma-nirnay?g=ds&p=19&t=path", _PARANA_SOURCE,
     "selected_morning_after_daily_rites", _VOW_SOURCE,
+    paired_magha_date_admission="recurring_annual_full_nisitha",
+    paired_magha_source_urls=_PAIRED_MAGHA_SOURCES,
 )
 
 
@@ -314,7 +324,7 @@ def _paired_magha_evidence(
 def _month_assessment(jd: float, reader) -> tuple[
     LunarMonthResult, LunarMonthResult | None, tuple[ObservanceStatus, ObservanceReason] | None,
 ]:
-    """Admit ordinary Māgha after checking month identities that a mapping can change."""
+    """Assess ordinary Māgha, paired month evidence and the added companion."""
     month = lunar_month_at(jd, reader=reader)
     if month.status == "boundary_ambiguous":
         return month, None, ("ambiguous", "month_boundary_ambiguous")
@@ -329,6 +339,12 @@ def _month_assessment(jd: float, reader) -> tuple[
                 return month, regional, ("ambiguous", "month_boundary_ambiguous")
             if context.status == "unsupported_intercalation":
                 return month, regional, ("unsupported_rule", "intercalation_rule_unverified")
+            if (
+                label.qualifier == "adhika"
+                and context.amanta_lunation == context.regional_lunations[-1]
+                and any("Magha" in item.omitted_months for item in context.regional_lunations)
+            ):
+                return month, regional, ("excluded_by_profile", "post_kshaya_adhika_companion")
             names = {label.name, context.paired_month_name}
             for profile in ("leow_eastern", "leow_northwestern"):
                 mapped, _ = _regional_label(profile, context.amanta_lunation, context.regional_lunations)
@@ -454,10 +470,20 @@ def _evaluate_date(local_date, zone, latitude, longitude, reader, limits) -> Obs
     nights, issue = _candidate_nights(all_nights, start, end)
     evidence = dict(month=month, regional_context=regional, tithi=interval, nights=nights)
     if admission is not None:
-        paired = None
-        if regional is not None and regional.paired_month_name == "Magha":
-            paired = _paired_magha_evidence(start, end, zone, reader)
-        return ObservanceDateResult(*admission, paired_magha=paired, **evidence)
+        if regional is None or regional.paired_month_name != "Magha":
+            return ObservanceDateResult(*admission, **evidence)
+        paired = _paired_magha_evidence(start, end, zone, reader)
+        if issue is not None:
+            return ObservanceDateResult("unavailable", issue, paired_magha=paired, **evidence)
+        winner = _paired_magha_night(nights, paired)
+        if winner is None:
+            return ObservanceDateResult(
+                "unsupported_rule", "paired_magha_nisitha_scope_unverified", paired_magha=paired, **evidence,
+            )
+        status = "selected" if winner.local_date == local_date else "not_applicable"
+        return ObservanceDateResult(
+            status, "paired_magha_full_nisitha", winner.local_date, paired_magha=paired, **evidence,
+        )
     if issue is not None:
         return ObservanceDateResult("unavailable", issue, **evidence)
     winner, reason = _prefer_later(nights[0].coverage, nights[1].coverage)
@@ -466,6 +492,17 @@ def _evaluate_date(local_date, zone, latitude, longitude, reader, limits) -> Obs
     selected = nights[winner].local_date
     status = "selected" if selected == local_date else "not_applicable"
     return ObservanceDateResult(status, reason, selected_date=selected, **evidence)
+
+
+def _paired_magha_night(
+    nights: tuple[ObservanceNight, ...], paired: ObservancePairedMaghaEvidence,
+) -> ObservanceNight | None:
+    """Admit a sole full Niśītha wholly in the second half under both splits."""
+    if sorted(night.coverage for night in nights) != [("full",), ("none",)]:
+        return None
+    full = next(night for night in nights if night.coverage == ("full",))
+    latest_half = max(paired.elapsed_time_midpoint.upper_jd_ut1, paired.elongation_342_crossing.upper_jd_ut1)
+    return full if latest_half <= full.nisitha.start.lower_jd_ut1 else None
 
 
 def _sunrise_tithi(
@@ -486,6 +523,8 @@ def _vow(decision: ObservanceDateResult) -> ObservanceVowResult:
     """Attach the morning-before-vigil directive to the selected Śivarātri day."""
     if decision.status != "selected":
         return ObservanceVowResult(decision.status)
+    if decision.paired_magha is not None:
+        return ObservanceVowResult("unsupported_rule")
     winner = next(night for night in decision.nights if night.local_date == decision.selected_date)
     return ObservanceVowResult(
         "selected", winner.local_date, _PROFILE.vow_start_rule,
@@ -503,6 +542,8 @@ def _parana(
     sunrise = winner.next_sunrise
     end = decision.tithi.end
     evidence = dict(following_sunrise=sunrise, tithi_end=end)
+    if decision.paired_magha is not None:
+        return ObservanceParanaResult("unsupported_rule", "paired_magha_ritual_timing_unverified", **evidence)
     following_tithi = _sunrise_tithi(sunrise, decision.tithi)
     if following_tithi == "boundary_ambiguous":
         return ObservanceParanaResult("ambiguous", "parana_boundary_brackets_overlap", **evidence)

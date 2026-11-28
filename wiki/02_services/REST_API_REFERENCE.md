@@ -1610,8 +1610,12 @@ includes the sunrise bracket and the physical tithi's relation to
 sunrise, including when Caturdaśī begins later. When the regional
 month evidence pairs Māgha with another month,
 `date_result.paired_magha` returns the elapsed-time midpoint and the
-342° elongation crossing. The retained boundaries allow comparison
-while exceptional Māgha eligibility remains unresolved.
+342° elongation crossing. The catalogue identifies separate
+`paired_magha_date_admission` for a recurring annual observance
+whose sole fully covered Niśītha lies in the Māgha half under both
+calculations. The later Adhika companion of an omitted Māgha is
+excluded under this paired naming. Paired-year vow and pāraṇa timing
+remain unsupported.
 
 The optional `fasting_context` takes `darsha_shraddha_applies` as a
 boolean and `ready_for_parana_jd_ut1` as the finite readiness instant in

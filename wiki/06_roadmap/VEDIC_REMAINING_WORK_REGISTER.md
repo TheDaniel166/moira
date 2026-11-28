@@ -101,7 +101,7 @@ VED-018 and VED-019 are evidence programmes. Source-attested, disputed, research
 | ID | Work still required | Current evidence and admission gate | Status / priority |
 | --- | --- | --- | --- |
 | VED-023 | Source and implement exceptional Purnimanta month/fortnight mapping and Kshaya-year regional relabeling. Regional solar dates and era years require their own profiles. | [Lunar-month engine](../../moira/lunar_month.py), `Moira.lunar_month_at` and `POST /v1/panchanga/lunar-month` offer the structural default and four opt-in mappings: Sewell–Dikshit Gauna, Leow Eastern and North Western, and Dharmasindhu paired names. [Source and verification record](../02_standards/LUNAR_MONTH_AND_FESTIVAL_POLICY.md#5-exceptional-purnimanta-and-regional-kshaya-naming) records the worked cases, coverage and uncertainty. | `BOUNDED_ADMISSION`, P2; named month mappings implemented locally. Regional solar dates, era years and tithi-half ritual assignment remain open. |
-| VED-024 | Admit finite festival/fasting rules by identified lineage, including the ritual window, tithi selection, intercalation eligibility, precedence and pāraṇa. Expose catalogue admission states and bounded typed evaluation through REST together. | The [Mahāśivarātri profile](../../moira/observances.py) implements the ordinary Amanta Māgha date, the selected-morning vow and conditional next-morning pāraṇa in Python and REST. The [source and verification record](../02_standards/LUNAR_MONTH_AND_FESTIVAL_POLICY.md#ved-024-first-source-packet--mahāśivarātri) documents date, fasting and paired Māgha cases. | `BOUNDED_ADMISSION`, P2. Exceptional-month eligibility and pāraṇa when the tithi ends before the following sunrise remain open. |
+| VED-024 | [Deferred Hindu religious calendar refinement TODO](#ved-024-refinement-todo). | The [Mahāśivarātri profile](../../moira/observances.py) implements the ordinary Amanta Māgha date, selected-morning vow and conditional next-morning pāraṇa. The paired-Māgha date branch admits the verified recurring annual case in Python and REST. [Sources and worked cases](../02_standards/LUNAR_MONTH_AND_FESTIVAL_POLICY.md#ved-024-first-source-packet--mahāśivarātri) | `BOUNDED_ADMISSION`; remaining work deferred. |
 
 ## 7. Optional expansion candidates
 
@@ -1792,5 +1792,24 @@ spans the sunrise after the selected night. The selected-morning vow
 is implemented, including later tithi onset. The API takes the
 practitioner's readiness and Darśa applicability for pāraṇa and
 returns both candidate half-tithi bounds when Māgha is paired. The
-exceptional-month eligibility and pre-sunrise pāraṇa branches stay
-open under VED-024. [Implementation and worked results](../02_standards/LUNAR_MONTH_AND_FESTIVAL_POLICY.md#implemented-contract)
+recurring annual date is admitted when those bounds both put the
+sole fully covered Niśītha in Māgha.
+[Implementation and worked results](../02_standards/LUNAR_MONTH_AND_FESTIVAL_POLICY.md#implemented-contract)
+
+### VED-024 refinement TODO
+
+The current profile has bounded admission. Revisit these items if Hindu
+religious calendar work returns to scope.
+
+- [ ] Resolve pāraṇa when Caturdaśī ends before the following sunrise.
+  Verify the ordering of the fast break, vigil and dawn rites against the
+  New York, Kolkata and Jerusalem cases. Where the three-yāma rule applies,
+  verify its anchor and exact boundary.
+- [ ] Refine paired-Māgha eligibility when the midpoint calculations
+  disagree, a window crosses the midpoint or both nights contend. Verify
+  the paired-year vow and pāraṇa rules for first undertakings and
+  established annual observances.
+- [ ] Harden validation and timing evidence. Replay neighboring requested
+  dates, check a Kṣaya year with a different omitted month, and make the
+  relation between the tithi ending, Niśītha and sunrise explicit in Python
+  and REST results.

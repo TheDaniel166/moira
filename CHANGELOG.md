@@ -56,8 +56,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Four named lunar-month profiles for exceptional Purnimanta and regional
   Kshaya naming. The observance catalogue and evaluator include one
   Mahashivaratri profile with ordinary Magha date selection, vow timing,
-  and conditional next-morning parana. Unresolved ritual cases return
-  an explicit availability status.
+  and conditional next-morning parana. The recurring paired-Magha date is
+  admitted when both half-tithi calculations put the sole fully covered
+  Nisitha in Magha. Unresolved ritual cases return an explicit availability
+  status.
   [Lunar months and festival policy](wiki/02_standards/LUNAR_MONTH_AND_FESTIVAL_POLICY.md)
 
 ### Changed

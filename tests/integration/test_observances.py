@@ -95,15 +95,23 @@ def test_neighbor_has_same_evidence_but_is_not_the_selected_date(moira_engine):
     assert result.vow.status == "not_applicable" and result.vow.timing is None
 
 
-def test_recorded_1983_observance_retains_unresolved_omitted_and_paired_month(moira_engine):
-    evaluation = evaluate(moira_engine, "1983-02-11", 14.165, 77.811, IST)
+@pytest.mark.parametrize(("requested", "status"), [
+    ("1983-02-11", "selected"),
+    ("1983-02-10", "not_applicable"),
+])
+def test_recorded_1983_annual_date_uses_the_full_paired_magha_night(moira_engine, requested, status):
+    evaluation = evaluate(moira_engine, requested, 14.165, 77.811, IST)
     result = evaluation.date_result
-    assert (result.status, result.reason) == ("unsupported_rule", "intercalation_rule_unverified")
+    assert (result.status, result.reason) == (status, "paired_magha_full_nisitha")
     assert (result.month.label.name, result.month.label.qualifier) == ("Pausha", "ksaya_context")
     assert result.month.amanta_lunation.omitted_months == ("Magha",)
     assert result.regional_context.paired_month_name == "Magha"
-    assert result.selected_date is None and result.tithi and result.nights
-    assert evaluation.vow.status == "unsupported_rule"
+    assert result.selected_date == date(1983, 2, 11) and result.tithi and result.nights
+    if status == "selected":
+        assert evaluation.vow.status == "unsupported_rule"
+        assert evaluation.parana.reason == "paired_magha_ritual_timing_unverified"
+    else:
+        assert evaluation.vow.status == evaluation.parana.status == "not_applicable"
     paired = result.paired_magha
     day = next(night for night in result.nights if night.local_date == date(1983, 2, 11))
     assert day.coverage == ("full",)
@@ -116,13 +124,15 @@ def test_recorded_1983_observance_retains_unresolved_omitted_and_paired_month(mo
         assert day.nisitha.end.upper_jd_ut1 < result.tithi.end.lower_jd_ut1
 
 
-def test_post_kshaya_adhika_phalguna_carries_regional_context_without_a_pair(moira_engine):
-    decision = evaluate(moira_engine, "1983-03-13", 14.165, 77.811, IST).date_result
-    assert (decision.status, decision.reason) == ("unsupported_rule", "intercalation_rule_unverified")
+def test_post_kshaya_adhika_phalguna_does_not_duplicate_the_paired_observance(moira_engine):
+    decision = evaluate(moira_engine, "1983-03-12", 14.165, 77.811, IST).date_result
+    assert (decision.status, decision.reason) == ("excluded_by_profile", "post_kshaya_adhika_companion")
+    assert decision.selected_date is None
     assert (decision.month.label.name, decision.month.label.qualifier) == ("Phalguna", "adhika")
     assert decision.regional_context.regional_lunations
     assert decision.regional_context.paired_month_name is None
     assert decision.paired_magha is None
+    assert any(night.coverage == ("full",) for night in decision.nights)
 
 
 @pytest.mark.parametrize(("ready_at", "darsha", "mode", "reason"), [
@@ -149,15 +159,32 @@ def test_parana_conditional_branches_with_sringeri_ending(moira_engine, ready_at
         assert parana.interval is None
 
 
-def test_after_tithi_night_does_not_report_a_parana_before_observance(moira_engine):
+@pytest.mark.parametrize(("day", "lat", "lon", "zone", "placement"), [
+    ("2025-02-26", 40.752, -73.816, "America/New_York", "before_nisitha"),
+    ("2018-02-14", 22.5726, 88.3639, IST, "after_nisitha_before_final_watch"),
+    ("2025-02-26", 31.778, 35.235, "UTC+02:00", "during_final_watch"),
+])
+def test_tithi_ends_before_following_sunrise_parana_cases(moira_engine, day, lat, lon, zone, placement):
+    requested = date.fromisoformat(day)
     result = moira_engine.evaluate_observance(
-        RULE_ID, date(2025, 2, 26), 40.752, -73.816, timezone="America/New_York",
-        fasting_context=ObservanceFastingContext(True),
+        RULE_ID, requested, lat, lon, timezone=zone, fasting_context=ObservanceFastingContext(True),
     )
     assert result.date_result.status == "selected"
     assert result.parana.status == "unsupported_rule"
     assert result.parana.reason == "tithi_does_not_span_following_sunrise"
     assert result.parana.mode is None and result.parana.interval is None
+    night = next(night for night in result.date_result.nights if night.local_date == requested)
+    tithi_end = result.date_result.tithi.end.upper_jd_ut1
+    sunset = night.sunset.moment.jd_ut1
+    sunrise = night.next_sunrise.moment.jd_ut1
+    final_watch_start = sunset + 3 * (sunrise - sunset) / 4
+    assert tithi_end < night.next_sunrise.lower_jd_ut1
+    if placement == "before_nisitha":
+        assert tithi_end < night.nisitha.start.lower_jd_ut1
+    elif placement == "after_nisitha_before_final_watch":
+        assert night.nisitha.end.upper_jd_ut1 < tithi_end < final_watch_start
+    else:
+        assert final_watch_start < tithi_end
 
 
 def test_absent_solar_context_is_unavailable_for_ordinary_magha(moira_engine):
