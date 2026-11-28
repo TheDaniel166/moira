@@ -8,6 +8,22 @@
   ],
   "capabilities": [
     {
+      "capability": "panchanga_observance_catalogue",
+      "engine": ["moira._facade_vedic:VedicFacadeMixin.observance_catalogue","moira.observances:observance_catalogue"],
+      "witness": "tests/server/test_server_observances.py::test_catalogue_openapi_and_distinct_admission_states",
+      "routes": [
+        {"operation":"GET /v1/panchanga/observances/catalogue","response":["rule_id","date_admission","ordinary_month_admitted","fasting_admission","conditional_ordinary_parana_admitted","date_source_url","fasting_source_url","vow_start_rule","vow_source_url"]}
+      ]
+    },
+    {
+      "capability": "panchanga_observance_evaluation",
+      "engine": ["moira._facade_vedic:VedicFacadeMixin.evaluate_observance","moira.observances:evaluate_observance"],
+      "witness": "tests/server/test_server_observances.py::test_http_keeps_same_status_and_evidence_as_python",
+      "routes": [
+        {"operation":"POST /v1/panchanga/observances/evaluate","request":["rule_id","local_date","timezone","latitude","longitude","fasting_context","darsha_shraddha_applies","ready_for_parana_jd_ut1"],"response":["profile","date_result","selected_date","nights","paired_magha","parana","vow","provenance","reader_binding"]}
+      ]
+    },
+    {
       "capability": "lilly_rectification_evidence",
       "engine": ["moira._facade_predictive:PredictiveFacadeMixin.rectification_evidence","moira.rectification:rectification_evidence"],
       "witness": "tests/server/test_server_rectification.py::test_rectification_route_matches_reader_bound_python",
