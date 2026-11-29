@@ -19,6 +19,7 @@ from ._vedic_inputs import ClassicalPlanet, FiniteNumber
 from .sidereal_context import (
     SiderealChartBaseRequest, SiderealChartProvenanceResponse, VedicSiderealChartRequest,
 )
+from .vedic_dignities import VedicPlanetaryRelationshipResponse
 
 
 def _full_d60_method(value: D60Method) -> D60Method:
@@ -404,9 +405,12 @@ class VimshopakaRequest(_StrictModel):
     sidereal_longitudes: dict[ClassicalPlanet, FiniteNumber]
     group: VimshopakaGroup = "shodashavarga"
     d60_method: D60Method = D60Method.HARMONIC
+    placement_profile: VargaPlacementProfile | None = None
 
     @model_validator(mode="after")
     def _method_applies(self) -> "VimshopakaRequest":
+        if self.placement_profile is not None and "d60_method" in self.model_fields_set:
+            raise ValueError("placement_profile and d60_method are mutually exclusive")
         if self.d60_method is not D60Method.HARMONIC and self.group not in ("dashavarga", "shodashavarga"):
             raise ValueError("nondefault d60_method requires a group containing D60")
         return self
@@ -432,6 +436,14 @@ class VimshopakaVargaEntryResponse(_StrictModel):
     vishva: float
     weight: float
     points: float
+    placement_source_reference: str | None = None
+    d1_lord_relationship: VedicPlanetaryRelationshipResponse | None = None
+
+
+class VimshopakaGradeAssessmentResponse(_StrictModel):
+    matching_grades: tuple[str, ...]
+    percent_of_maximum: float
+    source_reference: str
 
 
 class VimshopakaBalaResponse(_StrictModel):
@@ -441,6 +453,8 @@ class VimshopakaBalaResponse(_StrictModel):
     total: float
     d60_method: D60Method | None = None
     d60_source_references: tuple[str, ...] = ()
+    scoring_source_references: tuple[str, ...] = ()
+    commentary_grade: VimshopakaGradeAssessmentResponse | None = None
 
 
 class VimshopakaChartResponse(_StrictModel):
@@ -449,6 +463,7 @@ class VimshopakaChartResponse(_StrictModel):
     group: str
     planets: dict[str, VimshopakaBalaResponse]
     vargottama: tuple[str, ...]
+    placement_profile: VargaPlacementProfile | None = None
 
 
 __all__ = [
@@ -476,6 +491,7 @@ __all__ = [
     "VimshopakaGroup",
     "VimshopakaRequest",
     "VimshopakaVargaEntryResponse",
+    "VimshopakaGradeAssessmentResponse",
     "VimshopakaBalaResponse",
     "VimshopakaChartResponse",
 ]

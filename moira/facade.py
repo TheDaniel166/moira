@@ -1168,7 +1168,7 @@ from .varga import (
     VargaPoint, calculate_varga,
     navamsa, saptamsa, dashamansa, dwadashamsa, trimshamsa,
     VIMSHOPAKA_GROUPS, VARGA_VISHVA,
-    VimshopakaVargaEntry, VimshopakaBala,
+    VimshopakaVargaEntry, VimshopakaBala, VimshopakaGradeAssessment,
     varga_sign_index, vimshopaka_bala, vimshopaka_all,
     is_vargottama, vargottama_planets,
 )
@@ -3092,7 +3092,7 @@ __all__ = [
     "VargaPoint", "calculate_varga",
     "navamsa", "saptamsa", "dashamansa", "dwadashamsa", "trimshamsa",
     "VIMSHOPAKA_GROUPS", "VARGA_VISHVA",
-    "VimshopakaVargaEntry", "VimshopakaBala",
+    "VimshopakaVargaEntry", "VimshopakaBala", "VimshopakaGradeAssessment",
     "varga_sign_index", "vimshopaka_bala", "vimshopaka_all",
     "is_vargottama", "vargottama_planets",
     # Sade Sati

@@ -133,6 +133,98 @@ The regression cases in `tests/unit/test_varga_santhanam.py` cover the
 printed cases, both unequal D30 sequences, and the floating-point values at
 and beside every equal subdivision cut.
 
+#### 1.5 Santhanam BPHS Vimshopaka
+
+Vimshopaka applies the chapter 6 sign placements to the scoring rules in
+Santhanam, volume I, 7.17–27, printed pp. 95–98, and 3.55–58, printed
+pp. 40–42. Take the classical lord of each occupied divisional sign. Use
+the planet's directed compound relationship to that lord from the natal
+D1 signs. Temporary friendship applies to relative signs 2, 3, 4, 10, 11,
+and 12. An own sign earns 20 Varga Viswa. Extreme friendship, friendship,
+neutrality, enmity, and extreme enmity earn 18, 15, 10, 7, and 5,
+respectively. Multiply the division weight (Swavisva) by Varga Viswa and
+divide by 20, then sum the contributions.
+[Scoring and worked chart, volume I](https://elibraryofyoga.com/server/api/core/bitstreams/0a9652fc-4c10-4904-82bd-7e0c331f1961/content#page=94)
+
+| Group | Weights | Venus score out of 20 |
+|---|---|---:|
+| Shadvarga | D1 6, D2 2, D3 4, D9 5, D12 2, D30 1 | 16.8, printed p. 99 |
+| Saptavarga | D1 5, D2 2, D3 3, D7 2.5, D9 4.5, D12 2, D30 1 | 15.8, reconstructed |
+| Dashavarga | D1 3, D60 5, and 1.5 each for D2, D3, D7, D9, D10, D12, D16, D30 | 16.625, reconstructed |
+| Shodashavarga | D1 3.5, D2 1, D3 1, D9 3, D16 2, D30 1, D60 4, and 0.5 for each other classical division | 16.525, reconstructed |
+
+Each group totals 20 in weight. The Saptavarga allocation follows verse 18
+on p. 95 with D7 in the chapter 6 division order. The summary table on p. 97
+puts D7 after D30 and prints the four weights against D9, D12, D30, and D7
+in that order. The verse-based reading also matches Moira's existing weights.
+
+The chart on p. 98 is for New Delhi, 17 February 1984 at 22:35 IST. The
+printed Venus position is Capricorn 4°32′30″. Read the other D1 signs from
+the chart: Sun in Aquarius, Moon in Leo, Mars and Saturn in Libra, Mercury
+in Capricorn, and Jupiter in Sagittarius. The fixture uses sign interiors
+for these six bodies, whose exact degrees are unnecessary for Venus's D1
+relationships. The Shadvarga calculation reproduces every printed row.
+
+| Division | Sign | Lord | Varga Viswa | Weight | Points |
+|---|---|---|---:|---:|---:|
+| D1 | Capricorn | Saturn | 18 | 6 | 5.4 |
+| D2 | Cancer | Moon | 5 | 2 | 0.5 |
+| D3 | Capricorn | Saturn | 18 | 4 | 3.6 |
+| D9 | Aquarius | Saturn | 18 | 5 | 4.5 |
+| D12 | Aquarius | Saturn | 18 | 2 | 1.8 |
+| D30 | Taurus | Venus | 20 | 1 | 1.0 |
+
+The other three scores apply the chapter 6 placements and chapter 7
+weights to that same chart. For D60, Venus is in the tenth half-degree
+part of Capricorn, yielding Libra and its full own-sign weight. The
+regression checks verify every contribution for Venus in each group.
+
+The optional `placement_profile` applies to the entire group. The per-division
+sign rule and the scoring sources are returned with the result. The two
+groups that contain D60 use `bphs_santhanam_sign` and report its applied
+method and sources. Omit a separate `d60_method` when selecting a placement
+profile. Omitting `placement_profile` uses the existing Vimshopaka sign
+and D60 conventions.
+
+##### Reading the Vimshopaka score
+
+`d1_lord_relationship` exposes the natural and temporary relations that
+produced each non-own-sign dignity. In the worked chart, Venus in Capricorn
+counts Libra, Saturn's natal sign, as the tenth. That makes Saturn both a
+natural and temporary friend and accounts for the 18 earned in Saturn's
+signs, including D9 Aquarius. Venus counts the Moon in Leo as the eighth.
+The Moon is both a natural and temporary enemy and accounts for D2's 5.
+D30 Taurus earns 20 from Venus's own domicile.
+
+Santhanam's commentary on 7.30–32, printed p. 101, assigns ranges to eight
+grades. `commentary_grade` returns the matching grades and the raw score
+as a percentage of the 20-point maximum. At a shared endpoint both ranges
+apply, in the printed order. The two lowest ranges are retained from the
+source table. The unadjusted weighted calculation has a floor of 5.
+[Santhanam's commentary table](https://elibraryofyoga.com/server/api/core/bitstreams/0a9652fc-4c10-4904-82bd-7e0c331f1961/content#page=100)
+
+| Grade | Points out of 20 |
+|---|---:|
+| Atipoorna | 17.5–20 |
+| Poorna | 15–17.5 |
+| Atimadhya | 12.5–15 |
+| Madhya | 10–12.5 |
+| Swalpa | 7.5–10 |
+| Atiswalpa | 5–7.5 |
+| Heena | 2.5–5 |
+| Atiheena | 0–2.5 |
+
+The printed Shadvarga example gives Poorna at 16.8 points, or 84% of the
+maximum. A boundary fixture uses Venus at Taurus 5.7°, the Moon and Mars
+in Scorpio, Mercury and Jupiter in Capricorn, Saturn in Gemini, and the
+Sun in Cancer. Its Shodashavarga score is exactly 12.5 (62.5%). Both
+Atimadhya and Madhya apply. Summing the weighted Varga Viswa numerators
+before dividing by 20 preserves this endpoint exactly.
+
+The percentage is Santhanam's comparative scale applied to the raw
+score. The passage also calls for considering planetary rising and setting
+in a dasha judgment. The grade here measures the varga contribution alone.
+
 ---
 
 ### 2. Layer Structure
@@ -180,6 +272,7 @@ All public names are declared in `moira/varga.py`.
 | `calculate_varga` | arbitrary `n` | generic |
 | `varga_sign` | classical division number | Explicit `bphs_santhanam` sign placement |
 | `classical_shodashavarga` | D1 through the sixteen named divisions | Ordered bundle under the explicit source profile |
+| `vimshopaka_bala`, `vimshopaka_all` | Six, seven, ten, or sixteen divisions | Chapter 7 weights and directional D1 relationships with optional chapter 6 sign placement |
 | `navamsa` | D9 | generic |
 | `saptamsa` | D7 | generic |
 | `dashamansa` | D10 | generic |
@@ -254,6 +347,8 @@ tests, boundary tests, and wrapper-specific rule tests.
 The Varga backend is currently validated through:
 
 - `tests/unit/test_varga.py`
+- `tests/unit/test_varga_santhanam.py`
+- `tests/server/test_server_vedic_phase2_routes.py`
 - `tests/unit/test_shodashvarga.py`
 - `tests/unit/test_d60_deities.py`
 - `tests/unit/test_vedic_chara_d60_admission.py`

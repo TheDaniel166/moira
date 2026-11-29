@@ -40,13 +40,20 @@ def test_vimshopaka_route_matches_engine(client: TestClient) -> None:
 
     assert response.status_code == 200
     body = response.json()
+    assert body.keys() == {"group", "planets", "vargottama"}
     direct = vimshopaka_all(_LONS, "shodashavarga")
     assert set(body["planets"]) == set(direct)
     for planet, vb in direct.items():
         planet_body = body["planets"][planet]
+        assert planet_body.keys() == {
+            "planet", "group", "entries", "total", "d60_method", "d60_source_references",
+        }
         assert planet_body["total"] == pytest.approx(vb.total)
         assert len(planet_body["entries"]) == len(vb.entries)
         for entry_body, entry in zip(planet_body["entries"], vb.entries):
+            assert entry_body.keys() == {
+                "division", "varga_sign_index", "lord", "dignity", "vishva", "weight", "points",
+            }
             assert entry_body["division"] == entry.division
             assert entry_body["dignity"] == entry.dignity
             assert entry_body["points"] == pytest.approx(entry.points)
@@ -69,6 +76,65 @@ def test_vimshopaka_route_rejects_unknown_group(client: TestClient) -> None:
         json={"sidereal_longitudes": _LONS, "group": "panchavarga"},
     )
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("group", "total", "method"),
+    [("shadvarga", 16.8, None), ("shodashavarga", 16.525, "bphs_santhanam_sign")],
+)
+def test_vimshopaka_route_accepts_santhanam_placement(client, group, total, method) -> None:
+    # BPHS I pp. 98–99. Use the D1 sign for the planets other than Venus.
+    longitudes = {
+        "Sun": 315, "Moon": 135, "Mars": 195, "Mercury": 285,
+        "Jupiter": 255, "Venus": 270 + 4 + 32 / 60 + 30 / 3600, "Saturn": 195,
+    }
+    response = client.post(
+        "/v1/varga/vimshopaka",
+        json={"sidereal_longitudes": longitudes, "group": group, "placement_profile": "bphs_santhanam"},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["placement_profile"] == "bphs_santhanam"
+    assert set(body["planets"]) == longitudes.keys()
+    venus = body["planets"]["Venus"]
+    assert venus["total"] == pytest.approx(total, abs=1e-12)
+    assert venus["d60_method"] == method
+    assert venus["scoring_source_references"] == [
+        "BPHS-Santhanam-Vol1:7.17-27:printed95-98",
+        "BPHS-Santhanam-Vol1:3.55-58:printed40-42",
+    ]
+    assert venus["commentary_grade"] == {
+        "matching_grades": ["poorna"],
+        "percent_of_maximum": pytest.approx(total * 5),
+        "source_reference": "BPHS-Santhanam-Vol1:7.30-32:printed101:commentary",
+    }
+    entries = {entry["division"]: entry for entry in venus["entries"]}
+    assert entries[2]["d1_lord_relationship"] == {
+        "from_planet": "Venus", "to_planet": "Moon", "natural": "enemy", "temporary": "enemy",
+        "compound": "adhi_shatru", "is_friendly": False, "is_hostile": True,
+    }
+    assert entries[30] == {
+        "division": 30, "varga_sign_index": 1, "lord": "Venus", "dignity": "own_sign",
+        "vishva": 20.0, "weight": 1.0, "points": 1.0,
+        "placement_source_reference": "BPHS-Santhanam-Vol1:6.27-28:printed79-80",
+    }
+    if method is not None:
+        assert entries[60]["varga_sign_index"] == 6
+        assert entries[60]["points"] == 4.0
+        assert venus["d60_source_references"]
+    else:
+        assert 60 not in entries
+        assert venus["d60_source_references"] == []
+
+
+@pytest.mark.parametrize("method", ["harmonic", "bphs_santhanam_sign"])
+def test_vimshopaka_route_rejects_combined_placement_and_d60(client, method) -> None:
+    response = client.post(
+        "/v1/varga/vimshopaka",
+        json={"sidereal_longitudes": _LONS, "placement_profile": "bphs_santhanam", "d60_method": method},
+    )
+    assert response.status_code == 422
+    assert "mutually exclusive" in response.text
 
 
 # ---------------------------------------------------------------------------

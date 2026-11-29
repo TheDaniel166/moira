@@ -2639,7 +2639,22 @@ contains normalized input longitude, sign index/name/symbol, applied method,
 D60 degree or mapped longitude. The source commentary example, Capricorn
 13 degrees 25 minutes, yields Pisces; the harmonic method yields Gemini.
 
-Vimshopaka accepts `d60_method` and returns each planet's actual applied
+`POST /v1/varga/vimshopaka` takes all seven classical planets' sidereal
+longitudes and an optional `placement_profile="bphs_santhanam"`. The profile
+applies the Santhanam signs to every division in `shadvarga`, `saptavarga`,
+`dashavarga`, or `shodashavarga` (the default group). The response includes
+the selected `placement_profile`, `scoring_source_references` for each
+planet, and a `placement_source_reference` for each division. An entry in
+another planet's sign includes `d1_lord_relationship`, with the directed
+natural and temporary relationship to its lord. The planet's
+`commentary_grade` contains `matching_grades`, `percent_of_maximum`, and
+the commentary source. Both grades are returned at shared endpoints.
+The applied D60 method is `bphs_santhanam_sign` for `dashavarga` and `shodashavarga`.
+Send either `placement_profile` or `d60_method`. Supplying both yields
+HTTP 422.
+[Vimshopaka source rules and worked examples](../02_standards/VARGA_BACKEND_STANDARD.md#15-santhanam-bphs-vimshopaka)
+
+Without a placement profile, Vimshopaka accepts `d60_method` and returns each planet's actual applied
 method and positional source array. A nondefault selection requires `dashavarga` or `shodashavarga`;
 other groups report null/empty receipts and reject any nondefault selection. See the
 [D60 source standard](../02_standards/D60_SOURCE_ADMISSION_STANDARD.md) for

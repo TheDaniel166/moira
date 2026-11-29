@@ -10,6 +10,7 @@ from moira.pushkara import PushkaraResult
 from moira.varga import (
     D60Method,
     VargaPoint,
+    VimshopakaBala,
     akshavedamsha,
     ashtamsha,
     calculate_varga,
@@ -28,6 +29,8 @@ from moira.varga import (
     shodashamsha,
     trimshamsa,
     vimshamsha,
+    vimshopaka_all,
+    vargottama_planets,
 )
 
 from ..models.varga import (
@@ -40,7 +43,13 @@ from ..models.varga import (
     VargaNamedRequest,
     VargaShodashvargaBatchRequest,
     VargaShodashvargaRequest,
+    VimshopakaBalaResponse,
+    VimshopakaChartResponse,
+    VimshopakaGradeAssessmentResponse,
+    VimshopakaRequest,
+    VimshopakaVargaEntryResponse,
 )
+from ..serializers.vedic_dignities import serialize_vedic_planetary_relationship
 from .sidereal_context import (
     SiderealChartContext,
     SiderealChartRequirements,
@@ -210,47 +219,65 @@ def _derive_varga_context(
     )
 
 
-def compute_vimshopaka(request):
-    """Vimshopaka Bala for all seven planets + vargottama flags."""
-    from moira.varga import vimshopaka_all, vargottama_planets
+def _vimshopaka_bala_response(result: VimshopakaBala) -> VimshopakaBalaResponse:
+    entries = []
+    for entry in result.entries:
+        response = VimshopakaVargaEntryResponse(
+            division=entry.division,
+            varga_sign_index=entry.varga_sign_index,
+            lord=entry.lord,
+            dignity=entry.dignity,
+            vishva=entry.vishva,
+            weight=entry.weight,
+            points=entry.points,
+        )
+        if entry.placement_source_reference is not None:
+            response.placement_source_reference = entry.placement_source_reference
+        if entry.d1_lord_relationship is not None:
+            response.d1_lord_relationship = serialize_vedic_planetary_relationship(
+                entry.d1_lord_relationship
+            )
+        entries.append(response)
 
-    from ..models.varga import (
-        VimshopakaBalaResponse,
-        VimshopakaChartResponse,
-        VimshopakaVargaEntryResponse,
+    scored = VimshopakaBalaResponse(
+        planet=result.planet,
+        group=result.group,
+        entries=tuple(entries),
+        total=result.total,
+        d60_method=result.d60_method,
+        d60_source_references=result.d60_source_references,
     )
+    if result.placement_profile is not None:
+        scored.scoring_source_references = result.scoring_source_references
+    if (grade := result.commentary_grade) is not None:
+        scored.commentary_grade = VimshopakaGradeAssessmentResponse(
+            matching_grades=grade.matching_grades,
+            percent_of_maximum=grade.percent_of_maximum,
+            source_reference=grade.source_reference,
+        )
+    return scored
 
+
+def compute_vimshopaka(request: VimshopakaRequest) -> VimshopakaChartResponse:
+    """Vimshopaka Bala for all seven planets and vargottama flags."""
     longitudes = request.sidereal_longitudes
     if request.d60_method is not D60Method.HARMONIC:
         longitudes = {body: d60_sign(lon, method=request.d60_method).longitude
                       for body, lon in longitudes.items()}
-    results = vimshopaka_all(longitudes, request.group, d60_method=request.d60_method)
-    return VimshopakaChartResponse(
+    results = vimshopaka_all(
+        longitudes,
+        request.group,
+        d60_method=request.d60_method if request.placement_profile is None else None,
+        placement_profile=request.placement_profile,
+    )
+    response = VimshopakaChartResponse(
         group=request.group,
-        planets={
-            planet: VimshopakaBalaResponse(
-                planet=vb.planet,
-                group=vb.group,
-                entries=tuple(
-                    VimshopakaVargaEntryResponse(
-                        division=e.division,
-                        varga_sign_index=e.varga_sign_index,
-                        lord=e.lord,
-                        dignity=e.dignity,
-                        vishva=e.vishva,
-                        weight=e.weight,
-                        points=e.points,
-                    )
-                    for e in vb.entries
-                ),
-                total=vb.total,
-                d60_method=vb.d60_method,
-                d60_source_references=vb.d60_source_references,
-            )
-            for planet, vb in results.items()
-        },
+        planets={planet: _vimshopaka_bala_response(result) for planet, result in results.items()},
         vargottama=tuple(sorted(vargottama_planets(longitudes))),
     )
+    if request.placement_profile is not None:
+        response.placement_profile = request.placement_profile
+    return response
 
 
 __all__ = [

@@ -1,4 +1,4 @@
-"""Santhanam volume I, chapter 6, sign placement and boundary witnesses."""
+"""Santhanam volume I sign placement, boundaries, and Vimshopaka scoring."""
 
 from fractions import Fraction
 from math import inf, nextafter
@@ -171,3 +171,141 @@ def test_explicit_profile_and_legacy_contracts() -> None:
     assert v.akshavedamsha(30 + 1 / 3).sign == "Capricorn"
     assert v.trimshamsa(2).sign == "Gemini"
     assert v.varga_sign(nextafter(0, -inf), 1, profile=_PROFILE).sign == "Pisces"
+
+
+# Chapter 7, pp. 98–99. Venus has a printed longitude. The other planets use
+# sign interiors because the printed chart only gives their D1 signs and
+# the relationship calculation uses only those signs.
+_VIMSHOPAKA_CHART = {
+    "Sun": 315.0, "Moon": 135.0, "Mars": 195.0, "Mercury": 285.0,
+    "Jupiter": 255.0, "Venus": 270 + 4 + 32 / 60 + 30 / 3600, "Saturn": 195.0,
+}
+
+# The six printed rows and the additional rows reconstructed using chapter 6.
+_VENUS_PLACEMENTS = {
+    1: ("Capricorn", "Saturn", "adhi_mitra", 18),
+    2: ("Cancer", "Moon", "adhi_shatru", 5),
+    3: ("Capricorn", "Saturn", "adhi_mitra", 18),
+    4: ("Capricorn", "Saturn", "adhi_mitra", 18),
+    7: ("Leo", "Sun", "sama", 10),
+    9: ("Aquarius", "Saturn", "adhi_mitra", 18),
+    10: ("Libra", "Venus", "own_sign", 20),
+    12: ("Aquarius", "Saturn", "adhi_mitra", 18),
+    16: ("Gemini", "Mercury", "sama", 10),
+    20: ("Cancer", "Moon", "adhi_shatru", 5),
+    24: ("Libra", "Venus", "own_sign", 20),
+    27: ("Scorpio", "Mars", "mitra", 15),
+    30: ("Taurus", "Venus", "own_sign", 20),
+    40: ("Aries", "Mars", "mitra", 15),
+    45: ("Libra", "Venus", "own_sign", 20),
+    60: ("Libra", "Venus", "own_sign", 20),
+}
+
+
+@pytest.mark.parametrize(
+    ("group", "weights", "points", "total"),
+    [
+        ("shadvarga", ((1, 6), (2, 2), (3, 4), (9, 5), (12, 2), (30, 1)),
+         (5.4, 0.5, 3.6, 4.5, 1.8, 1), 16.8),
+        ("saptavarga", ((1, 5), (2, 2), (3, 3), (7, 2.5), (9, 4.5), (12, 2), (30, 1)),
+         (4.5, 0.5, 2.7, 1.25, 4.05, 1.8, 1), 15.8),
+        ("dashavarga", ((1, 3), (2, 1.5), (3, 1.5), (7, 1.5), (9, 1.5), (10, 1.5),
+                        (12, 1.5), (16, 1.5), (30, 1.5), (60, 5)),
+         (2.7, 0.375, 1.35, 0.75, 1.35, 1.5, 1.35, 0.75, 1.5, 5), 16.625),
+        ("shodashavarga", ((1, 3.5), (2, 1), (3, 1), (4, 0.5), (7, 0.5), (9, 3),
+                            (10, 0.5), (12, 0.5), (16, 2), (20, 0.5), (24, 0.5),
+                            (27, 0.5), (30, 1), (40, 0.5), (45, 0.5), (60, 4)),
+         (3.15, 0.25, 0.9, 0.45, 0.25, 2.7, 0.5, 0.45, 1, 0.125, 0.5, 0.375,
+          1, 0.375, 0.5, 4), 16.525),
+    ],
+)
+def test_vimshopaka_venus_source_example(group, weights, points, total) -> None:
+    result = vedic.vimshopaka_bala("Venus", _VIMSHOPAKA_CHART, group, placement_profile=_PROFILE)
+    assert result.total == pytest.approx(total, abs=1e-12)
+    assert result.placement_profile is _PROFILE
+    assert result.scoring_source_references == (
+        "BPHS-Santhanam-Vol1:7.17-27:printed95-98",
+        "BPHS-Santhanam-Vol1:3.55-58:printed40-42",
+    )
+    grade = result.commentary_grade
+    assert isinstance(grade, vedic.VimshopakaGradeAssessment)
+    assert grade.matching_grades == ("poorna",)
+    assert grade.percent_of_maximum == pytest.approx(total * 5, abs=1e-12)
+    assert grade.source_reference == "BPHS-Santhanam-Vol1:7.30-32:printed101:commentary"
+    natures = {
+        "Sun": ("enemy", "friend"), "Moon": ("enemy", "enemy"),
+        "Mars": ("neutral", "friend"), "Mercury": ("friend", "enemy"),
+        "Saturn": ("friend", "friend"),
+    }
+    assert tuple((entry.division, entry.weight) for entry in result.entries) == weights
+    assert tuple(entry.points for entry in result.entries) == pytest.approx(points, abs=1e-12)
+    for entry in result.entries:
+        assert (v.SIGNS[entry.varga_sign_index], entry.lord, entry.dignity, entry.vishva) == (
+            _VENUS_PLACEMENTS[entry.division]
+        )
+        placement = v.varga_sign(_VIMSHOPAKA_CHART["Venus"], entry.division, profile=_PROFILE)
+        assert entry.placement_source_reference == placement.source_reference
+        relationship = entry.d1_lord_relationship
+        if entry.lord == "Venus":
+            assert relationship is None
+        else:
+            assert relationship.from_planet == "Venus"
+            assert relationship.to_planet == entry.lord
+            assert (relationship.natural, relationship.temporary) == natures[entry.lord]
+            assert relationship.compound == entry.dignity
+    if weights[-1][0] == 60:
+        assert result.d60_method is v.D60Method.SANTHANAM_SIGN
+        assert result.d60_source_references
+    else:
+        assert result.d60_method is None
+        assert result.d60_source_references == ()
+
+
+def test_vimshopaka_chart_uses_the_classical_bundle_for_each_planet() -> None:
+    results = v.vimshopaka_all(_VIMSHOPAKA_CHART, placement_profile=_PROFILE)
+    assert set(results) == _VIMSHOPAKA_CHART.keys()
+    for planet, result in results.items():
+        bundle = v.classical_shodashavarga(_VIMSHOPAKA_CHART[planet], profile=_PROFILE)
+        assert tuple(entry.varga_sign_index for entry in result.entries) == tuple(
+            placement.sign_index for placement in bundle.placements
+        )
+    legacy = v.vimshopaka_bala("Venus", _VIMSHOPAKA_CHART, "shadvarga")
+    assert legacy.total == pytest.approx(16.9)
+    assert legacy.placement_profile is None
+    assert legacy.scoring_source_references == ()
+    assert legacy.commentary_grade is None
+    assert all(entry.placement_source_reference is None for entry in legacy.entries)
+    assert all(entry.d1_lord_relationship is None for entry in legacy.entries)
+
+
+def test_vimshopaka_synthetic_venus_score_is_exact_at_shared_grade_endpoint() -> None:
+    # Taurus 5.7°. The D1 Scorpio/Capricorn lords are temporarily hostile,
+    # while Saturn (Gemini, relative second) is a compound great friend.
+    positions = {
+        "Sun": 105, "Moon": 225, "Mars": 225, "Mercury": 285,
+        "Jupiter": 285, "Venus": 35.7, "Saturn": 75,
+    }
+    result = v.vimshopaka_bala("Venus", positions, placement_profile=_PROFILE)
+    assert tuple(entry.points for entry in result.entries) == pytest.approx((
+        3.5, 0.25, 1, 0.5, 0.175, 2.7, 0.45, 0.125,
+        0.7, 0.175, 0.175, 0.175, 0.5, 0.5, 0.175, 1.4,
+    ))
+    assert result.total == 12.5
+    assert result.commentary_grade.matching_grades == ("atimadhya", "madhya")
+    assert result.commentary_grade.percent_of_maximum == 62.5
+
+
+@pytest.mark.parametrize("method", list(v.D60Method))
+def test_vimshopaka_rejects_a_separate_d60_method(method) -> None:
+    with pytest.raises(ValueError, match="mutually exclusive"):
+        v.vimshopaka_all(_VIMSHOPAKA_CHART, placement_profile=_PROFILE, d60_method=method)
+
+
+def test_vimshopaka_profile_requires_seven_finite_positions() -> None:
+    for positions in ({}, {"Venus": 275}, {**_VIMSHOPAKA_CHART, "Rahu": 0}):
+        with pytest.raises(ValueError, match="seven classical planets"):
+            v.vimshopaka_all(positions, placement_profile=_PROFILE)
+    with pytest.raises(ValueError, match="finite"):
+        v.vimshopaka_bala("Venus", {**_VIMSHOPAKA_CHART, "Saturn": inf}, placement_profile=_PROFILE)
+    with pytest.raises(TypeError, match="VargaPlacementProfile"):
+        v.vimshopaka_bala("Venus", _VIMSHOPAKA_CHART, placement_profile="bphs_santhanam")

@@ -152,7 +152,7 @@ def varga_named_route(request: VargaNamedRequest) -> VargaPointResponse:
     return serialize_varga_point(compute_varga_named(request))
 
 
-@router.post("/vimshopaka", response_model=VimshopakaChartResponse)
+@router.post("/vimshopaka", response_model=VimshopakaChartResponse, response_model_exclude_unset=True)
 def vimshopaka_route(request: VimshopakaRequest) -> VimshopakaChartResponse:
     """Vimshopaka Bala (BPHS 20-point varga-dignity strength) for all seven
     planets over the chosen varga group, with per-division breakdown and

@@ -6454,6 +6454,17 @@ assert [placement.division for placement in bundle.placements][:4] == [1, 2, 3, 
 
 [Source rules and worked examples](VARGA_BACKEND_STANDARD.md#14-santhanam-bphs-sign-placement)
 
+`vimshopaka_bala` and `vimshopaka_all` accept
+`placement_profile=VargaPlacementProfile.BPHS_SANTHANAM` for all four groups.
+Pass all seven classical sidereal longitudes and omit `d60_method`. The
+result gives the applied profile, the scoring source references, and the
+sign-placement source on each entry. `entry.d1_lord_relationship` gives the
+natural and temporary relation to the divisional lord computed in D1.
+`result.commentary_grade` gives Santhanam's matching raw-score grades and
+the percentage of the 20-point maximum. The classical sign-only D60 method
+is used in Dashavarga and Shodashavarga.
+[Vimshopaka source rules and worked examples](VARGA_BACKEND_STANDARD.md#15-santhanam-bphs-vimshopaka)
+
 ```python
 from moira.vedic import (
     VargaPoint, calculate_varga,

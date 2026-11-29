@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Santhanam BPHS placement selection for Vimshopaka in all four groups,
+  with per-division rule references, D1 relationships to the divisional
+  lords, and Santhanam's chapter 7 raw-score grades in Python and REST.
+  [Source rules and worked cases](wiki/02_standards/VARGA_BACKEND_STANDARD.md#15-santhanam-bphs-vimshopaka)
 - Santhanam BPHS sign placement and the classical sixteen-division
   Shodashavarga bundle in Python and REST. The profile includes D1 and D3,
   gives the planetary lord for unequal D30 bands, and cites the applied rule
