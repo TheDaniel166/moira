@@ -17,6 +17,15 @@ never creates a default canon.
 | `sarasvati_mahal_thanjavur_2014_sookshma_bird_selector` | Sarasvati Mahal 2014, printed pp. 224–227 and the worked bird, activity, and clock tables. | `sookshma_bird_selection` under the four explicit regimes | `source_scoped_public` | Python and `POST /v1/pancha-pakshi/sookshma/bird-select` | First two samams in eight printed tables, with 16 rows tested at exact boundaries. [Source and cases](../02_standards/PANCHA_PAKSHI_RESEARCH_STANDARD.md#ved-020-sarasvati-mahal-sookshma-bird-assignment) |
 | `sarasvati_mahal_thanjavur_2014_nominal_schedule` | Sarasvati Mahal 2014, printed pp. 12, 14 and 225–226, with same-edition Adhikāra and cycle rules. Both the 2011 and 2014 editions transpose two labels on p. 145. | `sarasvati_nominal_schedule` returns five concurrent assignments per samam for an explicit paksha, half, and weekday | `source_scoped_public` | Python and `POST /v1/pancha-pakshi/schedule/sarasvati-nominal` | Worked main columns and first samams in all four regimes. Pages 125 and 155 corroborate the corrected p. 145 reading. Structural checks cover all 28 inputs. [Source and cases](../02_standards/PANCHA_PAKSHI_RESEARCH_STANDARD.md#ved-020-sarasvati-mahal-nominal-schedule) |
 
+### Sarasvati Mahal schedule-to-Sookshma composition
+
+The composition joins the registered Sarasvati Mahal 2014 nominal schedule
+and bird selector. Its subject-first rule is on pp. 225–226. The result
+retains the schedule, selected samam, bird selection, and nested timing
+provenance. Six worked samams verify the parent and five exact subordinate
+intervals across the four regimes, including both corrected p. 145 rows.
+[Source verification and cases](../02_standards/PANCHA_PAKSHI_RESEARCH_STANDARD.md#ved-020-sarasvati-mahal-schedule-to-sookshma-composition)
+
 ## Admission Bindings
 
 ### 1879 Profile Lineage

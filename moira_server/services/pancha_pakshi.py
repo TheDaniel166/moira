@@ -7,6 +7,7 @@ from fractions import Fraction
 from moira import Moira
 from moira.pancha_pakshi import (
     PanchaPakshiSarasvatiNominalSchedule,
+    PanchaPakshiSarasvatiScheduleSookshmaSelection,
     PanchaPakshiSookshmaSelectorPolicyId,
     PanchaPakshiSookshmaTimingPolicyId,
     available_pancha_pakshi_profiles,
@@ -20,6 +21,7 @@ from moira.pancha_pakshi import (
     pancha_pakshi_profile_info,
     pancha_pakshi_schedule,
     pancha_pakshi_sarasvati_nominal_schedule,
+    pancha_pakshi_sarasvati_schedule_sookshma_selection,
     pancha_pakshi_schedule_sookshma_temporal_selection,
     pancha_pakshi_sookshma_temporal_selection,
     pancha_pakshi_sookshma_bird_selection,
@@ -40,6 +42,7 @@ from ..models.pancha_pakshi import (
     PanchaPakshiNatalMoonIdentityRequest,
     PanchaPakshiNominalScheduleRequest,
     PanchaPakshiSarasvatiNominalScheduleRequest,
+    PanchaPakshiSarasvatiScheduleSookshmaSelectionRequest,
     PanchaPakshiAdhikaraBirdMappingRequest,
     PanchaPakshiPaduBirdMappingRequest,
     PanchaPakshiProfilesResponse,
@@ -171,6 +174,23 @@ def compute_sookshma_bird_selection(
         policy_id=PanchaPakshiSookshmaSelectorPolicyId(request.policy_id),
         subject_bird=request.subject_bird,
         parent_activity=request.parent_activity,
+        elapsed_nazhigai=Fraction(
+            request.elapsed_nazhigai.numerator, request.elapsed_nazhigai.denominator
+        ),
+    )
+
+
+def compute_sarasvati_schedule_sookshma_selection(
+    request: PanchaPakshiSarasvatiScheduleSookshmaSelectionRequest,
+) -> PanchaPakshiSarasvatiScheduleSookshmaSelection:
+    return pancha_pakshi_sarasvati_schedule_sookshma_selection(
+        request.schedule_profile_id,
+        request.selector_profile_id,
+        profile_paksha=request.profile_paksha,
+        half=request.half,
+        weekday=request.weekday,
+        samam_index=request.samam_index,
+        subject_bird=request.subject_bird,
         elapsed_nazhigai=Fraction(
             request.elapsed_nazhigai.numerator, request.elapsed_nazhigai.denominator
         ),

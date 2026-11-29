@@ -97,6 +97,7 @@ Canon: Moira Sovereign Facade Architecture; moira.panchanga,
             "pancha_pakshi_sookshma_temporal_selection",
             "pancha_pakshi_sookshma_bird_selection",
             "pancha_pakshi_sarasvati_nominal_schedule",
+            "pancha_pakshi_sarasvati_schedule_sookshma_selection",
             "pancha_pakshi_schedule_sookshma_temporal_selection",
             "pancha_pakshi_civil_time_sookshma_selection",
             "pancha_pakshi_identity_from_initial_vowel",
@@ -865,6 +866,31 @@ Canon: Moira Sovereign Facade Architecture; moira.panchanga,
 
         return _pancha_pakshi.pancha_pakshi_sarasvati_nominal_schedule(
             profile_id, profile_paksha=profile_paksha, half=half, weekday=weekday
+        )
+
+    def pancha_pakshi_sarasvati_schedule_sookshma_selection(
+        self,
+        schedule_profile_id: str,
+        selector_profile_id: str,
+        *,
+        profile_paksha: _pancha_pakshi.PanchaPakshiPaksha,
+        half: _pancha_pakshi.PanchaPakshiHalf,
+        weekday: _pancha_pakshi.PanchaPakshiWeekday,
+        samam_index: int,
+        subject_bird: _pancha_pakshi.PanchaPakshiBird,
+        elapsed_nazhigai: Fraction,
+    ) -> _pancha_pakshi.PanchaPakshiSarasvatiScheduleSookshmaSelection:
+        """Select one subordinate bird and activity within an explicit nominal samam."""
+
+        return _pancha_pakshi.pancha_pakshi_sarasvati_schedule_sookshma_selection(
+            schedule_profile_id,
+            selector_profile_id,
+            profile_paksha=profile_paksha,
+            half=half,
+            weekday=weekday,
+            samam_index=samam_index,
+            subject_bird=subject_bird,
+            elapsed_nazhigai=elapsed_nazhigai,
         )
 
     def pancha_pakshi_schedule_sookshma_temporal_selection(

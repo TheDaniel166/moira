@@ -1666,6 +1666,7 @@ branches can return `unsupported_rule`.
 | POST | `/v1/pancha-pakshi/schedule/first-eat-bird` | `pancha_pakshi_first_eat_bird_mapping_route` |
 | POST | `/v1/pancha-pakshi/sookshma/select` | `pancha_pakshi_sookshma_temporal_selection_route` |
 | POST | `/v1/pancha-pakshi/sookshma/bird-select` | `pancha_pakshi_sookshma_bird_selection_route` |
+| POST | `/v1/pancha-pakshi/sookshma/sarasvati-schedule-select` | `pancha_pakshi_sarasvati_schedule_sookshma_selection_route` |
 | POST | `/v1/pancha-pakshi/sookshma/schedule-select` | `pancha_pakshi_schedule_sookshma_temporal_selection_route` |
 | POST | `/v1/pancha-pakshi/sookshma/civil-time-select` | `pancha_pakshi_civil_time_sookshma_selection_route` |
 | POST | `/v1/pancha-pakshi/context/astronomical-paksha` | `pancha_pakshi_astronomical_paksha_route` |
@@ -1855,6 +1856,18 @@ The response pairs `birds_by_ordinal` with the five intervals in `timing`
 and returns `selected_bird` for the selected ordinal. The assignment and
 timing each carry their own locators and provenance.
 [Edition rule and worked examples](../02_standards/PANCHA_PAKSHI_RESEARCH_STANDARD.md#ved-020-sarasvati-mahal-sookshma-bird-assignment)
+
+`POST /v1/pancha-pakshi/sookshma/sarasvati-schedule-select` requires
+`schedule_profile_id="sarasvati_mahal_thanjavur_2014_nominal_schedule"`,
+`selector_profile_id="sarasvati_mahal_thanjavur_2014_sookshma_bird_selector"`,
+`profile_paksha`, `half`, `weekday`, `samam_index` from 1 to 5,
+`subject_bird`, and reduced `elapsed_nazhigai={numerator, denominator}`
+in `[0, 6)` from that samam's start. The schedule supplies
+`parent_activity`, and paksha and half determine the selector policy.
+The result carries `schedule`, `samam_index`, `sookshma_selection`,
+and `composition_policy_id`. The nested selection gives the subject,
+selected bird, five timing intervals, selected activity, and provenance.
+[Edition rule and worked examples](../02_standards/PANCHA_PAKSHI_RESEARCH_STANDARD.md#ved-020-sarasvati-mahal-schedule-to-sookshma-composition)
 
 The additive local-solar context request contains `profile_id`, aware `dt`,
 `latitude`, `longitude`, caller-supplied `paksha`, and the required literal
@@ -4841,6 +4854,7 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `POST` | `/v1/pancha-pakshi/schedule/solar-proportional` | pancha-pakshi | `pancha_pakshi_solar_proportional_materialization_route_v1_pancha_pakshi_schedule_solar_proportional_post` |
 | `POST` | `/v1/pancha-pakshi/schedule/solar-proportional/current-cell` | pancha-pakshi | `pancha_pakshi_solar_proportional_current_cell_route_v1_pancha_pakshi_schedule_solar_proportional_current_cell_post` |
 | `POST` | `/v1/pancha-pakshi/sookshma/civil-time-select` | pancha-pakshi | `pancha_pakshi_civil_time_sookshma_selection_route_v1_pancha_pakshi_sookshma_civil_time_select_post` |
+| `POST` | `/v1/pancha-pakshi/sookshma/sarasvati-schedule-select` | pancha-pakshi | `pancha_pakshi_sarasvati_schedule_sookshma_selection_route_v1_pancha_pakshi_sookshma_sarasvati_schedule_select_post` |
 | `POST` | `/v1/pancha-pakshi/sookshma/schedule-select` | pancha-pakshi | `pancha_pakshi_schedule_sookshma_temporal_selection_route_v1_pancha_pakshi_sookshma_schedule_select_post` |
 | `POST` | `/v1/pancha-pakshi/sookshma/select` | pancha-pakshi | `pancha_pakshi_sookshma_temporal_selection_route_v1_pancha_pakshi_sookshma_select_post` |
 | `POST` | `/v1/pancha-pakshi/sookshma/bird-select` | pancha-pakshi | `pancha_pakshi_sookshma_bird_selection_route_v1_pancha_pakshi_sookshma_bird_select_post` |

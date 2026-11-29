@@ -393,7 +393,7 @@ for current integration and enrichment gaps.
 |---|---|
 | Sidereal & Nakshatras | `UserDefinedAyanamsa`, `NakshatraPosition`, `nakshatra_of`, `all_nakshatras_at` |
 | Panchanga | `panchanga_at`, `sankranti_at`, `PanchangaResult`, `TithiPaksha`, `PanchangaPolicy` |
-| Pancha Pakshi | `available_pancha_pakshi_profiles`, `pancha_pakshi_uromarisi_constitution_status`, `pancha_pakshi_profile_info`, `pancha_pakshi_identity_from_initial_vowel`, `pancha_pakshi_schedule`, `pancha_pakshi_sarasvati_nominal_schedule`, `pancha_pakshi_first_eat_bird_mapping`, `pancha_pakshi_astronomical_paksha_at`, `pancha_pakshi_nakshatra_bird_mapping`, `pancha_pakshi_natal_moon_identity_at`, `pancha_pakshi_padu_bird_mapping`, `pancha_pakshi_adhikara_bird_mapping`, `pancha_pakshi_sookshma_bird_selection`, `pancha_pakshi_sookshma_temporal_selection`, `pancha_pakshi_schedule_sookshma_temporal_selection`, `pancha_pakshi_civil_time_sookshma_selection_at`, `pancha_pakshi_local_solar_context_at`, `pancha_pakshi_fixed_clock_materialization_at`, `pancha_pakshi_fixed_clock_current_cell_at`, `pancha_pakshi_solar_proportional_materialization_at`, `pancha_pakshi_solar_proportional_current_cell_at`, `pancha_pakshi_directed_relationship` |
+| Pancha Pakshi | `available_pancha_pakshi_profiles`, `pancha_pakshi_uromarisi_constitution_status`, `pancha_pakshi_profile_info`, `pancha_pakshi_identity_from_initial_vowel`, `pancha_pakshi_schedule`, `pancha_pakshi_sarasvati_nominal_schedule`, `pancha_pakshi_sarasvati_schedule_sookshma_selection`, `pancha_pakshi_first_eat_bird_mapping`, `pancha_pakshi_astronomical_paksha_at`, `pancha_pakshi_nakshatra_bird_mapping`, `pancha_pakshi_natal_moon_identity_at`, `pancha_pakshi_padu_bird_mapping`, `pancha_pakshi_adhikara_bird_mapping`, `pancha_pakshi_sookshma_bird_selection`, `pancha_pakshi_sookshma_temporal_selection`, `pancha_pakshi_schedule_sookshma_temporal_selection`, `pancha_pakshi_civil_time_sookshma_selection_at`, `pancha_pakshi_local_solar_context_at`, `pancha_pakshi_fixed_clock_materialization_at`, `pancha_pakshi_fixed_clock_current_cell_at`, `pancha_pakshi_solar_proportional_materialization_at`, `pancha_pakshi_solar_proportional_current_cell_at`, `pancha_pakshi_directed_relationship` |
 | Vedic dignities | `vedic_dignity`, `planetary_relationships`, `VedicDignityResult`, `DignityConditionProfile`, `ChartDignityProfile` |
 | Varga (divisional) | `navamsa`, `saptamsa`, `dashamansa`, `dwadashamsa`, `trimshamsa` + 11 more vargas, `VargaPoint` |
 | Vimshottari Dasha | `vimshottari`, `current_dasha`, `dasha_balance`, `dasha_active_line`, `DashaPeriod`, `VimshottariComputationPolicy` |
@@ -5980,6 +5980,7 @@ from moira.vedic import (
     pancha_pakshi_schedule,
     pancha_pakshi_first_eat_bird_mapping,
     pancha_pakshi_sarasvati_nominal_schedule,
+    pancha_pakshi_sarasvati_schedule_sookshma_selection,
     pancha_pakshi_astronomical_paksha_at,
     pancha_pakshi_nakshatra_bird_mapping,
     pancha_pakshi_natal_moon_identity_at,
@@ -6040,6 +6041,7 @@ from moira.vedic import (
 | `pancha_pakshi_identity_from_initial_vowel(profile_id, initial_vowel)` | `PanchaPakshiInitialVowelIdentity` | Resolve one explicitly listed aksara/query-or-name initial; not natal Moon identity |
 | `pancha_pakshi_schedule(profile_id, *, paksha, half, weekday)` | `PanchaPakshiSchedule` | Materialize one exact nominal fixed-clock schedule from explicit source labels |
 | `pancha_pakshi_sarasvati_nominal_schedule(profile_id, *, profile_paksha, half, weekday)` | `PanchaPakshiSarasvatiNominalSchedule` | Return the Sarasvati Mahal Adhikāra bird and the five concurrent activities in each nominal samam. Use `samam.activity_for(bird)` to get a bird's main activity. |
+| `pancha_pakshi_sarasvati_schedule_sookshma_selection(schedule_profile_id, selector_profile_id, *, profile_paksha, half, weekday, samam_index, subject_bird, elapsed_nazhigai)` | `PanchaPakshiSarasvatiScheduleSookshmaSelection` | Derive the subject's parent activity from the named samam, then select the subordinate bird and activity at the exact elapsed `Fraction`. Paksha and half determine the timing regime. |
 | `pancha_pakshi_first_eat_bird_mapping(profile_id, *, profile_paksha, half, weekday)` | `PanchaPakshiFirstEatBirdMapping` | Return one named generator's directly attested first-samam EAT seed without materializing its schedule or assigning whole-day/authority semantics |
 | `pancha_pakshi_astronomical_paksha_at(profile_id, jd_ut1, *, reader=None)` | `PanchaPakshiAstronomicalPakshaInference` | Classify apparent geocentric Moon-minus-Sun elongation on one reader-bound TT and map Shukla/waxing to Purva or Krishna/waning to Amara for the named profile; no location or schedule routing |
 | `pancha_pakshi_nakshatra_bird_mapping(profile_id, *, profile_paksha, nakshatra_index)` | `PanchaPakshiNakshatraBirdMapping` | Return one directly attested source-table cell without computing or claiming a natal Moon |
@@ -6342,6 +6344,10 @@ the modern `explicit_schedule_samam_subject_bird_sookshma_v1` policy. It still
 performs no clock, astronomy, Uromarisi outcome, condition, score, or forecast
 operation. The matching strict route is
 `POST /v1/pancha-pakshi/sookshma/schedule-select`.
+The Sarasvati Mahal composition is available through the same Python
+surfaces with `POST /v1/pancha-pakshi/sookshma/sarasvati-schedule-select`.
+Its nested schedule and selector results retain the edition's source
+locators. [Source and worked examples](PANCHA_PAKSHI_RESEARCH_STANDARD.md#ved-020-sarasvati-mahal-schedule-to-sookshma-composition)
 The Stage 2O method additionally requires an aware datetime, location, source
 Paksha, subject bird, explicit timing policy, and explicit selector policy. It
 derives samam and elapsed nazhigai from the selected materialized reader-bound

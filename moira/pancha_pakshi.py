@@ -1207,6 +1207,60 @@ class PanchaPakshiSarasvatiNominalSchedule:
     provenance: PanchaPakshiProvenance
 
 
+def _require_samam_index(samam_index: int) -> None:
+    if isinstance(samam_index, bool) or not isinstance(samam_index, int):
+        raise TypeError("samam_index must be an integer")
+    if not 1 <= samam_index <= 5:
+        raise ValueError("samam_index must lie in [1, 5]")
+
+
+@dataclass(frozen=True, slots=True)
+class PanchaPakshiSarasvatiScheduleSookshmaSelection:
+    """The parent samam and its subject-first subdivision from the same edition."""
+
+    schedule: PanchaPakshiSarasvatiNominalSchedule
+    samam_index: int
+    sookshma_selection: PanchaPakshiSookshmaBirdSelection
+    composition_policy_id: str = field(
+        default="sarasvati_mahal_2014_schedule_samam_to_sookshma_v1", init=False
+    )
+
+    def __post_init__(self) -> None:
+        from ._pancha_pakshi import _SARASVATI_REGIME_POLICIES
+
+        if not isinstance(self.schedule, PanchaPakshiSarasvatiNominalSchedule):
+            raise TypeError("schedule must be a PanchaPakshiSarasvatiNominalSchedule")
+        _require_samam_index(self.samam_index)
+        selection = self.sookshma_selection
+        if not isinstance(selection, PanchaPakshiSookshmaBirdSelection):
+            raise TypeError(
+                "sookshma_selection must be a PanchaPakshiSookshmaBirdSelection"
+            )
+        if (
+            selection.provenance.source.witness_id
+            != self.schedule.provenance.source.witness_id
+        ):
+            raise ValueError("schedule and Sookshma selector must use the same edition")
+        policy_id = _SARASVATI_REGIME_POLICIES[
+            self.schedule.profile_paksha, self.schedule.half
+        ]
+        if selection.timing.policy.policy_id is not policy_id:
+            raise ValueError("Sookshma policy disagrees with the schedule regime")
+        samam = self.schedule.samams[self.samam_index - 1]
+        activities = {
+            bird: interval.activity
+            for bird, interval in zip(
+                selection.birds_by_ordinal, selection.timing.intervals, strict=True
+            )
+        }
+        if samam.samam_index != self.samam_index or activities != dict(
+            samam.activities_by_bird
+        ):
+            raise ValueError(
+                "Sookshma bird and activity pairs disagree with the selected samam"
+            )
+
+
 @dataclass(frozen=True, slots=True)
 class PanchaPakshiScheduleSookshmaCompositionPolicy:
     """Explicit modern policy joining one schedule samam to one selector.
@@ -3318,6 +3372,38 @@ def pancha_pakshi_sarasvati_nominal_schedule(
     )
 
 
+def pancha_pakshi_sarasvati_schedule_sookshma_selection(
+    schedule_profile_id: str,
+    selector_profile_id: str,
+    *,
+    profile_paksha: PanchaPakshiPaksha,
+    half: PanchaPakshiHalf,
+    weekday: PanchaPakshiWeekday,
+    samam_index: int,
+    subject_bird: PanchaPakshiBird,
+    elapsed_nazhigai: Fraction,
+) -> PanchaPakshiSarasvatiScheduleSookshmaSelection:
+    """Select the subordinate bird and activity in one explicit nominal samam."""
+
+    from ._pancha_pakshi import _SARASVATI_REGIME_POLICIES
+
+    _require_samam_index(samam_index)
+    schedule = pancha_pakshi_sarasvati_nominal_schedule(
+        schedule_profile_id, profile_paksha=profile_paksha, half=half, weekday=weekday
+    )
+    samam = schedule.samams[samam_index - 1]
+    selection = pancha_pakshi_sookshma_bird_selection(
+        selector_profile_id,
+        policy_id=_SARASVATI_REGIME_POLICIES[profile_paksha, half],
+        subject_bird=subject_bird,
+        parent_activity=samam.activity_for(subject_bird),
+        elapsed_nazhigai=elapsed_nazhigai,
+    )
+    return PanchaPakshiSarasvatiScheduleSookshmaSelection(
+        schedule=schedule, samam_index=samam_index, sookshma_selection=selection
+    )
+
+
 def pancha_pakshi_schedule_sookshma_temporal_selection(
     schedule_profile_id: str,
     selector_profile_id: str,
@@ -3348,7 +3434,9 @@ def pancha_pakshi_schedule_sookshma_temporal_selection(
     if isinstance(
         selector_policy_id, PanchaPakshiSookshmaSelectorPolicyId
     ) and selector_policy_id in _SARASVATI_SOOKSHMA_POLICY_IDS:
-        raise ValueError("Sarasvati Mahal Sookshma policies support direct selection only")
+        raise ValueError(
+            "use Sarasvati Mahal schedule-to-Sookshma selection for this policy"
+        )
 
     schedule = pancha_pakshi_schedule(
         schedule_profile_id,
@@ -4587,7 +4675,9 @@ def _require_stage2o_inputs(
             "PanchaPakshiSookshmaSelectorPolicyId; there is no default"
         )
     if selector_policy_id in _SARASVATI_SOOKSHMA_POLICY_IDS:
-        raise ValueError("Sarasvati Mahal Sookshma policies support direct selection only")
+        raise ValueError(
+            "civil-time selection does not support Sarasvati Mahal policies"
+        )
     _profile_for_public_capability(
         selector_profile_id,
         PanchaPakshiCapability.SOOKSHMA_TEMPORAL_SELECTION,
@@ -4750,6 +4840,7 @@ __all__ = [
     "PanchaPakshiSookshmaBirdSelection",
     "PanchaPakshiSarasvatiNominalSchedule",
     "PanchaPakshiSarasvatiSamam",
+    "PanchaPakshiSarasvatiScheduleSookshmaSelection",
     "PanchaPakshiSookshmaSelectorPolicy",
     "PanchaPakshiSookshmaSelectorPolicyId",
     "PanchaPakshiSookshmaTimingPolicyId",
@@ -4774,6 +4865,7 @@ __all__ = [
     "pancha_pakshi_sookshma_temporal_selection",
     "pancha_pakshi_sookshma_bird_selection",
     "pancha_pakshi_sarasvati_nominal_schedule",
+    "pancha_pakshi_sarasvati_schedule_sookshma_selection",
     "pancha_pakshi_solar_proportional_current_cell_at",
     "pancha_pakshi_solar_proportional_materialization_at",
     "pancha_pakshi_uromarisi_constitution_status",

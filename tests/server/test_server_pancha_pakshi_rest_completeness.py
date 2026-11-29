@@ -75,6 +75,9 @@ _PUBLIC_FACADE_METHOD_ROUTES = {
     "pancha_pakshi_sookshma_temporal_selection": "/v1/pancha-pakshi/sookshma/select",
     "pancha_pakshi_sookshma_bird_selection": "/v1/pancha-pakshi/sookshma/bird-select",
     "pancha_pakshi_sarasvati_nominal_schedule": "/v1/pancha-pakshi/schedule/sarasvati-nominal",
+    "pancha_pakshi_sarasvati_schedule_sookshma_selection": (
+        "/v1/pancha-pakshi/sookshma/sarasvati-schedule-select"
+    ),
     "pancha_pakshi_schedule_sookshma_temporal_selection": (
         "/v1/pancha-pakshi/sookshma/schedule-select"
     ),

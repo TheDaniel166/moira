@@ -833,6 +833,8 @@ from .pancha_pakshi import (
     PanchaPakshiSarasvatiNominalScheduleRequest,
     PanchaPakshiSarasvatiNominalScheduleResponse,
     PanchaPakshiSarasvatiSamamResponse,
+    PanchaPakshiSarasvatiScheduleSookshmaSelectionRequest,
+    PanchaPakshiSarasvatiScheduleSookshmaSelectionResponse,
     PanchaPakshiSookshmaSelectorPolicyResponse,
     PanchaPakshiUromarisiConstitutionStatusResponse,
 )
@@ -1533,6 +1535,8 @@ __all__ = [
     "PanchaPakshiSarasvatiNominalScheduleRequest",
     "PanchaPakshiSarasvatiNominalScheduleResponse",
     "PanchaPakshiSarasvatiSamamResponse",
+    "PanchaPakshiSarasvatiScheduleSookshmaSelectionRequest",
+    "PanchaPakshiSarasvatiScheduleSookshmaSelectionResponse",
     "PanchaPakshiSookshmaSelectorPolicyResponse",
     "PanchaPakshiUromarisiConstitutionStatusResponse",
     "ProfileBundleProvenanceResponse",

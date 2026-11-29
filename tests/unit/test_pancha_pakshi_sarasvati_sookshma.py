@@ -83,7 +83,7 @@ def test_selector_requires_its_own_profile_and_does_not_compose() -> None:
         pp.pancha_pakshi_sookshma_temporal_selection(
             _PROFILE_ID, **{**kwargs, "elapsed_nazhigai": Fraction(6)}
         )
-    with pytest.raises(ValueError, match="direct selection only"):
+    with pytest.raises(ValueError, match="Sarasvati Mahal schedule-to-Sookshma"):
         pp.pancha_pakshi_schedule_sookshma_temporal_selection(
             _AGASTYA_PROFILE_ID,
             _PROFILE_ID,
@@ -95,7 +95,7 @@ def test_selector_requires_its_own_profile_and_does_not_compose() -> None:
             selector_policy_id=_Policy.SARASVATI_WAXING_NIGHT,
             elapsed_nazhigai=Fraction(0),
         )
-    with pytest.raises(ValueError, match="direct selection only"):
+    with pytest.raises(ValueError, match="civil-time selection"):
         pp.pancha_pakshi_civil_time_sookshma_selection_at(
             _AGASTYA_PROFILE_ID,
             _PROFILE_ID,

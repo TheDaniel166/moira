@@ -162,6 +162,27 @@ class PanchaPakshiScheduleSookshmaSelectionRequest(_StrictModel):
         return value
 
 
+class PanchaPakshiSarasvatiScheduleSookshmaSelectionRequest(_StrictModel):
+    """Select from one Sarasvati Mahal samam at an exact relative offset."""
+
+    schedule_profile_id: str = Field(min_length=1)
+    selector_profile_id: str = Field(min_length=1)
+    profile_paksha: PanchaPakshiPaksha
+    half: PanchaPakshiHalf
+    weekday: PanchaPakshiWeekday
+    samam_index: int = Field(strict=True, ge=1, le=5)
+    subject_bird: PanchaPakshiBird
+    elapsed_nazhigai: PanchaPakshiFractionRequest
+
+    @field_validator("schedule_profile_id", "selector_profile_id")
+    @classmethod
+    def _non_blank_profile_ids(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("profile ids must be non-empty; there is no default")
+        return value
+
+
 class PanchaPakshiCivilTimeSookshmaSelectionRequest(_StrictModel):
     """Route one aware instant under explicit timing and selector policies."""
 
@@ -739,6 +760,13 @@ class PanchaPakshiSarasvatiNominalScheduleResponse(_StrictModel):
     samams: list[PanchaPakshiSarasvatiSamamResponse] = Field(min_length=5, max_length=5)
     source_locators: list[PanchaPakshiSourceLocatorResponse]
     provenance: PanchaPakshiProvenanceResponse
+
+
+class PanchaPakshiSarasvatiScheduleSookshmaSelectionResponse(_StrictModel):
+    schedule: PanchaPakshiSarasvatiNominalScheduleResponse
+    samam_index: int = Field(ge=1, le=5)
+    sookshma_selection: PanchaPakshiSookshmaBirdSelectionResponse
+    composition_policy_id: Literal["sarasvati_mahal_2014_schedule_samam_to_sookshma_v1"]
 
 
 class PanchaPakshiScheduleSookshmaCompositionPolicyResponse(_StrictModel):

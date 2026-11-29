@@ -1290,8 +1290,51 @@ Adhikāra bird, five samams with relative offsets over `[0, 30)`,
 and the applicable source locators. Tests transcribe the five main
 activities and the first full samam in each worked table above and in
 the Owl table. They also check both complete disputed samams from
-p. 125 and the schedule structure for all 28 inputs. Civil-time
-materialization and Sookshma routing remain future work for this edition.
+p. 125 and the schedule structure for all 28 inputs. The
+[schedule-to-Sookshma operation](#ved-020-sarasvati-mahal-schedule-to-sookshma-composition)
+uses these assignments as parent activities.
+
+### VED-020 Sarasvati Mahal schedule-to-Sookshma composition
+
+Pages 225–226 of the 2014 sixth edition start the subordinate sequence
+with the subject bird and that bird's main activity in the selected
+samam. The other four bird and activity pairs follow in the same cyclic
+order. Page 226 illustrates this with each of the five birds as subject
+in a single waxing-day samam. Page 227 points to worked tables across
+both pakshas and halves, on pp. 73–122 and 145–194. [Subject-first rule and worked rotations, pp. 225–227](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=302)
+
+The operation requires both 2014 profile IDs, paksha, day or night,
+weekday, one-based samam index, subject bird, and exact elapsed nāḻigai
+in `[0, 6)` measured from the start of that samam. It reads the parent
+activity from the nominal schedule and takes the timing regime from the
+same paksha and half. It returns the schedule and the nested bird selection
+with the full interval sequence, selected bird and activity, and source
+provenance for both profiles and the timing rule.
+
+The worked cases below use Sunday or Tuesday. Convert elapsed printed
+minutes to nāḻigai at 24 minutes per nāḻigai. The Owl example on p. 226
+uses the printed durations directly. Tests check each interval at its
+start and one second before its end.
+
+| Regime | Samam and subject main activity | Elapsed minute boundaries | Second subordinate pair |
+| --- | --- | --- | --- |
+| Waxing day | 2, Vulture–Walk | 0, 36, 84, 102, 114, 144 | Owl–Rule. [p. 73](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=150) |
+| Waxing night | 1, Vulture–Die | 0, 36, 66, 90, 120, 144 | Peacock–Walk. [p. 74](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=151) |
+| Waning day | 4, Cock–Rule | 0, 18, 54, 102, 132, 144 | Owl–Walk. [p. 145](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=222) |
+| Waning day | 5, Cock–Walk | 0, 36, 84, 114, 126, 144 | Owl–Eat. [p. 145](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=222) |
+| Waning night | 1, Cock–Walk | 0, 42, 66, 84, 126, 144 | Crow–Die. [p. 146](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=223) |
+| Waxing day | 1, Owl–Walk, with Vulture as Adhikāra | 0, 36, 84, 102, 114, 144 | Crow–Rule. [p. 226, Owl-start column](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=303) |
+
+The composition uses the corrected nominal p. 145 reading of Rule and
+Walk, supported by pp. 125 and 155. The timing profile supplies the
+verified 1½-nāḻigai waxing-day Walk duration. Both corrections are
+recorded in the respective profile sections above.
+
+The operation is available as
+`pancha_pakshi_sarasvati_schedule_sookshma_selection` and
+`POST /v1/pancha-pakshi/sookshma/sarasvati-schedule-select`. Its policy
+identifier is `sarasvati_mahal_2014_schedule_samam_to_sookshma_v1`.
+Civil-time materialization and routing remain research items for this edition.
 
 ### VED-020 Sarasvati Mahal Adhikāra bird
 
@@ -1581,8 +1624,8 @@ materialization, natal identity, condition, score, or forecast input.
 All computations require `profile_id`. Public results are immutable and carry
 profile-owned provenance and omissions. Exact nazhigai values remain rational
 in the engine and serialize as `{numerator, denominator}` at the transport
-boundary. The family has eight profiles, twenty-two `Moira` methods
-(fourteen kernel-free and eight kernel-backed), and twenty-two REST routes.
+boundary. The family has eight profiles, twenty-three `Moira` methods
+(fifteen kernel-free and eight kernel-backed), and twenty-three REST routes.
 The Sarasvati nominal schedule uses whole-nāḻigai offsets.
 
 Stage 2F accepts a datetime but no location and performs only instantaneous

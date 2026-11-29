@@ -1385,6 +1385,65 @@ def test_sarasvati_nominal_schedule_keeps_the_corrected_cock_labels(
     assert client.post(route, json=missing_half).status_code == 422
 
 
+def test_sarasvati_schedule_sookshma_uses_the_corrected_parent(
+    client: TestClient,
+) -> None:
+    route = "/v1/pancha-pakshi/sookshma/sarasvati-schedule-select"
+    payload = {
+        "schedule_profile_id": "sarasvati_mahal_thanjavur_2014_nominal_schedule",
+        "selector_profile_id": "sarasvati_mahal_thanjavur_2014_sookshma_bird_selector",
+        "profile_paksha": "amara",
+        "half": "day",
+        "weekday": "tuesday",
+        "samam_index": 4,
+        "subject_bird": "cock",
+        "elapsed_nazhigai": {"numerator": 3, "denominator": 4},
+    }
+    response = client.post(route, json=payload)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert (
+        body["composition_policy_id"]
+        == "sarasvati_mahal_2014_schedule_samam_to_sookshma_v1"
+    )
+    assert body["samam_index"] == 4
+    assert body["schedule"]["samams"][3]["activities_by_bird"]["cock"] == "rule"
+    selected = body["sookshma_selection"]
+    assert selected["subject_bird"] == "cock"
+    assert selected["selected_bird"] == "owl"
+    assert selected["timing"]["parent_activity"] == "rule"
+    assert selected["timing"]["selected_interval"]["activity"] == "walk"
+    assert selected["timing"]["elapsed_nazhigai"] == payload["elapsed_nazhigai"]
+    assert (
+        selected["timing"]["policy"]["policy_id"]
+        == "sarasvati_mahal_2014_waning_day_sookshma_v1"
+    )
+    assert (
+        body["schedule"]["provenance"]["profile_id"] == payload["schedule_profile_id"]
+    )
+    assert selected["provenance"]["profile_id"] == payload["selector_profile_id"]
+    assert "sarasvati_2014_nominal_p145" in {
+        locator["locator_id"] for locator in body["schedule"]["source_locators"]
+    }
+    for invalid in (
+        {"schedule_profile_id": _PROFILE_ID},
+        {"parent_activity": "walk"},
+        {"selector_policy_id": "sarasvati_mahal_2014_waning_night_sookshma_v1"},
+        {"elapsed_nazhigai": {"numerator": 6, "denominator": 1}},
+        {"elapsed_nazhigai": {"numerator": 6, "denominator": 8}},
+        {"samam_index": True},
+    ):
+        assert client.post(route, json={**payload, **invalid}).status_code == 422
+    for required in ("schedule_profile_id", "selector_profile_id"):
+        assert (
+            client.post(
+                route,
+                json={key: value for key, value in payload.items() if key != required},
+            ).status_code
+            == 422
+        )
+
+
 def test_pancha_pakshi_routes_are_registered(client: TestClient) -> None:
     paths = {
         route.path
@@ -1392,7 +1451,7 @@ def test_pancha_pakshi_routes_are_registered(client: TestClient) -> None:
         if route.path.startswith("/v1/pancha-pakshi/")
     }
 
-    assert len(paths) == 22
+    assert len(paths) == 23
     assert paths == {
         "/v1/pancha-pakshi/profiles",
         "/v1/pancha-pakshi/profiles/{profile_id}",
@@ -1415,6 +1474,7 @@ def test_pancha_pakshi_routes_are_registered(client: TestClient) -> None:
         "/v1/pancha-pakshi/sookshma/select",
         "/v1/pancha-pakshi/sookshma/bird-select",
         "/v1/pancha-pakshi/sookshma/schedule-select",
+        "/v1/pancha-pakshi/sookshma/sarasvati-schedule-select",
         "/v1/pancha-pakshi/sookshma/civil-time-select",
     }
 

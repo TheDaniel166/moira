@@ -40,6 +40,8 @@ from ..models.pancha_pakshi import (
     PanchaPakshiProfilesResponse,
     PanchaPakshiSarasvatiNominalScheduleRequest,
     PanchaPakshiSarasvatiNominalScheduleResponse,
+    PanchaPakshiSarasvatiScheduleSookshmaSelectionRequest,
+    PanchaPakshiSarasvatiScheduleSookshmaSelectionResponse,
     PanchaPakshiSolarProportionalCurrentCellRequest,
     PanchaPakshiSolarProportionalCurrentCellResponse,
     PanchaPakshiSolarProportionalMaterializationRequest,
@@ -65,6 +67,7 @@ from ..serializers.pancha_pakshi import (
     serialize_natal_moon_identity,
     serialize_nominal_schedule,
     serialize_sarasvati_nominal_schedule,
+    serialize_sarasvati_schedule_sookshma_selection,
     serialize_adhikara_bird_mapping,
     serialize_padu_bird_mapping,
     serialize_profile_info,
@@ -88,6 +91,7 @@ from ..services.pancha_pakshi import (
     compute_natal_moon_identity,
     compute_nominal_schedule,
     compute_sarasvati_nominal_schedule,
+    compute_sarasvati_schedule_sookshma_selection,
     compute_adhikara_bird_mapping,
     compute_padu_bird_mapping,
     compute_solar_proportional_current_cell,
@@ -251,6 +255,20 @@ def pancha_pakshi_sookshma_bird_selection_route(
     """Return the birds assigned to the subdivisions of one supplied samam."""
 
     return serialize_sookshma_bird_selection(compute_sookshma_bird_selection(request))
+
+
+@router.post(
+    "/sookshma/sarasvati-schedule-select",
+    response_model=PanchaPakshiSarasvatiScheduleSookshmaSelectionResponse,
+)
+def pancha_pakshi_sarasvati_schedule_sookshma_selection_route(
+    request: PanchaPakshiSarasvatiScheduleSookshmaSelectionRequest,
+) -> PanchaPakshiSarasvatiScheduleSookshmaSelectionResponse:
+    """Derive the parent activity and select its subordinate bird and activity."""
+
+    return serialize_sarasvati_schedule_sookshma_selection(
+        compute_sarasvati_schedule_sookshma_selection(request)
+    )
 
 
 @router.post(

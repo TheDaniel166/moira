@@ -30,6 +30,7 @@ from moira.pancha_pakshi import (
     PanchaPakshiProfileInfo,
     PanchaPakshiProvenance,
     PanchaPakshiSarasvatiNominalSchedule,
+    PanchaPakshiSarasvatiScheduleSookshmaSelection,
     PanchaPakshiSchedule,
     PanchaPakshiScheduleCell,
     PanchaPakshiSolarProportionalCell,
@@ -77,6 +78,7 @@ from ..models.pancha_pakshi import (
     PanchaPakshiProvenanceResponse,
     PanchaPakshiSarasvatiNominalScheduleResponse,
     PanchaPakshiSarasvatiSamamResponse,
+    PanchaPakshiSarasvatiScheduleSookshmaSelectionResponse,
     PanchaPakshiScheduleCellResponse,
     PanchaPakshiScheduleSookshmaCompositionPolicyResponse,
     PanchaPakshiScheduleSookshmaSelectionResponse,
@@ -408,6 +410,17 @@ def serialize_sookshma_bird_selection(
             serialize_source_locator(locator) for locator in selection.source_locators
         ],
         provenance=serialize_provenance(selection.provenance),
+    )
+
+
+def serialize_sarasvati_schedule_sookshma_selection(
+    selection: PanchaPakshiSarasvatiScheduleSookshmaSelection,
+) -> PanchaPakshiSarasvatiScheduleSookshmaSelectionResponse:
+    return PanchaPakshiSarasvatiScheduleSookshmaSelectionResponse(
+        schedule=serialize_sarasvati_nominal_schedule(selection.schedule),
+        samam_index=selection.samam_index,
+        sookshma_selection=serialize_sookshma_bird_selection(selection.sookshma_selection),
+        composition_policy_id=selection.composition_policy_id,
     )
 
 
