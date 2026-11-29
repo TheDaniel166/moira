@@ -82,6 +82,7 @@ class PanchaPakshiCapability(str, Enum):
 
     AKSARA_IDENTITY = "aksara_identity"
     NOMINAL_SCHEDULE = "nominal_schedule"
+    SARASVATI_NOMINAL_SCHEDULE = "sarasvati_nominal_schedule"
     DIRECTED_RELATIONSHIPS = "directed_relationships"
     ASTRONOMICAL_CONTEXT = "astronomical_context"
     ASTRONOMICAL_PAKSHA_INFERENCE = "astronomical_paksha_inference"
@@ -1166,6 +1167,44 @@ class PanchaPakshiSookshmaBirdSelection:
     def selected_bird(self) -> PanchaPakshiBird:
         """Return the bird paired with the selected half-open timing interval."""
         return self.birds_by_ordinal[self.timing.selected_ordinal - 1]
+
+
+@dataclass(frozen=True, slots=True)
+class PanchaPakshiSarasvatiSamam:
+    """The five concurrent main activities in one nominal six-nazhigai samam."""
+
+    samam_index: int
+    activities_by_bird: tuple[tuple[PanchaPakshiBird, PanchaPakshiActivity], ...]
+
+    @property
+    def start_nazhigai(self) -> int:
+        """Return the inclusive offset from the beginning of the nominal half."""
+        return 6 * (self.samam_index - 1)
+
+    @property
+    def end_nazhigai(self) -> int:
+        """Return the exclusive offset from the beginning of the nominal half."""
+        return 6 * self.samam_index
+
+    def activity_for(self, bird: PanchaPakshiBird) -> PanchaPakshiActivity:
+        """Find a bird's main activity in this samam."""
+        if not isinstance(bird, PanchaPakshiBird):
+            raise TypeError("bird must be a PanchaPakshiBird")
+        return dict(self.activities_by_bird)[bird]
+
+
+@dataclass(frozen=True, slots=True)
+class PanchaPakshiSarasvatiNominalSchedule:
+    """Five concurrent assignments per samam under the 2014 edition's rules."""
+
+    profile_id: str
+    profile_paksha: PanchaPakshiPaksha
+    half: PanchaPakshiHalf
+    weekday: PanchaPakshiWeekday
+    adhikara_bird: PanchaPakshiBird
+    samams: tuple[PanchaPakshiSarasvatiSamam, ...]
+    source_locators: tuple[PanchaPakshiSourceLocator, ...]
+    provenance: PanchaPakshiProvenance
 
 
 @dataclass(frozen=True, slots=True)
@@ -3260,6 +3299,25 @@ def pancha_pakshi_sookshma_bird_selection(
     )
 
 
+def pancha_pakshi_sarasvati_nominal_schedule(
+    profile_id: str,
+    *,
+    profile_paksha: PanchaPakshiPaksha,
+    half: PanchaPakshiHalf,
+    weekday: PanchaPakshiWeekday,
+) -> PanchaPakshiSarasvatiNominalSchedule:
+    """Calculate the edition's five six-nazhigai samams for a named weekday and half."""
+
+    from ._pancha_pakshi import _generate_sarasvati_nominal_schedule
+
+    profile = _profile_for_public_capability(
+        profile_id, PanchaPakshiCapability.SARASVATI_NOMINAL_SCHEDULE
+    )
+    return _generate_sarasvati_nominal_schedule(
+        profile, profile_paksha=profile_paksha, half=half, weekday=weekday
+    )
+
+
 def pancha_pakshi_schedule_sookshma_temporal_selection(
     schedule_profile_id: str,
     selector_profile_id: str,
@@ -4690,6 +4748,8 @@ __all__ = [
     "PanchaPakshiScheduleSookshmaSelection",
     "PanchaPakshiSookshmaSelection",
     "PanchaPakshiSookshmaBirdSelection",
+    "PanchaPakshiSarasvatiNominalSchedule",
+    "PanchaPakshiSarasvatiSamam",
     "PanchaPakshiSookshmaSelectorPolicy",
     "PanchaPakshiSookshmaSelectorPolicyId",
     "PanchaPakshiSookshmaTimingPolicyId",
@@ -4713,6 +4773,7 @@ __all__ = [
     "pancha_pakshi_schedule_sookshma_temporal_selection",
     "pancha_pakshi_sookshma_temporal_selection",
     "pancha_pakshi_sookshma_bird_selection",
+    "pancha_pakshi_sarasvati_nominal_schedule",
     "pancha_pakshi_solar_proportional_current_cell_at",
     "pancha_pakshi_solar_proportional_materialization_at",
     "pancha_pakshi_uromarisi_constitution_status",

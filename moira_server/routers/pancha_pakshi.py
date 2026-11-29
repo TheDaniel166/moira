@@ -38,6 +38,8 @@ from ..models.pancha_pakshi import (
     PanchaPakshiPaduBirdMappingResponse,
     PanchaPakshiProfileInfoResponse,
     PanchaPakshiProfilesResponse,
+    PanchaPakshiSarasvatiNominalScheduleRequest,
+    PanchaPakshiSarasvatiNominalScheduleResponse,
     PanchaPakshiSolarProportionalCurrentCellRequest,
     PanchaPakshiSolarProportionalCurrentCellResponse,
     PanchaPakshiSolarProportionalMaterializationRequest,
@@ -62,6 +64,7 @@ from ..serializers.pancha_pakshi import (
     serialize_nakshatra_bird_mapping,
     serialize_natal_moon_identity,
     serialize_nominal_schedule,
+    serialize_sarasvati_nominal_schedule,
     serialize_adhikara_bird_mapping,
     serialize_padu_bird_mapping,
     serialize_profile_info,
@@ -84,6 +87,7 @@ from ..services.pancha_pakshi import (
     compute_nakshatra_bird_mapping,
     compute_natal_moon_identity,
     compute_nominal_schedule,
+    compute_sarasvati_nominal_schedule,
     compute_adhikara_bird_mapping,
     compute_padu_bird_mapping,
     compute_solar_proportional_current_cell,
@@ -170,6 +174,19 @@ def pancha_pakshi_nominal_schedule_route(
 ) -> PanchaPakshiNominalScheduleResponse:
     """Generate an exact fixed-clock nominal schedule; no astronomy is routed."""
     return serialize_nominal_schedule(compute_nominal_schedule(request))
+
+
+@router.post(
+    "/schedule/sarasvati-nominal",
+    response_model=PanchaPakshiSarasvatiNominalScheduleResponse,
+)
+def pancha_pakshi_sarasvati_nominal_schedule_route(
+    request: PanchaPakshiSarasvatiNominalScheduleRequest,
+) -> PanchaPakshiSarasvatiNominalScheduleResponse:
+    """Return the five concurrent bird activities in each nominal samam."""
+    return serialize_sarasvati_nominal_schedule(
+        compute_sarasvati_nominal_schedule(request)
+    )
 
 
 @router.post(

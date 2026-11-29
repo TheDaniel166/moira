@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Sarasvati Mahal nominal Pancha Pakshi schedules in Python and REST.
+  Each schedule gives five concurrent bird activities per samam across
+  the four lunar-half and day/night regimes.
+  [Edition rules and worked cases](wiki/02_standards/PANCHA_PAKSHI_RESEARCH_STANDARD.md#ved-020-sarasvati-mahal-nominal-schedule)
 - Sarasvati Mahal Sookshma bird selection in Python and REST. The
   selector pairs the edition's bird order with the exact activity intervals
   of a supplied samam under any of the four named timing policies.

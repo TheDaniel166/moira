@@ -1662,6 +1662,7 @@ branches can return `unsupported_rule`.
 | POST | `/v1/pancha-pakshi/roles/padu` | `pancha_pakshi_padu_bird_mapping_route` |
 | POST | `/v1/pancha-pakshi/roles/adhikara` | `pancha_pakshi_adhikara_bird_mapping_route` |
 | POST | `/v1/pancha-pakshi/schedule/nominal` | `pancha_pakshi_nominal_schedule_route` |
+| POST | `/v1/pancha-pakshi/schedule/sarasvati-nominal` | `pancha_pakshi_sarasvati_nominal_schedule_route` |
 | POST | `/v1/pancha-pakshi/schedule/first-eat-bird` | `pancha_pakshi_first_eat_bird_mapping_route` |
 | POST | `/v1/pancha-pakshi/sookshma/select` | `pancha_pakshi_sookshma_temporal_selection_route` |
 | POST | `/v1/pancha-pakshi/sookshma/bird-select` | `pancha_pakshi_sookshma_bird_selection_route` |
@@ -1704,6 +1705,14 @@ local-solar, fixed-clock, and solar-proportional policies. They do not admit
 Padu, natal identity, condition, scoring, or forecasting semantics. Schedule
 inputs remain explicit source labels: `purva` or `amara`, `day` or `night`, and
 weekday.
+
+`POST /v1/pancha-pakshi/schedule/sarasvati-nominal` accepts
+`profile_id="sarasvati_mahal_thanjavur_2014_nominal_schedule"`,
+`profile_paksha`, `half`, and `weekday`. Its `samams` array returns
+five one-based indices with integer, half-open nāḻigai offsets relative
+to the start of the nominal half and an `activities_by_bird` mapping of five
+concurrent activities per samam. The response includes the Adhikāra bird,
+source locators, and edition provenance. [Source and worked cases](../02_standards/PANCHA_PAKSHI_RESEARCH_STANDARD.md#ved-020-sarasvati-mahal-nominal-schedule)
 
 The additive Stage 2F request contains only `profile_id`, aware `dt`, and the
 required literal
@@ -4828,6 +4837,7 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `POST` | `/v1/pancha-pakshi/schedule/fixed-clock` | pancha-pakshi | `pancha_pakshi_fixed_clock_materialization_route_v1_pancha_pakshi_schedule_fixed_clock_post` |
 | `POST` | `/v1/pancha-pakshi/schedule/fixed-clock/current-cell` | pancha-pakshi | `pancha_pakshi_fixed_clock_current_cell_route_v1_pancha_pakshi_schedule_fixed_clock_current_cell_post` |
 | `POST` | `/v1/pancha-pakshi/schedule/nominal` | pancha-pakshi | `pancha_pakshi_nominal_schedule_route_v1_pancha_pakshi_schedule_nominal_post` |
+| `POST` | `/v1/pancha-pakshi/schedule/sarasvati-nominal` | pancha-pakshi | `pancha_pakshi_sarasvati_nominal_schedule_route_v1_pancha_pakshi_schedule_sarasvati_nominal_post` |
 | `POST` | `/v1/pancha-pakshi/schedule/solar-proportional` | pancha-pakshi | `pancha_pakshi_solar_proportional_materialization_route_v1_pancha_pakshi_schedule_solar_proportional_post` |
 | `POST` | `/v1/pancha-pakshi/schedule/solar-proportional/current-cell` | pancha-pakshi | `pancha_pakshi_solar_proportional_current_cell_route_v1_pancha_pakshi_schedule_solar_proportional_current_cell_post` |
 | `POST` | `/v1/pancha-pakshi/sookshma/civil-time-select` | pancha-pakshi | `pancha_pakshi_civil_time_sookshma_selection_route_v1_pancha_pakshi_sookshma_civil_time_select_post` |

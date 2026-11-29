@@ -74,6 +74,7 @@ def _stage2h_manifest_bytes() -> bytes:
             "sarasvati_mahal_thanjavur_2014_sookshma_temporal_selector",
             "sarasvati_mahal_thanjavur_2014_adhikara_bird_mapping",
             "sarasvati_mahal_thanjavur_2014_sookshma_bird_selector",
+            "sarasvati_mahal_thanjavur_2014_nominal_schedule",
         }
     ]
     schedule_entry = next(

@@ -52,6 +52,8 @@ from .pancha_pakshi import (
     PanchaPakshiProfileInfo,
     PanchaPakshiProvenance,
     PanchaPakshiRelation,
+    PanchaPakshiSarasvatiNominalSchedule,
+    PanchaPakshiSarasvatiSamam,
     PanchaPakshiSchedule,
     PanchaPakshiScheduleCell,
     PanchaPakshiSource,
@@ -153,8 +155,33 @@ _PRODUCT_CAPABILITIES = {
         PanchaPakshiCapability.SOOKSHMA_TEMPORAL_SELECTION,
     ),
     "sookshma_bird_selector": (PanchaPakshiCapability.SOOKSHMA_BIRD_SELECTION,),
+    "sarasvati_nominal_schedule": (PanchaPakshiCapability.SARASVATI_NOMINAL_SCHEDULE,),
 }
-_SARASVATI_TIMING_PROFILE_ID = "sarasvati_mahal_thanjavur_2014_sookshma_temporal_selector"
+_SARASVATI_ADHIKARA_PROFILE_ID = "sarasvati_mahal_thanjavur_2014_adhikara_bird_mapping"
+_SARASVATI_BIRD_SELECTOR_PROFILE_ID = (
+    "sarasvati_mahal_thanjavur_2014_sookshma_bird_selector"
+)
+_SARASVATI_TIMING_PROFILE_ID = (
+    "sarasvati_mahal_thanjavur_2014_sookshma_temporal_selector"
+)
+_SARASVATI_REGIME_POLICIES = {
+    (
+        PanchaPakshiPaksha.PURVA,
+        PanchaPakshiHalf.DAY,
+    ): PanchaPakshiSookshmaSelectorPolicyId.SARASVATI_WAXING_DAY,
+    (
+        PanchaPakshiPaksha.PURVA,
+        PanchaPakshiHalf.NIGHT,
+    ): PanchaPakshiSookshmaSelectorPolicyId.SARASVATI_WAXING_NIGHT,
+    (
+        PanchaPakshiPaksha.AMARA,
+        PanchaPakshiHalf.DAY,
+    ): PanchaPakshiSookshmaSelectorPolicyId.SARASVATI_WANING_DAY,
+    (
+        PanchaPakshiPaksha.AMARA,
+        PanchaPakshiHalf.NIGHT,
+    ): PanchaPakshiSookshmaSelectorPolicyId.SARASVATI_WANING_NIGHT,
+}
 _PUBLIC_ADMISSION_STATUSES = frozenset(
     {
         PanchaPakshiAdmissionStatus.SOURCE_SCOPED_PUBLIC,
@@ -654,6 +681,45 @@ class PanchaPakshiSookshmaBirdProfile:
         raise ValueError("Sookshma bird selection requires a Sarasvati Mahal policy")
 
 
+@dataclass(frozen=True, slots=True)
+class PanchaPakshiSarasvatiNominalProfile:
+    """Admission and source references for the 2014 concurrent samam schedule."""
+
+    profile_id: str
+    admission_status: PanchaPakshiAdmissionStatus
+    product_kind: str
+    default_selection_allowed: bool
+    capabilities: tuple[PanchaPakshiCapability, ...]
+    admission_decision_id: str
+    derivation_status: str
+    assembly_policy: str
+    title: str
+    source: PanchaPakshiSource
+    rule_locators: tuple[PanchaPakshiSourceLocator, ...]
+    worked_locators: tuple[
+        tuple[
+            PanchaPakshiSookshmaSelectorPolicyId, tuple[PanchaPakshiSourceLocator, ...]
+        ],
+        ...,
+    ]
+    explicit_omissions: tuple[PanchaPakshiOmission, ...]
+    research_conflict_ledger: tuple[PanchaPakshiConflictWitness, ...]
+
+    @property
+    def source_locators(self) -> tuple[PanchaPakshiSourceLocator, ...]:
+        return self.rule_locators + tuple(
+            locator for _, locators in self.worked_locators for locator in locators
+        )
+
+    def locator(self, locator_id: str) -> PanchaPakshiSourceLocator:
+        for locator in self.source_locators:
+            if locator.locator_id == locator_id:
+                return locator
+        raise PanchaPakshiDataError(
+            f"unknown Sarasvati nominal source locator {locator_id!r}"
+        )
+
+
 PanchaPakshiAnyProfile = (
     PanchaPakshiProfile
     | PanchaPakshiNatalIdentityProfile
@@ -661,6 +727,7 @@ PanchaPakshiAnyProfile = (
     | PanchaPakshiAdhikaraBirdProfile
     | PanchaPakshiSookshmaSelectorProfile
     | PanchaPakshiSookshmaBirdProfile
+    | PanchaPakshiSarasvatiNominalProfile
 )
 
 
@@ -965,6 +1032,65 @@ def _require_profile(profile: PanchaPakshiProfile) -> None:
         raise TypeError("profile must be a PanchaPakshiProfile")
 
 
+def _generate_sarasvati_nominal_schedule(
+    profile: PanchaPakshiSarasvatiNominalProfile,
+    *,
+    profile_paksha: PanchaPakshiPaksha,
+    half: PanchaPakshiHalf,
+    weekday: PanchaPakshiWeekday,
+) -> PanchaPakshiSarasvatiNominalSchedule:
+    adhikara = load_pancha_pakshi_profile(_SARASVATI_ADHIKARA_PROFILE_ID)
+    birds = load_pancha_pakshi_profile(_SARASVATI_BIRD_SELECTOR_PROFILE_ID)
+    timing = load_pancha_pakshi_profile(_SARASVATI_TIMING_PROFILE_ID)
+    if (
+        not isinstance(adhikara, PanchaPakshiAdhikaraBirdProfile)
+        or not isinstance(birds, PanchaPakshiSookshmaBirdProfile)
+        or not isinstance(timing, PanchaPakshiSookshmaSelectorProfile)
+        or birds.timing_profile_id != timing.profile_id
+        or any(
+            item.source.witness_id != profile.source.witness_id
+            for item in (adhikara, birds, timing)
+        )
+    ):
+        raise PanchaPakshiDataError(
+            "Sarasvati nominal schedule requires same-edition rules"
+        )
+
+    seed = adhikara.adhikara_bird_rule(profile_paksha, half, weekday)
+    policy_id = _SARASVATI_REGIME_POLICIES[profile_paksha, half]
+    bird_order = birds.bird_selection_rule(policy_id).birds_from(seed.bird)
+    timing_rule = timing.sookshma_policy_rule(policy_id)
+    activity_order = tuple(
+        activity for activity, _ in timing_rule.activity_durations_nazhigai
+    )
+
+    # Pair with Eat in samam 1 and advance each bird one activity per samam.
+    samams = tuple(
+        PanchaPakshiSarasvatiSamam(
+            samam_index=offset + 1,
+            activities_by_bird=tuple(
+                (bird, activity_order[(index + offset) % len(activity_order)])
+                for index, bird in enumerate(bird_order)
+            ),
+        )
+        for offset in range(len(activity_order))
+    )
+    return PanchaPakshiSarasvatiNominalSchedule(
+        profile_id=profile.profile_id,
+        profile_paksha=profile_paksha,
+        half=half,
+        weekday=weekday,
+        adhikara_bird=seed.bird,
+        samams=samams,
+        source_locators=(
+            profile.rule_locators
+            + _resolve_locators(adhikara, seed.source_locator_ids)
+            + dict(profile.worked_locators)[policy_id]
+        ),
+        provenance=_profile_provenance(profile),
+    )
+
+
 def _require_any_profile(profile: PanchaPakshiAnyProfile) -> None:
     if not isinstance(
         profile,
@@ -975,6 +1101,7 @@ def _require_any_profile(profile: PanchaPakshiAnyProfile) -> None:
             PanchaPakshiAdhikaraBirdProfile,
             PanchaPakshiSookshmaSelectorProfile,
             PanchaPakshiSookshmaBirdProfile,
+            PanchaPakshiSarasvatiNominalProfile,
         ),
     ):
         raise TypeError("profile must be a registered Pancha Pakshi profile")
@@ -1247,6 +1374,7 @@ def _load_profile_cached(
         "padu_bird_mapping": _parse_padu_bird_profile_document,
         "adhikara_bird_mapping": _parse_adhikara_bird_profile_document,
         "sookshma_bird_selector": _parse_sarasvati_sookshma_bird_profile_document,
+        "sarasvati_nominal_schedule": _parse_sarasvati_nominal_profile_document,
         "sookshma_temporal_selector": (
             _parse_sookshma_selector_profile_document
         ),
@@ -1285,6 +1413,7 @@ def _load_profile_cached(
             PanchaPakshiAdhikaraBirdProfile,
             PanchaPakshiSookshmaSelectorProfile,
             PanchaPakshiSookshmaBirdProfile,
+            PanchaPakshiSarasvatiNominalProfile,
         ),
     ):
         raise PanchaPakshiDataError(
@@ -3808,6 +3937,126 @@ def _parse_sarasvati_sookshma_bird_profile_document(
                 "condition",
                 "scoring",
                 "outcome_interpretation",
+                "window_search",
+            )
+        ),
+        research_conflict_ledger=(),
+    )
+
+
+def _parse_sarasvati_nominal_profile_document(
+    document: dict[str, Any],
+    *,
+    admission_status: PanchaPakshiAdmissionStatus,
+    default_selection_allowed: bool,
+    capabilities: tuple[PanchaPakshiCapability, ...],
+    admission_decision_id: str,
+) -> PanchaPakshiSarasvatiNominalProfile:
+    """Read the edition's page bindings for concurrent main activities."""
+    _require_exact_keys(
+        document,
+        {"schema_version", "source", "source_pdf_url", "worked_pages"},
+        "Sarasvati Mahal nominal schedule profile",
+    )
+    if _require_int(document["schema_version"], "schema_version") != 1:
+        raise PanchaPakshiDataError("unsupported Sarasvati nominal schedule schema")
+    if (
+        default_selection_allowed
+        or capabilities != _PRODUCT_CAPABILITIES["sarasvati_nominal_schedule"]
+    ):
+        raise PanchaPakshiDataError(
+            "invalid Sarasvati nominal schedule manifest policy"
+        )
+    source, pdf_url = _parse_sarasvati_source(document)
+
+    def locator(page: int, label: str, role: str) -> PanchaPakshiSourceLocator:
+        return PanchaPakshiSourceLocator(
+            locator_id=f"sarasvati_2014_nominal_p{page}",
+            witness_id=source.witness_id,
+            label=f"Sarasvati Mahal 2014, printed p. {page}: {label}",
+            url=f"{pdf_url}#page={page + 77}",
+            evidence_role=role,
+        )
+
+    rule_locators = (
+        locator(
+            12,
+            "verses 14–15, concurrent activities and regime cycles",
+            "nominal_samam_rule",
+        ),
+        locator(
+            14,
+            "verse 17, activity progression through the samams",
+            "nominal_activity_cycle",
+        ),
+        locator(
+            225,
+            "main activities and their relation to the subordinate tables",
+            "main_activity_pairing",
+        ),
+    )
+    worked_pages = _require_dict(document["worked_pages"], "worked_pages")
+    if set(worked_pages) != {policy.value for policy in _SARASVATI_SOOKSHMA_POLICY_IDS}:
+        raise PanchaPakshiDataError(
+            "nominal schedule requires all four Sarasvati Mahal regimes"
+        )
+    worked_locators = []
+    page_labels = {
+        125: "waning Sunday and Tuesday day prose, samams 4–5",
+        145: "Cock labels transposed, with Rule and Walk confirmed by the first subordinate rows",
+        155: "Owl table corroborating Cock–Rule and Cock–Walk",
+    }
+    for policy in _SARASVATI_REGIME_POLICIES.values():
+        pages = tuple(
+            _require_int(page, policy.value)
+            for page in _require_list(worked_pages[policy.value], policy.value)
+        )
+        if (
+            not pages
+            or len(pages) != len(set(pages))
+            or any(not (73 <= page <= 122 or 124 <= page <= 194) for page in pages)
+        ):
+            raise PanchaPakshiDataError(f"{policy.value} has invalid worked pages")
+        worked_locators.append(
+            (
+                policy,
+                tuple(
+                    locator(
+                        page,
+                        page_labels.get(page, "worked main activities"),
+                        "worked_nominal_schedule",
+                    )
+                    for page in pages
+                ),
+            )
+        )
+
+    return PanchaPakshiSarasvatiNominalProfile(
+        profile_id="sarasvati_mahal_thanjavur_2014_nominal_schedule",
+        admission_status=admission_status,
+        product_kind="sarasvati_nominal_schedule",
+        default_selection_allowed=default_selection_allowed,
+        capabilities=capabilities,
+        admission_decision_id=admission_decision_id,
+        derivation_status="source_attested_concurrent_main_activities",
+        assembly_policy="adhikara_eat_seed_and_one_activity_step_per_samam",
+        title="Sarasvati Mahal 2014 nominal Pancha Pakshi schedule",
+        source=source,
+        rule_locators=rule_locators,
+        worked_locators=tuple(worked_locators),
+        explicit_omissions=tuple(
+            PanchaPakshiOmission(
+                feature=feature,
+                status="omitted",
+                reason="The schedule gives concurrent main activities in nominal samams.",
+            )
+            for feature in (
+                "clock_or_civil_time_routing",
+                "astronomical_paksha_inference",
+                "sookshma_selection",
+                "outcome_interpretation",
+                "condition",
+                "scoring",
                 "window_search",
             )
         ),

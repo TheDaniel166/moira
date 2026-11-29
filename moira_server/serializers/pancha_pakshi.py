@@ -29,6 +29,7 @@ from moira.pancha_pakshi import (
     PanchaPakshiProfileDescriptor,
     PanchaPakshiProfileInfo,
     PanchaPakshiProvenance,
+    PanchaPakshiSarasvatiNominalSchedule,
     PanchaPakshiSchedule,
     PanchaPakshiScheduleCell,
     PanchaPakshiSolarProportionalCell,
@@ -74,6 +75,8 @@ from ..models.pancha_pakshi import (
     PanchaPakshiProfileDescriptorResponse,
     PanchaPakshiProfileInfoResponse,
     PanchaPakshiProvenanceResponse,
+    PanchaPakshiSarasvatiNominalScheduleResponse,
+    PanchaPakshiSarasvatiSamamResponse,
     PanchaPakshiScheduleCellResponse,
     PanchaPakshiScheduleSookshmaCompositionPolicyResponse,
     PanchaPakshiScheduleSookshmaSelectionResponse,
@@ -601,6 +604,31 @@ def serialize_schedule_cell(cell: PanchaPakshiScheduleCell) -> PanchaPakshiSched
         derivation_status=cell.derivation_status,
         assembly_policy=cell.assembly_policy,
         source_locators=[serialize_source_locator(locator) for locator in cell.source_locators],
+    )
+
+
+def serialize_sarasvati_nominal_schedule(
+    schedule: PanchaPakshiSarasvatiNominalSchedule,
+) -> PanchaPakshiSarasvatiNominalScheduleResponse:
+    return PanchaPakshiSarasvatiNominalScheduleResponse(
+        profile_id=schedule.profile_id,
+        profile_paksha=schedule.profile_paksha,
+        half=schedule.half,
+        weekday=schedule.weekday,
+        adhikara_bird=schedule.adhikara_bird,
+        samams=[
+            PanchaPakshiSarasvatiSamamResponse(
+                samam_index=samam.samam_index,
+                start_nazhigai=samam.start_nazhigai,
+                end_nazhigai=samam.end_nazhigai,
+                activities_by_bird=dict(samam.activities_by_bird),
+            )
+            for samam in schedule.samams
+        ],
+        source_locators=[
+            serialize_source_locator(locator) for locator in schedule.source_locators
+        ],
+        provenance=serialize_provenance(schedule.provenance),
     )
 
 

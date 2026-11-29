@@ -246,6 +246,17 @@ def test_public_registry_is_source_scoped_and_has_no_default() -> None:
                 "2026_11_29"
             ),
         ),
+        type(available_pancha_pakshi_profiles()[0])(
+            profile_id="sarasvati_mahal_thanjavur_2014_nominal_schedule",
+            admission_status=PanchaPakshiAdmissionStatus.SOURCE_SCOPED_PUBLIC,
+            product_kind="sarasvati_nominal_schedule",
+            default_selection_allowed=False,
+            capabilities=(PanchaPakshiCapability.SARASVATI_NOMINAL_SCHEDULE,),
+            admission_decision_id=(
+                "pancha_pakshi_sarasvati_mahal_2014_nominal_schedule_"
+                "2026_11_29"
+            ),
+        ),
     )
 
     with pytest.raises(TypeError):

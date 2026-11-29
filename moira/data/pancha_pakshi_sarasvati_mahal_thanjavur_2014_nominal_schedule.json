@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "source": {
+    "witness_id": "tva_bok_0022647_valaiyarul_patinen_siddhargal_2014",
+    "title": "Valaiyarul Patinen Siddhargal Panchapakshi Sastram: Uraiyum Vilakkamum",
+    "traditional_attribution": "Collection attributed to the eighteen Siddhars",
+    "authorship_status": "traditional_attribution_not_asserted_authorship",
+    "publication_place": "Thanjavur",
+    "publisher": "Sarasvati Mahal Library and Research Centre",
+    "publication_year": 2014,
+    "language": "Tamil",
+    "archive_item_url": "https://tamildigitallibrary.in/Articles/%E0%AE%A8%E0%AF%82%E0%AE%B2%E0%AF%8D-22647-%E0%AE%B5%E0%AE%BE%E0%AE%B2%E0%AF%88%E0%AE%AF%E0%AE%B0%E0%AF%81%E0%AE%B3%E0%AF%8D%20%E0%AE%AA%E0%AE%A4%E0%AE%BF%E0%AE%A9%E0%AF%86%E0%AE%A3%E0%AF%8D%20%E0%AE%9A%E0%AE%BF%E0%AE%A4%E0%AF%8D%E0%AE%A4%E0%AE%B0%E0%AF%8D%E0%AE%95%E0%AE%B3%E0%AF%8D%20%E0%AE%AA%E0%AE%9E%E0%AF%8D%E0%AE%9A%E0%AE%AA%E0%AE%9F%E0%AF%8D%E0%AE%9A%E0%AE%BF%20%E0%AE%9A%E0%AE%BE%E0%AE%B8%E0%AF%8D%E0%AE%A4%E0%AE%BF%E0%AE%B0%E0%AE%AE%E0%AF%8D-%E0%AE%89%E0%AE%B0%E0%AF%88%E0%AE%AF%E0%AF%81%E0%AE%AE%E0%AF%8D%20%E0%AE%B5%E0%AE%BF%E0%AE%B3%E0%AE%95%E0%AF%8D%E0%AE%95%E0%AE%AE%E0%AF%81%E0%AE%AE%E0%AF%8D",
+    "archive_original_image_zip_name": "not_applicable",
+    "archive_original_image_zip_source_status": "not_applicable_pdf_is_library_scan",
+    "archive_original_image_zip_md5": "not_applicable",
+    "archive_original_image_zip_sha1": "not_applicable",
+    "archive_pdf_name": "TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf",
+    "archive_pdf_source_status": "tamil_digital_library_scan",
+    "archive_pdf_md5": "dea6910c227c896df062c6aab2ed0e6e",
+    "archive_pdf_sha1": "360399bddec6fd632ca23a9438a2bffd439322e8",
+    "locally_verified_pdf_sha256": "894f88c3381f026aa1963861dd30e1f74039aa32a89fd84015efb3a098dc5366",
+    "catalogued_contributor_note": "The sixth edition credits Pulippani Sundaravaradachariyar as editor. The nominal schedule is scoped to this edition.",
+    "artifact_distribution_status": "reference_only_source_artifacts_not_packaged",
+    "redistribution_policy": "normalized_rules_only_no_scan_ocr_page_images_layout_source_prose_or_third_party_translation",
+    "license_scope": "mit_covers_moira_authored_code_schema_prose_and_profile_representation",
+    "artifact_distribution_note": "Moira distributes normalized numerical rules and provenance only. The library PDF is a research reference."
+  },
+  "source_pdf_url": "https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_%E0%AE%B5%E0%AE%BE%E0%AE%B2%E0%AF%88%E0%AE%AF%E0%AE%B0%E0%AF%81%E0%AE%B3%E0%AF%8D_%E0%AE%AA%E0%AE%A4%E0%AE%BF%E0%AE%A9%E0%AF%86%E0%AE%A3%E0%AF%8D_%E0%AE%9A%E0%AE%BF%E0%AE%A4%E0%AF%8D%E0%AE%A4%E0%AE%B0%E0%AF%8D%E0%AE%95%E0%AE%B3%E0%AF%8D.pdf",
+  "worked_pages": {
+    "sarasvati_mahal_2014_waxing_day_sookshma_v1": [
+      73
+    ],
+    "sarasvati_mahal_2014_waxing_night_sookshma_v1": [
+      74
+    ],
+    "sarasvati_mahal_2014_waning_day_sookshma_v1": [
+      125,
+      145,
+      155,
+      169
+    ],
+    "sarasvati_mahal_2014_waning_night_sookshma_v1": [
+      146
+    ]
+  }
+}

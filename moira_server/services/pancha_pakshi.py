@@ -6,6 +6,7 @@ from fractions import Fraction
 
 from moira import Moira
 from moira.pancha_pakshi import (
+    PanchaPakshiSarasvatiNominalSchedule,
     PanchaPakshiSookshmaSelectorPolicyId,
     PanchaPakshiSookshmaTimingPolicyId,
     available_pancha_pakshi_profiles,
@@ -18,6 +19,7 @@ from moira.pancha_pakshi import (
     pancha_pakshi_padu_bird_mapping,
     pancha_pakshi_profile_info,
     pancha_pakshi_schedule,
+    pancha_pakshi_sarasvati_nominal_schedule,
     pancha_pakshi_schedule_sookshma_temporal_selection,
     pancha_pakshi_sookshma_temporal_selection,
     pancha_pakshi_sookshma_bird_selection,
@@ -37,6 +39,7 @@ from ..models.pancha_pakshi import (
     PanchaPakshiNakshatraBirdMappingRequest,
     PanchaPakshiNatalMoonIdentityRequest,
     PanchaPakshiNominalScheduleRequest,
+    PanchaPakshiSarasvatiNominalScheduleRequest,
     PanchaPakshiAdhikaraBirdMappingRequest,
     PanchaPakshiPaduBirdMappingRequest,
     PanchaPakshiProfilesResponse,
@@ -78,6 +81,17 @@ def compute_nominal_schedule(request: PanchaPakshiNominalScheduleRequest):
     return pancha_pakshi_schedule(
         request.profile_id,
         paksha=request.paksha,
+        half=request.half,
+        weekday=request.weekday,
+    )
+
+
+def compute_sarasvati_nominal_schedule(
+    request: PanchaPakshiSarasvatiNominalScheduleRequest,
+) -> PanchaPakshiSarasvatiNominalSchedule:
+    return pancha_pakshi_sarasvati_nominal_schedule(
+        request.profile_id,
+        profile_paksha=request.profile_paksha,
         half=request.half,
         weekday=request.weekday,
     )

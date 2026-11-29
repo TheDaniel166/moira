@@ -58,6 +58,14 @@ class PanchaPakshiNominalScheduleRequest(PanchaPakshiProfileRequest):
     weekday: PanchaPakshiWeekday
 
 
+class PanchaPakshiSarasvatiNominalScheduleRequest(PanchaPakshiProfileRequest):
+    """Select one nominal half and weekday in the Sarasvati Mahal profile."""
+
+    profile_paksha: PanchaPakshiPaksha
+    half: PanchaPakshiHalf
+    weekday: PanchaPakshiWeekday
+
+
 class PanchaPakshiFirstEatBirdMappingRequest(PanchaPakshiProfileRequest):
     """Select one source-attested first-samam Eat bird without scheduling."""
 
@@ -710,6 +718,26 @@ class PanchaPakshiSookshmaBirdSelectionResponse(_StrictModel):
     source_locators: list[PanchaPakshiSourceLocatorResponse] = Field(
         min_length=3, max_length=3
     )
+    provenance: PanchaPakshiProvenanceResponse
+
+
+class PanchaPakshiSarasvatiSamamResponse(_StrictModel):
+    samam_index: int = Field(ge=1, le=5)
+    start_nazhigai: int = Field(ge=0, le=24)
+    end_nazhigai: int = Field(ge=6, le=30)
+    activities_by_bird: dict[PanchaPakshiBird, PanchaPakshiActivity] = Field(
+        min_length=5, max_length=5
+    )
+
+
+class PanchaPakshiSarasvatiNominalScheduleResponse(_StrictModel):
+    profile_id: str
+    profile_paksha: PanchaPakshiPaksha
+    half: PanchaPakshiHalf
+    weekday: PanchaPakshiWeekday
+    adhikara_bird: PanchaPakshiBird
+    samams: list[PanchaPakshiSarasvatiSamamResponse] = Field(min_length=5, max_length=5)
+    source_locators: list[PanchaPakshiSourceLocatorResponse]
     provenance: PanchaPakshiProvenanceResponse
 
 

@@ -163,7 +163,7 @@ def test_manifest_hash_and_profile_metadata_match_packaged_data() -> None:
     assert manifest["hash_canonicalization"] == (
         "UTF-8 text with CRLF and CR normalized to LF before hashing"
     )
-    assert len(manifest["profiles"]) == 7
+    assert len(manifest["profiles"]) == 8
     entry = manifest["profiles"][0]
     assert entry == {
         "profile_id": _PROFILE_ID,

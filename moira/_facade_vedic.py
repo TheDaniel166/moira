@@ -96,6 +96,7 @@ Canon: Moira Sovereign Facade Architecture; moira.panchanga,
             "pancha_pakshi_padu_bird_mapping",
             "pancha_pakshi_sookshma_temporal_selection",
             "pancha_pakshi_sookshma_bird_selection",
+            "pancha_pakshi_sarasvati_nominal_schedule",
             "pancha_pakshi_schedule_sookshma_temporal_selection",
             "pancha_pakshi_civil_time_sookshma_selection",
             "pancha_pakshi_identity_from_initial_vowel",
@@ -850,6 +851,20 @@ Canon: Moira Sovereign Facade Architecture; moira.panchanga,
             subject_bird=subject_bird,
             parent_activity=parent_activity,
             elapsed_nazhigai=elapsed_nazhigai,
+        )
+
+    def pancha_pakshi_sarasvati_nominal_schedule(
+        self,
+        profile_id: str,
+        *,
+        profile_paksha: _pancha_pakshi.PanchaPakshiPaksha,
+        half: _pancha_pakshi.PanchaPakshiHalf,
+        weekday: _pancha_pakshi.PanchaPakshiWeekday,
+    ) -> _pancha_pakshi.PanchaPakshiSarasvatiNominalSchedule:
+        """Return the five samams of concurrent main bird activities."""
+
+        return _pancha_pakshi.pancha_pakshi_sarasvati_nominal_schedule(
+            profile_id, profile_paksha=profile_paksha, half=half, weekday=weekday
         )
 
     def pancha_pakshi_schedule_sookshma_temporal_selection(

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-11-29T11:36:02Z",
+  "generated_at_utc": "2026-11-29T11:57:19Z",
   "hash_algorithm": "sha256",
   "hash_canonicalization": "UTF-8 text with CRLF and CR normalized to LF before hashing",
   "profiles": [
@@ -97,6 +97,18 @@
         "sookshma_bird_selection"
       ],
       "admission_decision_id": "pancha_pakshi_sarasvati_mahal_2014_sookshma_bird_selector_2026_11_29"
+    },
+    {
+      "profile_id": "sarasvati_mahal_thanjavur_2014_nominal_schedule",
+      "path": "pancha_pakshi_sarasvati_mahal_thanjavur_2014_nominal_schedule.json",
+      "sha256": "0f661c23d031558add2cfbea366635f261b69c157a79bdedf0485aee8df4bd6a",
+      "admission_status": "source_scoped_public",
+      "product_kind": "sarasvati_nominal_schedule",
+      "default_selection_allowed": false,
+      "capabilities": [
+        "sarasvati_nominal_schedule"
+      ],
+      "admission_decision_id": "pancha_pakshi_sarasvati_mahal_2014_nominal_schedule_2026_11_29"
     }
   ]
 }

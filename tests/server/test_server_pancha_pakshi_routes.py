@@ -333,7 +333,7 @@ def test_profiles_and_profile_info_expose_source_scope_without_a_default(
     assert profiles.status_code == 200
     catalog = profiles.json()
     assert catalog["default_profile_selected"] is False
-    assert catalog["total"] == len(catalog["profiles"]) == 7
+    assert catalog["total"] == len(catalog["profiles"]) == 8
     descriptor = next(item for item in catalog["profiles"] if item["profile_id"] == _PROFILE_ID)
     assert descriptor["admission_status"] == "source_scoped_public"
     assert descriptor["default_selection_allowed"] is False
@@ -1344,6 +1344,47 @@ def test_sookshma_bird_selection_matches_printed_boundary(client: TestClient) ->
     assert client.post(route, json={**payload, "weekday": "sunday"}).status_code == 422
 
 
+def test_sarasvati_nominal_schedule_keeps_the_corrected_cock_labels(
+    client: TestClient,
+) -> None:
+    route = "/v1/pancha-pakshi/schedule/sarasvati-nominal"
+    payload = {
+        "profile_id": "sarasvati_mahal_thanjavur_2014_nominal_schedule",
+        "profile_paksha": "amara",
+        "half": "day",
+        "weekday": "tuesday",
+    }
+    response = client.post(route, json=payload)
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["adhikara_bird"] == "cock"
+    assert result["samams"][3] == {
+        "samam_index": 4,
+        "start_nazhigai": 18,
+        "end_nazhigai": 24,
+        "activities_by_bird": {
+            "cock": "rule",
+            "owl": "walk",
+            "peacock": "eat",
+            "crow": "die",
+            "vulture": "sleep",
+        },
+    }
+    assert result["samams"][4]["activities_by_bird"]["cock"] == "walk"
+    assert result["samams"][4]["end_nazhigai"] == 30
+    assert result["provenance"]["capabilities"] == ["sarasvati_nominal_schedule"]
+    assert "sarasvati_2014_nominal_p145" in {
+        locator["locator_id"] for locator in result["source_locators"]
+    }
+    assert (
+        client.post(route, json={**payload, "profile_id": _PROFILE_ID}).status_code
+        == 422
+    )
+    assert client.post(route, json={**payload, "jd_ut1": 2451545.0}).status_code == 422
+    missing_half = {key: value for key, value in payload.items() if key != "half"}
+    assert client.post(route, json=missing_half).status_code == 422
+
+
 def test_pancha_pakshi_routes_are_registered(client: TestClient) -> None:
     paths = {
         route.path
@@ -1351,7 +1392,7 @@ def test_pancha_pakshi_routes_are_registered(client: TestClient) -> None:
         if route.path.startswith("/v1/pancha-pakshi/")
     }
 
-    assert len(paths) == 21
+    assert len(paths) == 22
     assert paths == {
         "/v1/pancha-pakshi/profiles",
         "/v1/pancha-pakshi/profiles/{profile_id}",
@@ -1364,6 +1405,7 @@ def test_pancha_pakshi_routes_are_registered(client: TestClient) -> None:
         "/v1/pancha-pakshi/schedule/fixed-clock/current-cell",
         "/v1/pancha-pakshi/schedule/first-eat-bird",
         "/v1/pancha-pakshi/schedule/nominal",
+        "/v1/pancha-pakshi/schedule/sarasvati-nominal",
         "/v1/pancha-pakshi/schedule/solar-proportional",
         "/v1/pancha-pakshi/schedule/solar-proportional/current-cell",
         "/v1/pancha-pakshi/context/local-solar",

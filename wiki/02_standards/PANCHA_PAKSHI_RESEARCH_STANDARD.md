@@ -130,6 +130,10 @@ It returns a named bird for an explicit paksha, weekday, and day or night.
 The seventh is the [Sarasvati Mahal Sookshma bird selector](#ved-020-sarasvati-mahal-sookshma-bird-assignment).
 It pairs one nominal samam's exact subdivisions with the edition's bird cycle.
 
+The eighth is the [Sarasvati Mahal nominal schedule](#ved-020-sarasvati-mahal-nominal-schedule).
+It gives all five birds' concurrent main activities for each of the five
+six-nāḻigai samams in the chosen half.
+
 ## 2. Admission Tiers
 
 Admission belongs to a named profile and product, not to Pancha Pakshi as a
@@ -1241,8 +1245,53 @@ profile for Python and `POST /v1/pancha-pakshi/sookshma/bird-select`.
 The caller supplies the regime policy, subject bird, parent activity,
 and exact elapsed offset in `[0, 6)`. The response includes the original
 timing result, the birds in matching ordinal order, the selected bird,
-and the assignment's source locators. Schedule and civil-time routing
-remain separate research items for this edition.
+and the assignment's source locators. The nominal schedule gives the parent
+activity for each bird. Civil-time routing remains a research item.
+
+### VED-020 Sarasvati Mahal nominal schedule
+
+*Valaiyarul Patinen Siddhargal Panchapakshi Sastram*, Sarasvati Mahal
+Library sixth edition (2014), gives one main activity per bird in each
+six-nāḻigai samam and five distinct activities in a samam (p. 12, verses
+14–15). Verse 17 and commentary on p. 14 give the progression through
+five samams. Start with the edition's Adhikāra bird at Eat, pair the
+rotated bird order with the Eat-anchored activity order in samam 1,
+then advance each bird one activity per samam, wrapping at five. The
+first waxing-day example on pp. 225–226 shows the same main assignments
+under different subject headings. Each subject's subordinate row starts
+with that subject's main activity. [Concurrent samam rule, p. 12](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=89)
+· [Progression, p. 14](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=91)
+· [Main and subordinate activity rule, pp. 225–226](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=302)
+
+| Regime | Governing cycle from Eat | Worked main-activity column, samams 1–5 |
+| --- | --- | --- |
+| Waxing day | Eat → Walk → Rule → Sleep → Die | Sunday/Tuesday Vulture gives Eat, Walk, Rule, Sleep, Die. [p. 73](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=150) |
+| Waxing night | Eat → Rule → Die → Walk → Sleep | Sunday/Tuesday Vulture gives Die, Walk, Sleep, Eat, Rule. [p. 74](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=151) |
+| Waning day | Eat → Die → Sleep → Rule → Walk | Wednesday Peacock gives Walk, Eat, Die, Sleep, Rule. [p. 169](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=246) |
+| Waning night | Eat → Sleep → Walk → Die → Rule | Sunday/Tuesday Cock gives Walk, Die, Rule, Eat, Sleep. [p. 146](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=223) |
+
+Both the 2011 fifth edition and the 2014 sixth edition print Walk in
+samam 4 and Rule in samam 5 in the Sunday/Tuesday waning-day Cock main
+column on p. 145. The first subordinate rows on that same page give
+Cock–Rule at 13:12–13:30 and Cock–Walk at 15:36–16:12. The same
+weekday group's prose on p. 125 explicitly gives Cock–Rule in samam 4
+and Cock–Walk in samam 5. The companion Owl table on p. 155 repeats
+both pairs. The profile follows the progression on p. 14 and the
+concordant readings of those rows. The resulting Cock sequence is
+Eat, Die, Sleep, Rule, Walk. [Prose, p. 125](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=202)
+· [Conflicting Cock table, p. 145](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=222)
+· [Companion Owl table, p. 155](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=232)
+· [2011 fifth edition, p. 145](https://archive.org/details/tdl.8328-nuul-vaalaiyrull-ptinnnenn-cittrkll-pnycpttci-crittirm-uraiyum-villkkmum/page/n221/mode/1up)
+
+`sarasvati_mahal_thanjavur_2014_nominal_schedule` accepts explicit
+`profile_paksha`, `half`, and `weekday` in Python and at
+`POST /v1/pancha-pakshi/schedule/sarasvati-nominal`. It returns the
+Adhikāra bird, five samams with relative offsets over `[0, 30)`,
+and the applicable source locators. Tests transcribe the five main
+activities and the first full samam in each worked table above and in
+the Owl table. They also check both complete disputed samams from
+p. 125 and the schedule structure for all 28 inputs. Civil-time
+materialization and Sookshma routing remain future work for this edition.
 
 ### VED-020 Sarasvati Mahal Adhikāra bird
 
@@ -1532,8 +1581,9 @@ materialization, natal identity, condition, score, or forecast input.
 All computations require `profile_id`. Public results are immutable and carry
 profile-owned provenance and omissions. Exact nazhigai values remain rational
 in the engine and serialize as `{numerator, denominator}` at the transport
-boundary. The current family contains seven profiles, twenty-one `Moira`
-methods (thirteen kernel-free and eight kernel-backed), and twenty-one REST routes.
+boundary. The family has eight profiles, twenty-two `Moira` methods
+(fourteen kernel-free and eight kernel-backed), and twenty-two REST routes.
+The Sarasvati nominal schedule uses whole-nāḻigai offsets.
 
 Stage 2F accepts a datetime but no location and performs only instantaneous
 astronomical-paksha inference. The five location-bearing Stage 2A-E operations
