@@ -60,6 +60,7 @@ _PHASE2_PATH = _ROOT / "tests" / "fixtures" / (
     "pancha_pakshi_uromarisi_phase2_classification_closure_2026_07_21.json"
 )
 _MANIFEST_PATH = _ROOT / "moira" / "data" / "pancha_pakshi_manifest.json"
+_HISTORICAL_MANIFEST_PATH = _ROOT / "tests" / "fixtures" / "pancha_pakshi_manifest_2026_07_21.json"
 _DECISION_SHA256 = "49935df6e96595b5cd365dbea12acabcf862eb81a120c3d9122d29ad4962872b"
 _PHASE8_SHA256 = "b193b3ba62d1c5eb57d526777310fa16f29c81fa999e69b813670c680ba2fd13"
 _MANIFEST_SHA256 = "584d2b28bd2c7537f8ebb029633ed7bce682ed02ee38bf32402901940887c955"
@@ -152,7 +153,7 @@ def test_phase9_decision_is_hash_exact_and_chains_phase8() -> None:
     decision = _decision()
     assert _digest(_DECISION_PATH) == _DECISION_SHA256
     assert _digest(_PHASE8_PATH) == _PHASE8_SHA256
-    assert _digest(_MANIFEST_PATH) == _MANIFEST_SHA256
+    assert _digest(_HISTORICAL_MANIFEST_PATH) == _MANIFEST_SHA256
     assert decision["prior_boundary"]["phase8_decision_sha256"] == _PHASE8_SHA256
     assert decision["constitutional_phase"] == 9
     assert decision["authorization"]["explicit_user_transition"] is True

@@ -27,6 +27,7 @@ _PRIOR_DECISION_PATH = (
     / "pancha_pakshi_independent_witness_stage2l_research_2026_07_21.json"
 )
 _MANIFEST_PATH = _ROOT / "moira" / "data" / "pancha_pakshi_manifest.json"
+_HISTORICAL_MANIFEST_PATH = _ROOT / "tests" / "fixtures" / "pancha_pakshi_manifest_2026_07_21.json"
 _DECISION_SHA256 = (
     "921e604bcd81298aa6eb903acc967e68cfcf6e743c7d1379788ff9996212c6db"
 )
@@ -53,7 +54,7 @@ def test_stage2m_decision_is_hash_exact_and_preserves_stage2l() -> None:
 
     assert _digest(_DECISION_PATH) == _DECISION_SHA256
     assert _digest(_PRIOR_DECISION_PATH) == _PRIOR_DECISION_SHA256
-    assert _digest(_MANIFEST_PATH) == _MANIFEST_SHA256
+    assert _digest(_HISTORICAL_MANIFEST_PATH) == _MANIFEST_SHA256
     assert decision["admission_status"] == "research_only"
     assert decision["prior_public_state"] == {
         "stage": "2L",

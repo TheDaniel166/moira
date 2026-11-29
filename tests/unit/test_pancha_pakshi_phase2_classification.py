@@ -244,7 +244,7 @@ def test_phase2_closure_is_hash_exact_and_chains_all_truth_boundaries() -> None:
     for source_ref, boundary in closure["prior_truth_boundaries"].items():
         if source_ref.startswith("stage"):
             assert _digest(_ROOT / boundary["path"]) == boundary["sha256"]
-    manifest_path = _ROOT / closure["prior_truth_boundaries"]["manifest_path"]
+    manifest_path = _ROOT / "tests" / "fixtures" / "pancha_pakshi_manifest_2026_07_21.json"
     assert _digest(manifest_path) == closure["prior_truth_boundaries"][
         "manifest_sha256"
     ]

@@ -52,7 +52,7 @@ _PHASE2_PATH = (
     / "fixtures"
     / "pancha_pakshi_uromarisi_phase2_classification_closure_2026_07_21.json"
 )
-_MANIFEST_PATH = _ROOT / "moira" / "data" / "pancha_pakshi_manifest.json"
+_MANIFEST_PATH = _ROOT / "tests" / "fixtures" / "pancha_pakshi_manifest_2026_07_21.json"
 _DECISION_SHA256 = (
     "4a444c91bab9a4949664e6bca4e64ad0ee341b439019db831429e4548bd2c4f9"
 )

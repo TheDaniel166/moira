@@ -27,7 +27,7 @@ _PROFILE_PATH = (
     / "data"
     / "pancha_pakshi_bogamuni_chennai_2024_sookshma_temporal_selector.json"
 )
-_MANIFEST_PATH = _ROOT / "moira" / "data" / "pancha_pakshi_manifest.json"
+_MANIFEST_PATH = _ROOT / "tests" / "fixtures" / "pancha_pakshi_manifest_2026_07_21.json"
 _ADMISSION_PATH = (
     _ROOT
     / "tests"
@@ -268,7 +268,7 @@ def test_prior_profiles_remain_separate_and_no_default() -> None:
         descriptor.profile_id: descriptor
         for descriptor in pakshi.available_pancha_pakshi_profiles()
     }
-    assert len(descriptors) == 4
+    assert len(descriptors) == 5
     assert descriptors[_PROFILE_ID].capabilities == _CAPABILITIES
     assert all(
         descriptor.default_selection_allowed is False

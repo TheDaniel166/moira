@@ -59,6 +59,7 @@ _PHASE2_PATH = (
     / "pancha_pakshi_uromarisi_phase2_classification_closure_2026_07_21.json"
 )
 _MANIFEST_PATH = _ROOT / "moira" / "data" / "pancha_pakshi_manifest.json"
+_HISTORICAL_MANIFEST_PATH = _ROOT / "tests" / "fixtures" / "pancha_pakshi_manifest_2026_07_21.json"
 _DECISION_SHA256 = (
     "b175bcd1e537fb551cd26b18d6e6caa37f7a574b7e0a96b336d6fbb97eff9b12"
 )
@@ -154,7 +155,7 @@ def test_phase6_decision_is_hash_exact_and_chains_phase5() -> None:
     assert _digest(_DECISION_PATH) == _DECISION_SHA256
     assert _digest(_PHASE5_PATH) == _PHASE5_SHA256
     assert _digest(_PHASE4_PATH) == _PHASE4_SHA256
-    assert _digest(_MANIFEST_PATH) == _MANIFEST_SHA256
+    assert _digest(_HISTORICAL_MANIFEST_PATH) == _MANIFEST_SHA256
     assert prior["phase5_decision_sha256"] == _PHASE5_SHA256
     assert prior["phase4_decision_sha256"] == _PHASE4_SHA256
     assert prior["manifest_sha256"] == _MANIFEST_SHA256

@@ -26,7 +26,7 @@ _STAGE2P_PATH = (
     / "fixtures"
     / "pancha_pakshi_uromarisi_illness_grid_stage2p_research_2026_07_21.json"
 )
-_MANIFEST_PATH = _ROOT / "moira" / "data" / "pancha_pakshi_manifest.json"
+_MANIFEST_PATH = _ROOT / "tests" / "fixtures" / "pancha_pakshi_manifest_2026_07_21.json"
 _DECISION_SHA256 = (
     "7b4311912ece7f49b30773604c91537ca5fa2a9e02b75baeebfb5bdc2575bcd9"
 )

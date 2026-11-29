@@ -206,6 +206,41 @@ def test_route_rejects_defaults_inexact_inputs_and_hidden_composition(
 
 
 @pytest.mark.loopback
+def test_sarasvati_night_route_matches_printed_transition(client: TestClient) -> None:
+    profile_id = "sarasvati_mahal_thanjavur_2014_sookshma_temporal_selector"
+    policy_id = "sarasvati_mahal_2014_waxing_night_sookshma_v1"
+    catalog = client.get("/v1/pancha-pakshi/profiles").json()
+    assert any(
+        item["profile_id"] == profile_id and item["default_selection_allowed"] is False
+        for item in catalog["profiles"]
+    )
+
+    # Sarasvati Mahal p. 74 switches from Die to Walk at 18:36.
+    payload = {
+        "profile_id": profile_id,
+        "policy_id": policy_id,
+        "parent_activity": "die",
+        "elapsed_nazhigai": {"numerator": 3, "denominator": 2},
+    }
+    response = client.post(_ROUTE, json=payload)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["profile_id"] == profile_id
+    assert body["provenance"]["capabilities"] == [
+        PanchaPakshiCapability.SOOKSHMA_TEMPORAL_SELECTION.value
+    ]
+    assert body["policy"]["policy_id"] == policy_id
+    assert body["selected_ordinal"] == 2
+    assert body["selected_interval"]["activity"] == "walk"
+    assert body["selected_interval"]["end_nazhigai"] == {
+        "numerator": 11,
+        "denominator": 4,
+    }
+    mismatch = client.post(_ROUTE, json={**payload, "profile_id": _PROFILE_ID})
+    assert mismatch.status_code == 422, mismatch.text
+
+
+@pytest.mark.loopback
 def test_profile_and_openapi_expose_no_default_or_temporal_composition(
     client: TestClient,
 ) -> None:
@@ -240,7 +275,9 @@ def test_profile_and_openapi_expose_no_default_or_temporal_composition(
         "elapsed_nazhigai",
     }
     assert set(request["properties"]) == set(request["required"])
-    assert request["properties"]["policy_id"]["enum"] == [_WEIGHTED, _EQUAL]
+    assert request["properties"]["policy_id"]["enum"] == [
+        policy.value for policy in PanchaPakshiSookshmaSelectorPolicyId
+    ]
     assert "default" not in request["properties"]["policy_id"]
     assert response["additionalProperties"] is False
     assert response["properties"]["intervals"]["minItems"] == 5

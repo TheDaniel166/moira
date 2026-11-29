@@ -32,7 +32,7 @@ _STAGE2O_PATH = (
     / "fixtures"
     / "pancha_pakshi_civil_time_sookshma_selection_stage2o_2026_07_21.json"
 )
-_MANIFEST_PATH = _ROOT / "moira" / "data" / "pancha_pakshi_manifest.json"
+_MANIFEST_PATH = _ROOT / "tests" / "fixtures" / "pancha_pakshi_manifest_2026_07_21.json"
 _DECISION_SHA256 = (
     "449efb11b81741e1ac591d6a93033023f67892ac835cbcb178103606eb729dd2"
 )

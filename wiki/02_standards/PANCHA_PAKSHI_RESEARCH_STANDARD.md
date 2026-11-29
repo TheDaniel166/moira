@@ -113,11 +113,15 @@ astronomical context, schedule composition, Uromarisi outcome, condition,
 score, electional window, or forecast. It has no default, and no human-language
 reviewer is required.
 
-Stages 2N and 2O add no fifth profile and change none of these capabilities.
-They are separate modern composition operations across the named 1879
+Stages 2N and 2O are separate modern composition operations across the named 1879
 schedule profile and the named 2024 selector profile. Every policy-driving
 profile, schedule or civil-time axis, subject bird, timing policy, selector
 policy, and explicit or derived exact elapsed offset remains visible.
+
+The fifth public profile is the
+[Sarasvati Mahal Sookshma selector](#ved-020-sarasvati-mahal-sookshma-timing).
+It requires an explicit policy for waxing day, waxing night, waning day,
+or waning night and takes an exact offset within one samam.
 
 ## 2. Admission Tiers
 
@@ -1133,6 +1137,56 @@ adds no manifest entry, research fixture I/O, historical cell, relation
 candidate, edge, score, or interpretation. The Phase 12 decision SHA-256 is
 `47ddf7348a235245ca89dc637a20be37b7bec244aa1ded968c9c04b884d05a6d`.
 
+### VED-020 Sarasvati Mahal Sookshma timing
+
+`sarasvati_mahal_thanjavur_2014_sookshma_temporal_selector` admits the
+activity order and duration within a single six-nāḻigai samam under the
+2014 sixth edition of *Valaiyarul Patinen Siddhargal Panchapakshi
+Sastram*, edited by Pulippani Sundaravaradachariyar. Printed p. 12 gives
+the four activity cycles. The verses and worked durations on pp. 59 and
+132 give the waxing and waning day and night weights. The caller names
+the policy, parent activity, and exact elapsed nāḻigai in `[0, 6)`. The
+selector rotates the edition's cycle from that parent and returns all
+five half-open intervals and the selected subactivity.
+
+The 2011 fifth edition and 2014 sixth edition both print **2½** for Walk
+in the first column of p. 226, whose claimed six-nāḻigai sum would then be
+seven. Both editions give **1½**, or **36 minutes**, in the duration
+rule on p. 59, the worked description on p. 225, and the other printed
+Walk-start example on p. 226. The independently transcribed clock table
+on p. 73 in both editions gives Walk from 06:30 to 07:06. Use the
+duration rule and coherent worked clock, with the conflicting reading
+preserved here. The two editions reproduce much of the same setting
+and provide edition corroboration without establishing independent
+textual descent. [2011 fifth edition](https://archive.org/details/tdl.8328-nuul-vaalaiyrull-ptinnnenn-cittrkll-pnycpttci-crittirm-uraiyum-villkkmum) · [2014 sixth edition](https://tamildigitallibrary.in/book-details/TWpJMk5EYz1BdG9aYXRvejB0bzk-/TkE9PUF0b1phdG96MHRvOQ--/TWpBPUF0b1phdG96MHRvOQ--)
+
+The 2011 scan has SHA-256
+`89876d2ac9975091bac0b1e5df38e14b84ac2055d1cf08ed5f35b55f509e36f1`.
+In the verified scans, printed pp. 12, 59, 73–74, 132, 145–146, and
+225–226 correspond to one-based PDF pages 89, 136, 150–151, 209,
+222–223, and 302–303.
+
+Use the first Sunday/Tuesday samam on each cited page as the worked
+clock. The minute boundaries below are offsets from that printed
+samam's start, with 24 minutes per nāḻigai. These clocks verify the
+relative selector and do not define modern civil-time routing.
+
+| Policy ID | Printed page | Subactivity order | Elapsed minute boundaries |
+| --- | ---: | --- | --- |
+| `sarasvati_mahal_2014_waxing_day_sookshma_v1` | 73 | Eat, Walk, Rule, Sleep, Die | 0, 30, 66, 114, 132, 144 |
+| `sarasvati_mahal_2014_waxing_night_sookshma_v1` | 74 | Die, Walk, Sleep, Eat, Rule | 0, 36, 66, 90, 120, 144 |
+| `sarasvati_mahal_2014_waning_day_sookshma_v1` | 145 | Eat, Die, Sleep, Rule, Walk | 0, 48, 78, 90, 108, 144 |
+| `sarasvati_mahal_2014_waning_night_sookshma_v1` | 146 | Walk, Die, Rule, Eat, Sleep | 0, 42, 66, 84, 126, 144 |
+
+The waxing-night Vulture table starts at 18:00 and changes from Die to
+Walk at 18:36 in both editions. In the waning-night Cock table, Walk
+ends at 18:42 and Die takes the boundary. The four first-samam rows are
+tested at each printed boundary and immediately before it. The existing
+Python and REST direct selectors expose the profile. The policy IDs
+are explicit and the profile result contains temporal subactivity only.
+Subordinate bird identity, schedule or civil-time composition, and
+outcome rules remain separate.
+
 ## 5. Conflicts That Forbid Blending Or A Default
 
 The following are different computational doctrines or unresolved editorial
@@ -1376,7 +1430,7 @@ materialization, natal identity, condition, score, or forecast input.
 All computations require `profile_id`. Public results are immutable and carry
 profile-owned provenance and omissions. Exact nazhigai values remain rational
 in the engine and serialize as `{numerator, denominator}` at the transport
-boundary. The current family contains four profiles, nineteen `Moira` methods
+boundary. The current family contains five profiles, nineteen `Moira` methods
 (eleven kernel-free and eight kernel-backed), and nineteen REST routes.
 
 Stage 2F accepts a datetime but no location and performs only instantaneous

@@ -156,12 +156,14 @@ def test_manifest_hash_and_profile_metadata_match_packaged_data() -> None:
         "profiles",
     }
     assert manifest["schema_version"] == 2
-    assert manifest["generated_at_utc"] == "2026-07-21T14:30:00Z"
+    historical = Path(__file__).resolve().parents[1] / "fixtures" / "pancha_pakshi_manifest_2026_07_21.json"
+    previous = json.loads(historical.read_text(encoding="utf-8"))
+    assert manifest["profiles"][:4] == previous["profiles"]
     assert manifest["hash_algorithm"] == "sha256"
     assert manifest["hash_canonicalization"] == (
         "UTF-8 text with CRLF and CR normalized to LF before hashing"
     )
-    assert len(manifest["profiles"]) == 4
+    assert len(manifest["profiles"]) == 5
     entry = manifest["profiles"][0]
     assert entry == {
         "profile_id": _PROFILE_ID,

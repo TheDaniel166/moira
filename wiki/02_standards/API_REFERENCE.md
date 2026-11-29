@@ -6043,7 +6043,7 @@ from moira.vedic import (
 | `pancha_pakshi_nakshatra_bird_mapping(profile_id, *, profile_paksha, nakshatra_index)` | `PanchaPakshiNakshatraBirdMapping` | Return one directly attested source-table cell without computing or claiming a natal Moon |
 | `pancha_pakshi_natal_moon_identity_at(profile_id, jd_ut1, *, reader=None)` | `PanchaPakshiNatalMoonIdentity` | Apply the named Bogamuni table through the fixed modern apparent-geocentric, Lahiri-true, equal-27-sector natal-Moon policy while exposing every intermediate and source mapping |
 | `pancha_pakshi_padu_bird_mapping(profile_id, *, profile_paksha, weekday)` | `PanchaPakshiPaduBirdMapping` | Return one directly attested Padu bird from the explicit Paksha-by-weekday table; no day/night, instant, schedule, or activity conversion |
-| `pancha_pakshi_sookshma_temporal_selection(profile_id, *, policy_id, parent_activity, elapsed_nazhigai)` | `PanchaPakshiSookshmaSelection` | Select one exact half-open interval within a six-nazhigai samam under a mandatory weighted or equal-fifths policy; no default, clock, astronomy, schedule, Uromarisi outcome, or prognostic interpretation |
+| `pancha_pakshi_sookshma_temporal_selection(profile_id, *, policy_id, parent_activity, elapsed_nazhigai)` | `PanchaPakshiSookshmaSelection` | Select one exact half-open interval within a six-nazhigai samam under an explicit Bogamuni policy or Sarasvati Mahal day or night policy |
 | `pancha_pakshi_schedule_sookshma_temporal_selection(schedule_profile_id, selector_profile_id, *, profile_paksha, half, weekday, samam_index, subject_bird, selector_policy_id, elapsed_nazhigai)` | `PanchaPakshiScheduleSookshmaSelection` | Compose one explicit nominal schedule samam and subject bird with one explicit selector policy and exact elapsed fraction; no clock or outcome binding |
 | `pancha_pakshi_civil_time_sookshma_selection_at(schedule_profile_id, selector_profile_id, jd_ut1, latitude, longitude, *, profile_paksha, subject_bird, timing_policy_id, selector_policy_id, reader=None)` | `PanchaPakshiCivilTimeSookshmaSelection` | Route one instant through an explicit fixed-clock or solar-proportional materialization, derive samam and exact elapsed fraction, and invoke Stage 2N without policy fallback or outcome interpretation |
 | `pancha_pakshi_local_solar_context_at(profile_id, jd_ut1, latitude, longitude, *, paksha, reader=None)` | `PanchaPakshiLocalSolarContext` | Resolve topocentric local-solar half and local-mean-solar weekday from UT1, retain caller-supplied paksha, and select the existing nominal schedule |
@@ -6163,7 +6163,15 @@ They perform no datetime, astronomy, schedule, Uromarisi outcome, condition,
 score, electional, or forecast composition and have no human-review
 dependency.
 
-| Stage 2K vessel | Public contract |
+The Sarasvati Mahal profile
+`sarasvati_mahal_thanjavur_2014_sookshma_temporal_selector` uses
+these same direct selector inputs and results. Choose
+`SARASVATI_WAXING_DAY`, `SARASVATI_WAXING_NIGHT`,
+`SARASVATI_WANING_DAY`, or `SARASVATI_WANING_NIGHT` from
+`PanchaPakshiSookshmaSelectorPolicyId`. Each selects its own sequence
+and duration vector. [Edition rules and worked examples](PANCHA_PAKSHI_RESEARCH_STANDARD.md#ved-020-sarasvati-mahal-sookshma-timing)
+
+| Direct Sookshma vessel | Public contract |
 |---|---|
 | `PanchaPakshiSookshmaSelectorPolicy` | Mandatory policy ID, exact container and duration doctrine, half-open ownership, explicit no-default/no-Uromarisi-composition statuses, and two source locators |
 | `PanchaPakshiSookshmaInterval` | Ordinal, optional source-attested activity, and exact rational start, end, and duration |

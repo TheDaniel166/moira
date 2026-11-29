@@ -333,7 +333,7 @@ def test_profiles_and_profile_info_expose_source_scope_without_a_default(
     assert profiles.status_code == 200
     catalog = profiles.json()
     assert catalog["default_profile_selected"] is False
-    assert catalog["total"] == 4
+    assert catalog["total"] == len(catalog["profiles"]) == 5
     descriptor = next(item for item in catalog["profiles"] if item["profile_id"] == _PROFILE_ID)
     assert descriptor["admission_status"] == "source_scoped_public"
     assert descriptor["default_selection_allowed"] is False

@@ -69,8 +69,10 @@ def _stage2h_manifest_bytes() -> bytes:
     manifest["profiles"] = [
         entry
         for entry in manifest["profiles"]
-        if entry["profile_id"]
-        != "bogamuni_chennai_2024_sookshma_temporal_selector"
+        if entry["profile_id"] not in {
+            "bogamuni_chennai_2024_sookshma_temporal_selector",
+            "sarasvati_mahal_thanjavur_2014_sookshma_temporal_selector",
+        }
     ]
     schedule_entry = next(
         entry

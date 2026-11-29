@@ -128,6 +128,26 @@ class PanchaPakshiSookshmaSelectorPolicyId(str, Enum):
     EKA_SOOKSHMA_EQUAL_FIFTHS = (
         "bogamuni_2024_eka_sookshma_equal_fifths_v1"
     )
+    SARASVATI_WAXING_DAY = "sarasvati_mahal_2014_waxing_day_sookshma_v1"
+    SARASVATI_WAXING_NIGHT = "sarasvati_mahal_2014_waxing_night_sookshma_v1"
+    SARASVATI_WANING_DAY = "sarasvati_mahal_2014_waning_day_sookshma_v1"
+    SARASVATI_WANING_NIGHT = "sarasvati_mahal_2014_waning_night_sookshma_v1"
+
+
+_BOGAMUNI_SOOKSHMA_POLICY_IDS = frozenset(
+    {
+        PanchaPakshiSookshmaSelectorPolicyId.WEIGHTED_SOOKSHMA,
+        PanchaPakshiSookshmaSelectorPolicyId.EKA_SOOKSHMA_EQUAL_FIFTHS,
+    }
+)
+_SARASVATI_SOOKSHMA_POLICY_IDS = frozenset(
+    {
+        PanchaPakshiSookshmaSelectorPolicyId.SARASVATI_WAXING_DAY,
+        PanchaPakshiSookshmaSelectorPolicyId.SARASVATI_WAXING_NIGHT,
+        PanchaPakshiSookshmaSelectorPolicyId.SARASVATI_WANING_DAY,
+        PanchaPakshiSookshmaSelectorPolicyId.SARASVATI_WANING_NIGHT,
+    }
+)
 
 
 class PanchaPakshiSookshmaTimingPolicyId(str, Enum):
@@ -859,6 +879,38 @@ class PanchaPakshiSookshmaSelectorPolicy:
                 Fraction(),
             ) != self.container_span_nazhigai:
                 raise ValueError("weighted Sookshma durations do not close")
+        elif self.policy_id in _SARASVATI_SOOKSHMA_POLICY_IDS:
+            if (
+                self.source_layer != "sarasvati_mahal_2014_edition"
+                or self.partition_kind != "weighted_activity_durations"
+                or self.sequence_policy != "rotate_regime_activity_order_from_parent"
+                or self.activity_assignment_status
+                != "source_attested_cyclic_activity_rows"
+            ):
+                raise ValueError("Sarasvati Mahal Sookshma doctrine is unknown")
+            activities = tuple(
+                activity for activity, _ in self.activity_durations_nazhigai
+            )
+            durations = tuple(
+                duration for _, duration in self.activity_durations_nazhigai
+            )
+            if (
+                len(activities) != self.interval_count
+                or set(activities) != set(PanchaPakshiActivity)
+                or activities[0] is not PanchaPakshiActivity.EAT
+                or any(
+                    not isinstance(activity, PanchaPakshiActivity)
+                    for activity in activities
+                )
+                or any(
+                    not isinstance(duration, Fraction) or duration <= 0
+                    for duration in durations
+                )
+                or sum(durations, Fraction()) != self.container_span_nazhigai
+            ):
+                raise ValueError(
+                    "Sarasvati Mahal Sookshma durations must form one six-nazhigai cycle"
+                )
         else:
             if self.source_layer != "eka_sookshma_chakra_editorial_section":
                 raise ValueError("Eka Sookshma source layer is unknown")
@@ -922,19 +974,11 @@ def _sookshma_intervals_for_policy(
     if not isinstance(parent_activity, PanchaPakshiActivity):
         raise TypeError("parent_activity must be a PanchaPakshiActivity")
 
-    if (
-        policy.policy_id
-        is PanchaPakshiSookshmaSelectorPolicyId.WEIGHTED_SOOKSHMA
-    ):
-        activity_order = tuple(PanchaPakshiActivity)
+    if policy.partition_kind == "weighted_activity_durations":
+        durations = policy.activity_durations_nazhigai
+        activity_order = tuple(activity for activity, _ in durations)
         start_index = activity_order.index(parent_activity)
-        ordered_activities = (
-            activity_order[start_index:] + activity_order[:start_index]
-        )
-        durations = dict(policy.activity_durations_nazhigai)
-        cells = tuple(
-            (activity, durations[activity]) for activity in ordered_activities
-        )
+        cells = durations[start_index:] + durations[:start_index]
     else:
         cells = tuple(
             (None, policy.container_span_nazhigai / policy.interval_count)
@@ -3115,6 +3159,10 @@ def pancha_pakshi_schedule_sookshma_temporal_selection(
         raise ValueError("samam_index must lie in [1, 5]")
     if not isinstance(subject_bird, PanchaPakshiBird):
         raise TypeError("subject_bird must be a PanchaPakshiBird")
+    if isinstance(
+        selector_policy_id, PanchaPakshiSookshmaSelectorPolicyId
+    ) and selector_policy_id in _SARASVATI_SOOKSHMA_POLICY_IDS:
+        raise ValueError("Sarasvati Mahal Sookshma policies support direct selection only")
 
     schedule = pancha_pakshi_schedule(
         schedule_profile_id,
@@ -4352,6 +4400,8 @@ def _require_stage2o_inputs(
             "selector_policy_id must be a "
             "PanchaPakshiSookshmaSelectorPolicyId; there is no default"
         )
+    if selector_policy_id in _SARASVATI_SOOKSHMA_POLICY_IDS:
+        raise ValueError("Sarasvati Mahal Sookshma policies support direct selection only")
     _profile_for_public_capability(
         selector_profile_id,
         PanchaPakshiCapability.SOOKSHMA_TEMPORAL_SELECTION,

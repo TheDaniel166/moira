@@ -1805,12 +1805,12 @@ schedule. Its bird is only that generator's first-samam EAT seed, not an
 ambient whole-day eating bird, Padu, an authority/Adhikara/Bharana bird,
 current activity, condition, score, electional judgment, or forecast.
 
-The Stage 2K selector route requires
-`profile_id="bogamuni_chennai_2024_sookshma_temporal_selector"`, one explicit
+The direct selector route requires a `profile_id`, one explicit
 `policy_id`, one `parent_activity`, and an exact reduced
-`elapsed_nazhigai={numerator, denominator}` in `[0, 6)`. The only policy IDs
-are `bogamuni_2024_weighted_sookshma_samam_v1` and
-`bogamuni_2024_eka_sookshma_equal_fifths_v1`; neither is a default. The
+`elapsed_nazhigai={numerator, denominator}` in `[0, 6)`.
+The profile `bogamuni_chennai_2024_sookshma_temporal_selector` offers
+`bogamuni_2024_weighted_sookshma_samam_v1` and
+`bogamuni_2024_eka_sookshma_equal_fifths_v1`. The
 weighted response rotates the exact activity-duration vector from the parent
 activity. The equal-fifths response contains five exact ordinal cells with
 `activity=null`, because no subactivity assignment is attested. The response
@@ -1818,7 +1818,14 @@ echoes the selected policy, all five exact half-open intervals, the unique
 selected ordinal and interval, two source locators, and provenance. The strict
 request rejects floating-point offsets, unreduced fractions, datetime,
 location, schedule, Uromarisi outcome, condition, score, electional, and
-forecast fields. No human-language reviewer is required.
+forecast fields. The profile
+`sarasvati_mahal_thanjavur_2014_sookshma_temporal_selector` uses
+one of the four explicit edition policies with IDs
+`sarasvati_mahal_2014_<regime>_sookshma_v1`, where `<regime>` is
+`waxing_day`, `waxing_night`, `waning_day`, or `waning_night`.
+Each policy rotates its own activity order and weights from the parent.
+The Sarasvati Mahal policies are available through this direct selector.
+[Edition rules and worked examples](../02_standards/PANCHA_PAKSHI_RESEARCH_STANDARD.md#ved-020-sarasvati-mahal-sookshma-timing)
 
 The additive local-solar context request contains `profile_id`, aware `dt`,
 `latitude`, `longitude`, caller-supplied `paksha`, and the required literal

@@ -58,6 +58,9 @@ from .pancha_pakshi import (
     PanchaPakshiSourceLocator,
     PanchaPakshiSookshmaSelectorPolicyId,
     PanchaPakshiWeekday,
+    _BOGAMUNI_SOOKSHMA_POLICY_IDS,
+    _SARASVATI_SOOKSHMA_POLICY_IDS,
+    _sookshma_public_policy,
 )
 
 
@@ -491,7 +494,7 @@ class _SookshmaSelectorRule:
 
 @dataclass(frozen=True, slots=True)
 class PanchaPakshiSookshmaSelectorProfile:
-    """Strict profile for two distinct source-attested Sookshma selectors."""
+    """Source-bound profile containing explicit Sookshma selector policies."""
 
     profile_id: str
     admission_status: PanchaPakshiAdmissionStatus
@@ -531,7 +534,7 @@ class PanchaPakshiSookshmaSelectorProfile:
         for rule in self.selector_rules:
             if rule.policy_id is policy_id:
                 return rule
-        raise PanchaPakshiDataError(
+        raise ValueError(
             f"profile {self.profile_id!r} has no selector policy "
             f"{policy_id.value!r}"
         )
@@ -3018,7 +3021,7 @@ def _parse_sookshma_selector_profile_document(
     capabilities: tuple[PanchaPakshiCapability, ...],
     admission_decision_id: str,
 ) -> PanchaPakshiSookshmaSelectorProfile:
-    """Parse the distinct weighted and equal-fifths Sookshma policies."""
+    """Parse a named Sookshma selector profile under its own schema."""
 
     if not isinstance(admission_status, PanchaPakshiAdmissionStatus):
         raise PanchaPakshiDataError("admission_status must be a known enum value")
@@ -3033,6 +3036,11 @@ def _parse_sookshma_selector_profile_document(
             "manifest capabilities disagree with Sookshma selector product"
         )
     _require_string(admission_decision_id, "admission_decision_id")
+
+    if document.get("schema_version") == 2:
+        return _parse_sarasvati_sookshma_selector_profile_document(
+            document, admission_status, capabilities, admission_decision_id
+        )
 
     _require_exact_keys(
         document,
@@ -3280,7 +3288,7 @@ def _parse_sookshma_selector_profile_document(
         )
         selector_rules.append(rule)
 
-    expected_policy_ids = set(PanchaPakshiSookshmaSelectorPolicyId)
+    expected_policy_ids = _BOGAMUNI_SOOKSHMA_POLICY_IDS
     if {rule.policy_id for rule in selector_rules} != expected_policy_ids:
         raise PanchaPakshiDataError(
             "Sookshma profile must define each admitted policy exactly once"
@@ -3429,6 +3437,131 @@ def _parse_sookshma_selector_profile_document(
         explicit_omissions=tuple(omissions),
         research_conflict_ledger=(),
     )
+
+
+def _parse_sarasvati_sookshma_selector_profile_document(
+    document: dict[str, Any],
+    admission_status: PanchaPakshiAdmissionStatus,
+    capabilities: tuple[PanchaPakshiCapability, ...],
+    admission_decision_id: str,
+) -> PanchaPakshiSookshmaSelectorProfile:
+    """Read four ordered duration cycles from the 2014 Sarasvati Mahal edition."""
+
+    _require_exact_keys(
+        document,
+        {"schema_version", "source", "source_pdf_url", "policies"},
+        "Sarasvati Mahal selector document",
+    )
+    _require_int(document["schema_version"], "schema_version")
+    source_fields = _require_dict(document["source"], "source")
+    try:
+        source = PanchaPakshiSource(**source_fields)
+    except TypeError as exc:
+        raise PanchaPakshiDataError("invalid Sarasvati Mahal source metadata") from exc
+    if source.witness_id != "tva_bok_0022647_valaiyarul_patinen_siddhargal_2014":
+        raise PanchaPakshiDataError("unknown Sarasvati Mahal edition")
+    pdf_url = _require_string(document["source_pdf_url"], "source_pdf_url")
+    locators = tuple(
+        PanchaPakshiSourceLocator(
+            locator_id=f"sarasvati_2014_p{printed_page}",
+            witness_id=source.witness_id,
+            label=f"Sarasvati Mahal 2014, printed p. {printed_page}: {topic}",
+            url=f"{pdf_url}#page={printed_page + 77}",
+            evidence_role=role,
+        )
+        for printed_page, topic, role in (
+            (12, "activity order by lunar half and day or night", "activity_order"),
+            (59, "waxing day and night durations", "waxing_durations"),
+            (132, "waning day and night durations", "waning_durations"),
+        )
+    )
+    policies = _require_dict(document["policies"], "policies")
+    if set(policies) != {
+        policy_id.value for policy_id in _SARASVATI_SOOKSHMA_POLICY_IDS
+    }:
+        raise PanchaPakshiDataError(
+            "Sarasvati Mahal profile requires all four timing policies"
+        )
+    rules = []
+    for policy_key, duration_rows in policies.items():
+        policy_id = PanchaPakshiSookshmaSelectorPolicyId(policy_key)
+        durations = []
+        for index, row in enumerate(_require_list(duration_rows, policy_key)):
+            context = f"{policy_key}[{index}]"
+            obj = _require_dict(row, context)
+            _require_exact_keys(obj, {"activity", "duration"}, context)
+            durations.append(
+                (
+                    _require_enum(
+                        PanchaPakshiActivity, obj["activity"], f"{context}.activity"
+                    ),
+                    _parse_fraction(obj["duration"], f"{context}.duration"),
+                )
+            )
+        duration_locator = (
+            locators[1]
+            if policy_id
+            in {
+                PanchaPakshiSookshmaSelectorPolicyId.SARASVATI_WAXING_DAY,
+                PanchaPakshiSookshmaSelectorPolicyId.SARASVATI_WAXING_NIGHT,
+            }
+            else locators[2]
+        )
+        rules.append(
+            _SookshmaSelectorRule(
+                policy_id=policy_id,
+                source_layer="sarasvati_mahal_2014_edition",
+                partition_kind="weighted_activity_durations",
+                container_span_nazhigai=Fraction(6),
+                interval_count=5,
+                interval_ownership="half_open",
+                sequence_policy="rotate_regime_activity_order_from_parent",
+                activity_assignment_status="source_attested_cyclic_activity_rows",
+                activity_durations_nazhigai=tuple(durations),
+                source_locator_ids=(
+                    locators[0].locator_id,
+                    duration_locator.locator_id,
+                ),
+            )
+        )
+
+    profile = PanchaPakshiSookshmaSelectorProfile(
+        profile_id="sarasvati_mahal_thanjavur_2014_sookshma_temporal_selector",
+        admission_status=admission_status,
+        product_kind="sookshma_temporal_selector",
+        default_selection_allowed=False,
+        capabilities=capabilities,
+        admission_decision_id=admission_decision_id,
+        derivation_status="source_attested_phase_and_half_activity_cycles",
+        assembly_policy="explicit_waxing_or_waning_day_or_night_policy",
+        title="Sarasvati Mahal 2014 Sookshma temporal selector policies",
+        source=source,
+        source_locators=locators,
+        selector_rules=tuple(rules),
+        automatic_policy_selection="forbidden",
+        uromarisi_composition_status=(
+            "not_performed_requires_separate_explicit_cross_witness_decision"
+        ),
+        outcome_interpretation_status="not_performed",
+        explicit_omissions=tuple(
+            PanchaPakshiOmission(
+                feature=feature,
+                status="omitted",
+                reason="The Sarasvati Mahal profile only selects a timed subactivity "
+                "within a caller-supplied samam.",
+            )
+            for feature in sorted(
+                _REQUIRED_SOOKSHMA_OMISSIONS | {"subordinate_bird_assignment"}
+            )
+        ),
+        research_conflict_ledger=(),
+    )
+    for rule in profile.selector_rules:
+        try:
+            _sookshma_public_policy(profile, rule)
+        except (TypeError, ValueError) as exc:
+            raise PanchaPakshiDataError(f"invalid Sarasvati Mahal rule: {exc}") from exc
+    return profile
 
 
 def _validate_padu_mapping_completeness(

@@ -28,6 +28,7 @@ _PRIOR_DECISION_PATH = (
     / "pancha_pakshi_bogamuni_2024_sookshma_temporal_selector_2026_07_21.json"
 )
 _MANIFEST_PATH = _ROOT / "moira" / "data" / "pancha_pakshi_manifest.json"
+_HISTORICAL_MANIFEST_PATH = _ROOT / "tests" / "fixtures" / "pancha_pakshi_manifest_2026_07_21.json"
 _DECISION_SHA256 = (
     "5534ddde1c0b87fa5fc3332112d02fd1c48c38e0a79f45f4a75a3e3c728a4c34"
 )
@@ -54,7 +55,7 @@ def test_stage2l_decision_is_hash_exact_and_preserves_stage2k() -> None:
 
     assert _digest(_DECISION_PATH) == _DECISION_SHA256
     assert _digest(_PRIOR_DECISION_PATH) == _PRIOR_DECISION_SHA256
-    assert _digest(_MANIFEST_PATH) == _MANIFEST_SHA256
+    assert _digest(_HISTORICAL_MANIFEST_PATH) == _MANIFEST_SHA256
     assert decision["admission_status"] == "research_only"
     assert decision["prior_public_state"] == {
         "stage": "2K",

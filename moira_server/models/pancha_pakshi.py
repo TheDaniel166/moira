@@ -93,13 +93,20 @@ class PanchaPakshiFractionRequest(_StrictModel):
         return self
 
 
+_DirectSookshmaPolicyId = Literal[
+    "bogamuni_2024_weighted_sookshma_samam_v1",
+    "bogamuni_2024_eka_sookshma_equal_fifths_v1",
+    "sarasvati_mahal_2014_waxing_day_sookshma_v1",
+    "sarasvati_mahal_2014_waxing_night_sookshma_v1",
+    "sarasvati_mahal_2014_waning_day_sookshma_v1",
+    "sarasvati_mahal_2014_waning_night_sookshma_v1",
+]
+
+
 class PanchaPakshiSookshmaSelectionRequest(PanchaPakshiProfileRequest):
     """Select within one samam under one explicitly named source policy."""
 
-    policy_id: Literal[
-        "bogamuni_2024_weighted_sookshma_samam_v1",
-        "bogamuni_2024_eka_sookshma_equal_fifths_v1",
-    ]
+    policy_id: _DirectSookshmaPolicyId
     parent_activity: PanchaPakshiActivity
     elapsed_nazhigai: PanchaPakshiFractionRequest
 
@@ -611,10 +618,7 @@ class PanchaPakshiSookshmaActivityDurationResponse(_StrictModel):
 
 
 class PanchaPakshiSookshmaSelectorPolicyResponse(_StrictModel):
-    policy_id: Literal[
-        "bogamuni_2024_weighted_sookshma_samam_v1",
-        "bogamuni_2024_eka_sookshma_equal_fifths_v1",
-    ]
+    policy_id: _DirectSookshmaPolicyId
     source_layer: str
     partition_kind: Literal["weighted_activity_durations", "five_equal_parts"]
     container_span_nazhigai: PanchaPakshiFractionResponse

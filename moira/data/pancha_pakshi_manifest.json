@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-07-21T14:30:00Z",
+  "generated_at_utc": "2026-11-28T23:40:46Z",
   "hash_algorithm": "sha256",
   "hash_canonicalization": "UTF-8 text with CRLF and CR normalized to LF before hashing",
   "profiles": [
@@ -61,6 +61,18 @@
         "sookshma_temporal_selection"
       ],
       "admission_decision_id": "pancha_pakshi_bogamuni_2024_sookshma_temporal_selector_2026_07_21"
+    },
+    {
+      "profile_id": "sarasvati_mahal_thanjavur_2014_sookshma_temporal_selector",
+      "path": "pancha_pakshi_sarasvati_mahal_thanjavur_2014_sookshma_temporal_selector.json",
+      "sha256": "199b2ae164a9518b945b720efc43bdf8252c7b995e5247cef704c2c239647ff1",
+      "admission_status": "source_scoped_public",
+      "product_kind": "sookshma_temporal_selector",
+      "default_selection_allowed": false,
+      "capabilities": [
+        "sookshma_temporal_selection"
+      ],
+      "admission_decision_id": "pancha_pakshi_sarasvati_mahal_2014_sookshma_temporal_selector_2026_11_28"
     }
   ]
 }

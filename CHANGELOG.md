@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Sarasvati Mahal Pancha Pakshi Sookshma timing in Python and REST, with
+  explicit waxing and waning day and night policies.
+  [Edition rules and worked clocks](wiki/02_standards/PANCHA_PAKSHI_RESEARCH_STANDARD.md#ved-020-sarasvati-mahal-sookshma-timing)
 - Abū Maʿshar annual revolution profiles in Python and REST. Both charts
   use the Almagest mean-Sun clock and planetary model, with birthplace
   and Alcabitius as documented reconstruction choices.
