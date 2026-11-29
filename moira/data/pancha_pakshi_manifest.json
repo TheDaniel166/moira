@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-11-28T23:40:46Z",
+  "generated_at_utc": "2026-11-29T00:21:56Z",
   "hash_algorithm": "sha256",
   "hash_canonicalization": "UTF-8 text with CRLF and CR normalized to LF before hashing",
   "profiles": [
@@ -73,6 +73,18 @@
         "sookshma_temporal_selection"
       ],
       "admission_decision_id": "pancha_pakshi_sarasvati_mahal_2014_sookshma_temporal_selector_2026_11_28"
+    },
+    {
+      "profile_id": "sarasvati_mahal_thanjavur_2014_adhikara_bird_mapping",
+      "path": "pancha_pakshi_sarasvati_mahal_thanjavur_2014_adhikara_bird_mapping.json",
+      "sha256": "18d860248e5166108a41d02b4ad5fdc09d1a76dbba475a8de86fe5be24f0b563",
+      "admission_status": "source_scoped_public",
+      "product_kind": "adhikara_bird_mapping",
+      "default_selection_allowed": false,
+      "capabilities": [
+        "adhikara_bird_mapping"
+      ],
+      "admission_decision_id": "pancha_pakshi_sarasvati_mahal_2014_adhikara_bird_mapping_2026_11_28"
     }
   ]
 }

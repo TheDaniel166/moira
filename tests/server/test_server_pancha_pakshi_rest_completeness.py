@@ -46,6 +46,7 @@ _CAPABILITY_ROUTES = {
     PanchaPakshiCapability.NAKSHATRA_BIRD_MAPPING: _MAPPING_ROUTE,
     PanchaPakshiCapability.NATAL_IDENTITY: "/v1/pancha-pakshi/identity/natal-moon",
     PanchaPakshiCapability.PADU_BIRD_MAPPING: "/v1/pancha-pakshi/roles/padu",
+    PanchaPakshiCapability.ADHIKARA_BIRD_MAPPING: "/v1/pancha-pakshi/roles/adhikara",
     PanchaPakshiCapability.FIRST_EAT_BIRD_MAPPING: "/v1/pancha-pakshi/schedule/first-eat-bird",
     PanchaPakshiCapability.SOOKSHMA_TEMPORAL_SELECTION: "/v1/pancha-pakshi/sookshma/select",
     PanchaPakshiCapability.FIXED_CLOCK_MATERIALIZATION: "/v1/pancha-pakshi/schedule/fixed-clock",
@@ -68,6 +69,7 @@ _PUBLIC_FACADE_METHOD_ROUTES = {
     "pancha_pakshi_natal_moon_identity": "/v1/pancha-pakshi/identity/natal-moon",
     "pancha_pakshi_nakshatra_bird_mapping": _MAPPING_ROUTE,
     "pancha_pakshi_padu_bird_mapping": "/v1/pancha-pakshi/roles/padu",
+    "pancha_pakshi_adhikara_bird_mapping": "/v1/pancha-pakshi/roles/adhikara",
     "pancha_pakshi_sookshma_temporal_selection": "/v1/pancha-pakshi/sookshma/select",
     "pancha_pakshi_schedule_sookshma_temporal_selection": (
         "/v1/pancha-pakshi/sookshma/schedule-select"

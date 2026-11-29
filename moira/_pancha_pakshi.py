@@ -148,6 +148,7 @@ _PRODUCT_CAPABILITIES = {
         PanchaPakshiCapability.NATAL_IDENTITY,
     ),
     "padu_bird_mapping": (PanchaPakshiCapability.PADU_BIRD_MAPPING,),
+    "adhikara_bird_mapping": (PanchaPakshiCapability.ADHIKARA_BIRD_MAPPING,),
     "sookshma_temporal_selector": (
         PanchaPakshiCapability.SOOKSHMA_TEMPORAL_SELECTION,
     ),
@@ -476,6 +477,62 @@ class PanchaPakshiPaduBirdProfile:
 
 
 @dataclass(frozen=True, slots=True)
+class _AdhikaraBirdRule:
+    """One authority assignment and its governing printed pages."""
+
+    paksha: PanchaPakshiPaksha
+    half: PanchaPakshiHalf
+    weekday: PanchaPakshiWeekday
+    bird: PanchaPakshiBird
+    source_locator_ids: tuple[str, str]
+
+
+@dataclass(frozen=True, slots=True)
+class PanchaPakshiAdhikaraBirdProfile:
+    """The source table for separate daytime and nighttime authority birds."""
+
+    profile_id: str
+    admission_status: PanchaPakshiAdmissionStatus
+    product_kind: str
+    default_selection_allowed: bool
+    capabilities: tuple[PanchaPakshiCapability, ...]
+    admission_decision_id: str
+    derivation_status: str
+    assembly_policy: str
+    title: str
+    source: PanchaPakshiSource
+    source_locators: tuple[PanchaPakshiSourceLocator, ...]
+    rules: tuple[_AdhikaraBirdRule, ...]
+    explicit_omissions: tuple[PanchaPakshiOmission, ...]
+    research_conflict_ledger: tuple[PanchaPakshiConflictWitness, ...]
+
+    def locator(self, locator_id: str) -> PanchaPakshiSourceLocator:
+        """Resolve an edition-specific evidence locator."""
+        for locator in self.source_locators:
+            if locator.locator_id == locator_id:
+                return locator
+        raise PanchaPakshiDataError(f"unknown Adhikara source locator {locator_id!r}")
+
+    def adhikara_bird_rule(
+        self,
+        paksha: PanchaPakshiPaksha,
+        half: PanchaPakshiHalf,
+        weekday: PanchaPakshiWeekday,
+    ) -> _AdhikaraBirdRule:
+        """Select the source row for the explicit paksha, half, and weekday."""
+        if not isinstance(paksha, PanchaPakshiPaksha):
+            raise TypeError("profile_paksha must be a PanchaPakshiPaksha")
+        if not isinstance(half, PanchaPakshiHalf):
+            raise TypeError("half must be a PanchaPakshiHalf")
+        if not isinstance(weekday, PanchaPakshiWeekday):
+            raise TypeError("weekday must be a PanchaPakshiWeekday")
+        for rule in self.rules:
+            if (rule.paksha, rule.half, rule.weekday) == (paksha, half, weekday):
+                return rule
+        raise PanchaPakshiDataError("missing Adhikara table entry")
+
+
+@dataclass(frozen=True, slots=True)
 class _SookshmaSelectorRule:
     """Vessel: Structured sookshma selector rule data."""
     policy_id: PanchaPakshiSookshmaSelectorPolicyId
@@ -544,6 +601,7 @@ PanchaPakshiAnyProfile = (
     PanchaPakshiProfile
     | PanchaPakshiNatalIdentityProfile
     | PanchaPakshiPaduBirdProfile
+    | PanchaPakshiAdhikaraBirdProfile
     | PanchaPakshiSookshmaSelectorProfile
 )
 
@@ -856,6 +914,7 @@ def _require_any_profile(profile: PanchaPakshiAnyProfile) -> None:
             PanchaPakshiProfile,
             PanchaPakshiNatalIdentityProfile,
             PanchaPakshiPaduBirdProfile,
+            PanchaPakshiAdhikaraBirdProfile,
             PanchaPakshiSookshmaSelectorProfile,
         ),
     ):
@@ -1127,6 +1186,7 @@ def _load_profile_cached(
         "aksara_prasna_operating_schedule": _parse_profile_document,
         "natal_moon_bird_identity": _parse_natal_identity_profile_document,
         "padu_bird_mapping": _parse_padu_bird_profile_document,
+        "adhikara_bird_mapping": _parse_adhikara_bird_profile_document,
         "sookshma_temporal_selector": (
             _parse_sookshma_selector_profile_document
         ),
@@ -1159,7 +1219,9 @@ def _load_profile_cached(
         _validate_natal_mapping_completeness(profile)
     elif isinstance(profile, PanchaPakshiPaduBirdProfile):
         _validate_padu_mapping_completeness(profile)
-    elif not isinstance(profile, PanchaPakshiSookshmaSelectorProfile):
+    elif not isinstance(
+        profile, (PanchaPakshiAdhikaraBirdProfile, PanchaPakshiSookshmaSelectorProfile)
+    ):
         raise PanchaPakshiDataError(
             f"unknown parsed Pancha Pakshi profile type for {profile_id!r}"
         )
@@ -3439,6 +3501,136 @@ def _parse_sookshma_selector_profile_document(
     )
 
 
+def _parse_sarasvati_source(
+    document: dict[str, Any],
+) -> tuple[PanchaPakshiSource, str]:
+    """Read the common edition provenance for Sarasvati Mahal profiles."""
+    source_fields = _require_dict(document["source"], "source")
+    try:
+        source = PanchaPakshiSource(**source_fields)
+    except TypeError as exc:
+        raise PanchaPakshiDataError("invalid Sarasvati Mahal source metadata") from exc
+    if source.witness_id != "tva_bok_0022647_valaiyarul_patinen_siddhargal_2014":
+        raise PanchaPakshiDataError("unknown Sarasvati Mahal edition")
+    return source, _require_string(document["source_pdf_url"], "source_pdf_url")
+
+
+def _parse_adhikara_bird_profile_document(
+    document: dict[str, Any],
+    *,
+    admission_status: PanchaPakshiAdmissionStatus,
+    default_selection_allowed: bool,
+    capabilities: tuple[PanchaPakshiCapability, ...],
+    admission_decision_id: str,
+) -> PanchaPakshiAdhikaraBirdProfile:
+    """Expand the edition's grouped weekdays into 28 unique source entries."""
+    _require_exact_keys(
+        document,
+        {"schema_version", "source", "source_pdf_url", "rows"},
+        "Adhikara profile",
+    )
+    if _require_int(document["schema_version"], "schema_version") != 1:
+        raise PanchaPakshiDataError("unsupported Adhikara profile schema")
+    if (
+        default_selection_allowed
+        or capabilities != _PRODUCT_CAPABILITIES["adhikara_bird_mapping"]
+    ):
+        raise PanchaPakshiDataError("invalid Adhikara manifest policy")
+    source, pdf_url = _parse_sarasvati_source(document)
+    definition = PanchaPakshiSourceLocator(
+        locator_id="sarasvati_2014_adhikara_definition",
+        witness_id=source.witness_id,
+        label="Sarasvati Mahal 2014, printed p. 13: Adhikara definition",
+        url=f"{pdf_url}#page=90",
+        evidence_role="first_samam_eat_defines_adhikara_by_half",
+    )
+    locators = [definition]
+    rules = []
+    seen = set()
+    for index, row in enumerate(_require_list(document["rows"], "rows")):
+        context = f"rows[{index}]"
+        obj = _require_dict(row, context)
+        _require_exact_keys(
+            obj, {"paksha", "half", "weekdays", "bird", "printed_page"}, context
+        )
+        paksha = _require_enum(PanchaPakshiPaksha, obj["paksha"], f"{context}.paksha")
+        half = _require_enum(PanchaPakshiHalf, obj["half"], f"{context}.half")
+        bird = _require_enum(PanchaPakshiBird, obj["bird"], f"{context}.bird")
+        page = _require_int(obj["printed_page"], f"{context}.printed_page")
+        weekdays = _require_list(obj["weekdays"], f"{context}.weekdays")
+        if not weekdays or not (73 <= page <= 82 or 145 <= page <= 194):
+            raise PanchaPakshiDataError(
+                f"{context} has no weekdays or invalid table page"
+            )
+        locator = PanchaPakshiSourceLocator(
+            locator_id=f"sarasvati_2014_adhikara_p{page}",
+            witness_id=source.witness_id,
+            label=f"Sarasvati Mahal 2014, printed p. {page}: Adhikara table heading",
+            url=f"{pdf_url}#page={page + 77}",
+            evidence_role="source_attested_adhikara_bird_table_heading",
+        )
+        locators.append(locator)
+        for weekday_value in weekdays:
+            weekday = _require_enum(
+                PanchaPakshiWeekday, weekday_value, f"{context}.weekdays"
+            )
+            key = (paksha, half, weekday)
+            if key in seen:
+                raise PanchaPakshiDataError(
+                    f"{context} duplicates an Adhikara table entry"
+                )
+            seen.add(key)
+            rules.append(
+                _AdhikaraBirdRule(
+                    paksha,
+                    half,
+                    weekday,
+                    bird,
+                    (definition.locator_id, locator.locator_id),
+                )
+            )
+    expected = {
+        (paksha, half, weekday) for paksha, half in _CONTEXTS for weekday in _WEEKDAYS
+    }
+    if seen != expected or len({locator.locator_id for locator in locators}) != len(
+        locators
+    ):
+        raise PanchaPakshiDataError(
+            "Adhikara profile requires all 28 entries and unique table pages"
+        )
+
+    return PanchaPakshiAdhikaraBirdProfile(
+        profile_id="sarasvati_mahal_thanjavur_2014_adhikara_bird_mapping",
+        admission_status=admission_status,
+        product_kind="adhikara_bird_mapping",
+        default_selection_allowed=default_selection_allowed,
+        capabilities=capabilities,
+        admission_decision_id=admission_decision_id,
+        derivation_status="direct_source_attested_authority_bird",
+        assembly_policy="first_samam_eat_definition_and_edition_table_headings",
+        title="Sarasvati Mahal 2014 Adhikara bird mapping",
+        source=source,
+        source_locators=tuple(locators),
+        rules=tuple(rules),
+        explicit_omissions=tuple(
+            PanchaPakshiOmission(
+                feature=feature,
+                status="omitted",
+                reason="The lookup returns a single source-attested role from explicit inputs.",
+            )
+            for feature in (
+                "bharana_bird_mapping",
+                "padu_bird_mapping",
+                "clock_or_civil_time_routing",
+                "condition",
+                "scoring",
+                "window_search",
+            )
+        ),
+        research_conflict_ledger=(),
+    )
+
+
 def _parse_sarasvati_sookshma_selector_profile_document(
     document: dict[str, Any],
     admission_status: PanchaPakshiAdmissionStatus,
@@ -3453,14 +3645,7 @@ def _parse_sarasvati_sookshma_selector_profile_document(
         "Sarasvati Mahal selector document",
     )
     _require_int(document["schema_version"], "schema_version")
-    source_fields = _require_dict(document["source"], "source")
-    try:
-        source = PanchaPakshiSource(**source_fields)
-    except TypeError as exc:
-        raise PanchaPakshiDataError("invalid Sarasvati Mahal source metadata") from exc
-    if source.witness_id != "tva_bok_0022647_valaiyarul_patinen_siddhargal_2014":
-        raise PanchaPakshiDataError("unknown Sarasvati Mahal edition")
-    pdf_url = _require_string(document["source_pdf_url"], "source_pdf_url")
+    source, pdf_url = _parse_sarasvati_source(document)
     locators = tuple(
         PanchaPakshiSourceLocator(
             locator_id=f"sarasvati_2014_p{printed_page}",

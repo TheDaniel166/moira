@@ -110,6 +110,17 @@ def test_profile_is_explicitly_named_source_scoped_and_never_default(profile) ->
                 "2026_11_28"
             ),
         ),
+        type(available_pancha_pakshi_profiles()[0])(
+            profile_id="sarasvati_mahal_thanjavur_2014_adhikara_bird_mapping",
+            admission_status=PanchaPakshiAdmissionStatus.SOURCE_SCOPED_PUBLIC,
+            product_kind="adhikara_bird_mapping",
+            default_selection_allowed=False,
+            capabilities=(PanchaPakshiCapability.ADHIKARA_BIRD_MAPPING,),
+            admission_decision_id=(
+                "pancha_pakshi_sarasvati_mahal_2014_adhikara_bird_mapping_"
+                "2026_11_28"
+            ),
+        ),
     )
     assert profile.profile_id == PROFILE_ID
     assert profile.admission_status is PanchaPakshiAdmissionStatus.SOURCE_SCOPED_PUBLIC

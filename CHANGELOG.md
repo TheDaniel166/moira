@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Sarasvati Mahal Adhikāra Pakshi lookup in Python and REST, with 28
+  collated lunar-half, weekday, and day/night assignments and source locators.
+  [Edition rules and worked cases](wiki/02_standards/PANCHA_PAKSHI_RESEARCH_STANDARD.md#ved-020-sarasvati-mahal-adhikāra-bird)
 - Sarasvati Mahal Pancha Pakshi Sookshma timing in Python and REST, with
   explicit waxing and waning day and night policies.
   [Edition rules and worked clocks](wiki/02_standards/PANCHA_PAKSHI_RESEARCH_STANDARD.md#ved-020-sarasvati-mahal-sookshma-timing)

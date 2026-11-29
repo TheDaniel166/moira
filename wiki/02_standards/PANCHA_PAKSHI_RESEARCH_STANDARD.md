@@ -123,6 +123,10 @@ The fifth public profile is the
 It requires an explicit policy for waxing day, waxing night, waning day,
 or waning night and takes an exact offset within one samam.
 
+The sixth public profile is the
+[Sarasvati Mahal Adhikāra lookup](#ved-020-sarasvati-mahal-adhikāra-bird).
+It returns a named bird for an explicit paksha, weekday, and day or night.
+
 ## 2. Admission Tiers
 
 Admission belongs to a named profile and product, not to Pancha Pakshi as a
@@ -496,11 +500,11 @@ source semantics
 It does not inspect or transform a nominal schedule, derive a weekday from an
 instant, select a current cell, or reinterpret instantaneous `RULE` activity.
 
-The source layers also distinguish an eating-bird table and authority days;
-they do not state that either object is an `Adhikara Pakshi` table. Bharana is
-secondary-only terminology rather than the governing primary table label.
-Moira therefore admits no Adhikara/Bharana alias or product and
-does not relabel the pre-existing schedule field `first_eat_bird`. Uromarisi
+The Bogamuni layers reviewed for this Padu profile separately describe an
+eating-bird table and authority days. The Padu profile retains its own table
+label and the 1879 `first_eat_bird` keeps its original definition. The
+Sarasvati Mahal Adhikāra profile follows the explicit definition and headings
+in its own edition. Bharana remains a separate terminology question. Uromarisi
 1934 and the separately inspected Bogar material are unbound research context
 only: neither the Stage 2H profile nor its decision binds them, and they do not
 contribute runtime cells, create synonymy, or prove admission.
@@ -1187,6 +1191,51 @@ are explicit and the profile result contains temporal subactivity only.
 Subordinate bird identity, schedule or civil-time composition, and
 outcome rules remain separate.
 
+### VED-020 Sarasvati Mahal Adhikāra bird
+
+The 2014 sixth edition of *Valaiyarul Patinen Siddhargal Panchapakshi
+Sastram*, edited by Pulippani Sundaravaradachariyar, defines the Adhikāra
+bird in the commentary on printed pp. 11 and 13. It assigns the role
+to the bird that eats in the first samam of the selected weekday's day
+or night. The note on p. 13 explicitly gives day and night their own
+assignments. The published schedule headings explicitly name the
+authority bird alongside the separately labelled Padu bird.
+[Definition, printed p. 13](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=90)
+
+Rendered review collated the 20 weekday-group headings in each scan.
+The printed weekday pairs expand to the 28 entries below. The 2011
+fifth edition corroborates the readings as another printing of the same
+compilation. Parenthesized numbers identify the governing **2014 printed
+pages**. The one-based PDF page is the printed page plus 77 in both scans.
+[2011 fifth edition](https://archive.org/details/tdl.8328-nuul-vaalaiyrull-ptinnnenn-cittrkll-pnycpttci-crittirm-uraiyum-villkkmum)
+· [2014 sixth edition](https://tamildigitallibrary.in/book-details/TWpJMk5EYz1BdG9aYXRvejB0bzk-/TkE9PUF0b1phdG96MHRvOQ--/TWpBPUF0b1phdG96MHRvOQ--)
+
+| Paksha and half | Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Purva day | Vulture (73) | Owl (75) | Vulture (73) | Owl (75) | Crow (77) | Cock (79) | Peacock (81) |
+| Purva night | Crow (74) | Cock (76) | Crow (74) | Cock (76) | Peacock (78) | Vulture (80) | Owl (82) |
+| Amara day | Cock (145) | Peacock (147) | Cock (145) | Crow (179) | Owl (151) | Vulture (153) | Peacock (147) |
+| Amara night | Vulture (146) | Cock (148) | Vulture (146) | Owl (150) | Crow (152) | Peacock (154) | Cock (148) |
+
+The 2014 scan at PDF p. 226, the expected slot for printed p. 149,
+contains a waxing Friday Peacock table. The 2011 printed p. 149 gives
+the waning Wednesday daytime authority bird as Crow. In the 2014
+scan, the Wednesday daytime headings on pp. 159, 169, and 179 agree
+on Crow. The Crow table on printed p. 179 also shows Crow eating in
+the first samam from 06:00 to 06:48, so the lookup cites that page.
+[2014 Crow table, printed p. 179](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=256)
+
+`sarasvati_mahal_thanjavur_2014_adhikara_bird_mapping` exposes these
+assignments as a direct lookup in Python and
+`POST /v1/pancha-pakshi/roles/adhikara`. Each result carries the edition
+provenance and two locators, one for the definition and one for the
+applicable table. For example, the Purva Sunday daytime heading gives
+Vulture on p. 73, and the nighttime heading gives Crow on p. 74.
+The caller supplies the paksha and half directly. The result is the
+edition's role assignment. Padu, the 1879 first-EAT lookup, and the
+Sarasvati Mahal Sookshma selector retain their own profiles and fields.
+[Purva Sunday and Tuesday, printed pp. 73–74](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=150)
+
 ## 5. Conflicts That Forbid Blending Or A Default
 
 The following are different computational doctrines or unresolved editorial
@@ -1202,7 +1251,7 @@ defects, not values that may be averaged or repaired by symmetry.
 | Schedule cells | A later edition contains a verse/commentary mismatch that duplicates one bird and omits another. | Fail the affected layer; do not infer the missing bird. |
 | Relationships | The 1879 table is directed and nonuniform; later tables use different assignments. | No reciprocity, symmetry inference, or cross-witness merge. |
 | Timing | The inspected 1879 source attests fixed thirty-nazhigai halves, not proportional sunrise-to-sunset scaling. | Seasonal scaling, if admitted, is a separate policy and capability. |
-| Padu, first-EAT, and authority vocabulary | The Bogamuni weekday Padu table and the 1879 first-samam EAT seeds are separately complete; primary layers mention authority days without supplying an `Adhikara Pakshi` table, and Bharana is secondary-only terminology. | Preserve the Padu and first-samam EAT objects as separate source-scoped lookups. Do not manufacture an Adhikara/Bharana alias or derive a day ruler from either lookup or instantaneous Rule activity. |
+| Padu, first-EAT, and authority vocabulary | The Bogamuni Padu table, 1879 first-samam EAT seeds, and Sarasvati Mahal Adhikāra headings identify three source-owned products. Bharana remains a separate terminology question. | Return the source's named role and provenance from its own lookup. |
 | Vinadi ordinal routing | Uromarisi-attributed 1922, 1932, and 1934 publications attest first through fifth vinadi result positions beneath activities without arithmetic; the 2024 editorial comparator separately attests weighted and equal-fifths selectors. | Preserve the ordinal axis and both selector candidates. Stage 2N permits only its separately decided modern schedule composition; do not infer Uromarisi binding, choose a default, normalize prognostic prose, or attach outcomes. |
 | Verse 250 parent activity | The heading and verse assign DIE ordinal 5 while the commentary assigns SLEEP ordinal 5. | Preserve all layers, block semantic normalization, and do not assign the candidate to either parent activity at runtime. |
 
@@ -1430,8 +1479,8 @@ materialization, natal identity, condition, score, or forecast input.
 All computations require `profile_id`. Public results are immutable and carry
 profile-owned provenance and omissions. Exact nazhigai values remain rational
 in the engine and serialize as `{numerator, denominator}` at the transport
-boundary. The current family contains five profiles, nineteen `Moira` methods
-(eleven kernel-free and eight kernel-backed), and nineteen REST routes.
+boundary. The current family contains six profiles, twenty `Moira` methods
+(twelve kernel-free and eight kernel-backed), and twenty REST routes.
 
 Stage 2F accepts a datetime but no location and performs only instantaneous
 astronomical-paksha inference. The five location-bearing Stage 2A-E operations
@@ -1654,7 +1703,7 @@ rights-clearance phase or a public-admission blocker.
 The following require separately named sources, policies, capabilities, and
 tests: source-attested or alternate solar-proportional doctrines and any
 selectors belonging to those unadmitted doctrines; alternate Padu doctrines;
-Bharana or Adhikara bird products; alternate Sookshma selector doctrines,
+Bharana and additional Adhikāra doctrines; alternate Sookshma selector doctrines,
 any cross-witness binding of Stage 2K selectors to Uromarisi ordinal outcomes,
 vinadi clock routing, and semantic outcome products beyond the Stage 2J axis,
 Stage 2P research-only illness locator grid, Stage 2Q five-cell EAT pilot,

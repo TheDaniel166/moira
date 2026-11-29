@@ -73,6 +73,14 @@ class PanchaPakshiPaduBirdMappingRequest(PanchaPakshiProfileRequest):
     weekday: PanchaPakshiWeekday
 
 
+class PanchaPakshiAdhikaraBirdMappingRequest(PanchaPakshiProfileRequest):
+    """Select one source-attested authority bird for an explicit half."""
+
+    profile_paksha: PanchaPakshiPaksha
+    half: PanchaPakshiHalf
+    weekday: PanchaPakshiWeekday
+
+
 class PanchaPakshiNakshatraBirdMappingRequest(PanchaPakshiProfileRequest):
     """Select one pure source-table cell without natal-Moon inference."""
 
@@ -608,6 +616,21 @@ class PanchaPakshiPaduBirdMappingResponse(_StrictModel):
     source_locators: list[PanchaPakshiSourceLocatorResponse] = Field(
         min_length=3,
         max_length=3,
+    )
+    provenance: PanchaPakshiProvenanceResponse
+
+
+class PanchaPakshiAdhikaraBirdMappingResponse(_StrictModel):
+    """One edition-specific authority assignment and its source locators."""
+
+    profile_id: str
+    profile_paksha: PanchaPakshiPaksha
+    half: PanchaPakshiHalf
+    weekday: PanchaPakshiWeekday
+    bird: PanchaPakshiBird
+    source_locators: list[PanchaPakshiSourceLocatorResponse] = Field(
+        min_length=2,
+        max_length=2,
     )
     provenance: PanchaPakshiProvenanceResponse
 

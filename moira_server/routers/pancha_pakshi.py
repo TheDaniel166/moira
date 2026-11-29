@@ -32,7 +32,9 @@ from ..models.pancha_pakshi import (
     PanchaPakshiNatalMoonIdentityResponse,
     PanchaPakshiNominalScheduleRequest,
     PanchaPakshiNominalScheduleResponse,
+    PanchaPakshiAdhikaraBirdMappingRequest,
     PanchaPakshiPaduBirdMappingRequest,
+    PanchaPakshiAdhikaraBirdMappingResponse,
     PanchaPakshiPaduBirdMappingResponse,
     PanchaPakshiProfileInfoResponse,
     PanchaPakshiProfilesResponse,
@@ -58,6 +60,7 @@ from ..serializers.pancha_pakshi import (
     serialize_nakshatra_bird_mapping,
     serialize_natal_moon_identity,
     serialize_nominal_schedule,
+    serialize_adhikara_bird_mapping,
     serialize_padu_bird_mapping,
     serialize_profile_info,
     serialize_solar_proportional_current_cell,
@@ -78,6 +81,7 @@ from ..services.pancha_pakshi import (
     compute_nakshatra_bird_mapping,
     compute_natal_moon_identity,
     compute_nominal_schedule,
+    compute_adhikara_bird_mapping,
     compute_padu_bird_mapping,
     compute_solar_proportional_current_cell,
     compute_solar_proportional_materialization,
@@ -188,6 +192,18 @@ def pancha_pakshi_padu_bird_mapping_route(
     """Return one source-attested Padu bird; perform no temporal routing."""
 
     return serialize_padu_bird_mapping(compute_padu_bird_mapping(request))
+
+
+@router.post(
+    "/roles/adhikara",
+    response_model=PanchaPakshiAdhikaraBirdMappingResponse,
+)
+def pancha_pakshi_adhikara_bird_mapping_route(
+    request: PanchaPakshiAdhikaraBirdMappingRequest,
+) -> PanchaPakshiAdhikaraBirdMappingResponse:
+    """Return the edition-specific authority bird from explicit inputs."""
+
+    return serialize_adhikara_bird_mapping(compute_adhikara_bird_mapping(request))
 
 
 @router.post(

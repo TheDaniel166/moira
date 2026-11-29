@@ -56,6 +56,7 @@ def _stage2i_manifest_bytes() -> bytes:
         if entry["profile_id"] not in {
             "bogamuni_chennai_2024_sookshma_temporal_selector",
             "sarasvati_mahal_thanjavur_2014_sookshma_temporal_selector",
+            "sarasvati_mahal_thanjavur_2014_adhikara_bird_mapping",
         }
     ]
     manifest["profiles"][0]["sha256"] = (

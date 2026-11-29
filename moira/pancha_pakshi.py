@@ -88,6 +88,7 @@ class PanchaPakshiCapability(str, Enum):
     NAKSHATRA_BIRD_MAPPING = "nakshatra_bird_mapping"
     NATAL_IDENTITY = "natal_identity"
     PADU_BIRD_MAPPING = "padu_bird_mapping"
+    ADHIKARA_BIRD_MAPPING = "adhikara_bird_mapping"
     FIRST_EAT_BIRD_MAPPING = "first_eat_bird_mapping"
     SOOKSHMA_TEMPORAL_SELECTION = "sookshma_temporal_selection"
     FIXED_CLOCK_MATERIALIZATION = "fixed_clock_materialization"
@@ -790,6 +791,33 @@ class PanchaPakshiPaduBirdMapping:
             for locator in self.source_locators
         ):
             raise ValueError("mapping source locators disagree with provenance")
+
+
+@dataclass(frozen=True, slots=True)
+class PanchaPakshiAdhikaraBirdMapping:
+    """One edition's authority bird for the first samam of the named half."""
+
+    profile_id: str
+    profile_paksha: PanchaPakshiPaksha
+    half: PanchaPakshiHalf
+    weekday: PanchaPakshiWeekday
+    bird: PanchaPakshiBird
+    source_locators: tuple[PanchaPakshiSourceLocator, ...]
+    provenance: PanchaPakshiProvenance
+
+    def __post_init__(self) -> None:
+        from ._pancha_pakshi import _profile_provenance, _resolve_locators
+
+        profile = _profile_for_public_capability(
+            self.profile_id, PanchaPakshiCapability.ADHIKARA_BIRD_MAPPING
+        )
+        rule = profile.adhikara_bird_rule(self.profile_paksha, self.half, self.weekday)
+        if self.bird is not rule.bird:
+            raise ValueError("mapping disagrees with the canonical Adhikara table")
+        if self.source_locators != _resolve_locators(profile, rule.source_locator_ids):
+            raise ValueError("Adhikara mapping source locators are not canonical")
+        if self.provenance != _profile_provenance(profile):
+            raise ValueError("Adhikara mapping provenance is not canonical")
 
 
 @dataclass(frozen=True, slots=True)
@@ -3041,6 +3069,32 @@ def pancha_pakshi_padu_bird_mapping(
     )
 
 
+def pancha_pakshi_adhikara_bird_mapping(
+    profile_id: str,
+    *,
+    profile_paksha: PanchaPakshiPaksha,
+    half: PanchaPakshiHalf,
+    weekday: PanchaPakshiWeekday,
+) -> PanchaPakshiAdhikaraBirdMapping:
+    """Look up the Sarasvati Mahal authority bird for an explicit half and weekday."""
+
+    from ._pancha_pakshi import _profile_provenance, _resolve_locators
+
+    profile = _profile_for_public_capability(
+        profile_id, PanchaPakshiCapability.ADHIKARA_BIRD_MAPPING
+    )
+    rule = profile.adhikara_bird_rule(profile_paksha, half, weekday)
+    return PanchaPakshiAdhikaraBirdMapping(
+        profile_id=profile.profile_id,
+        profile_paksha=profile_paksha,
+        half=half,
+        weekday=weekday,
+        bird=rule.bird,
+        source_locators=_resolve_locators(profile, rule.source_locator_ids),
+        provenance=_profile_provenance(profile),
+    )
+
+
 def _sookshma_public_policy(profile, rule) -> PanchaPakshiSookshmaSelectorPolicy:
     """Materialize one validated internal selector rule as a public policy."""
 
@@ -4541,6 +4595,7 @@ __all__ = [
     "PanchaPakshiNatalMoonIdentityPolicy",
     "PanchaPakshiOmission",
     "PanchaPakshiPaduBirdMapping",
+    "PanchaPakshiAdhikaraBirdMapping",
     "PanchaPakshiPaksha",
     "PanchaPakshiProfileDescriptor",
     "PanchaPakshiProfileInfo",
@@ -4577,6 +4632,7 @@ __all__ = [
     "pancha_pakshi_nakshatra_bird_mapping",
     "pancha_pakshi_natal_moon_identity_at",
     "pancha_pakshi_padu_bird_mapping",
+    "pancha_pakshi_adhikara_bird_mapping",
     "pancha_pakshi_profile_info",
     "pancha_pakshi_schedule",
     "pancha_pakshi_schedule_sookshma_temporal_selection",

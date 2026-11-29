@@ -333,7 +333,7 @@ def test_profiles_and_profile_info_expose_source_scope_without_a_default(
     assert profiles.status_code == 200
     catalog = profiles.json()
     assert catalog["default_profile_selected"] is False
-    assert catalog["total"] == len(catalog["profiles"]) == 5
+    assert catalog["total"] == len(catalog["profiles"]) == 6
     descriptor = next(item for item in catalog["profiles"] if item["profile_id"] == _PROFILE_ID)
     assert descriptor["admission_status"] == "source_scoped_public"
     assert descriptor["default_selection_allowed"] is False
@@ -1297,6 +1297,28 @@ def test_routes_reject_implicit_profiles_and_unadmitted_context(client: TestClie
     _assert_validation_envelope(unmapped_symbol, message_fragment="not explicitly mapped")
 
 
+def test_adhikara_route_requires_explicit_inputs_and_preserves_the_source(
+    client: TestClient,
+) -> None:
+    route = "/v1/pancha-pakshi/roles/adhikara"
+    payload = {
+        "profile_id": "sarasvati_mahal_thanjavur_2014_adhikara_bird_mapping",
+        "profile_paksha": "amara",
+        "half": "day",
+        "weekday": "wednesday",
+    }
+    response = client.post(route, json=payload)
+    assert response.status_code == 200, response.text
+    assert response.json()["bird"] == "crow"
+    assert response.json()["source_locators"][1]["url"].endswith("#page=256")
+    assert response.json()["provenance"]["capabilities"] == ["adhikara_bird_mapping"]
+    assert client.post(route, json={**payload, "half": "night"}).json()["bird"] == "owl"
+    assert client.post(route, json={**payload, "profile_id": _PROFILE_ID}).status_code == 422
+    missing_half = {key: value for key, value in payload.items() if key != "half"}
+    assert client.post(route, json=missing_half).status_code == 422
+    assert client.post(route, json={**payload, "score": True}).status_code == 422
+
+
 def test_pancha_pakshi_routes_are_registered(client: TestClient) -> None:
     paths = {
         route.path
@@ -1304,7 +1326,7 @@ def test_pancha_pakshi_routes_are_registered(client: TestClient) -> None:
         if route.path.startswith("/v1/pancha-pakshi/")
     }
 
-    assert len(paths) == 19
+    assert len(paths) == 20
     assert paths == {
         "/v1/pancha-pakshi/profiles",
         "/v1/pancha-pakshi/profiles/{profile_id}",
@@ -1322,6 +1344,7 @@ def test_pancha_pakshi_routes_are_registered(client: TestClient) -> None:
         "/v1/pancha-pakshi/context/local-solar",
         "/v1/pancha-pakshi/relationships/directed",
         "/v1/pancha-pakshi/roles/padu",
+        "/v1/pancha-pakshi/roles/adhikara",
         "/v1/pancha-pakshi/sookshma/select",
         "/v1/pancha-pakshi/sookshma/schedule-select",
         "/v1/pancha-pakshi/sookshma/civil-time-select",

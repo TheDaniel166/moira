@@ -1660,6 +1660,7 @@ branches can return `unsupported_rule`.
 | POST | `/v1/pancha-pakshi/identity/natal-moon` | `pancha_pakshi_natal_moon_identity_route` |
 | POST | `/v1/pancha-pakshi/mappings/nakshatra-bird` | `pancha_pakshi_nakshatra_bird_mapping_route` |
 | POST | `/v1/pancha-pakshi/roles/padu` | `pancha_pakshi_padu_bird_mapping_route` |
+| POST | `/v1/pancha-pakshi/roles/adhikara` | `pancha_pakshi_adhikara_bird_mapping_route` |
 | POST | `/v1/pancha-pakshi/schedule/nominal` | `pancha_pakshi_nominal_schedule_route` |
 | POST | `/v1/pancha-pakshi/schedule/first-eat-bird` | `pancha_pakshi_first_eat_bird_mapping_route` |
 | POST | `/v1/pancha-pakshi/sookshma/select` | `pancha_pakshi_sookshma_temporal_selection_route` |
@@ -1804,6 +1805,15 @@ generator confirmation. The operation does not materialize the 25-cell
 schedule. Its bird is only that generator's first-samam EAT seed, not an
 ambient whole-day eating bird, Padu, an authority/Adhikara/Bharana bird,
 current activity, condition, score, electional judgment, or forecast.
+
+The Adhikāra lookup takes
+`profile_id="sarasvati_mahal_thanjavur_2014_adhikara_bird_mapping"`,
+`profile_paksha` (`purva` or `amara`), `half` (`day` or `night`),
+and a weekday from `sunday` through `saturday`. Each field is required.
+The response echoes the inputs and returns `bird`, two source locators,
+and edition provenance. The source assigns the role to the bird that
+eats in the first samam of the selected half.
+[Edition rule and cases](../02_standards/PANCHA_PAKSHI_RESEARCH_STANDARD.md#ved-020-sarasvati-mahal-adhikāra-bird)
 
 The direct selector route requires a `profile_id`, one explicit
 `policy_id`, one `parent_activity`, and an exact reduced
@@ -4803,6 +4813,7 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `GET` | `/v1/pancha-pakshi/profiles/{profile_id}` | pancha-pakshi | `pancha_pakshi_profile_route_v1_pancha_pakshi_profiles__profile_id__get` |
 | `POST` | `/v1/pancha-pakshi/relationships/directed` | pancha-pakshi | `pancha_pakshi_directed_relationship_route_v1_pancha_pakshi_relationships_directed_post` |
 | `POST` | `/v1/pancha-pakshi/roles/padu` | pancha-pakshi | `pancha_pakshi_padu_bird_mapping_route_v1_pancha_pakshi_roles_padu_post` |
+| `POST` | `/v1/pancha-pakshi/roles/adhikara` | pancha-pakshi | `pancha_pakshi_adhikara_bird_mapping_route_v1_pancha_pakshi_roles_adhikara_post` |
 | `POST` | `/v1/pancha-pakshi/schedule/first-eat-bird` | pancha-pakshi | `pancha_pakshi_first_eat_bird_mapping_route_v1_pancha_pakshi_schedule_first_eat_bird_post` |
 | `POST` | `/v1/pancha-pakshi/schedule/fixed-clock` | pancha-pakshi | `pancha_pakshi_fixed_clock_materialization_route_v1_pancha_pakshi_schedule_fixed_clock_post` |
 | `POST` | `/v1/pancha-pakshi/schedule/fixed-clock/current-cell` | pancha-pakshi | `pancha_pakshi_fixed_clock_current_cell_route_v1_pancha_pakshi_schedule_fixed_clock_current_cell_post` |

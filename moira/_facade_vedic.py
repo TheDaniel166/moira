@@ -92,6 +92,7 @@ Canon: Moira Sovereign Facade Architecture; moira.panchanga,
             "pancha_pakshi_nakshatra_bird_mapping",
             "pancha_pakshi_natal_moon_identity",
             "pancha_pakshi_first_eat_bird_mapping",
+            "pancha_pakshi_adhikara_bird_mapping",
             "pancha_pakshi_padu_bird_mapping",
             "pancha_pakshi_sookshma_temporal_selection",
             "pancha_pakshi_schedule_sookshma_temporal_selection",
@@ -798,6 +799,20 @@ Canon: Moira Sovereign Facade Architecture; moira.panchanga,
             profile_id,
             profile_paksha=profile_paksha,
             weekday=weekday,
+        )
+
+    def pancha_pakshi_adhikara_bird_mapping(
+        self,
+        profile_id: str,
+        *,
+        profile_paksha: _pancha_pakshi.PanchaPakshiPaksha,
+        half: _pancha_pakshi.PanchaPakshiHalf,
+        weekday: _pancha_pakshi.PanchaPakshiWeekday,
+    ) -> _pancha_pakshi.PanchaPakshiAdhikaraBirdMapping:
+        """Return the authority bird for the explicitly selected half."""
+
+        return _pancha_pakshi.pancha_pakshi_adhikara_bird_mapping(
+            profile_id, profile_paksha=profile_paksha, half=half, weekday=weekday
         )
 
     def pancha_pakshi_sookshma_temporal_selection(

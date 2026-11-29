@@ -268,7 +268,7 @@ def test_prior_profiles_remain_separate_and_no_default() -> None:
         descriptor.profile_id: descriptor
         for descriptor in pakshi.available_pancha_pakshi_profiles()
     }
-    assert len(descriptors) == 5
+    assert len(descriptors) == 6
     assert descriptors[_PROFILE_ID].capabilities == _CAPABILITIES
     assert all(
         descriptor.default_selection_allowed is False

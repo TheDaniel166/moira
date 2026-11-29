@@ -24,6 +24,7 @@ from moira.pancha_pakshi import (
     PanchaPakshiNatalMoonIdentity,
     PanchaPakshiNatalMoonIdentityPolicy,
     PanchaPakshiOmission,
+    PanchaPakshiAdhikaraBirdMapping,
     PanchaPakshiPaduBirdMapping,
     PanchaPakshiProfileDescriptor,
     PanchaPakshiProfileInfo,
@@ -67,6 +68,7 @@ from ..models.pancha_pakshi import (
     PanchaPakshiNatalMoonIdentityResponse,
     PanchaPakshiNominalScheduleResponse,
     PanchaPakshiOmissionResponse,
+    PanchaPakshiAdhikaraBirdMappingResponse,
     PanchaPakshiPaduBirdMappingResponse,
     PanchaPakshiProfileDescriptorResponse,
     PanchaPakshiProfileInfoResponse,
@@ -297,6 +299,24 @@ def serialize_padu_bird_mapping(
         mapping_status=mapping.mapping_status,
         source_table_semantics=mapping.source_table_semantics,
         assembly_policy=mapping.assembly_policy,
+        source_locators=[
+            serialize_source_locator(locator) for locator in mapping.source_locators
+        ],
+        provenance=serialize_provenance(mapping.provenance),
+    )
+
+
+def serialize_adhikara_bird_mapping(
+    mapping: PanchaPakshiAdhikaraBirdMapping,
+) -> PanchaPakshiAdhikaraBirdMappingResponse:
+    """Serialize the assignment and its edition-specific locators."""
+
+    return PanchaPakshiAdhikaraBirdMappingResponse(
+        profile_id=mapping.profile_id,
+        profile_paksha=mapping.profile_paksha,
+        half=mapping.half,
+        weekday=mapping.weekday,
+        bird=mapping.bird,
         source_locators=[
             serialize_source_locator(locator) for locator in mapping.source_locators
         ],

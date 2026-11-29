@@ -13,6 +13,8 @@ from moira.pancha_pakshi import (
     pancha_pakshi_first_eat_bird_mapping,
     pancha_pakshi_identity_from_initial_vowel,
     pancha_pakshi_nakshatra_bird_mapping,
+    PanchaPakshiAdhikaraBirdMapping,
+    pancha_pakshi_adhikara_bird_mapping,
     pancha_pakshi_padu_bird_mapping,
     pancha_pakshi_profile_info,
     pancha_pakshi_schedule,
@@ -33,6 +35,7 @@ from ..models.pancha_pakshi import (
     PanchaPakshiNakshatraBirdMappingRequest,
     PanchaPakshiNatalMoonIdentityRequest,
     PanchaPakshiNominalScheduleRequest,
+    PanchaPakshiAdhikaraBirdMappingRequest,
     PanchaPakshiPaduBirdMappingRequest,
     PanchaPakshiProfilesResponse,
     PanchaPakshiSolarProportionalCurrentCellRequest,
@@ -96,6 +99,19 @@ def compute_padu_bird_mapping(request: PanchaPakshiPaduBirdMappingRequest):
     return pancha_pakshi_padu_bird_mapping(
         request.profile_id,
         profile_paksha=request.profile_paksha,
+        weekday=request.weekday,
+    )
+
+
+def compute_adhikara_bird_mapping(
+    request: PanchaPakshiAdhikaraBirdMappingRequest,
+) -> PanchaPakshiAdhikaraBirdMapping:
+    """Return one authority bird using the named edition and explicit inputs."""
+
+    return pancha_pakshi_adhikara_bird_mapping(
+        request.profile_id,
+        profile_paksha=request.profile_paksha,
+        half=request.half,
         weekday=request.weekday,
     )
 
