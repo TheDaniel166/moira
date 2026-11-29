@@ -6435,6 +6435,25 @@ Dignity constants: `EXALTATION_SIGN`, `EXALTATION_DEGREE`, `DEBILITATION_SIGN`, 
 
 ### Varga — Divisional Charts
 
+`varga_sign` and `classical_shodashavarga` take an already sidereal
+longitude and an explicit sign-placement profile. Their results include
+the applied source references. D30 includes its planetary lord. The
+classical bundle includes D1 and D3 in the chapter 6 order and returns
+an ordered tuple of sign placements. Both functions are also available
+as `Moira` methods.
+
+```python
+from moira.vedic import VargaPlacementProfile, classical_shodashavarga, varga_sign
+
+profile = VargaPlacementProfile.BPHS_SANTHANAM
+point = varga_sign(8.0, 4, profile=profile)
+assert point.sign == "Cancer"
+bundle = classical_shodashavarga(8.0, profile=profile)
+assert [placement.division for placement in bundle.placements][:4] == [1, 2, 3, 4]
+```
+
+[Source rules and worked examples](VARGA_BACKEND_STANDARD.md#14-santhanam-bphs-sign-placement)
+
 ```python
 from moira.vedic import (
     VargaPoint, calculate_varga,

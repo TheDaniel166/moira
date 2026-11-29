@@ -166,6 +166,8 @@ from .special_muhurta import (
 from ._kernel_paths import find_planetary_kernel as _find_planetary_kernel
 from .varga import (
     D60Method, D60SignResult, d60_sign,
+    CLASSICAL_SHODASHAVARGA_DIVISIONS, ClassicalShodashavarga,
+    VargaPlacementProfile, VargaSignPlacement, classical_shodashavarga, varga_sign,
     VargaPoint,
     calculate_varga,
     navamsa,
@@ -1832,6 +1834,8 @@ __all__ = [
     'panchanga_shuddhi_for_date',
     'SpecialMuhurtaPolicy', 'SpecialMuhurtaBoundary', 'SpecialMuhurtaWindow', 'SpecialMuhurtaResult', 'SpecialMuhurtaSolarResult', 'MuhurtaYogaMatch', 'MuhurtaYogaSnapshot', 'SpecialMuhurtaDay', 'special_muhurta_from_solar_times', 'muhurta_yogas_from_longitudes', 'special_muhurta_for_date',
     "D60Method", "D60SignResult", "d60_sign",
+    "CLASSICAL_SHODASHAVARGA_DIVISIONS", "ClassicalShodashavarga",
+    "VargaPlacementProfile", "VargaSignPlacement", "classical_shodashavarga", "varga_sign",
     # Existing facade-curated Varga products.
     "VargaPoint",
     "calculate_varga",

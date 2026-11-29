@@ -126,6 +126,7 @@ The user authorized lunar-month and festival investigation after VED-015. VED-02
 | Existing product | Correct remaining boundary |
 | --- | --- |
 | Seventeen Varga divisions, Vedic dignities, Shadbala including Bhava Bala, BAV/SAV and reductions, Vimshottari/Ashtottari/Yogini | Existing families; do not reconstruct the pre-Phase-1 backlog. Deepening must name a specific rule or defect. |
+| Santhanam BPHS sign placement and classical Shodashavarga | The [chapter 6 profile](../02_standards/VARGA_BACKEND_STANDARD.md#14-santhanam-bphs-sign-placement) covers the classical sixteen, including D1 and D3, and the unequal D30 bands. The classical sign bundle takes a supplied sidereal longitude. Placement-profile selection in Vimshopaka and chart-derived Lagna remain follow-on work. |
 | Yoga core, extended Jaimini, upagrahas, four chart-evaluated avastha systems plus optional Sayanadi | Existing engine and REST families. Selected yoga/Jaimini enrichment remains above; Sayanadi's bounded admission is closed locally. |
 | Tara/Chandra Bala, personal Muhurta, Vimshopaka/Vargottama, Kakshya/Shodhya Pinda, Sade Sati | Existing calculations and REST. Their old "missing" notices are superseded. |
 | Rao Chara second cycle | VED-001 locally closes strict cycle selection and canonical engine/REST receipts; complete-cycle and co-lord authority remains bounded in the owning standard. |

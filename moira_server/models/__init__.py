@@ -914,6 +914,8 @@ from .vedic_profile import (
     VedicProfileIncludeRequest,
 )
 from .varga import (
+    ClassicalShodashavargaRequest,
+    ClassicalShodashavargaResponse,
     VargaChartNamedRequest,
     VargaChartNamedResponse,
     VargaChartShodashvargaBatchRequest,
@@ -930,6 +932,8 @@ from .varga import (
     VargaShodashvargaBatchResponse,
     VargaShodashvargaRequest,
     VargaShodashvargaResponse,
+    VargaSignRequest,
+    VargaSignResponse,
 )
 from .progressions import (
     ARC_METHODS,
@@ -2013,6 +2017,10 @@ __all__ = [
     "VarshaphalTimingRequest",
     "VarsheshaResultResponse",
     "VargaGenericRequest",
+    "ClassicalShodashavargaRequest",
+    "ClassicalShodashavargaResponse",
+    "VargaSignRequest",
+    "VargaSignResponse",
     "VargaChartNamedRequest",
     "VargaChartNamedResponse",
     "VargaChartShodashvargaBatchRequest",

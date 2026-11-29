@@ -262,6 +262,8 @@ from .vedic_dignities import (
 # ── Varga (divisional charts) ────────────────────────────────────────────
 from .varga import (
     D60Method, D60SignResult, d60_sign,
+    CLASSICAL_SHODASHAVARGA_DIVISIONS, ClassicalShodashavarga,
+    VargaPlacementProfile, VargaSignPlacement, classical_shodashavarga, varga_sign,
     VargaPoint,
     calculate_varga,
     navamsa,
@@ -886,6 +888,8 @@ _VEDIC_OWN: list[str] = [
     "detect_muhurta_doshas",
     "muhurta_doshas_for_date",
     "D60Method", "D60SignResult", "d60_sign",
+    "CLASSICAL_SHODASHAVARGA_DIVISIONS", "ClassicalShodashavarga",
+    "VargaPlacementProfile", "VargaSignPlacement", "classical_shodashavarga", "varga_sign",
     # Sidereal (extended)
     "UserDefinedAyanamsa",
     "GrahalaghavaAyanamsa",

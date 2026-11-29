@@ -7,7 +7,12 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, Field, field_validator, model_validator
 from moira.pushkara import PushkaraBhagaProfile
-from moira.varga import D60Method, _require_d60_full_point
+from moira.varga import (
+    CLASSICAL_SHODASHAVARGA_DIVISIONS,
+    D60Method,
+    VargaPlacementProfile,
+    _require_d60_full_point,
+)
 
 from .common import REST_BATCH_MAX_ITEMS, _StrictModel
 from ._vedic_inputs import ClassicalPlanet, FiniteNumber
@@ -40,6 +45,47 @@ class D60SignResponse(_StrictModel):
     sign_symbol: str
     method: D60Method
     position_scope: Literal["sign_only"]
+    source_reference: str
+
+
+class ClassicalShodashavargaRequest(_StrictModel):
+    """Supply an already sidereal longitude and an explicit placement profile."""
+
+    sidereal_longitude: FiniteNumber
+    profile: VargaPlacementProfile
+
+
+class VargaSignRequest(ClassicalShodashavargaRequest):
+    division: int = Field(
+        strict=True,
+        json_schema_extra={"enum": list(CLASSICAL_SHODASHAVARGA_DIVISIONS)},
+    )
+
+    @field_validator("division")
+    @classmethod
+    def _classical_division(cls, value: int) -> int:
+        if value not in CLASSICAL_SHODASHAVARGA_DIVISIONS:
+            raise ValueError("division must be in the classical Shodashavarga")
+        return value
+
+
+class VargaSignResponse(_StrictModel):
+    longitude: float
+    division: int
+    sign_index: int
+    sign: str
+    sign_symbol: str
+    profile: VargaPlacementProfile
+    position_scope: Literal["sign_only"]
+    sign_basis: Literal["source_sign", "hora_lord_domicile"]
+    trimshamsa_lord: ClassicalPlanet | None
+    source_reference: str
+
+
+class ClassicalShodashavargaResponse(_StrictModel):
+    longitude: float
+    profile: VargaPlacementProfile
+    placements: list[VargaSignResponse] = Field(min_length=16, max_length=16)
     source_reference: str
 
 
@@ -406,7 +452,11 @@ class VimshopakaChartResponse(_StrictModel):
 
 
 __all__ = [
+    "ClassicalShodashavargaRequest",
+    "ClassicalShodashavargaResponse",
     "D60SignRequest", "D60SignResponse",
+    "VargaSignRequest",
+    "VargaSignResponse",
     "VargaGenericRequest",
     "VargaChartNamedRequest",
     "VargaChartNamedResponse",

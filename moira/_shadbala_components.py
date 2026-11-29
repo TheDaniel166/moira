@@ -19,7 +19,7 @@ class SaptavargajaEntry:
 
 def strength_varga_sign(lon: float, n: int) -> int:
     """BPHS divisions for Saptavargaja; public generic harmonics stay separate."""
-    from .varga import _varga_partition, varga_sign_index
+    from .varga import _santhanam_trimshamsa, _varga_partition, varga_sign_index
 
     lon, segment, _ = _varga_partition(lon, n)
     sign = int(lon // 30)
@@ -29,13 +29,7 @@ def strength_varga_sign(lon: float, n: int) -> int:
     if n == 12:
         return (sign + part) % 12
     if n == 30:
-        degree = lon % 30
-        edges = (
-            ((5, 0), (10, 10), (18, 8), (25, 2), (30, 6))
-            if sign % 2 == 0
-            else ((5, 1), (12, 5), (20, 11), (25, 9), (30, 7))
-        )
-        return next(s for edge, s in edges if degree < edge)
+        return _santhanam_trimshamsa(sign, lon % 30)[0]
     return varga_sign_index(lon, n)
 
 

@@ -13,24 +13,26 @@ any sidereal ecliptic longitude into one of the 16 Shodashvarga divisions
 Each wrapper accepts a **sidereal** longitude.  Tropical-to-sidereal
 conversion is the caller's responsibility (see ``moira.sidereal``).
 
-Five divisions require Parashari sign-offset rules that deviate from the
-generic ``segment_idx % 12`` formula:
+Five legacy wrappers apply offsets to the generic ``segment_idx % 12``
+formula:
 
   D2  Hora           — odd/even sign parity selects Leo or Cancer.
-  D4  Chaturthamsha  — segments start from the sign's own index.
+  D4  Chaturthamsha  — successive signs from the natal sign.
   D27 Saptavimshamsha — segments start from the triplicity root sign.
   D40 Khavedamsha    — odd signs start Aries; even signs start Libra.
   D45 Akshavedamsha  — odd signs start Aries; even signs start Capricorn.
 
-All remaining full-position wrappers default to the generic formula. D60
+The Santhanam BPHS sign profile below uses the edition's classical sixteen,
+including the angular D4, unequal D30, and modality-based D45. All remaining
+full-position wrappers default to the generic formula. D60
 also admits Santhanam sign-only, PVR textbook/linear, and an explicitly
 classical-derived proportional full-position profile.
 
 Tradition and sources
 ---------------------
 Parashara, "Brihat Parashara Hora Shastra" (BPHS), Shodashavarga Adhyaya.
-The existing five sign-offset wrappers retain their arithmetic; their
-historical Raman/JHora attribution is not newly source-validated here.
+The Santhanam BPHS sign profile uses volume I, chapter 6 for placement
+and suite membership. The legacy D4 and D45 offsets differ from that edition.
 
 D60 admission: R. Santhanam, BPHS Vol. I, chapter 6.33-41, printed p.83
 (PDF p.82). The commentary supports sign selection, not a continuous
@@ -68,7 +70,7 @@ Public surface
 ``dwadashamsa``       — D12 Dwadashamsha.
 ``trimshamsa``        — D30 Trimshamsha.
 ``hora``              — D2  Hora          (Parashari sign-offset rule).
-``chaturthamsha``     — D4  Chaturthamsha (Parashari sign-offset rule).
+``chaturthamsha``     — D4  Chaturthamsha (legacy sequential rule).
 ``shashthamsha``      — D6  Shashthamsha  (generic).
 ``ashtamsha``         — D8  Ashtamsha     (generic).
 ``shodashamsha``      — D16 Shodashamsha  (generic).
@@ -76,7 +78,7 @@ Public surface
 ``chaturvimshamsha``  — D24 Chaturvimshamsha (generic).
 ``saptavimshamsha``   — D27 Saptavimshamsha (Parashari triplicity-start rule).
 ``khavedamsha``       — D40 Khavedamsha  (Parashari odd/even-start rule).
-``akshavedamsha``     — D45 Akshavedamsha (Parashari odd/even-start rule).
+``akshavedamsha``     — D45 Akshavedamsha (legacy odd/even-start rule).
 ``shashtiamsha``      — D60 Shashtiamsha (explicit full-position profile).
 ``D60Method``         — harmonic, Santhanam sign-only or PVR textbook/linear.
 ``D60SignResult``     — immutable sign-only result with source receipt.
@@ -105,6 +107,12 @@ __all__ = [
     # Core
     "VargaPoint",
     "D60Method", "D60SignResult", "d60_sign",
+    "VargaPlacementProfile",
+    "VargaSignPlacement",
+    "ClassicalShodashavarga",
+    "CLASSICAL_SHODASHAVARGA_DIVISIONS",
+    "varga_sign",
+    "classical_shodashavarga",
     "calculate_varga",
     # Original wrappers
     "navamsa",
@@ -436,9 +444,9 @@ def trimshamsa(longitude: float) -> VargaPoint:
 
 
 # ---------------------------------------------------------------------------
-# Internal helpers — Parashari sign-offset arithmetic
+# Internal helpers — sign-offset arithmetic
 #
-# Each function returns the Parashari-correct varga sign index (0–11) for
+# Each function returns the selected varga sign index (0–11) for
 # the given D1 sign index and degree within that sign.  They are NOT the
 # generic segment_idx % 12 result.
 # ---------------------------------------------------------------------------
@@ -470,9 +478,33 @@ def _hora_sign(sign_idx: int, deg_in_sign: float) -> int:
         return 3 if half == 0 else 4   # Cancer, Leo
 
 
+def _santhanam_trimshamsa(natal_sign: int, degree: float) -> tuple[int, str]:
+    """Resolve the sign and planetary lord from the unequal D30 bands on p. 80."""
+    upper_bounds_and_rulers = (
+        (
+            (5, 0, "Mars"),
+            (10, 10, "Saturn"),
+            (18, 8, "Jupiter"),
+            (25, 2, "Mercury"),
+            (30, 6, "Venus"),
+        )
+        if natal_sign % 2 == 0
+        else (
+            (5, 1, "Venus"),
+            (12, 5, "Mercury"),
+            (20, 11, "Jupiter"),
+            (25, 9, "Saturn"),
+            (30, 7, "Mars"),
+        )
+    )
+    return next(
+        (sign, lord) for end, sign, lord in upper_bounds_and_rulers if degree < end
+    )
+
+
 def _d4_sign(sign_idx: int, deg_in_sign: float) -> int:
     """
-    D4 Chaturthamsha sign index by Parashari rule.
+    D4 Chaturthamsha sign index under the legacy sequential rule.
 
     Each sign is divided into four 7.5° segments.  The first segment maps
     to the sign itself; subsequent segments advance by one sign each.
@@ -508,7 +540,7 @@ def _d40_sign(sign_idx: int, deg_in_sign: float) -> int:
 
 def _d45_sign(sign_idx: int, deg_in_sign: float) -> int:
     """
-    D45 Akshavedamsha sign index by Parashari odd/even-start rule.
+    D45 Akshavedamsha sign index under the legacy odd/even-start rule.
 
     Odd D1 signs start from Aries (index 0); even start from Capricorn
     (index 9).  Each segment spans 30/45 = 0.6̄°.
@@ -525,7 +557,7 @@ def _build_varga_point(
     n: int,
     name: str,
 ) -> VargaPoint:
-    """Construct a VargaPoint from a pre-computed Parashari sign index."""
+    """Construct a VargaPoint from a pre-computed sign index."""
     sign_name = SIGNS[sign_idx]
     sign_sym  = SIGN_SYMBOLS[sign_idx]
     return VargaPoint(
@@ -540,7 +572,7 @@ def _build_varga_point(
 
 
 # ---------------------------------------------------------------------------
-# Shodashvarga completion — Parashari wrappers
+# Legacy named placement wrappers
 # ---------------------------------------------------------------------------
 
 def hora(sidereal_longitude: float) -> VargaPoint:
@@ -574,7 +606,7 @@ def chaturthamsha(sidereal_longitude: float) -> VargaPoint:
     """
     D4 Chaturthamsha — Property, Fixed Assets.
 
-    Uses the Parashari sign-offset rule: segments start from the D1 sign
+    Uses the legacy sequential rule: segments start from the D1 sign
     itself and advance one sign each 7.5°.
 
     Parameters
@@ -675,7 +707,7 @@ def akshavedamsha(sidereal_longitude: float) -> VargaPoint:
     """
     D45 Akshavedamsha — General Indications (all matters).
 
-    Uses the Parashari odd/even-start rule: odd signs start from Aries,
+    Uses the legacy odd/even-start rule: odd signs start from Aries,
     even signs start from Capricorn.  Each segment spans 30/45°.
 
     Parameters
@@ -779,7 +811,7 @@ def shashtiamsha(sidereal_longitude: float, *, d60_method: D60Method = D60Method
 # domain); the dignity is purely lordship-relational (Panchadha Maitri,
 # with temporary friendships taken from the D1 chart per standard
 # practice).  Varga signs are resolved by the same doctrine as the rest of
-# this module: Parashari offsets for D2/D3/D4/D27/D40/D45, geometric
+# this module's legacy offsets for D2/D3/D4/D27/D40/D45, geometric
 # formula elsewhere (D30 geometric per the module-declared alternative).
 # ---------------------------------------------------------------------------
 
@@ -809,7 +841,7 @@ def varga_sign_index(sidereal_longitude: float, n: int, *, d60_method: D60Method
     """
     Return the varga sign index (0-11) for any supported division.
 
-    Dispatches to the Parashari sign-offset rules for D2/D3/D4/D27/D40/D45
+    Dispatches to the existing sign-offset rules for D2/D3/D4/D27/D40/D45
     and the generic formula elsewhere; D1 is the plain sidereal sign.
     D3 uses the Parashari trine drekkana (decan 1 -> same sign, decan 2 ->
     5th, decan 3 -> 9th), matching the Saptavargaja doctrine in
@@ -840,6 +872,196 @@ def varga_sign_index(sidereal_longitude: float, n: int, *, d60_method: D60Method
     if n == 45:
         return _d45_sign(sign_idx, deg)
     return _varga_partition(lon, n)[1] % 12
+
+
+class VargaPlacementProfile(str, Enum):
+    """Edition-scoped sign placement profiles."""
+
+    BPHS_SANTHANAM = "bphs_santhanam"
+
+
+_SANTHANAM_SIGN_SOURCES = {
+    1: "6.5-6:printed68:rashi",
+    2: "6.5-6:printed68-69:hora-lord",
+    3: "6.7-8:printed69-70",
+    4: "6.9:printed70-71",
+    7: "6.10-11:printed71",
+    9: "6.12:printed72",
+    10: "6.13-14:printed73",
+    12: "6.15:printed73-74",
+    16: "6.16:printed74-75",
+    20: "6.17-21:printed75-77",
+    24: "6.22-23:printed77-78",
+    27: "6.24-26:printed78-79",
+    30: "6.27-28:printed79-80",
+    40: "6.29-30:printed80-81",
+    45: "6.31-32:printed81-82",
+    60: "6.33:printed83:commentary",
+}
+CLASSICAL_SHODASHAVARGA_DIVISIONS = tuple(_SANTHANAM_SIGN_SOURCES)
+
+
+def _require_varga_placement_profile(profile: VargaPlacementProfile) -> None:
+    if not isinstance(profile, VargaPlacementProfile):
+        raise TypeError("profile must be a VargaPlacementProfile")
+
+
+def _require_classical_division(division: int) -> None:
+    if type(division) is not int or division not in _SANTHANAM_SIGN_SOURCES:
+        raise ValueError("division must be an integer in the classical Shodashavarga")
+
+
+@dataclass(frozen=True, slots=True)
+class VargaSignPlacement:
+    """One source-scoped sign placement for a normalized sidereal longitude."""
+
+    longitude: float
+    division: int
+    sign_index: int
+    profile: VargaPlacementProfile
+
+    def __post_init__(self) -> None:
+        _require_varga_placement_profile(self.profile)
+        _require_classical_division(self.division)
+        if not isinstance(self.longitude, (int, float)) or isinstance(
+            self.longitude, bool
+        ):
+            raise TypeError("longitude must be a normalized number")
+        if not 0 <= self.longitude < 360:
+            raise ValueError("longitude must be normalized to [0, 360)")
+        if type(self.sign_index) is not int or not 0 <= self.sign_index < 12:
+            raise ValueError("sign_index must be an integer in [0, 11]")
+
+    @property
+    def sign(self) -> str:
+        return SIGNS[self.sign_index]
+
+    @property
+    def sign_symbol(self) -> str:
+        return SIGN_SYMBOLS[self.sign_index]
+
+    @property
+    def position_scope(self) -> str:
+        return "sign_only"
+
+    @property
+    def sign_basis(self) -> str:
+        return "hora_lord_domicile" if self.division == 2 else "source_sign"
+
+    @property
+    def trimshamsa_lord(self) -> str | None:
+        if self.division == 30:
+            return _santhanam_trimshamsa(
+                int(self.longitude // 30), self.longitude % 30
+            )[1]
+        return None
+
+    @property
+    def source_reference(self) -> str:
+        return f"BPHS-Santhanam-Vol1:{_SANTHANAM_SIGN_SOURCES[self.division]}"
+
+
+@dataclass(frozen=True, slots=True)
+class ClassicalShodashavarga:
+    """The ordered sixteen placements enumerated by Santhanam BPHS 6.2–4."""
+
+    longitude: float
+    profile: VargaPlacementProfile
+    placements: tuple[VargaSignPlacement, ...]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.placements, tuple) or any(
+            not isinstance(placement, VargaSignPlacement)
+            for placement in self.placements
+        ):
+            raise TypeError("placements must be a tuple of VargaSignPlacement values")
+        if (
+            tuple(placement.division for placement in self.placements)
+            != CLASSICAL_SHODASHAVARGA_DIVISIONS
+        ):
+            raise ValueError("placements must follow the classical Shodashavarga order")
+        if any(
+            placement.profile is not self.profile
+            or placement.longitude != self.longitude
+            for placement in self.placements
+        ):
+            raise ValueError("placements must share the bundle's profile and longitude")
+
+    @property
+    def source_reference(self) -> str:
+        return "BPHS-Santhanam-Vol1:6.2-4:printed68"
+
+
+def _santhanam_varga_sign_index(longitude: float, division: int) -> int:
+    """Apply chapter 6 to an already normalized sidereal longitude."""
+    if division == 60:
+        return d60_sign(longitude, method=D60Method.SANTHANAM_SIGN).sign_index
+
+    natal_sign = int(longitude // 30)
+    degree = longitude % 30
+    if division == 2:
+        return _hora_sign(natal_sign, degree)
+    if division == 30:
+        return _santhanam_trimshamsa(natal_sign, degree)[0]
+
+    _, absolute_part, _ = _varga_partition(longitude, division)
+    part = absolute_part % division
+    match division:
+        case 1 | 12:
+            return (natal_sign + part) % 12
+        case 3:
+            return (natal_sign + 4 * part) % 12
+        case 4:
+            return (natal_sign + 3 * part) % 12
+        case 7 | 9 | 16 | 20:
+            # For these four, the source's first sign equals n * natal_sign mod 12.
+            return absolute_part % 12
+        case 10:
+            return (natal_sign + 8 * (natal_sign % 2) + part) % 12
+        case 24:
+            return (4 - natal_sign % 2 + part) % 12
+        case 27:
+            return (_D27_TRIPLICITY_START[natal_sign] + part) % 12
+        case 40:
+            return (6 * (natal_sign % 2) + part) % 12
+        case 45:
+            return (4 * (natal_sign % 3) + part) % 12
+        case _:
+            raise ValueError("division is outside the Santhanam BPHS sign profile")
+
+
+def varga_sign(
+    sidereal_longitude: float,
+    division: int,
+    *,
+    profile: VargaPlacementProfile,
+) -> VargaSignPlacement:
+    """Project one sidereal longitude to a sign using an explicit source profile."""
+    _require_classical_division(division)
+    longitude = _normalize_longitude(sidereal_longitude)
+    return VargaSignPlacement(
+        longitude, division, _santhanam_varga_sign_index(longitude, division), profile
+    )
+
+
+def classical_shodashavarga(
+    sidereal_longitude: float,
+    *,
+    profile: VargaPlacementProfile,
+) -> ClassicalShodashavarga:
+    """Return the classical sixteen sign placements for one sidereal longitude."""
+    _require_varga_placement_profile(profile)
+    longitude = _normalize_longitude(sidereal_longitude)
+    placements = tuple(
+        VargaSignPlacement(
+            longitude,
+            division,
+            _santhanam_varga_sign_index(longitude, division),
+            profile,
+        )
+        for division in CLASSICAL_SHODASHAVARGA_DIVISIONS
+    )
+    return ClassicalShodashavarga(longitude, profile, placements)
 
 
 @dataclass(frozen=True, slots=True)

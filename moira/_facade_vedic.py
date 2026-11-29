@@ -116,6 +116,7 @@ Canon: Moira Sovereign Facade Architecture; moira.panchanga,
             "ashtakavarga_profile", "ashtakavarga_sign_profile",
             "ashtakavarga_transit_strength", "varga", "varga_named",
             "varga_for_chart", "shodashvarga", "shodashvarga_for_chart", "d60_sign",
+            "varga_sign", "classical_shodashavarga",
             "ayanamsa", "tropical_to_sidereal", "sidereal_to_tropical",
             "list_ayanamsa_systems"
         ],
@@ -1397,6 +1398,25 @@ Canon: Moira Sovereign Facade Architecture; moira.panchanga,
     def d60_sign(self, sidereal_longitude: float, *, method=_varga.D60Method.HARMONIC):
         """Return an explicitly selected sign-only D60 result."""
         return _varga.d60_sign(sidereal_longitude, method=method)
+
+    def varga_sign(
+        self,
+        sidereal_longitude: float,
+        division: int,
+        *,
+        profile: _varga.VargaPlacementProfile,
+    ) -> _varga.VargaSignPlacement:
+        """Select one divisional sign under the explicitly named source profile."""
+        return _varga.varga_sign(sidereal_longitude, division, profile=profile)
+
+    def classical_shodashavarga(
+        self,
+        sidereal_longitude: float,
+        *,
+        profile: _varga.VargaPlacementProfile,
+    ) -> _varga.ClassicalShodashavarga:
+        """Calculate the ordered classical sixteen sign placements."""
+        return _varga.classical_shodashavarga(sidereal_longitude, profile=profile)
 
     def varga_for_chart(
         self,

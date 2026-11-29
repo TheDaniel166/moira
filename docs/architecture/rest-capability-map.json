@@ -548,6 +548,22 @@
       ]
     },
     {
+      "capability": "classical_varga_sign_placement",
+      "engine": ["moira.varga:varga_sign","moira.facade:Moira.varga_sign"],
+      "witness": "tests/server/test_server_varga_routes.py::test_source_varga_sign_and_classical_bundle",
+      "routes": [
+        {"operation":"POST /v1/varga/sign","request":["sidereal_longitude","division","profile","bphs_santhanam"],"response":["division","sign_index","sign_basis","position_scope","sign_only","trimshamsa_lord","source_reference"]}
+      ]
+    },
+    {
+      "capability": "classical_shodashavarga_sign_bundle",
+      "engine": ["moira.varga:classical_shodashavarga","moira.facade:Moira.classical_shodashavarga"],
+      "witness": "tests/server/test_server_varga_routes.py::test_source_varga_sign_and_classical_bundle",
+      "routes": [
+        {"operation":"POST /v1/varga/shodashvarga/classical","request":["sidereal_longitude","profile","bphs_santhanam"],"response":["placements","division","sign_index","profile","sign_only","source_reference"]}
+      ]
+    },
+    {
       "capability": "pushkara_from_sidereal_longitude",
       "engine": ["moira.pushkara:pushkara","moira.facade:Moira.pushkara"],
       "witness": "tests/server/test_server_special_lagnas_pushkara.py::test_direct_routes_have_no_ephemeris_dependency",

@@ -2540,6 +2540,8 @@ unavailable state. See the [source and clock standard](../02_standards/SPECIAL_L
 | Method | Path | Handler |
 |---|---|---|
 | POST | `/v1/varga/d60/sign` | `d60_sign_route` |
+| POST | `/v1/varga/sign` | `varga_sign_route` |
+| POST | `/v1/varga/shodashvarga/classical` | `classical_shodashavarga_route` |
 | POST | `/v1/varga/pushkara` | `varga_pushkara_route` |
 | POST | `/v1/varga/chart/pushkara` | `varga_chart_pushkara_route` |
 | POST | `/v1/varga/vimshopaka` | `vimshopaka_route` |
@@ -2551,6 +2553,15 @@ unavailable state. See the [source and clock standard](../02_standards/SPECIAL_L
 | POST | `/v1/varga/chart/named` | `varga_chart_named_route` |
 | POST | `/v1/varga/chart/shodashvarga` | `varga_chart_shodashvarga_route` |
 | POST | `/v1/varga/chart/shodashvarga/batch` | `varga_chart_shodashvarga_batch_route` |
+
+`POST /v1/varga/sign` accepts `sidereal_longitude`, the required
+`profile="bphs_santhanam"`, and a classical `division`.
+`POST /v1/varga/shodashvarga/classical` accepts `sidereal_longitude`
+and the same required profile. It returns sixteen `placements` in
+the chapter 6 order, starting with D1, D2, D3 and D4. Each row carries the
+sign, source reference, and sign basis. D30 supplies its planetary lord.
+Both operations use supplied sidereal longitudes and return sign-only
+placements. [Rules and worked examples](../02_standards/VARGA_BACKEND_STANDARD.md#14-santhanam-bphs-sign-placement)
 
 Pushkara takes an explicit `bhaga_profile` of `jataka_parijata_sastri` or
 `vidyamadhaviyam_1923`. The direct request supplies a finite sidereal
@@ -5045,6 +5056,8 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `POST` | `/v1/varga/pushkara` | varga | `varga_pushkara_route_v1_varga_pushkara_post` |
 | `POST` | `/v1/varga/shodashvarga` | varga | `varga_shodashvarga_route_v1_varga_shodashvarga_post` |
 | `POST` | `/v1/varga/shodashvarga/batch` | varga | `varga_shodashvarga_batch_route_v1_varga_shodashvarga_batch_post` |
+| `POST` | `/v1/varga/shodashvarga/classical` | varga | `classical_shodashavarga_route_v1_varga_shodashvarga_classical_post` |
+| `POST` | `/v1/varga/sign` | varga | `varga_sign_route_v1_varga_sign_post` |
 | `POST` | `/v1/varga/vimshopaka` | varga | `vimshopaka_route_v1_varga_vimshopaka_post` |
 | `POST` | `/v1/varshaphal/chart` | varshaphal | `varshaphal_chart_route_v1_varshaphal_chart_post` |
 | `POST` | `/v1/varshaphal/judgement/profile` | varshaphal | `varshaphal_judgement_profile_route_v1_varshaphal_judgement_profile_post` |

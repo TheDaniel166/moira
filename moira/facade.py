@@ -1163,6 +1163,8 @@ from .dasha import (
 )
 from .varga import (
     D60Method, D60SignResult, d60_sign,
+    CLASSICAL_SHODASHAVARGA_DIVISIONS, ClassicalShodashavarga,
+    VargaPlacementProfile, VargaSignPlacement, classical_shodashavarga, varga_sign,
     VargaPoint, calculate_varga,
     navamsa, saptamsa, dashamansa, dwadashamsa, trimshamsa,
     VIMSHOPAKA_GROUPS, VARGA_VISHVA,
@@ -2521,6 +2523,8 @@ __all__ = [
     "avasthas_for_datetime",
 
     "D60Method", "D60SignResult", "d60_sign",
+    "CLASSICAL_SHODASHAVARGA_DIVISIONS", "ClassicalShodashavarga",
+    "VargaPlacementProfile", "VargaSignPlacement", "classical_shodashavarga", "varga_sign",
     "STELLIUM_SCHEMA_VERSION", "STELLIUM_CORE", "StelliumAnalysisPolicy",
     "StelliumContext", "StelliumSelection", "StelliumHouseContext", "StelliumArc",
     "StelliumAssociation", "StelliumMatch", "StelliumGroup", "StelliumEvaluation",

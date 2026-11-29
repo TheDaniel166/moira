@@ -92,6 +92,114 @@ def test_varga_shodashvarga_route_returns_all_named_selectors() -> None:
     assert body["vargas"]["navamsa"]["sign"] == navamsa(123.456).sign
 
 
+def test_source_varga_sign_and_classical_bundle() -> None:
+    profile = {"profile": "bphs_santhanam"}
+    with _client() as client:
+        single = client.post(
+            "/v1/varga/sign",
+            json={
+                **profile,
+                "sidereal_longitude": 2,
+                "division": 30,
+            },
+        )
+        bundle = client.post(
+            "/v1/varga/shodashvarga/classical",
+            json={
+                **profile,
+                "sidereal_longitude": 391,
+            },
+        )
+        legacy = client.post("/v1/varga/shodashvarga", json={"sidereal_longitude": 31})
+
+    assert single.status_code == 200, single.text
+    point = single.json()
+    assert point["profile"] == "bphs_santhanam"
+    assert point["position_scope"] == "sign_only"
+    assert point["sign"] == "Aries"
+    assert point["trimshamsa_lord"] == "Mars"
+    assert point["source_reference"] == "BPHS-Santhanam-Vol1:6.27-28:printed79-80"
+    assert "varga_longitude" not in point
+    assert "sign_degree" not in point
+
+    assert bundle.status_code == 200, bundle.text
+    body = bundle.json()
+    assert body["longitude"] == 31
+    assert body["profile"] == "bphs_santhanam"
+    assert body["source_reference"] == "BPHS-Santhanam-Vol1:6.2-4:printed68"
+    assert [p["division"] for p in body["placements"]] == [
+        1,
+        2,
+        3,
+        4,
+        7,
+        9,
+        10,
+        12,
+        16,
+        20,
+        24,
+        27,
+        30,
+        40,
+        45,
+        60,
+    ]
+    placements = {p["division"]: p for p in body["placements"]}
+    assert placements[2]["sign_basis"] == "hora_lord_domicile"
+    assert placements[10]["sign"] == "Capricorn"
+    assert placements[12]["sign"] == "Taurus"
+    assert placements[45]["sign"] == "Virgo"  # Taurus 1° lies in the second 40′ part.
+    assert legacy.status_code == 200
+    assert set(legacy.json()["vargas"]) == set(VARGA_FUNCTIONS)
+    assert legacy.json()["vargas"]["dashamansa"]["sign"] == "Aquarius"
+
+
+def test_source_varga_requests_require_strict_inputs_and_profile() -> None:
+    with _client() as client:
+        assert (
+            client.post(
+                "/v1/varga/shodashvarga/classical", json={"sidereal_longitude": 31}
+            ).status_code
+            == 422
+        )
+        base = {"profile": "bphs_santhanam", "sidereal_longitude": 31, "division": 9}
+        for unsupported in (
+            {"profile": "harmonic"},
+            {"division": True},
+            {"division": 6},
+            {"division": 9.0},
+            {"sidereal_longitude": True},
+            {"sidereal_longitude": "31"},
+            {"d60_method": "harmonic"},
+        ):
+            assert (
+                client.post("/v1/varga/sign", json={**base, **unsupported}).status_code
+                == 422
+            )
+        schema = client.app.openapi()["components"]["schemas"]["VargaSignRequest"]
+        assert schema["additionalProperties"] is False
+        assert set(schema["required"]) == {"profile", "sidereal_longitude", "division"}
+        assert schema["properties"]["division"]["enum"] == [
+            1,
+            2,
+            3,
+            4,
+            7,
+            9,
+            10,
+            12,
+            16,
+            20,
+            24,
+            27,
+            30,
+            40,
+            45,
+            60,
+        ]
+
+
 def test_varga_named_batch_route_preserves_keys_and_truth() -> None:
     payload = {
         "Sun": 10.0,

@@ -7,10 +7,13 @@ from fastapi import APIRouter, Depends
 from moira import Moira
 from moira.pushkara import pushkara
 from moira.khara_divisions import khara_divisions
+from moira.varga import classical_shodashavarga, varga_sign
 
 from ..dependencies import get_engine
 
 from ..models.varga import (
+    ClassicalShodashavargaRequest,
+    ClassicalShodashavargaResponse,
     D60SignRequest,
     D60SignResponse,
     KharaRequest, KharaResponse, KharaChartRequest, KharaChartResponse,
@@ -35,6 +38,8 @@ from ..models.varga import (
     VargaShodashvargaBatchResponse,
     VargaShodashvargaRequest,
     VargaShodashvargaResponse,
+    VargaSignRequest,
+    VargaSignResponse,
 )
 from ..services.sidereal_context import SiderealChartRequirements, derive_sidereal_chart_context
 from ..serializers.sidereal_context import serialize_sidereal_chart_provenance
@@ -70,6 +75,26 @@ def d60_sign_route(request: D60SignRequest) -> D60SignResponse:
     from moira.varga import d60_sign
     result = d60_sign(request.sidereal_longitude, method=request.method)
     return D60SignResponse(**{name: getattr(result, name) for name in D60SignResponse.model_fields})
+
+
+@router.post("/sign", response_model=VargaSignResponse)
+def varga_sign_route(request: VargaSignRequest) -> VargaSignResponse:
+    """Project one already sidereal longitude to a source-scoped divisional sign."""
+    result = varga_sign(
+        request.sidereal_longitude, request.division, profile=request.profile
+    )
+    return VargaSignResponse.model_validate(result, from_attributes=True)
+
+
+@router.post("/shodashvarga/classical", response_model=ClassicalShodashavargaResponse)
+def classical_shodashavarga_route(
+    request: ClassicalShodashavargaRequest,
+) -> ClassicalShodashavargaResponse:
+    """Return the classical sixteen signs in the order enumerated by BPHS."""
+    result = classical_shodashavarga(
+        request.sidereal_longitude, profile=request.profile
+    )
+    return ClassicalShodashavargaResponse.model_validate(result, from_attributes=True)
 
 
 @router.post("/khara-divisions", response_model=KharaResponse)
