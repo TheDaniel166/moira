@@ -91,6 +91,7 @@ class PanchaPakshiCapability(str, Enum):
     ADHIKARA_BIRD_MAPPING = "adhikara_bird_mapping"
     FIRST_EAT_BIRD_MAPPING = "first_eat_bird_mapping"
     SOOKSHMA_TEMPORAL_SELECTION = "sookshma_temporal_selection"
+    SOOKSHMA_BIRD_SELECTION = "sookshma_bird_selection"
     FIXED_CLOCK_MATERIALIZATION = "fixed_clock_materialization"
     FIXED_CLOCK_CURRENT_CELL_SELECTION = "fixed_clock_current_cell_selection"
     SOLAR_PROPORTIONAL_MATERIALIZATION = "solar_proportional_materialization"
@@ -1125,6 +1126,46 @@ class PanchaPakshiSookshmaSelection:
             raise ValueError("source locators are not canonical")
         if self.provenance != _profile_provenance(profile):
             raise ValueError("provenance is not canonical")
+
+
+@dataclass(frozen=True, slots=True)
+class PanchaPakshiSookshmaBirdSelection:
+    """The subordinate birds paired by ordinal with one exact timing result."""
+
+    profile_id: str
+    subject_bird: PanchaPakshiBird
+    timing: PanchaPakshiSookshmaSelection
+    birds_by_ordinal: tuple[PanchaPakshiBird, ...]
+    source_locators: tuple[PanchaPakshiSourceLocator, ...]
+    provenance: PanchaPakshiProvenance
+
+    def __post_init__(self) -> None:
+        from ._pancha_pakshi import _profile_provenance, _resolve_locators
+
+        if not isinstance(self.timing, PanchaPakshiSookshmaSelection):
+            raise TypeError("timing must be a PanchaPakshiSookshmaSelection")
+        profile = _profile_for_public_capability(
+            self.profile_id, PanchaPakshiCapability.SOOKSHMA_BIRD_SELECTION
+        )
+        if self.timing.profile_id != profile.timing_profile_id:
+            raise ValueError("timing profile disagrees with the bird selection profile")
+        rule = profile.bird_selection_rule(self.timing.policy.policy_id)
+        expected_birds = rule.birds_from(self.subject_bird)
+        if not isinstance(self.birds_by_ordinal, tuple) or any(
+            not isinstance(bird, PanchaPakshiBird) for bird in self.birds_by_ordinal
+        ):
+            raise TypeError("birds_by_ordinal must be a tuple of PanchaPakshiBird values")
+        if self.birds_by_ordinal != expected_birds:
+            raise ValueError("birds_by_ordinal disagrees with the edition's bird cycle")
+        if self.source_locators != _resolve_locators(profile, rule.source_locator_ids):
+            raise ValueError("bird selection source locators are not canonical")
+        if self.provenance != _profile_provenance(profile):
+            raise ValueError("bird selection provenance is not canonical")
+
+    @property
+    def selected_bird(self) -> PanchaPakshiBird:
+        """Return the bird paired with the selected half-open timing interval."""
+        return self.birds_by_ordinal[self.timing.selected_ordinal - 1]
 
 
 @dataclass(frozen=True, slots=True)
@@ -3186,6 +3227,39 @@ def pancha_pakshi_sookshma_temporal_selection(
     )
 
 
+def pancha_pakshi_sookshma_bird_selection(
+    profile_id: str,
+    *,
+    policy_id: PanchaPakshiSookshmaSelectorPolicyId,
+    subject_bird: PanchaPakshiBird,
+    parent_activity: PanchaPakshiActivity,
+    elapsed_nazhigai: Fraction,
+) -> PanchaPakshiSookshmaBirdSelection:
+    """Pair the edition's subordinate birds with one explicitly supplied samam."""
+
+    from ._pancha_pakshi import _profile_provenance, _resolve_locators
+
+    profile = _profile_for_public_capability(
+        profile_id, PanchaPakshiCapability.SOOKSHMA_BIRD_SELECTION
+    )
+    rule = profile.bird_selection_rule(policy_id)
+    birds = rule.birds_from(subject_bird)
+    timing = pancha_pakshi_sookshma_temporal_selection(
+        profile.timing_profile_id,
+        policy_id=policy_id,
+        parent_activity=parent_activity,
+        elapsed_nazhigai=elapsed_nazhigai,
+    )
+    return PanchaPakshiSookshmaBirdSelection(
+        profile_id=profile.profile_id,
+        subject_bird=subject_bird,
+        timing=timing,
+        birds_by_ordinal=birds,
+        source_locators=_resolve_locators(profile, rule.source_locator_ids),
+        provenance=_profile_provenance(profile),
+    )
+
+
 def pancha_pakshi_schedule_sookshma_temporal_selection(
     schedule_profile_id: str,
     selector_profile_id: str,
@@ -4615,6 +4689,7 @@ __all__ = [
     "PanchaPakshiScheduleSookshmaCompositionPolicy",
     "PanchaPakshiScheduleSookshmaSelection",
     "PanchaPakshiSookshmaSelection",
+    "PanchaPakshiSookshmaBirdSelection",
     "PanchaPakshiSookshmaSelectorPolicy",
     "PanchaPakshiSookshmaSelectorPolicyId",
     "PanchaPakshiSookshmaTimingPolicyId",
@@ -4637,6 +4712,7 @@ __all__ = [
     "pancha_pakshi_schedule",
     "pancha_pakshi_schedule_sookshma_temporal_selection",
     "pancha_pakshi_sookshma_temporal_selection",
+    "pancha_pakshi_sookshma_bird_selection",
     "pancha_pakshi_solar_proportional_current_cell_at",
     "pancha_pakshi_solar_proportional_materialization_at",
     "pancha_pakshi_uromarisi_constitution_status",

@@ -127,6 +127,9 @@ The sixth public profile is the
 [Sarasvati Mahal Adhikāra lookup](#ved-020-sarasvati-mahal-adhikāra-bird).
 It returns a named bird for an explicit paksha, weekday, and day or night.
 
+The seventh is the [Sarasvati Mahal Sookshma bird selector](#ved-020-sarasvati-mahal-sookshma-bird-assignment).
+It pairs one nominal samam's exact subdivisions with the edition's bird cycle.
+
 ## 2. Admission Tiers
 
 Admission belongs to a named profile and product, not to Pancha Pakshi as a
@@ -1186,10 +1189,60 @@ The waxing-night Vulture table starts at 18:00 and changes from Die to
 Walk at 18:36 in both editions. In the waning-night Cock table, Walk
 ends at 18:42 and Die takes the boundary. The four first-samam rows are
 tested at each printed boundary and immediately before it. The existing
-Python and REST direct selectors expose the profile. The policy IDs
-are explicit and the profile result contains temporal subactivity only.
-Subordinate bird identity, schedule or civil-time composition, and
-outcome rules remain separate.
+Python and REST direct selectors expose the timing profile under explicit
+policy IDs. The [Sookshma bird selector](#ved-020-sarasvati-mahal-sookshma-bird-assignment)
+pairs these timing intervals with the birds named in the same edition.
+
+### VED-020 Sarasvati Mahal Sookshma bird assignment
+
+The 2014 sixth edition attributes the subject-first subdivision method
+to Kumbamuni manuscript 7015 on printed p. 224. Pages 225–226 explain and
+illustrate rotating the bird and activity pairs to start from the chosen
+subject and that bird's main activity in the samam. Page 227 points to
+the worked bird, activity, and clock tables on pp. 73–122 and 145–194.
+[Printed pp. 224–227](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=301)
+
+The selector rotates the applicable bird cycle from the supplied subject
+and pairs it by ordinal with the edition's existing timing intervals.
+The timing selector already rotates its activity cycle from the supplied
+parent activity and owns the exact half-open boundaries. The table below
+normalizes each bird cycle to start with Vulture. The source cases check
+the first two samams on each page, for 16 worked rows in all.
+
+| Regime | Bird cycle from Vulture | Printed cases |
+| --- | --- | --- |
+| Waxing day | Vulture, Owl, Crow, Cock, Peacock | p. 73 Vulture, Sunday/Tuesday and p. 95 Crow, Monday/Wednesday |
+| Waxing night | Vulture, Peacock, Cock, Crow, Owl | p. 74 Vulture, Sunday/Tuesday and p. 98 Crow, Thursday |
+| Waning day | Vulture, Cock, Owl, Peacock, Crow | p. 145 Cock, Sunday/Tuesday and p. 173 Peacock, Friday |
+| Waning night | Vulture, Peacock, Cock, Crow, Owl | p. 146 Cock, Sunday/Tuesday and p. 174 Peacock, Friday |
+
+The case tests independently transcribe the bird, activity, and elapsed
+minute columns. They check each interval start and the final second
+before its end, using 24 minutes per nāḻigai. In the first waxing-night
+Vulture samam on p. 74, the 36-minute boundary selects Peacock and Walk.
+In the first waning-night Cock samam on p. 146, the 42-minute boundary
+selects Crow and Die.
+[Waxing-night Vulture table, p. 74](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=151)
+· [Waning-night Cock table, p. 146](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=223)
+
+The documented Walk-duration discrepancy on p. 226 retains its prior
+resolution through the duration rule and worked clocks. On p. 173 the
+fourth and fifth samams list Owl as the first subordinate bird under the
+Peacock subject heading. Those entries conflict with the subject-first
+instruction. Page 169 independently illustrates both affected parent
+activities in the Wednesday daytime Peacock table. Its third samam
+starts with Peacock–Die and its fourth with Peacock–Sleep, and both
+preserve the same bird order as the verified first two Friday samams.
+[Friday daytime Peacock table, p. 173](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=250)
+· [Wednesday daytime Peacock table, p. 169](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=246)
+
+`sarasvati_mahal_thanjavur_2014_sookshma_bird_selector` is an explicit
+profile for Python and `POST /v1/pancha-pakshi/sookshma/bird-select`.
+The caller supplies the regime policy, subject bird, parent activity,
+and exact elapsed offset in `[0, 6)`. The response includes the original
+timing result, the birds in matching ordinal order, the selected bird,
+and the assignment's source locators. Schedule and civil-time routing
+remain separate research items for this edition.
 
 ### VED-020 Sarasvati Mahal Adhikāra bird
 
@@ -1479,8 +1532,8 @@ materialization, natal identity, condition, score, or forecast input.
 All computations require `profile_id`. Public results are immutable and carry
 profile-owned provenance and omissions. Exact nazhigai values remain rational
 in the engine and serialize as `{numerator, denominator}` at the transport
-boundary. The current family contains six profiles, twenty `Moira` methods
-(twelve kernel-free and eight kernel-backed), and twenty REST routes.
+boundary. The current family contains seven profiles, twenty-one `Moira`
+methods (thirteen kernel-free and eight kernel-backed), and twenty-one REST routes.
 
 Stage 2F accepts a datetime but no location and performs only instantaneous
 astronomical-paksha inference. The five location-bearing Stage 2A-E operations

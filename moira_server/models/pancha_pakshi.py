@@ -101,13 +101,16 @@ class PanchaPakshiFractionRequest(_StrictModel):
         return self
 
 
-_DirectSookshmaPolicyId = Literal[
-    "bogamuni_2024_weighted_sookshma_samam_v1",
-    "bogamuni_2024_eka_sookshma_equal_fifths_v1",
+_SarasvatiSookshmaPolicyId = Literal[
     "sarasvati_mahal_2014_waxing_day_sookshma_v1",
     "sarasvati_mahal_2014_waxing_night_sookshma_v1",
     "sarasvati_mahal_2014_waning_day_sookshma_v1",
     "sarasvati_mahal_2014_waning_night_sookshma_v1",
+]
+_DirectSookshmaPolicyId = Literal[
+    "bogamuni_2024_weighted_sookshma_samam_v1",
+    "bogamuni_2024_eka_sookshma_equal_fifths_v1",
+    _SarasvatiSookshmaPolicyId,
 ]
 
 
@@ -117,6 +120,13 @@ class PanchaPakshiSookshmaSelectionRequest(PanchaPakshiProfileRequest):
     policy_id: _DirectSookshmaPolicyId
     parent_activity: PanchaPakshiActivity
     elapsed_nazhigai: PanchaPakshiFractionRequest
+
+
+class PanchaPakshiSookshmaBirdSelectionRequest(PanchaPakshiSookshmaSelectionRequest):
+    """Pair one explicit subject bird with a Sarasvati Mahal subdivision."""
+
+    policy_id: _SarasvatiSookshmaPolicyId
+    subject_bird: PanchaPakshiBird
 
 
 class PanchaPakshiScheduleSookshmaSelectionRequest(_StrictModel):
@@ -685,6 +695,20 @@ class PanchaPakshiSookshmaSelectionResponse(_StrictModel):
     source_locators: list[PanchaPakshiSourceLocatorResponse] = Field(
         min_length=2,
         max_length=2,
+    )
+    provenance: PanchaPakshiProvenanceResponse
+
+
+class PanchaPakshiSookshmaBirdSelectionResponse(_StrictModel):
+    """Subordinate birds in the same order as the exact timing intervals."""
+
+    profile_id: str
+    subject_bird: PanchaPakshiBird
+    timing: PanchaPakshiSookshmaSelectionResponse
+    birds_by_ordinal: list[PanchaPakshiBird] = Field(min_length=5, max_length=5)
+    selected_bird: PanchaPakshiBird
+    source_locators: list[PanchaPakshiSourceLocatorResponse] = Field(
+        min_length=3, max_length=3
     )
     provenance: PanchaPakshiProvenanceResponse
 

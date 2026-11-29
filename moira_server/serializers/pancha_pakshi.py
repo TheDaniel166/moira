@@ -42,6 +42,7 @@ from moira.pancha_pakshi import (
     PanchaPakshiScheduleSookshmaSelection,
     PanchaPakshiSookshmaInterval,
     PanchaPakshiSookshmaSelection,
+    PanchaPakshiSookshmaBirdSelection,
     PanchaPakshiSookshmaSelectorPolicy,
     PanchaPakshiUromarisiConstitutionStatus,
 )
@@ -86,6 +87,7 @@ from ..models.pancha_pakshi import (
     PanchaPakshiSookshmaActivityDurationResponse,
     PanchaPakshiSookshmaIntervalResponse,
     PanchaPakshiSookshmaSelectionResponse,
+    PanchaPakshiSookshmaBirdSelectionResponse,
     PanchaPakshiSookshmaSelectorPolicyResponse,
     PanchaPakshiUromarisiConstitutionStatusResponse,
 )
@@ -383,6 +385,24 @@ def serialize_sookshma_temporal_selection(
         source_locators=[
             serialize_source_locator(locator)
             for locator in selection.source_locators
+        ],
+        provenance=serialize_provenance(selection.provenance),
+    )
+
+
+def serialize_sookshma_bird_selection(
+    selection: PanchaPakshiSookshmaBirdSelection,
+) -> PanchaPakshiSookshmaBirdSelectionResponse:
+    """Serialize the bird sequence with its original timing and provenance."""
+
+    return PanchaPakshiSookshmaBirdSelectionResponse(
+        profile_id=selection.profile_id,
+        subject_bird=selection.subject_bird,
+        timing=serialize_sookshma_temporal_selection(selection.timing),
+        birds_by_ordinal=list(selection.birds_by_ordinal),
+        selected_bird=selection.selected_bird,
+        source_locators=[
+            serialize_source_locator(locator) for locator in selection.source_locators
         ],
         provenance=serialize_provenance(selection.provenance),
     )

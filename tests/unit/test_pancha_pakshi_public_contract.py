@@ -235,6 +235,17 @@ def test_public_registry_is_source_scoped_and_has_no_default() -> None:
                 "2026_11_28"
             ),
         ),
+        type(available_pancha_pakshi_profiles()[0])(
+            profile_id="sarasvati_mahal_thanjavur_2014_sookshma_bird_selector",
+            admission_status=PanchaPakshiAdmissionStatus.SOURCE_SCOPED_PUBLIC,
+            product_kind="sookshma_bird_selector",
+            default_selection_allowed=False,
+            capabilities=(PanchaPakshiCapability.SOOKSHMA_BIRD_SELECTION,),
+            admission_decision_id=(
+                "pancha_pakshi_sarasvati_mahal_2014_sookshma_bird_selector_"
+                "2026_11_29"
+            ),
+        ),
     )
 
     with pytest.raises(TypeError):

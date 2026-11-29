@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Sarasvati Mahal Sookshma bird selection in Python and REST. The
+  selector pairs the edition's bird order with the exact activity intervals
+  of a supplied samam under any of the four named timing policies.
+  [Edition rule and worked cases](wiki/02_standards/PANCHA_PAKSHI_RESEARCH_STANDARD.md#ved-020-sarasvati-mahal-sookshma-bird-assignment)
 - Sarasvati Mahal Adhikāra Pakshi lookup in Python and REST, with 28
   collated lunar-half, weekday, and day/night assignments and source locators.
   [Edition rules and worked cases](wiki/02_standards/PANCHA_PAKSHI_RESEARCH_STANDARD.md#ved-020-sarasvati-mahal-adhikāra-bird)

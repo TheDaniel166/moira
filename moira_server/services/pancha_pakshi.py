@@ -20,6 +20,8 @@ from moira.pancha_pakshi import (
     pancha_pakshi_schedule,
     pancha_pakshi_schedule_sookshma_temporal_selection,
     pancha_pakshi_sookshma_temporal_selection,
+    pancha_pakshi_sookshma_bird_selection,
+    PanchaPakshiSookshmaBirdSelection,
     pancha_pakshi_uromarisi_constitution_status,
 )
 
@@ -42,6 +44,7 @@ from ..models.pancha_pakshi import (
     PanchaPakshiSolarProportionalMaterializationRequest,
     PanchaPakshiScheduleSookshmaSelectionRequest,
     PanchaPakshiSookshmaSelectionRequest,
+    PanchaPakshiSookshmaBirdSelectionRequest,
 )
 from ..serializers.pancha_pakshi import serialize_profile_descriptor
 
@@ -140,6 +143,22 @@ def compute_sookshma_temporal_selection(
         elapsed_nazhigai=Fraction(
             request.elapsed_nazhigai.numerator,
             request.elapsed_nazhigai.denominator,
+        ),
+    )
+
+
+def compute_sookshma_bird_selection(
+    request: PanchaPakshiSookshmaBirdSelectionRequest,
+) -> PanchaPakshiSookshmaBirdSelection:
+    """Resolve one explicit Sarasvati Mahal subject and timing offset."""
+
+    return pancha_pakshi_sookshma_bird_selection(
+        request.profile_id,
+        policy_id=PanchaPakshiSookshmaSelectorPolicyId(request.policy_id),
+        subject_bird=request.subject_bird,
+        parent_activity=request.parent_activity,
+        elapsed_nazhigai=Fraction(
+            request.elapsed_nazhigai.numerator, request.elapsed_nazhigai.denominator
         ),
     )
 

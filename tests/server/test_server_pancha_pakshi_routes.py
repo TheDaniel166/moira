@@ -333,7 +333,7 @@ def test_profiles_and_profile_info_expose_source_scope_without_a_default(
     assert profiles.status_code == 200
     catalog = profiles.json()
     assert catalog["default_profile_selected"] is False
-    assert catalog["total"] == len(catalog["profiles"]) == 6
+    assert catalog["total"] == len(catalog["profiles"]) == 7
     descriptor = next(item for item in catalog["profiles"] if item["profile_id"] == _PROFILE_ID)
     assert descriptor["admission_status"] == "source_scoped_public"
     assert descriptor["default_selection_allowed"] is False
@@ -1319,6 +1319,31 @@ def test_adhikara_route_requires_explicit_inputs_and_preserves_the_source(
     assert client.post(route, json={**payload, "score": True}).status_code == 422
 
 
+def test_sookshma_bird_selection_matches_printed_boundary(client: TestClient) -> None:
+    route = "/v1/pancha-pakshi/sookshma/bird-select"
+    payload = {
+        "profile_id": "sarasvati_mahal_thanjavur_2014_sookshma_bird_selector",
+        "policy_id": "sarasvati_mahal_2014_waxing_night_sookshma_v1",
+        "subject_bird": "vulture",
+        "parent_activity": "die",
+        "elapsed_nazhigai": {"numerator": 3, "denominator": 2},
+    }
+    response = client.post(route, json=payload)
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["birds_by_ordinal"] == ["vulture", "peacock", "cock", "crow", "owl"]
+    assert result["selected_bird"] == "peacock"
+    assert result["timing"]["selected_ordinal"] == 2
+    assert result["timing"]["selected_interval"]["activity"] == "walk"
+    assert result["source_locators"][1]["url"].endswith("#page=151")
+    assert result["provenance"]["capabilities"] == ["sookshma_bird_selection"]
+    missing_subject = {key: value for key, value in payload.items() if key != "subject_bird"}
+    assert client.post(route, json=missing_subject).status_code == 422
+    other_policy = {**payload, "policy_id": "bogamuni_2024_weighted_sookshma_samam_v1"}
+    assert client.post(route, json=other_policy).status_code == 422
+    assert client.post(route, json={**payload, "weekday": "sunday"}).status_code == 422
+
+
 def test_pancha_pakshi_routes_are_registered(client: TestClient) -> None:
     paths = {
         route.path
@@ -1326,7 +1351,7 @@ def test_pancha_pakshi_routes_are_registered(client: TestClient) -> None:
         if route.path.startswith("/v1/pancha-pakshi/")
     }
 
-    assert len(paths) == 20
+    assert len(paths) == 21
     assert paths == {
         "/v1/pancha-pakshi/profiles",
         "/v1/pancha-pakshi/profiles/{profile_id}",
@@ -1346,6 +1371,7 @@ def test_pancha_pakshi_routes_are_registered(client: TestClient) -> None:
         "/v1/pancha-pakshi/roles/padu",
         "/v1/pancha-pakshi/roles/adhikara",
         "/v1/pancha-pakshi/sookshma/select",
+        "/v1/pancha-pakshi/sookshma/bird-select",
         "/v1/pancha-pakshi/sookshma/schedule-select",
         "/v1/pancha-pakshi/sookshma/civil-time-select",
     }

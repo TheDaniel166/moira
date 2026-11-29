@@ -49,6 +49,7 @@ _CAPABILITY_ROUTES = {
     PanchaPakshiCapability.ADHIKARA_BIRD_MAPPING: "/v1/pancha-pakshi/roles/adhikara",
     PanchaPakshiCapability.FIRST_EAT_BIRD_MAPPING: "/v1/pancha-pakshi/schedule/first-eat-bird",
     PanchaPakshiCapability.SOOKSHMA_TEMPORAL_SELECTION: "/v1/pancha-pakshi/sookshma/select",
+    PanchaPakshiCapability.SOOKSHMA_BIRD_SELECTION: "/v1/pancha-pakshi/sookshma/bird-select",
     PanchaPakshiCapability.FIXED_CLOCK_MATERIALIZATION: "/v1/pancha-pakshi/schedule/fixed-clock",
     PanchaPakshiCapability.FIXED_CLOCK_CURRENT_CELL_SELECTION: (
         "/v1/pancha-pakshi/schedule/fixed-clock/current-cell"
@@ -71,6 +72,7 @@ _PUBLIC_FACADE_METHOD_ROUTES = {
     "pancha_pakshi_padu_bird_mapping": "/v1/pancha-pakshi/roles/padu",
     "pancha_pakshi_adhikara_bird_mapping": "/v1/pancha-pakshi/roles/adhikara",
     "pancha_pakshi_sookshma_temporal_selection": "/v1/pancha-pakshi/sookshma/select",
+    "pancha_pakshi_sookshma_bird_selection": "/v1/pancha-pakshi/sookshma/bird-select",
     "pancha_pakshi_schedule_sookshma_temporal_selection": (
         "/v1/pancha-pakshi/sookshma/schedule-select"
     ),

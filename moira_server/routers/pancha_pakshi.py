@@ -46,6 +46,8 @@ from ..models.pancha_pakshi import (
     PanchaPakshiScheduleSookshmaSelectionResponse,
     PanchaPakshiSookshmaSelectionRequest,
     PanchaPakshiSookshmaSelectionResponse,
+    PanchaPakshiSookshmaBirdSelectionRequest,
+    PanchaPakshiSookshmaBirdSelectionResponse,
     PanchaPakshiUromarisiConstitutionStatusResponse,
 )
 from ..serializers.pancha_pakshi import (
@@ -67,6 +69,7 @@ from ..serializers.pancha_pakshi import (
     serialize_solar_proportional_materialization,
     serialize_schedule_sookshma_temporal_selection,
     serialize_sookshma_temporal_selection,
+    serialize_sookshma_bird_selection,
     serialize_uromarisi_constitution_status,
 )
 from ..services.pancha_pakshi import (
@@ -87,6 +90,7 @@ from ..services.pancha_pakshi import (
     compute_solar_proportional_materialization,
     compute_schedule_sookshma_temporal_selection,
     compute_sookshma_temporal_selection,
+    compute_sookshma_bird_selection,
     list_pancha_pakshi_profiles,
     pancha_pakshi_profile,
     uromarisi_constitution_status,
@@ -218,6 +222,18 @@ def pancha_pakshi_sookshma_temporal_selection_route(
     return serialize_sookshma_temporal_selection(
         compute_sookshma_temporal_selection(request)
     )
+
+
+@router.post(
+    "/sookshma/bird-select",
+    response_model=PanchaPakshiSookshmaBirdSelectionResponse,
+)
+def pancha_pakshi_sookshma_bird_selection_route(
+    request: PanchaPakshiSookshmaBirdSelectionRequest,
+) -> PanchaPakshiSookshmaBirdSelectionResponse:
+    """Return the birds assigned to the subdivisions of one supplied samam."""
+
+    return serialize_sookshma_bird_selection(compute_sookshma_bird_selection(request))
 
 
 @router.post(

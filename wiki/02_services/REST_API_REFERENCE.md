@@ -1664,6 +1664,7 @@ branches can return `unsupported_rule`.
 | POST | `/v1/pancha-pakshi/schedule/nominal` | `pancha_pakshi_nominal_schedule_route` |
 | POST | `/v1/pancha-pakshi/schedule/first-eat-bird` | `pancha_pakshi_first_eat_bird_mapping_route` |
 | POST | `/v1/pancha-pakshi/sookshma/select` | `pancha_pakshi_sookshma_temporal_selection_route` |
+| POST | `/v1/pancha-pakshi/sookshma/bird-select` | `pancha_pakshi_sookshma_bird_selection_route` |
 | POST | `/v1/pancha-pakshi/sookshma/schedule-select` | `pancha_pakshi_schedule_sookshma_temporal_selection_route` |
 | POST | `/v1/pancha-pakshi/sookshma/civil-time-select` | `pancha_pakshi_civil_time_sookshma_selection_route` |
 | POST | `/v1/pancha-pakshi/context/astronomical-paksha` | `pancha_pakshi_astronomical_paksha_route` |
@@ -1836,6 +1837,15 @@ one of the four explicit edition policies with IDs
 Each policy rotates its own activity order and weights from the parent.
 The Sarasvati Mahal policies are available through this direct selector.
 [Edition rules and worked examples](../02_standards/PANCHA_PAKSHI_RESEARCH_STANDARD.md#ved-020-sarasvati-mahal-sookshma-timing)
+
+The bird selector takes
+`profile_id="sarasvati_mahal_thanjavur_2014_sookshma_bird_selector"`,
+one of the four Sarasvati Mahal `policy_id` values, `subject_bird`,
+`parent_activity`, and the same exact reduced `elapsed_nazhigai` in `[0, 6)`.
+The response pairs `birds_by_ordinal` with the five intervals in `timing`
+and returns `selected_bird` for the selected ordinal. The assignment and
+timing each carry their own locators and provenance.
+[Edition rule and worked examples](../02_standards/PANCHA_PAKSHI_RESEARCH_STANDARD.md#ved-020-sarasvati-mahal-sookshma-bird-assignment)
 
 The additive local-solar context request contains `profile_id`, aware `dt`,
 `latitude`, `longitude`, caller-supplied `paksha`, and the required literal
@@ -4823,6 +4833,7 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `POST` | `/v1/pancha-pakshi/sookshma/civil-time-select` | pancha-pakshi | `pancha_pakshi_civil_time_sookshma_selection_route_v1_pancha_pakshi_sookshma_civil_time_select_post` |
 | `POST` | `/v1/pancha-pakshi/sookshma/schedule-select` | pancha-pakshi | `pancha_pakshi_schedule_sookshma_temporal_selection_route_v1_pancha_pakshi_sookshma_schedule_select_post` |
 | `POST` | `/v1/pancha-pakshi/sookshma/select` | pancha-pakshi | `pancha_pakshi_sookshma_temporal_selection_route_v1_pancha_pakshi_sookshma_select_post` |
+| `POST` | `/v1/pancha-pakshi/sookshma/bird-select` | pancha-pakshi | `pancha_pakshi_sookshma_bird_selection_route_v1_pancha_pakshi_sookshma_bird_select_post` |
 | `POST` | `/v1/panchanga/chart` | panchanga | `panchanga_chart_route_v1_panchanga_chart_post` |
 | `POST` | `/v1/panchanga/chart/profile` | panchanga | `panchanga_chart_profile_route_v1_panchanga_chart_profile_post` |
 | `POST` | `/v1/panchanga/day` | panchanga | `panchanga_day_route_v1_panchanga_day_post` |

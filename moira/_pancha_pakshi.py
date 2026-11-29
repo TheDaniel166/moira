@@ -152,7 +152,9 @@ _PRODUCT_CAPABILITIES = {
     "sookshma_temporal_selector": (
         PanchaPakshiCapability.SOOKSHMA_TEMPORAL_SELECTION,
     ),
+    "sookshma_bird_selector": (PanchaPakshiCapability.SOOKSHMA_BIRD_SELECTION,),
 }
+_SARASVATI_TIMING_PROFILE_ID = "sarasvati_mahal_thanjavur_2014_sookshma_temporal_selector"
 _PUBLIC_ADMISSION_STATUSES = frozenset(
     {
         PanchaPakshiAdmissionStatus.SOURCE_SCOPED_PUBLIC,
@@ -597,12 +599,68 @@ class PanchaPakshiSookshmaSelectorProfile:
         )
 
 
+@dataclass(frozen=True, slots=True)
+class _SookshmaBirdRule:
+    """One Sarasvati Mahal bird cycle and its printed evidence."""
+
+    policy_id: PanchaPakshiSookshmaSelectorPolicyId
+    bird_cycle: tuple[PanchaPakshiBird, ...]
+    source_locator_ids: tuple[str, ...]
+
+    def birds_from(self, subject: PanchaPakshiBird) -> tuple[PanchaPakshiBird, ...]:
+        """Rotate the edition's bird cycle to start at the subject."""
+        if not isinstance(subject, PanchaPakshiBird):
+            raise TypeError("subject_bird must be a PanchaPakshiBird")
+        start = self.bird_cycle.index(subject)
+        return self.bird_cycle[start:] + self.bird_cycle[:start]
+
+
+@dataclass(frozen=True, slots=True)
+class PanchaPakshiSookshmaBirdProfile:
+    """One edition's four subordinate-bird orders with shared timing."""
+
+    profile_id: str
+    admission_status: PanchaPakshiAdmissionStatus
+    product_kind: str
+    default_selection_allowed: bool
+    capabilities: tuple[PanchaPakshiCapability, ...]
+    admission_decision_id: str
+    derivation_status: str
+    assembly_policy: str
+    title: str
+    source: PanchaPakshiSource
+    source_locators: tuple[PanchaPakshiSourceLocator, ...]
+    timing_profile_id: str
+    rules: tuple[_SookshmaBirdRule, ...]
+    explicit_omissions: tuple[PanchaPakshiOmission, ...]
+    research_conflict_ledger: tuple[PanchaPakshiConflictWitness, ...]
+
+    def locator(self, locator_id: str) -> PanchaPakshiSourceLocator:
+        """Resolve one of the edition's source locators."""
+        for locator in self.source_locators:
+            if locator.locator_id == locator_id:
+                return locator
+        raise PanchaPakshiDataError(f"unknown Sookshma bird source locator {locator_id!r}")
+
+    def bird_selection_rule(
+        self, policy_id: PanchaPakshiSookshmaSelectorPolicyId
+    ) -> _SookshmaBirdRule:
+        """Resolve an explicit Sarasvati Mahal regime."""
+        if not isinstance(policy_id, PanchaPakshiSookshmaSelectorPolicyId):
+            raise TypeError("policy_id must be a PanchaPakshiSookshmaSelectorPolicyId")
+        for rule in self.rules:
+            if rule.policy_id is policy_id:
+                return rule
+        raise ValueError("Sookshma bird selection requires a Sarasvati Mahal policy")
+
+
 PanchaPakshiAnyProfile = (
     PanchaPakshiProfile
     | PanchaPakshiNatalIdentityProfile
     | PanchaPakshiPaduBirdProfile
     | PanchaPakshiAdhikaraBirdProfile
     | PanchaPakshiSookshmaSelectorProfile
+    | PanchaPakshiSookshmaBirdProfile
 )
 
 
@@ -916,6 +974,7 @@ def _require_any_profile(profile: PanchaPakshiAnyProfile) -> None:
             PanchaPakshiPaduBirdProfile,
             PanchaPakshiAdhikaraBirdProfile,
             PanchaPakshiSookshmaSelectorProfile,
+            PanchaPakshiSookshmaBirdProfile,
         ),
     ):
         raise TypeError("profile must be a registered Pancha Pakshi profile")
@@ -1187,6 +1246,7 @@ def _load_profile_cached(
         "natal_moon_bird_identity": _parse_natal_identity_profile_document,
         "padu_bird_mapping": _parse_padu_bird_profile_document,
         "adhikara_bird_mapping": _parse_adhikara_bird_profile_document,
+        "sookshma_bird_selector": _parse_sarasvati_sookshma_bird_profile_document,
         "sookshma_temporal_selector": (
             _parse_sookshma_selector_profile_document
         ),
@@ -1220,7 +1280,12 @@ def _load_profile_cached(
     elif isinstance(profile, PanchaPakshiPaduBirdProfile):
         _validate_padu_mapping_completeness(profile)
     elif not isinstance(
-        profile, (PanchaPakshiAdhikaraBirdProfile, PanchaPakshiSookshmaSelectorProfile)
+        profile,
+        (
+            PanchaPakshiAdhikaraBirdProfile,
+            PanchaPakshiSookshmaSelectorProfile,
+            PanchaPakshiSookshmaBirdProfile,
+        ),
     ):
         raise PanchaPakshiDataError(
             f"unknown parsed Pancha Pakshi profile type for {profile_id!r}"
@@ -3631,6 +3696,125 @@ def _parse_adhikara_bird_profile_document(
     )
 
 
+def _parse_sarasvati_sookshma_bird_profile_document(
+    document: dict[str, Any],
+    *,
+    admission_status: PanchaPakshiAdmissionStatus,
+    default_selection_allowed: bool,
+    capabilities: tuple[PanchaPakshiCapability, ...],
+    admission_decision_id: str,
+) -> PanchaPakshiSookshmaBirdProfile:
+    """Read the four source-attested five-bird cycles and their page bindings."""
+    _require_exact_keys(
+        document,
+        {"schema_version", "source", "source_pdf_url", "policies"},
+        "Sarasvati Mahal Sookshma bird profile",
+    )
+    if _require_int(document["schema_version"], "schema_version") != 1:
+        raise PanchaPakshiDataError("unsupported Sookshma bird profile schema")
+    if (
+        default_selection_allowed
+        or capabilities != _PRODUCT_CAPABILITIES["sookshma_bird_selector"]
+    ):
+        raise PanchaPakshiDataError("invalid Sookshma bird manifest policy")
+    source, pdf_url = _parse_sarasvati_source(document)
+
+    rule_locator = PanchaPakshiSourceLocator(
+        locator_id="sarasvati_2014_antara_method",
+        witness_id=source.witness_id,
+        label="Sarasvati Mahal 2014, printed pp. 224–227: subject-first subdivision",
+        url=f"{pdf_url}#page=302",
+        evidence_role="subject_first_five_bird_subdivision",
+    )
+    locators = [rule_locator]
+    rules = []
+    policies = _require_dict(document["policies"], "policies")
+    if set(policies) != {
+        policy_id.value for policy_id in _SARASVATI_SOOKSHMA_POLICY_IDS
+    }:
+        raise PanchaPakshiDataError(
+            "Sookshma bird profile requires all four Sarasvati Mahal regimes"
+        )
+    for policy_key, entry in policies.items():
+        obj = _require_dict(entry, policy_key)
+        _require_exact_keys(obj, {"bird_cycle", "worked_pages"}, policy_key)
+        cycle = tuple(
+            _require_enum(PanchaPakshiBird, bird, f"{policy_key}.bird_cycle")
+            for bird in _require_list(obj["bird_cycle"], f"{policy_key}.bird_cycle")
+        )
+        if len(cycle) != len(_BIRDS) or set(cycle) != set(_BIRDS):
+            raise PanchaPakshiDataError(
+                f"{policy_key} bird cycle must contain each bird once"
+            )
+        pages = tuple(
+            _require_int(page, f"{policy_key}.worked_pages")
+            for page in _require_list(obj["worked_pages"], f"{policy_key}.worked_pages")
+        )
+        if (
+            len(pages) != 2
+            or len(set(pages)) != 2
+            or any(not (73 <= page <= 122 or 145 <= page <= 194) for page in pages)
+        ):
+            raise PanchaPakshiDataError(
+                f"{policy_key} requires two distinct worked table pages"
+            )
+        evidence = [
+            PanchaPakshiSourceLocator(
+                locator_id=f"sarasvati_2014_antara_p{page}",
+                witness_id=source.witness_id,
+                label=f"Sarasvati Mahal 2014, printed p. {page}: subordinate bird and activity",
+                url=f"{pdf_url}#page={page + 77}",
+                evidence_role="worked_sookshma_bird_assignment",
+            )
+            for page in pages
+        ]
+        locators.extend(evidence)
+        rules.append(
+            _SookshmaBirdRule(
+                policy_id=PanchaPakshiSookshmaSelectorPolicyId(policy_key),
+                bird_cycle=cycle,
+                source_locator_ids=(
+                    rule_locator.locator_id,
+                    *(locator.locator_id for locator in evidence),
+                ),
+            )
+        )
+    if len({locator.locator_id for locator in locators}) != len(locators):
+        raise PanchaPakshiDataError("Sookshma bird profile repeats worked table pages")
+
+    return PanchaPakshiSookshmaBirdProfile(
+        profile_id="sarasvati_mahal_thanjavur_2014_sookshma_bird_selector",
+        admission_status=admission_status,
+        product_kind="sookshma_bird_selector",
+        default_selection_allowed=default_selection_allowed,
+        capabilities=capabilities,
+        admission_decision_id=admission_decision_id,
+        derivation_status="source_attested_subdivision_bird_cycles",
+        assembly_policy="rotate_edition_bird_cycle_from_subject_and_pair_by_ordinal",
+        title="Sarasvati Mahal 2014 Sookshma bird selection",
+        source=source,
+        source_locators=tuple(locators),
+        timing_profile_id=_SARASVATI_TIMING_PROFILE_ID,
+        rules=tuple(rules),
+        explicit_omissions=tuple(
+            PanchaPakshiOmission(
+                feature=feature,
+                status="omitted",
+                reason="The lookup pairs birds with exact intervals of an explicitly supplied samam.",
+            )
+            for feature in (
+                "schedule_composition",
+                "clock_or_civil_time_routing",
+                "condition",
+                "scoring",
+                "outcome_interpretation",
+                "window_search",
+            )
+        ),
+        research_conflict_ledger=(),
+    )
+
+
 def _parse_sarasvati_sookshma_selector_profile_document(
     document: dict[str, Any],
     admission_status: PanchaPakshiAdmissionStatus,
@@ -3711,7 +3895,7 @@ def _parse_sarasvati_sookshma_selector_profile_document(
         )
 
     profile = PanchaPakshiSookshmaSelectorProfile(
-        profile_id="sarasvati_mahal_thanjavur_2014_sookshma_temporal_selector",
+        profile_id=_SARASVATI_TIMING_PROFILE_ID,
         admission_status=admission_status,
         product_kind="sookshma_temporal_selector",
         default_selection_allowed=False,
