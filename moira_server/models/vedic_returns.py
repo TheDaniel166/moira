@@ -1,4 +1,4 @@
-"""Typed timing and chart contracts for the two Vedic return methods."""
+"""Typed timing and chart contracts for the Vedic return methods."""
 from typing import Annotated, Literal
 
 from pydantic import Field
@@ -34,6 +34,12 @@ class MonthlyTajikaRequest(ReturnSiteRequest):
     month: Annotated[int, Field(strict=True, ge=1, le=12)]
     timezone: Annotated[str, Field(min_length=1, max_length=128)] = "UTC"
     ayanamsa_system: KnownAyanamsa = "Lahiri"
+
+
+class SixtyHourTajikaRequest(MonthlyTajikaRequest):
+    """Natal UT1 and a one-based period number within the indexed month."""
+
+    period: Annotated[int, Field(strict=True, ge=1, le=12)]
 
 
 class VedicReturnCrossingResponse(_StrictModel):
@@ -101,6 +107,24 @@ class MonthlyTajikaResponse(_StrictModel):
     month: int
     annual_return_jd_ut1: float
     next_annual_return_jd_ut1: float
+    target_sidereal_sun_degrees: float
+    time: PanchangaMomentResponse
+    crossing: VedicReturnCrossingResponse | None
+    chart: VedicReturnChartResponse
+
+
+class SixtyHourTajikaResponse(_StrictModel):
+    """Rao's period opening, parent month bounds, and indexed chart."""
+
+    profile_id: Literal["rao_sixty_hour_sidereal_ephemeris"]
+    source_reference: str
+    return_year: int
+    month: int
+    period: int
+    annual_return_jd_ut1: float
+    next_annual_return_jd_ut1: float
+    month_start_jd_ut1: float
+    next_month_start_jd_ut1: float
     target_sidereal_sun_degrees: float
     time: PanchangaMomentResponse
     crossing: VedicReturnCrossingResponse | None

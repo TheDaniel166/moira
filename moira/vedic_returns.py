@@ -1,4 +1,4 @@
-"""Source-defined Tithi Pravesha and monthly Tājika return timing."""
+"""Source-defined Tithi Pravesha and true-solar Tājika return timing."""
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone as utc_timezone
 from functools import lru_cache
@@ -19,7 +19,7 @@ from .transits import varshaphal
 
 __all__ = [
     "VedicReturnCrossing", "VedicReturnChart", "TithiPraveshaCandidate", "TithiPraveshaResult",
-    "MonthlyTajikaResult", "tithi_pravesha", "monthly_tajika",
+    "MonthlyTajikaResult", "SixtyHourTajikaResult", "tithi_pravesha", "monthly_tajika", "sixty_hour_tajika",
 ]
 
 _TithiProfile = Literal["rao_2014_tropical", "rao_2014_sidereal_comparison"]
@@ -102,6 +102,29 @@ class MonthlyTajikaResult:
         init=False, default="hayanaratna_sidereal_ephemeris",
     )
     source_reference: str = field(init=False, default="Balabhadra, Hayanaratna 8.1–8.3, ed. Gansten")
+
+
+@dataclass(frozen=True, slots=True)
+class SixtyHourTajikaResult:
+    """Rao's indexed 2°30′ solar crossing and chart within a Tājika month."""
+
+    return_year: int
+    month: int
+    period: int
+    annual_return_jd_ut1: float
+    next_annual_return_jd_ut1: float
+    month_start_jd_ut1: float
+    next_month_start_jd_ut1: float
+    target_sidereal_sun_degrees: float
+    time: PanchangaMoment
+    crossing: VedicReturnCrossing | None
+    chart: VedicReturnChart
+    profile_id: Literal["rao_sixty_hour_sidereal_ephemeris"] = field(
+        init=False, default="rao_sixty_hour_sidereal_ephemeris",
+    )
+    source_reference: str = field(
+        init=False, default="P. V. R. Narasimha Rao, Vedic Astrology: An Integrated Approach, §27.4, Example 118",
+    )
 
 
 def _sidereal_offset(jd, system):
@@ -249,16 +272,8 @@ def tithi_pravesha(
         return TithiPraveshaResult(*fields, natal, natal_sign, candidates, status, reason, chart)
 
 
-def monthly_tajika(
-    birth_jd_ut1: float, return_year: int, month: int, latitude: float, longitude: float, *,
-    timezone: str = "UTC", ayanamsa_system: str = "Lahiri",
-    house_system: str = HouseSystem.PLACIDUS, reader=None,
-) -> MonthlyTajikaResult:
-    """Solve Balabhadra's true solar target using Moira's sidereal annual anchor.
-
-    Month 1 inherits Varshaphal's exact annual instant. Months 2 through 12
-    solve successive 30-degree increments within that annual year.
-    """
+def _tajika_request_context(birth_jd_ut1, return_year, month, latitude, longitude, timezone, ayanamsa_system):
+    """Validate common solar return inputs and resolve the display zone and frame."""
     _finite_number("birth_jd_ut1", birth_jd_ut1)
     if type(month) is not int or not 1 <= month <= 12:
         raise ValueError("month must be an integer in [1, 12]")
@@ -271,26 +286,95 @@ def monthly_tajika(
     if birth_jd_ut1 >= _civil_bounds(date(return_year + 1, 1, 1), utc_timezone.utc)[0]:
         raise ValueError("return_year precedes the natal epoch")
     system = DailyPanchangaPolicy(ayanamsa_system=ayanamsa_system).ayanamsa_system
+    return zone, system
+
+
+def _tajika_solar_year(birth_jd_ut1, return_year, system, reader):
+    """Bind the longitude evaluator to the reader used for both annual anchors."""
+    def solar(jd):
+        return (planet_at("Sun", jd, reader=reader).longitude - _sidereal_offset(jd, system)) % 360
+
+    natal = solar(birth_jd_ut1)
+    annual = varshaphal(birth_jd_ut1, return_year, system, reader=reader)
+    following = varshaphal(birth_jd_ut1, return_year + 1, system, reader=reader)
+    if annual < birth_jd_ut1 - _SECOND_TOL / 86400 or not 360 < following - annual < 370:
+        raise ValueError("annual return must occur at or after birth and precede the following return")
+    return solar, natal, annual, following
+
+
+def _tajika_crossing(start, end, target, solar, level):
+    """Find the unique solar target inside its parent interval."""
+    candidates = _angular_boundaries(start, end, lambda t: (solar(t) - target) % 360,
+                                     360, _SECOND_TOL, False)
+    if len(candidates) != 1:
+        raise RuntimeError(f"could not bracket the unique {level} solar crossing")
+    return _crossing(candidates[0], target, solar)
+
+
+def _tajika_month_opening(month, natal, annual, following, solar):
+    target = (natal + 30 * (month - 1)) % 360
+    if month == 1:
+        return target, annual, None
+    crossing = _tajika_crossing(annual, following, target, solar, "monthly")
+    return target, crossing.jd_ut1, crossing
+
+
+def monthly_tajika(
+    birth_jd_ut1: float, return_year: int, month: int, latitude: float, longitude: float, *,
+    timezone: str = "UTC", ayanamsa_system: str = "Lahiri",
+    house_system: str = HouseSystem.PLACIDUS, reader=None,
+) -> MonthlyTajikaResult:
+    """Solve Balabhadra's true solar target using Moira's sidereal annual anchor.
+
+    Month 1 inherits Varshaphal's exact annual instant. Months 2 through 12
+    solve successive 30-degree increments within that annual year.
+    """
+    zone, system = _tajika_request_context(birth_jd_ut1, return_year, month, latitude, longitude,
+                                            timezone, ayanamsa_system)
     bound = get_reader() if reader is None else reader
 
     with use_reader_override(bound):
-        def solar(jd):
-            return (planet_at("Sun", jd, reader=bound).longitude - _sidereal_offset(jd, system)) % 360
-
-        natal = solar(birth_jd_ut1)
-        annual = varshaphal(birth_jd_ut1, return_year, system, reader=bound)
-        following = varshaphal(birth_jd_ut1, return_year + 1, system, reader=bound)
-        if annual < birth_jd_ut1 - 0.04 / 86400 or not 360 < following - annual < 370:
-            raise ValueError("annual return must occur at or after birth and precede the following return")
-        motion = 30 * (month - 1)
-        target = (natal + motion) % 360
-        jd, crossing = annual, None
-        if month != 1:
-            candidates = _angular_boundaries(annual, following, lambda t: (solar(t) - target) % 360,
-                                             360, _SECOND_TOL, False)
-            if len(candidates) != 1:
-                raise RuntimeError("could not bracket the unique monthly solar crossing")
-            crossing = _crossing(candidates[0], target, solar)
-            jd = crossing.jd_ut1
+        solar, natal, annual, following = _tajika_solar_year(birth_jd_ut1, return_year, system, bound)
+        target, jd, crossing = _tajika_month_opening(month, natal, annual, following, solar)
         chart = _return_chart(jd, latitude, longitude, system, house_system, bound)
     return MonthlyTajikaResult(return_year, month, annual, following, target, _moment(jd, zone), crossing, chart)
+
+
+def sixty_hour_tajika(
+    birth_jd_ut1: float, return_year: int, month: int, period: int, latitude: float, longitude: float, *,
+    timezone: str = "UTC", ayanamsa_system: str = "Lahiri",
+    house_system: str = HouseSystem.PLACIDUS, reader=None,
+) -> SixtyHourTajikaResult:
+    """Cast Rao §27.4's chart for a one-based period within the selected month.
+
+    Period 1 inherits the month opening. The others open at successive 2.5°
+    sidereal solar advances within that month.
+    """
+    if type(period) is not int or not 1 <= period <= 12:
+        raise ValueError("period must be an integer in [1, 12]")
+    zone, system = _tajika_request_context(birth_jd_ut1, return_year, month, latitude, longitude,
+                                            timezone, ayanamsa_system)
+    bound = get_reader() if reader is None else reader
+
+    with use_reader_override(bound):
+        solar, natal, annual, following = _tajika_solar_year(birth_jd_ut1, return_year, system, bound)
+        month_target, start, crossing = _tajika_month_opening(month, natal, annual, following, solar)
+        end = following
+        if month < 12:
+            _, end, _ = _tajika_month_opening(month + 1, natal, annual, following, solar)
+        if not annual <= start < end <= following:
+            raise RuntimeError("sixty-hour parent month falls outside its annual return")
+
+        target = (month_target + 2.5 * (period - 1)) % 360
+        jd = start
+        if period != 1:
+            crossing = _tajika_crossing(start, end, target, solar, "sixty-hour")
+            jd = crossing.jd_ut1
+            if not start < jd < end:
+                raise RuntimeError("sixty-hour crossing falls outside its parent month")
+        chart = _return_chart(jd, latitude, longitude, system, house_system, bound)
+
+    return SixtyHourTajikaResult(
+        return_year, month, period, annual, following, start, end,
+        target, _moment(jd, zone), crossing, chart,
+    )

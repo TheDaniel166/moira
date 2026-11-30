@@ -102,7 +102,7 @@ from .narayana import (
 )
 from .vedic_returns import (
     VedicReturnCrossing, VedicReturnChart, TithiPraveshaCandidate, TithiPraveshaResult,
-    MonthlyTajikaResult, tithi_pravesha, monthly_tajika,
+    MonthlyTajikaResult, SixtyHourTajikaResult, tithi_pravesha, monthly_tajika, sixty_hour_tajika,
 )
 from .choghadiya import (
     ChoghadiyaInterval, ChoghadiyaSchedule, ChoghadiyaDay,
@@ -943,7 +943,7 @@ _VEDIC_OWN: list[str] = [
     "KutaFactor", "KutaMatch", "KutaMoon", "KutaProfile", "kuta_match", "kuta_profiles",
     "NarayanaDashaResult", "NarayanaDecision", "NarayanaPeriod", "active_narayana", "narayana_dasha",
     "VedicReturnCrossing", "VedicReturnChart", "TithiPraveshaCandidate", "TithiPraveshaResult",
-    "MonthlyTajikaResult", "tithi_pravesha", "monthly_tajika",
+    "MonthlyTajikaResult", "SixtyHourTajikaResult", "tithi_pravesha", "monthly_tajika", "sixty_hour_tajika",
     "ChoghadiyaInterval", "ChoghadiyaSchedule", "ChoghadiyaDay",
     "choghadiya_from_solar_times", "choghadiya_for_date",
     "PushkaraBhagaProfile", "PushkaraResult", "pushkara",

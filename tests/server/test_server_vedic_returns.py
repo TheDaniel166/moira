@@ -5,15 +5,24 @@ from fractions import Fraction
 import pytest
 from fastapi.testclient import TestClient
 
+from moira import SixtyHourTajikaResult, sixty_hour_tajika
 from moira.julian import jd_from_datetime, utc_to_ut1
 from moira_server.app import create_app
 from moira_server.config import ServerConfig
-from moira_server.models.vedic_returns import MonthlyTajikaResponse, TithiPraveshaResponse
+from moira_server.models.vedic_returns import MonthlyTajikaResponse, SixtyHourTajikaResponse, TithiPraveshaResponse
 
 pytestmark = [pytest.mark.loopback, pytest.mark.requires_ephemeris]
 
 BIRTH = dict(natal_dt="1971-09-12T08:25:00+05:30", return_year=1992, timezone="UTC+05:30",
              latitude=16.3, longitude=80.45)
+
+
+@pytest.fixture(scope="module")
+def rao_sixty_hour_args():
+    # Example 118, chapter 27. Coordinates are 26°18′ N and 73°04′ E.
+    birth = utc_to_ut1(jd_from_datetime(datetime.fromisoformat("1967-03-08T17:40:00+05:30")))
+    return dict(birth_jd_ut1=birth, return_year=2000, latitude=26.3, longitude=73 + 4 / 60,
+                timezone="UTC+05:30", ayanamsa_system="Lahiri")
 
 
 @pytest.fixture(scope="module")
@@ -103,3 +112,69 @@ def test_shujah_printed_mixed_radix_worked_arithmetic():
     clock = int((julian_day + Fraction(3 * 3600 + 24 * 60 + 51, 3600)) * 3600)
     assert divmod(clock % 3600, 60) == (23, 49)
     assert (86 + 30 + clock // 3600) % 7 == 2
+
+
+def test_rao_sixty_hour_worked_example_and_http(return_client, moira_engine, rao_sixty_hour_args):
+    # §27.4 uses the second month and the first two shashti-hora charts.
+    printed_first = 330 * 3600 + 23 * 3600 + 50 * 60 + 25
+    printed_second = 330 * 3600 + 26 * 3600 + 20 * 60 + 25
+    assert Fraction(printed_second - printed_first, 3600) == Fraction(5, 2)
+    printed_clocks = tuple(datetime.fromisoformat(t) for t in (
+        "2000-04-07T10:38:06+05:30", "2000-04-09T23:40:51+05:30",
+    ))
+    assert (printed_clocks[1] - printed_clocks[0]).total_seconds() == 219765
+
+    month = moira_engine.monthly_tajika(**rao_sixty_hour_args, month=2)
+    first = moira_engine.sixty_hour_tajika(**rao_sixty_hour_args, month=2, period=1)
+    second = moira_engine.sixty_hour_tajika(**rao_sixty_hour_args, month=2, period=2)
+    response = return_client.post(
+        "/v1/varshaphal/sixty-hour/chart", json=dict(rao_sixty_hour_args, month=2, period=2),
+    )
+    assert response.status_code == 200, response.text
+    assert response.json() == SixtyHourTajikaResponse.model_validate(second, from_attributes=True).model_dump(mode="json")
+    assert isinstance(second, SixtyHourTajikaResult)
+    assert second.profile_id == "rao_sixty_hour_sidereal_ephemeris"
+    assert first.time == month.time
+    assert first.chart == month.chart
+    assert first.crossing == month.crossing
+    assert first.target_sidereal_sun_degrees == month.target_sidereal_sun_degrees
+    assert first.month_start_jd_ut1 == second.month_start_jd_ut1 == month.time.jd_ut1
+    assert second.month_start_jd_ut1 < second.time.jd_ut1 < second.next_month_start_jd_ut1
+    following_month = moira_engine.monthly_tajika(**rao_sixty_hour_args, month=3)
+    assert second.next_month_start_jd_ut1 == following_month.time.jd_ut1
+    assert second.target_sidereal_sun_degrees - first.target_sidereal_sun_degrees == 2.5
+    assert second.chart.jd_ut1 == second.crossing.jd_ut1 == second.time.jd_ut1
+    assert second.crossing.lower_jd_ut1 <= second.time.jd_ut1 <= second.crossing.upper_jd_ut1
+    assert second.crossing.target_degrees == second.target_sidereal_sun_degrees
+    assert abs(second.crossing.residual_degrees * 3600) < 0.01
+    assert second.chart.sidereal_longitudes["Sun"] == pytest.approx(
+        second.target_sidereal_sun_degrees, abs=0.01 / 3600, rel=0,
+    )
+
+    # Independent bisection with DE441/Lahiri and the printed birth data.
+    for actual, expected in zip((first.time.local, second.time.local), (
+        "2000-04-07T10:37:16.937253+05:30", "2000-04-09T23:40:05.821981+05:30",
+    ), strict=True):
+        assert abs((actual - datetime.fromisoformat(expected)).total_seconds()) < 0.05
+
+
+def test_rao_sixty_hour_annual_ownership_and_longitude_wrap(moira_engine, rao_sixty_hour_args):
+    start = moira_engine.sixty_hour_tajika(**rao_sixty_hour_args, month=1, period=1)
+    wrapped = moira_engine.sixty_hour_tajika(**rao_sixty_hour_args, month=2, period=4)
+    last = moira_engine.sixty_hour_tajika(**rao_sixty_hour_args, month=12, period=12)
+    assert start.time.jd_ut1 == start.month_start_jd_ut1 == start.annual_return_jd_ut1
+    assert start.crossing is None
+    assert 0 < wrapped.target_sidereal_sun_degrees < 2
+    assert wrapped.month_start_jd_ut1 < wrapped.time.jd_ut1 < wrapped.next_month_start_jd_ut1
+    assert last.month_start_jd_ut1 < last.time.jd_ut1 < last.next_month_start_jd_ut1
+    assert last.next_month_start_jd_ut1 == last.next_annual_return_jd_ut1
+    assert last.target_sidereal_sun_degrees == pytest.approx(start.target_sidereal_sun_degrees - 2.5)
+
+
+@pytest.mark.parametrize("bad_period", [0, 13, True, 2.0, "2"])
+def test_rao_sixty_hour_rejects_invalid_period(return_client, rao_sixty_hour_args, bad_period):
+    args = dict(rao_sixty_hour_args, month=2, period=bad_period)
+    with pytest.raises(ValueError, match="period must be an integer"):
+        sixty_hour_tajika(**args)
+    response = return_client.post("/v1/varshaphal/sixty-hour/chart", json=args)
+    assert response.status_code == 422

@@ -3075,6 +3075,19 @@ from moira import (
 | `KARAKA_NAMES_7` | `tuple[str, ...]` | Canonical 7-karaka role sequence |
 | `KARAKA_NAMES_8` | `tuple[str, ...]` | Canonical 8-karaka role sequence |
 
+### Rao's sixty-hour Tājika
+
+`sixty_hour_tajika(birth_jd_ut1, return_year, month, period, latitude, longitude, *, timezone="UTC", ayanamsa_system="Lahiri", house_system=HouseSystem.PLACIDUS, reader=None)`
+is available from `moira`, `moira.vedic`, and `moira.vedic_returns`.
+`Moira.sixty_hour_tajika` uses the engine instance's reader.
+
+Select a Gregorian return year and integer month and period numbers
+from 1 through 12. Period 1 inherits the monthly chart instant. Each
+successive period opens after 2°30′ of sidereal solar motion. The
+`SixtyHourTajikaResult` carries the parent annual and monthly bounds,
+solar target, solved moment, crossing details when available, and chart.
+[Rao's rule and worked example](../06_roadmap/VEDIC_REMAINING_WORK_REGISTER.md#tājika-below-the-month)
+
 ### Prasna Marga sphutas
 
 `prashna_sphutas` takes the sidereal longitudes of Lagna, Moon, Gulika, Sun,

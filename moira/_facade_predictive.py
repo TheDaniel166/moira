@@ -796,6 +796,18 @@ Canon: Moira Sovereign Facade Architecture; moira.predictive and related
             ayanamsa_system=ayanamsa_system, house_system=house_system, reader=self._reader,
         )
 
+    def sixty_hour_tajika(
+        self, birth_jd_ut1, return_year, month, period, latitude, longitude, *, timezone="UTC",
+        ayanamsa_system="Lahiri", house_system=HouseSystem.PLACIDUS,
+    ):
+        """Cast the opening chart of a selected period in Rao's solar month."""
+        from .vedic_returns import sixty_hour_tajika
+
+        return sixty_hour_tajika(
+            birth_jd_ut1, return_year, month, period, latitude, longitude, timezone=timezone,
+            ayanamsa_system=ayanamsa_system, house_system=house_system, reader=self._reader,
+        )
+
     def varshaphal(
         self,
         birth_jd: float,

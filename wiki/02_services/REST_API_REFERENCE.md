@@ -21,10 +21,10 @@ have no registered route.
 
 <!-- BEGIN GENERATED REST SURFACE SUMMARY -->
 - Application: `Moira Server` `0.1.0`
-- Registered OpenAPI paths: 645
-- Registered OpenAPI operations: 645 (GET 62, POST 583)
+- Registered OpenAPI paths: 652
+- Registered OpenAPI operations: 652 (GET 62, POST 590)
 - Operational/meta paths: 4
-- Versioned `/v1` paths: 641
+- Versioned `/v1` paths: 648
 - OpenAPI path, when enabled by server configuration: `/openapi.json`
 - Interactive docs, when enabled by server configuration: `/docs` and `/redoc`
 - Generation source: `moira_server.app.create_app().openapi()` via `scripts/sync_rest_api_reference.py`
@@ -3027,6 +3027,7 @@ while the legacy `is_peak_period` compatibility field remains `false`.
 | POST | `/v1/dasha/alternate/yogini/chart/profile` | `yogini_chart_profile_route` |
 | POST | `/v1/dasha/alternate/period-profile` | `alternate_period_profile_route` |
 | POST | `/v1/varshaphal/chart` | `varshaphal_chart_route` |
+| POST | `/v1/varshaphal/sixty-hour/chart` | `sixty_hour_tajika_chart_route` |
 | POST | `/v1/varshaphal/judgement/profile` | `varshaphal_judgement_profile_route` |
 | POST | `/v1/varshaphal/judgement/year` | `varshaphal_year_judgement_route` |
 | POST | `/v1/varshaphal/summary` | `varshaphal_year_summary_route` |
@@ -3044,6 +3045,19 @@ while the legacy `is_peak_period` compatibility field remains `false`.
 | POST | `/v1/primary-directions/network` | `primary_directions_network_route` |
 | POST | `/v1/primary-directions/network/reduction` | `primary_directions_network_reduction_route` |
 | POST | `/v1/primary-directions/timeline` | `primary_directions_timeline_route` |
+
+### Rao's sixty-hour Tājika
+
+`POST /v1/varshaphal/sixty-hour/chart` takes `birth_jd_ut1`, a Gregorian
+`return_year`, integer `month` and `period` values from 1 through 12, and
+`latitude` and `longitude`. Optional settings are `timezone` (UTC),
+`ayanamsa_system` (Lahiri), and `house_system` (Placidus).
+
+The response identifies `rao_sixty_hour_sidereal_ephemeris` and returns
+the annual and monthly UT1 bounds, sidereal solar target, local and UTC
+time, and chart. The crossing is null when month 1, period 1 inherits the
+annual return. Every other opening has a solar crossing receipt.
+[Rao's rule and worked example](../06_roadmap/VEDIC_REMAINING_WORK_REGISTER.md#tājika-below-the-month)
 
 ### Primary-directions transport contract
 
@@ -3143,9 +3157,9 @@ separately from the compatibility perfection-kind `relation_kind` field.
 from the numeric compatibility rate retained on a non-solar submitted arc;
 only the former can support solar-key conversion.
 
-For every `/v1/varshaphal/*` request, the timezone offset supplied on
-`natal_dt` owns the doctrinal civil birth date and therefore the birth year
-used by Muntha and Mudda progression. The offset is not transport-only
+For Varshaphal requests with `natal_dt`, its timezone offset
+owns the doctrinal civil birth date and therefore the birth year used by
+Muntha and Mudda progression. The offset is not transport-only
 metadata: two representations of the same instant may lawfully name different
 local civil birth dates. The natal, query, and focus instants are independently
 reduced from UTC to UT1 before astronomical computation.
@@ -4872,8 +4886,8 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `GET` | `/v1/pancha-pakshi/profiles` | pancha-pakshi | `pancha_pakshi_profiles_route_v1_pancha_pakshi_profiles_get` |
 | `GET` | `/v1/pancha-pakshi/profiles/{profile_id}` | pancha-pakshi | `pancha_pakshi_profile_route_v1_pancha_pakshi_profiles__profile_id__get` |
 | `POST` | `/v1/pancha-pakshi/relationships/directed` | pancha-pakshi | `pancha_pakshi_directed_relationship_route_v1_pancha_pakshi_relationships_directed_post` |
-| `POST` | `/v1/pancha-pakshi/roles/padu` | pancha-pakshi | `pancha_pakshi_padu_bird_mapping_route_v1_pancha_pakshi_roles_padu_post` |
 | `POST` | `/v1/pancha-pakshi/roles/adhikara` | pancha-pakshi | `pancha_pakshi_adhikara_bird_mapping_route_v1_pancha_pakshi_roles_adhikara_post` |
+| `POST` | `/v1/pancha-pakshi/roles/padu` | pancha-pakshi | `pancha_pakshi_padu_bird_mapping_route_v1_pancha_pakshi_roles_padu_post` |
 | `POST` | `/v1/pancha-pakshi/schedule/first-eat-bird` | pancha-pakshi | `pancha_pakshi_first_eat_bird_mapping_route_v1_pancha_pakshi_schedule_first_eat_bird_post` |
 | `POST` | `/v1/pancha-pakshi/schedule/fixed-clock` | pancha-pakshi | `pancha_pakshi_fixed_clock_materialization_route_v1_pancha_pakshi_schedule_fixed_clock_post` |
 | `POST` | `/v1/pancha-pakshi/schedule/fixed-clock/current-cell` | pancha-pakshi | `pancha_pakshi_fixed_clock_current_cell_route_v1_pancha_pakshi_schedule_fixed_clock_current_cell_post` |
@@ -4881,11 +4895,11 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `POST` | `/v1/pancha-pakshi/schedule/sarasvati-nominal` | pancha-pakshi | `pancha_pakshi_sarasvati_nominal_schedule_route_v1_pancha_pakshi_schedule_sarasvati_nominal_post` |
 | `POST` | `/v1/pancha-pakshi/schedule/solar-proportional` | pancha-pakshi | `pancha_pakshi_solar_proportional_materialization_route_v1_pancha_pakshi_schedule_solar_proportional_post` |
 | `POST` | `/v1/pancha-pakshi/schedule/solar-proportional/current-cell` | pancha-pakshi | `pancha_pakshi_solar_proportional_current_cell_route_v1_pancha_pakshi_schedule_solar_proportional_current_cell_post` |
+| `POST` | `/v1/pancha-pakshi/sookshma/bird-select` | pancha-pakshi | `pancha_pakshi_sookshma_bird_selection_route_v1_pancha_pakshi_sookshma_bird_select_post` |
 | `POST` | `/v1/pancha-pakshi/sookshma/civil-time-select` | pancha-pakshi | `pancha_pakshi_civil_time_sookshma_selection_route_v1_pancha_pakshi_sookshma_civil_time_select_post` |
 | `POST` | `/v1/pancha-pakshi/sookshma/sarasvati-schedule-select` | pancha-pakshi | `pancha_pakshi_sarasvati_schedule_sookshma_selection_route_v1_pancha_pakshi_sookshma_sarasvati_schedule_select_post` |
 | `POST` | `/v1/pancha-pakshi/sookshma/schedule-select` | pancha-pakshi | `pancha_pakshi_schedule_sookshma_temporal_selection_route_v1_pancha_pakshi_sookshma_schedule_select_post` |
 | `POST` | `/v1/pancha-pakshi/sookshma/select` | pancha-pakshi | `pancha_pakshi_sookshma_temporal_selection_route_v1_pancha_pakshi_sookshma_select_post` |
-| `POST` | `/v1/pancha-pakshi/sookshma/bird-select` | pancha-pakshi | `pancha_pakshi_sookshma_bird_selection_route_v1_pancha_pakshi_sookshma_bird_select_post` |
 | `POST` | `/v1/panchanga/chart` | panchanga | `panchanga_chart_route_v1_panchanga_chart_post` |
 | `POST` | `/v1/panchanga/chart/profile` | panchanga | `panchanga_chart_profile_route_v1_panchanga_chart_profile_post` |
 | `POST` | `/v1/panchanga/day` | panchanga | `panchanga_day_route_v1_panchanga_day_post` |
@@ -5082,6 +5096,7 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `POST` | `/v1/varshaphal/monthly/chart` | varshaphal | `monthly_tajika_chart_route_v1_varshaphal_monthly_chart_post` |
 | `POST` | `/v1/varshaphal/mudda/active` | varshaphal | `varshaphal_mudda_active_route_v1_varshaphal_mudda_active_post` |
 | `POST` | `/v1/varshaphal/mudda/judgement` | varshaphal | `varshaphal_mudda_judgement_route_v1_varshaphal_mudda_judgement_post` |
+| `POST` | `/v1/varshaphal/sixty-hour/chart` | varshaphal | `sixty_hour_tajika_chart_route_v1_varshaphal_sixty_hour_chart_post` |
 | `POST` | `/v1/varshaphal/summary` | varshaphal | `varshaphal_year_summary_route_v1_varshaphal_summary_post` |
 | `POST` | `/v1/varshaphal/tasira/active` | varshaphal | `varshaphal_tasira_active_route_v1_varshaphal_tasira_active_post` |
 | `POST` | `/v1/varshaphal/topics` | varshaphal | `varshaphal_topics_route_v1_varshaphal_topics_post` |

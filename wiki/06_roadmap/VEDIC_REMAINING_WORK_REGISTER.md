@@ -1839,3 +1839,25 @@ The time-of-query Prāṇa recipe in V.20–22 and the navāṃśa-derived point
 the notes on p. 249 are independently sourced variants.
 [Raman, alternate Prāṇa](https://storage.yandexcloud.net/j108/library/touvip7g/Panangadu_Nambudhiri_-_Prasna_Marga_%28Part_I%29.pdf#page=193)
 [Raman, navāṃśa-derived points](https://storage.yandexcloud.net/j108/library/touvip7g/Panangadu_Nambudhiri_-_Prasna_Marga_%28Part_I%29.pdf#page=278)
+
+### Tājika below the month
+
+- **Rao's sixty-hour charts.** §27.4 of *Vedic Astrology: An Integrated
+  Approach* divides a 30° solar month into twelve period openings 2°30′ apart.
+  The implemented `rao_sixty_hour_sidereal_ephemeris` profile reuses the
+  existing sidereal annual and monthly anchors. Period 1 inherits the month
+  opening. Period 12 opens at +27°30′, and +30° opens the next month.
+  The profile's default projection uses Lahiri and the engine's apparent
+  geocentric Sun. Arc advances determine the elapsed hours.
+  [Python API](../02_standards/API_REFERENCE.md#raos-sixty-hour-tājika)
+  · [REST API](../02_services/REST_API_REFERENCE.md#raos-sixty-hour-tājika)
+- **Rao's worked example.** For month 2, Pisces 23°50′25″ advances to
+  Pisces 26°20′25″. The printed starts are 7 April 2000 10:38:06 IST and
+  9 April 2000 23:40:51 IST, an elapsed **61 h 02 min 45 s**. An independent
+  DE441/Lahiri bisection using Rao's natal inputs gives 7 April 10:37:16.94
+  IST and 9 April 23:40:05.82 IST. The second crossing is 45.18 s earlier
+  than print, and the model interval is 3.88 s longer. A separate solve
+  using the literal printed absolute longitude for period 2 gives
+  9 April 23:49:14.02 IST.
+  [Rao's worked example, §27.4, p. 372](https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf#page=384)
+  · [Engine and HTTP regression](../../tests/server/test_server_vedic_returns.py)

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Rao's sixty-hour Tājika charts in Python and REST. Each period opens at
+  a 2°30′ sidereal solar step from its monthly anchor and includes the
+  solved time, chart, and parent bounds.
+  [Source and worked example](wiki/06_roadmap/VEDIC_REMAINING_WORK_REGISTER.md#tājika-below-the-month)
 - Prāṇa, Deha, and Mṛtyu sphutas from Raman's *Prasna Marga* V.19 in the
   existing direct and dated Prashna calculations in Python and REST.
   [Source and worked example](wiki/02_standards/VEDIC_DIVISIONS_PRASHNA_CHOGHADIYA_STANDARD.md#prashna-marga-sphutas)

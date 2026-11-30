@@ -644,6 +644,14 @@
       ]
     },
     {
+      "capability": "sixty_hour_tajika_chart",
+      "engine": ["moira.vedic_returns:sixty_hour_tajika","moira.facade:Moira.sixty_hour_tajika"],
+      "witness": "tests/server/test_server_vedic_returns.py::test_rao_sixty_hour_worked_example_and_http",
+      "routes": [
+        {"operation":"POST /v1/varshaphal/sixty-hour/chart","request":["birth_jd_ut1","return_year","month","period","latitude","longitude"],"response":["rao_sixty_hour_sidereal_ephemeris","annual_return_jd_ut1","next_annual_return_jd_ut1","month_start_jd_ut1","next_month_start_jd_ut1","target_sidereal_sun_degrees","time","crossing","chart"]}
+      ]
+    },
+    {
       "capability": "rath_narayana_sequence",
       "engine": ["moira.narayana:narayana_dasha","moira.facade:Moira.narayana_dasha"],
       "witness": "tests/server/test_server_narayana.py::test_rath_sequence_active_and_unresolved_at_http_boundary",

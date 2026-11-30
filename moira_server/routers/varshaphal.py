@@ -22,7 +22,9 @@ from moira import Moira
 
 from ..dependencies import get_engine, with_engine_reader
 from ..models.vedic_returns import (
-    MonthlyTajikaRequest, MonthlyTajikaResponse, TithiPraveshaRequest, TithiPraveshaResponse,
+    MonthlyTajikaRequest, MonthlyTajikaResponse,
+    SixtyHourTajikaRequest, SixtyHourTajikaResponse,
+    TithiPraveshaRequest, TithiPraveshaResponse,
 )
 from ..models.varshaphal import (
     MuddaDashaActivationResponse,
@@ -86,6 +88,16 @@ def monthly_tajika_chart_route(
     """Cast the indexed true-solar Tājika return anchored to annual Varshaphal."""
     result = engine.monthly_tajika(**request.model_dump())
     return MonthlyTajikaResponse.model_validate(result, from_attributes=True)
+
+
+@router.post("/varshaphal/sixty-hour/chart", response_model=SixtyHourTajikaResponse)
+@with_engine_reader
+def sixty_hour_tajika_chart_route(
+    request: SixtyHourTajikaRequest, engine: Moira = Depends(get_engine),
+) -> SixtyHourTajikaResponse:
+    """Cast Rao's indexed 2°30′ solar crossing within the requested month."""
+    result = engine.sixty_hour_tajika(**request.model_dump())
+    return SixtyHourTajikaResponse.model_validate(result, from_attributes=True)
 
 
 @router.post("/varshaphal/chart", response_model=VarshaphalChartResponse)
