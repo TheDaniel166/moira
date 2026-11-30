@@ -1,0 +1,12 @@
+{
+  "authority": "NASA JPL Horizons observer table quantity 4 (airless azimuth and elevation)",
+  "target": "Moon (301)",
+  "earth_center": "399",
+  "ephemeris": "DE441",
+  "utc": "2026-06-21T12:00:00Z",
+  "observer_geodetic_deg_km": [174.296012038, 65.871435416, 0.0],
+  "azimuth_deg": 269.280308608,
+  "altitude_deg": -0.566697999,
+  "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27301%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%27174.296012038%2C65.871435416%2C0%27&TLIST=%272026-06-21+12%3A00%27&QUANTITIES=%274%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27&EXTRA_PREC=%27YES%27",
+  "note": "Forward lunar altitude only at a prototype fixed-Sun/finite-Moon site. The two engines share the underlying DE441 orbit."
+}

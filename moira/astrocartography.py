@@ -41,6 +41,7 @@ import math
 from dataclasses import dataclass, field
 
 from .constants import DEG2RAD, Body
+from .coordinates import Vec3
 
 # WGS-84 first eccentricity squared: e^2 = 1 - (b/a)^2 ~= 0.006694379990
 # Used by the subplanetary surface-coordinate conversion.  The local horizon
@@ -564,6 +565,23 @@ def _longitude_extremum(function, left: float, right: float, *, maximum: bool) -
     return (left + right) / 2.0
 
 
+def _lunar_horizon_sightline(
+    vector: Vec3, latitude: float, longitude: float, gast: float, jd_ut1: float,
+) -> Vec3:
+    """Use the surface observer and diurnal correction from the ACG lunar model."""
+    from .corrections import apply_diurnal_aberration, topocentric_correction
+
+    sidereal = gast + longitude
+    sightline = topocentric_correction(
+        vector, latitude, longitude, sidereal,
+        jd_ut=jd_ut1, observer_frame="equatorial_of_date",
+    )
+    return apply_diurnal_aberration(
+        sightline, latitude, longitude, sidereal,
+        jd_ut=jd_ut1, observer_frame="equatorial_of_date",
+    )
+
+
 def _compute_lunar_curve_samples(
     jd_ut: float,
     gmst_deg: float,
@@ -584,7 +602,6 @@ def _compute_lunar_curve_samples(
     the increasing (ASC) and decreasing (DSC) crossings separately.  A limiting
     tangent is a shared endpoint; no point is invented beyond that domain.
     """
-    from .corrections import apply_diurnal_aberration, topocentric_correction
     from .planets import planet_at
 
     moon = planet_at(Body.MOON, jd_ut, reader=reader, frame="cartesian")
@@ -600,14 +617,7 @@ def _compute_lunar_curve_samples(
 
         def horizon_residual(longitude: float) -> float:
             sidereal = gmst_deg + longitude
-            sightline = topocentric_correction(
-                vector, latitude, longitude, sidereal,
-                jd_ut=jd_ut, observer_frame="equatorial_of_date",
-            )
-            sightline = apply_diurnal_aberration(
-                sightline, latitude, longitude, sidereal,
-                jd_ut=jd_ut, observer_frame="equatorial_of_date",
-            )
+            sightline = _lunar_horizon_sightline(vector, latitude, longitude, gmst_deg, jd_ut)
             theta = sidereal * DEG2RAD
             up = (cos_phi * math.cos(theta), cos_phi * math.sin(theta), sin_phi)
             projection = sum(component * normal for component, normal in zip(sightline, up))

@@ -3928,6 +3928,51 @@ for line in lines:
         print(f"{line.planet} {line.line_type}: {len(line.points)} points")
 ```
 
+### Birth-moment paran contacts
+
+The birth-moment API in `moira.paran_contacts` returns the geographic
+intersections of angular loci at one UT1 epoch. The birth-day event search and
+its time orb are documented with `moira.parans`. This example supplies
+constructed directions and sidereal angle.
+
+```python
+from moira.paran_contacts import fixed_direction_paran_contacts
+
+result = fixed_direction_paran_contacts(
+    {"A": (90.0, 20.0), "B": (30.0, -5.0)},
+    jd_ut1=2451545.0,
+    gast_deg=280.0,
+    horizon_altitude_deg=0.0,
+)
+```
+
+Inputs are apparent RA and declination in degrees in the true equator and
+equinox of date. The caller supplies the matching Greenwich apparent sidereal
+angle. The horizon threshold is the center's geometric altitude. Use
+`-0.5667` for standard refraction under the ACG convention. A contact carries
+both body/angle identities, latitude, east-positive longitude, and signed
+angular residuals. Coincident loci, poles, and unresolved numerical cases
+are reported in `diagnostics`. A grazing horizon and a stationary horizon
+have explicit labels. The fixed-direction result reports the sine of the
+intersection angle to make shallow crossings visible.
+
+`finite_distance_moon_paran_contacts` takes the same arguments plus an optional
+planetary reader. Supply the canonical `Moon` key. As in the ACG map model,
+the supplied directions still govern all meridians and non-lunar horizons.
+The lunar horizon uses the apparent lunar vector, sea-level WGS-84 observer,
+polar motion, and diurnal aberration at each candidate location. Lunar results
+carry a circle-parameter bracket width. `coverage_complete` is false when an
+interval or branch cannot be resolved, including grazing cases whose existence
+or branch cannot be established at the working precision.
+
+The geometry uses the geodetic up-vector convention of
+[ERFA hd2ae](https://github.com/liberfa/erfa/blob/master/src/hd2ae.c).
+The independent forward checks include constructed intersections, the Jim
+Lewis DE441 fixture, and a DE441 Horizons observer-table receipt for a lunar
+contact. The fixed-direction solver also accepts explicitly supplied
+reference-observer directions, as used by the ACG map. Its caller owns that
+direction provenance.
+
 ### Local Space
 
 ```python
