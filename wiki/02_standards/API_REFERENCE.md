@@ -1068,6 +1068,62 @@ geographic coordinates.
 [ERFA horizontal transform](https://raw.githubusercontent.com/liberfa/erfa/master/src/hd2ae.c)
 · [JPL DE441](https://ssd.jpl.nasa.gov/doc/de440_de441.html)
 
+### Zodiacal midpoint-to-angle loci
+
+The engine module `moira.midpoint_angle_lines` maps the apparent tropical
+midpoint axis of each requested pair to the local MC, IC, ASC and DSC.
+Alfred Witte describes the zodiacal half-sum and its symmetry axis in
+*Planetenbilder und sensitive Punkte*. Moira uses the two zero-ecliptic-latitude
+rays satisfying `2 × midpoint = longitude A + longitude B (mod 360°)`
+and projects them through the same geometric angle solver as zodiacal
+aspect lines. [Witte, March 1924, pp. 171–173, reprint](https://www.astrax.de/pdf/KEN2008_12WittePlanBilderSensPkt.pdf)
+
+| Engine API | Result |
+|---|---|
+| `zodiacal_midpoint_to_angle_lines(ecliptic_longitudes_deg, pairs, gast_deg, *, obliquity_deg, angles=...)` | Explicit pairs from a caller-supplied fixed snapshot. Longitudes, true obliquity and GAST share one frame and epoch. |
+| `zodiacal_midpoint_to_angle_lines_at(pairs, jd_ut1, *, reader=None, angles=...)` | Captures each requested apparent geocentric body once, at matched TT and GAST. Returns DE/LE provenance and any undefined-longitude diagnostics. |
+| `midpoint_angle_point_at(locus, latitude_deg)` | Evaluates a branch with the same geographic longitude, forward residual, and domain statuses as zodiacal aspect points. |
+| `sample_midpoint_angle_locus(locus, *, latitude_step_deg=2.0, longitude_step_deg=10.0, max_evaluations=4096)` | Bounded sampled runs, in unwrapped east longitude, with gaps at unavailable latitudes. |
+
+Inputs are in degrees. Pair identities and result ordering are canonical.
+Specify distinct nonempty body names and distinct unordered pairs. Equal
+longitudes from different bodies are allowed. Each endpoint carries `near`
+or `far` based on the shorter arc. At exact opposition the status is
+`exact_opposition`, both endpoints are `unoriented`, and both still produce
+loci. Supplied longitude pairs are compared exactly before rounding. With
+epoch capture, opposition is determined from the apparent directions
+projected into the ecliptic, using the determinant and dot product of
+the input components and the shared obliquity rotation. The determinant
+also determines which side of opposition a near-opposed pair occupies.
+For example, 350° and 10° give 0°/180°, and 10° and 190° give 100°/280°
+with both ends unoriented. Endpoints carry normalized longitudes and
+`longitude_terms_deg`, a cardinal longitude and its offset.
+`longitude_offset_sign` reports the offset sign before rounding. The
+angle solver carries the separate terms through geographic longitude
+evaluation and reports `indeterminate_geometry` where rounding prevents
+it from resolving a near-solstitial horizon boundary.
+
+Each ray contributes one canonical MC locus and one canonical ASC locus
+when both angle families are requested. The same geography reads the
+opposite ray at IC or DSC. Angle selection filters readings, and each locus
+preserves its pair and endpoint identities. If an epoch input has an
+undefined ecliptic longitude, `unavailable_bodies` records the reason and
+the affected axes carry `unavailable` with empty endpoints and loci.
+
+```python
+from moira.midpoint_angle_lines import (
+    midpoint_angle_point_at,
+    zodiacal_midpoint_to_angle_lines,
+)
+
+lines = zodiacal_midpoint_to_angle_lines(
+    {"Sun": 10.0, "Moon": 190.0}, (("Sun", "Moon"),), 87.0, obliquity_deg=24.0,
+)
+axis, = lines.axes
+assert axis.status == "exact_opposition"
+assert midpoint_angle_point_at(axis.loci[0], 35.0).status == "regular"
+```
+
 ### Phenomena & occultations
 
 | Method | Returns | Description |

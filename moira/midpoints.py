@@ -62,8 +62,10 @@ Public surface / exports:
 
 from __future__ import annotations
 from dataclasses import dataclass, field
+from fractions import Fraction
 from itertools import combinations
 import math
+from typing import TypeVar
 
 from .constants import sign_of
 
@@ -529,7 +531,10 @@ class MidpointsService:
 # Helpers and module-level interface
 # ---------------------------------------------------------------------------
 
-def _midpoint(lon_a: float, lon_b: float) -> float:
+_Longitude = TypeVar("_Longitude", float, Fraction)
+
+
+def _midpoint(lon_a: _Longitude, lon_b: _Longitude) -> _Longitude:
     """Shorter-arc midpoint in [0, 360)."""
     a, b = lon_a % 360, lon_b % 360
     diff = abs(a - b)

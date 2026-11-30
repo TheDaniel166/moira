@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from sys import float_info
 from typing import Literal
 
 from .astrocartography import _direction_longitude
@@ -20,6 +21,7 @@ from .spk_reader import KernelReader
 __all__ = [
     "AspectAngleReading", "AspectAngleLocus", "AspectAngleBoundary",
     "AspectAngleLineSet", "AspectAngleEpoch", "AspectAnglePoint", "AspectAngleSamples",
+    "ZodiacalAngleGeometry",
     "zodiacal_aspect_to_angle_lines", "placidian_aspect_to_angle_lines",
     "aspect_to_angle_lines_at", "aspect_angle_point_at", "sample_aspect_angle_locus",
 ]
@@ -54,6 +56,23 @@ class AspectAngleBoundary:
     latitude_deg: float
     status: Status
     latitude_is_exact: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class ZodiacalAngleGeometry:
+    """Shared meridian or horizon geometry for one zero-latitude zodiacal ray."""
+
+    gast_deg: float
+    right_ascension_deg: float
+    declination_deg: float
+    canonical_angle: Literal["MC", "ASC"]
+    target_ecliptic_longitude_deg: float
+    target_signed_ecliptic_longitude_deg: float
+    obliquity_deg: float
+    latitude_intervals_deg: tuple[tuple[float, float], ...]
+    boundaries: tuple[AspectAngleBoundary, ...]
+    target_longitude_terms_deg: tuple[int, float] | None = None
+    right_ascension_terms_deg: tuple[int, float] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -212,10 +231,56 @@ def zodiacal_aspect_to_angle_lines(
         groups.setdefault(("MC" if meridian else "ASC", offset), []).append(reading)
 
     loci = []
-    critical = 90.0 - obliquity_deg
     for (angle, offset), aliases in groups.items():
-        signed_target = _zodiac_target_longitude(ecliptic_longitude_deg, offset)
-        target = normalize_degrees(signed_target)
+        ray = _zodiacal_angle_geometry(
+            _zodiac_target_longitude(ecliptic_longitude_deg, offset), angle, gast_deg, obliquity_deg,
+        )
+        loci.append(AspectAngleLocus(
+            body, "zodiacal", gast_deg, ray.right_ascension_deg, ray.declination_deg, tuple(aliases),
+            ray.latitude_intervals_deg, ray.boundaries, canonical_angle=angle,
+            target_ecliptic_longitude_deg=ray.target_ecliptic_longitude_deg,
+            target_signed_ecliptic_longitude_deg=ray.target_signed_ecliptic_longitude_deg,
+            obliquity_deg=obliquity_deg,
+        ))
+    return AspectAngleLineSet(body, "zodiacal", gast_deg, tuple(loci))
+
+
+def _equatorial_ray_terms(
+    longitude_terms: tuple[int, float], obliquity: float,
+) -> tuple[tuple[int, float], float]:
+    """Rotate a zodiacal ray while retaining offsets from cardinal angles."""
+    cardinal, offset = longitude_terms
+    tilt_cos = math.sin(math.radians(90.0 - obliquity))
+    tilt_sin = math.sin(math.radians(obliquity))
+    angle = math.radians(offset)
+    if abs(angle) < float_info.min:
+        # Higher powers of this angle are beyond binary64 resolution.
+        # Work in degrees so subnormal radians do not erase the offset.
+        if abs(cardinal) == 90:
+            return (cardinal, offset / tilt_cos), math.copysign(obliquity, cardinal)
+        z_offset = tilt_sin * (offset if cardinal == 0 else -offset)
+        return (cardinal, tilt_cos * offset), z_offset
+    sine, cosine = math.sin(angle), math.cos(angle)
+    if abs(cardinal) == 90:
+        ra_offset = math.degrees(math.atan2(sine, tilt_cos * cosine))
+        z = math.copysign(tilt_sin * cosine, cardinal)
+        horizontal = math.hypot(sine, tilt_cos * cosine)
+    else:
+        ra_offset = math.degrees(math.atan2(tilt_cos * sine, cosine))
+        z = tilt_sin * sine if cardinal == 0 else -tilt_sin * sine
+        horizontal = math.hypot(cosine, tilt_cos * sine)
+    dec = math.degrees(math.atan2(z, horizontal))
+    return (cardinal, ra_offset), math.copysign(min(obliquity, abs(dec)), dec)
+
+
+def _zodiacal_angle_geometry(
+    signed_target: float, angle: Literal["MC", "ASC"], gast_deg: float, obliquity_deg: float,
+    *, longitude_terms_deg: tuple[int, float] | None = None, longitude_offset_sign: int = 0,
+) -> ZodiacalAngleGeometry:
+    target = normalize_degrees(signed_target)
+    ra_terms = None
+    rounded_solstice = False
+    if longitude_terms_deg is None:
         # Reflect the positive ecliptic branch so the standard rotation
         # cannot round a small negative RA to the [0, 360) seam.
         ra, dec = ecliptic_to_equatorial(abs(signed_target), 0.0, obliquity_deg)
@@ -224,22 +289,39 @@ def zodiacal_aspect_to_angle_lines(
         if abs(signed_target) in (0.0, 90.0, 180.0):
             ra = signed_target
             dec = math.copysign(obliquity_deg, signed_target) if abs(signed_target) == 90.0 else 0.0
-        # The ecliptic pole is at LST 270° in the north and its opposite
-        # at LST 90° in the south. At those sites the east vector is ±X.
-        if abs(signed_target) == 90.0:
-            coincident = (-critical, critical)
+        east_component_sign = 90.0 - abs(signed_target)
+    else:
+        ra_terms, dec = _equatorial_ray_terms(longitude_terms_deg, obliquity_deg)
+        ra = _direction_longitude(ra_terms[0], 0.0, ra_terms[1])
+        cardinal, _ = longitude_terms_deg
+        if abs(cardinal) == 90:
+            east_component_sign = -longitude_offset_sign if cardinal == 90 else longitude_offset_sign
+            rounded_solstice = longitude_offset_sign != 0 and abs(dec) == obliquity_deg
         else:
-            coincident = (critical,) if abs(signed_target) < 90.0 else (-critical,)
-        domains, boundaries = _latitude_domain(
-            dec, meridian=angle == "MC", coincident_latitudes=coincident, obliquity=obliquity_deg,
-        )
-        loci.append(AspectAngleLocus(
-            body, "zodiacal", gast_deg, ra, dec, tuple(aliases), domains, boundaries,
-            canonical_angle=angle, target_ecliptic_longitude_deg=target,
-            target_signed_ecliptic_longitude_deg=signed_target, obliquity_deg=obliquity_deg,
-        ))
-    return AspectAngleLineSet(body, "zodiacal", gast_deg, tuple(loci))
+            east_component_sign = 1.0 if cardinal == 0 else -1.0
 
+    # At the northern ecliptic-pole zenith the local east vector is +X.
+    # At the southern pole it is -X. Solstitial rays graze at both sites.
+    critical = 90.0 - obliquity_deg
+    if east_component_sign == 0.0:
+        coincident = (-critical, critical)
+    else:
+        coincident = (critical,) if east_component_sign > 0.0 else (-critical,)
+    domains, boundaries = _latitude_domain(
+        dec, meridian=angle == "MC", coincident_latitudes=coincident, obliquity=obliquity_deg,
+    )
+    if angle == "ASC" and rounded_solstice:
+        # The true grazing limit is poleward of the critical latitude.
+        # Rounded declination can otherwise claim exact tangency there.
+        boundaries = tuple(
+            replace(boundary, status="indeterminate_geometry", latitude_is_exact=False)
+            if boundary.status == "horizon_tangent" else boundary
+            for boundary in boundaries
+        )
+    return ZodiacalAngleGeometry(
+        gast_deg, ra, dec, angle, target, signed_target, obliquity_deg, domains, boundaries,
+        longitude_terms_deg, ra_terms,
+    )
 
 def placidian_aspect_to_angle_lines(
     body: str,
@@ -301,7 +383,9 @@ def _horizon_arcs(latitude: float, declination: float) -> tuple[Status, tuple[fl
     return "regular", (day, night)
 
 
-def _zodiacal_residual(locus: AspectAngleLocus, latitude: float, longitude: float) -> float | None:
+def _zodiacal_residual(
+    locus: AspectAngleLocus | ZodiacalAngleGeometry, latitude: float, longitude: float,
+) -> float | None:
     theta = _direction_longitude(locus.gast_deg, 0.0, longitude)
     eps = locus.obliquity_deg
     cos_eps = math.sin(math.radians(90.0 - eps))
@@ -331,6 +415,9 @@ def _zodiacal_residual(locus: AspectAngleLocus, latitude: float, longitude: floa
         if abs(east) <= _GEOMETRY_GUARD * length:
             return None
         longitude_at_angle = math.atan2(x, -y) if east > 0.0 else math.atan2(-x, y)
+    if isinstance(locus, ZodiacalAngleGeometry) and locus.target_longitude_terms_deg is not None:
+        cardinal, offset = locus.target_longitude_terms_deg
+        return _direction_longitude(math.degrees(longitude_at_angle), cardinal, -offset)
     return _direction_longitude(math.degrees(longitude_at_angle), locus.target_signed_ecliptic_longitude_deg)
 
 
@@ -349,16 +436,29 @@ def _mundane_residual(locus: AspectAngleLocus, longitude: float, day: float, nig
 
 def aspect_angle_point_at(locus: AspectAngleLocus, latitude_deg: float) -> AspectAnglePoint:
     """Evaluate a branch at a geodetic latitude and check its forward residual."""
+    return _angle_point_at(locus, latitude_deg)
+
+
+def _zodiacal_line_longitude(locus: AspectAngleLocus | ZodiacalAngleGeometry, hour: float = 0.0) -> float:
+    if isinstance(locus, ZodiacalAngleGeometry) and locus.right_ascension_terms_deg is not None:
+        cardinal, offset = locus.right_ascension_terms_deg
+        return _direction_longitude(cardinal, locus.gast_deg, hour, shift=offset)
+    return _direction_longitude(locus.right_ascension_deg, locus.gast_deg, hour)
+
+
+def _angle_point_at(
+    locus: AspectAngleLocus | ZodiacalAngleGeometry, latitude_deg: float,
+) -> AspectAnglePoint:
     if not -90.0 <= latitude_deg <= 90.0:
         raise ValueError("latitude_deg must lie in [-90, 90]")
     for boundary in locus.boundaries:
-        if boundary.latitude_deg == latitude_deg and boundary.status == "coincident_planes":
+        if boundary.latitude_deg == latitude_deg and boundary.status in ("coincident_planes", "indeterminate_geometry"):
             status = boundary.status if boundary.latitude_is_exact else "indeterminate_geometry"
             return AspectAnglePoint(latitude_deg, None, status)
     if locus.canonical_angle == "MC":
         if abs(latitude_deg) == 90.0:
             return AspectAnglePoint(latitude_deg, None, "geographic_pole")
-        longitude = _direction_longitude(locus.right_ascension_deg, locus.gast_deg)
+        longitude = _zodiacal_line_longitude(locus)
         residual = _zodiacal_residual(locus, latitude_deg, longitude)
         day = night = None
     else:
@@ -366,8 +466,8 @@ def aspect_angle_point_at(locus: AspectAngleLocus, latitude_deg: float) -> Aspec
         if arcs is None:
             return AspectAnglePoint(latitude_deg, None, status)
         day, night = arcs
-        if locus.geometry == "zodiacal":
-            longitude = _direction_longitude(locus.right_ascension_deg, locus.gast_deg, -day)
+        if isinstance(locus, ZodiacalAngleGeometry) or locus.geometry == "zodiacal":
+            longitude = _zodiacal_line_longitude(locus, -day)
             residual = _zodiacal_residual(locus, latitude_deg, longitude)
         else:
             phase = locus.target_mundane_phase_deg
@@ -391,11 +491,21 @@ def sample_aspect_angle_locus(
     Split at excluded sites and at failed forward checks. A result with
     complete=False may cover only a prefix of the analytic latitude domain.
     """
+    return AspectAngleSamples(locus, *_sample_angle_locus(
+        locus, latitude_step_deg, longitude_step_deg, max_evaluations,
+    ))
+
+
+def _sample_angle_locus(
+    locus: AspectAngleLocus | ZodiacalAngleGeometry,
+    latitude_step_deg: float, longitude_step_deg: float, max_evaluations: int,
+) -> tuple[tuple[tuple[AspectAnglePoint, ...], ...], tuple[AspectAnglePoint, ...], int, bool]:
     for step in (latitude_step_deg, longitude_step_deg):
         if not 0.1 <= step <= 30.0:
             raise ValueError("sample steps must be in [0.1, 30] degrees")
     if type(max_evaluations) is not int or max_evaluations < 2:
         raise ValueError("max_evaluations must be an integer of at least 2")
+    evaluate = _angle_point_at if isinstance(locus, ZodiacalAngleGeometry) else aspect_angle_point_at
     runs, gaps = [], []
     evaluated = {}
     complete = True
@@ -414,7 +524,7 @@ def sample_aspect_angle_locus(
             if latitude not in evaluated:
                 if len(evaluated) == max_evaluations:
                     break
-                evaluated[latitude] = aspect_angle_point_at(locus, latitude)
+                evaluated[latitude] = evaluate(locus, latitude)
             point = evaluated[pending.pop()]
             if point.longitude_deg is None:
                 gaps.append(point)
@@ -443,7 +553,7 @@ def sample_aspect_angle_locus(
         if pending:
             complete = False
             break
-    return AspectAngleSamples(locus, tuple(runs), tuple(gaps), len(evaluated), complete)
+    return tuple(runs), tuple(gaps), len(evaluated), complete
 
 
 def aspect_to_angle_lines_at(
@@ -456,16 +566,42 @@ def aspect_to_angle_lines_at(
     angles: Sequence[Angle] = _ANGLES,
 ) -> AspectAngleLineSet:
     """Capture one apparent geocentric direction with matched TT and GAST."""
-    from ._ephemeris_time import _bind_ephemeris_time
-    from .coordinates import mat_vec_mul, rot_x_axis
-    from .julian import apparent_sidereal_time
-    from .obliquity import nutation, true_obliquity
     from .planets import planet_at
-    from .spk_reader import get_reader
 
     if geometry not in ("zodiacal", "placidian_mundane"):
         raise ValueError("geometry must be zodiacal or placidian_mundane")
     _reading_pairs(body, 0.0, aspects, angles)
+    reader, source, gast, eps = _angle_epoch(jd_ut1, reader)
+    direction = planet_at(body, jd_ut1, reader=reader, jd_tt=source.jd_tt, frame="cartesian")
+    xyz = (direction.x, direction.y, direction.z)
+    if geometry == "zodiacal":
+        longitude, status = _ecliptic_ray_longitude(xyz, eps)
+        if longitude is None:
+            result = AspectAngleLineSet(body, geometry, gast, (), status)
+        else:
+            result = zodiacal_aspect_to_angle_lines(body, longitude, gast, obliquity_deg=eps,
+                                                    aspects=aspects, angles=angles)
+    else:
+        vector_length = math.hypot(*xyz)
+        horizontal = math.hypot(*xyz[:2])
+        dec = math.degrees(math.atan2(xyz[2], horizontal))
+        if not math.isfinite(vector_length) or vector_length == 0.0 or (horizontal != 0.0 and abs(dec) == 90.0):
+            result = AspectAngleLineSet(body, geometry, gast, (), "indeterminate_geometry")
+        else:
+            ra = math.degrees(math.atan2(xyz[1], xyz[0]))
+            result = placidian_aspect_to_angle_lines(body, ra, dec, gast, aspects=aspects, angles=angles)
+    return replace(result, epoch=source)
+
+
+def _angle_epoch(
+    jd_ut1: float, reader: KernelReader | None,
+) -> tuple[KernelReader, AspectAngleEpoch, float, float]:
+    """Bind one clock, apparent sidereal time and obliquity for zodiacal maps."""
+    from ._ephemeris_time import _bind_ephemeris_time
+    from .julian import apparent_sidereal_time
+    from .obliquity import nutation, true_obliquity
+    from .spk_reader import get_reader
+
     if not math.isfinite(jd_ut1):
         raise ValueError("jd_ut1 must be finite")
     reader = get_reader() if reader is None else reader
@@ -474,30 +610,34 @@ def aspect_to_angle_lines_at(
     dpsi, _ = nutation(tt)
     eps = true_obliquity(tt)
     gast = apparent_sidereal_time(jd_ut1, dpsi, eps, tt)
-    direction = planet_at(body, jd_ut1, reader=reader, jd_tt=tt, frame="cartesian")
-    xyz = (direction.x, direction.y, direction.z)
-    vector_length = math.hypot(*xyz)
-    if not math.isfinite(vector_length) or vector_length == 0.0:
-        result = AspectAngleLineSet(body, geometry, gast, (), "indeterminate_geometry")
-    elif geometry == "zodiacal":
-        x, y, _ = mat_vec_mul(rot_x_axis(math.radians(eps)), xyz)
-        horizontal = math.hypot(x, y)
-        if horizontal <= _GEOMETRY_GUARD * vector_length:
-            status = "ecliptic_pole" if horizontal == 0.0 else "indeterminate_geometry"
-            result = AspectAngleLineSet(body, geometry, gast, (), status)
-        else:
-            longitude = math.degrees(math.atan2(y, x))
-            result = zodiacal_aspect_to_angle_lines(body, longitude, gast, obliquity_deg=eps,
-                                                    aspects=aspects, angles=angles)
-    else:
-        ra = math.degrees(math.atan2(xyz[1], xyz[0]))
-        horizontal = math.hypot(*xyz[:2])
-        dec = math.degrees(math.atan2(xyz[2], horizontal))
-        if horizontal != 0.0 and abs(dec) == 90.0:
-            result = AspectAngleLineSet(body, geometry, gast, (), "indeterminate_geometry")
-        else:
-            result = placidian_aspect_to_angle_lines(body, ra, dec, gast, aspects=aspects, angles=angles)
     identity = epoch.identity
     source = AspectAngleEpoch(jd_ut1, tt, identity.planetary_ephemeris or identity.summary_label,
                              identity.lunar_ephemeris)
-    return replace(result, epoch=source)
+    return reader, source, gast, eps
+
+
+def _ecliptic_ray_longitude(
+    xyz: tuple[float, float, float], eps: float,
+) -> tuple[float | None, Literal["regular", "ecliptic_pole", "indeterminate_geometry"]]:
+    """Return the longitude of a finite apparent ecliptic direction."""
+    projection, status = _ecliptic_ray_projection(xyz, eps)
+    if projection is None:
+        return None, status
+    x, y = projection
+    return math.degrees(math.atan2(y, x)), "regular"
+
+
+def _ecliptic_ray_projection(
+    xyz: tuple[float, float, float], eps: float,
+) -> tuple[tuple[float, float], Literal["regular"]] | tuple[None, Literal["ecliptic_pole", "indeterminate_geometry"]]:
+    """Project a finite apparent equatorial direction onto the ecliptic."""
+    from .coordinates import mat_vec_mul, rot_x_axis
+
+    vector_length = math.hypot(*xyz)
+    if not math.isfinite(vector_length) or vector_length == 0.0:
+        return None, "indeterminate_geometry"
+    x, y, _ = mat_vec_mul(rot_x_axis(math.radians(eps)), xyz)
+    horizontal = math.hypot(x, y)
+    if horizontal <= _GEOMETRY_GUARD * vector_length:
+        return None, "ecliptic_pole" if horizontal == 0.0 else "indeterminate_geometry"
+    return (x, y), "regular"
