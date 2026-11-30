@@ -98,34 +98,30 @@ class TithiPraveshaResponse(_StrictModel):
     chart: VedicReturnChartResponse | None
 
 
-class MonthlyTajikaResponse(_StrictModel):
+class _SolarTajikaResponse(_StrictModel):
+    """Annual and monthly anchors shared by true-solar Tājika chart receipts."""
+
+    source_reference: str
+    return_year: int
+    month: int
+    annual_return_jd_ut1: float
+    next_annual_return_jd_ut1: float
+    target_sidereal_sun_degrees: float
+    time: PanchangaMomentResponse
+    crossing: VedicReturnCrossingResponse | None
+    chart: VedicReturnChartResponse
+
+
+class MonthlyTajikaResponse(_SolarTajikaResponse):
     """Annual anchors, monthly solar target, and a chart at the solved instant."""
 
     profile_id: Literal["hayanaratna_sidereal_ephemeris"]
-    source_reference: str
-    return_year: int
-    month: int
-    annual_return_jd_ut1: float
-    next_annual_return_jd_ut1: float
-    target_sidereal_sun_degrees: float
-    time: PanchangaMomentResponse
-    crossing: VedicReturnCrossingResponse | None
-    chart: VedicReturnChartResponse
 
 
-class SixtyHourTajikaResponse(_StrictModel):
+class SixtyHourTajikaResponse(_SolarTajikaResponse):
     """Rao's period opening, parent month bounds, and indexed chart."""
 
     profile_id: Literal["rao_sixty_hour_sidereal_ephemeris"]
-    source_reference: str
-    return_year: int
-    month: int
     period: int
-    annual_return_jd_ut1: float
-    next_annual_return_jd_ut1: float
     month_start_jd_ut1: float
     next_month_start_jd_ut1: float
-    target_sidereal_sun_degrees: float
-    time: PanchangaMomentResponse
-    crossing: VedicReturnCrossingResponse | None
-    chart: VedicReturnChartResponse

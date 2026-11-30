@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from moira import SixtyHourTajikaResult, sixty_hour_tajika
-from moira.julian import jd_from_datetime, utc_to_ut1
+from moira.julian import jd_from_datetime, utc_datetime_from_ut1, utc_to_ut1
 from moira_server.app import create_app
 from moira_server.config import ServerConfig
 from moira_server.models.vedic_returns import MonthlyTajikaResponse, SixtyHourTajikaResponse, TithiPraveshaResponse
@@ -178,3 +178,26 @@ def test_rao_sixty_hour_rejects_invalid_period(return_client, rao_sixty_hour_arg
         sixty_hour_tajika(**args)
     response = return_client.post("/v1/varshaphal/sixty-hour/chart", json=args)
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize("opening_year,last_opening,closing_date", [
+    (2022, "2022-12-31", "2024-01-01"),
+    (2024, "2024-01-01", "2024-12-31"),
+])
+def test_tajika_ends_at_next_physical_return(return_client, moira_engine, opening_year, last_opening, closing_date):
+    # DE441/Lahiri, at the exact start of 2000 UT1. The Gregorian
+    # labels leave 2023 empty and put two sidereal crossings in 2024.
+    args = dict(birth_jd_ut1=2451544.5, return_year=opening_year, latitude=26.3, longitude=73.0)
+    opening = moira_engine.monthly_tajika(**args, month=1)
+    last = moira_engine.sixty_hour_tajika(**args, month=12, period=12)
+    assert opening.time.utc.date().isoformat() == last_opening
+    assert opening.time.jd_ut1 == moira_engine.varshaphal(2451544.5, opening_year)
+    assert opening.next_annual_return_jd_ut1 == last.next_month_start_jd_ut1
+    elapsed_days = last.next_annual_return_jd_ut1 - opening.annual_return_jd_ut1
+    assert elapsed_days == pytest.approx(365.255, abs=0.01)
+    assert last.time.jd_ut1 < last.next_annual_return_jd_ut1
+    assert utc_datetime_from_ut1(last.next_annual_return_jd_ut1).date().isoformat() == closing_date
+
+    response = return_client.post("/v1/varshaphal/sixty-hour/chart", json=dict(args, month=12, period=12))
+    assert response.status_code == 200, response.text
+    assert response.json()["next_annual_return_jd_ut1"] == last.next_month_start_jd_ut1

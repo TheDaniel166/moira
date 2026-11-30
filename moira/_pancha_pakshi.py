@@ -3293,10 +3293,13 @@ def _parse_sookshma_selector_profile_document(
         )
     _require_string(admission_decision_id, "admission_decision_id")
 
-    if document.get("schema_version") == 2:
+    schema_version = _require_int(document.get("schema_version"), "profile.schema_version")
+    if schema_version == 2:
         return _parse_sarasvati_sookshma_selector_profile_document(
             document, admission_status, capabilities, admission_decision_id
         )
+    if schema_version != 1:
+        raise PanchaPakshiDataError("unsupported Pancha Pakshi Sookshma selector profile schema")
 
     _require_exact_keys(
         document,
@@ -3312,10 +3315,6 @@ def _parse_sookshma_selector_profile_document(
         },
         "Sookshma selector profile document",
     )
-    if _require_int(document["schema_version"], "profile.schema_version") != 1:
-        raise PanchaPakshiDataError(
-            "unsupported Pancha Pakshi Sookshma selector profile schema"
-        )
 
     meta = _require_dict(document["profile"], "profile.profile")
     expected_meta = {
@@ -4077,7 +4076,6 @@ def _parse_sarasvati_sookshma_selector_profile_document(
         {"schema_version", "source", "source_pdf_url", "policies"},
         "Sarasvati Mahal selector document",
     )
-    _require_int(document["schema_version"], "schema_version")
     source, pdf_url = _parse_sarasvati_source(document)
     locators = tuple(
         PanchaPakshiSourceLocator(

@@ -309,3 +309,24 @@ def test_vimshopaka_profile_requires_seven_finite_positions() -> None:
         v.vimshopaka_bala("Venus", {**_VIMSHOPAKA_CHART, "Saturn": inf}, placement_profile=_PROFILE)
     with pytest.raises(TypeError, match="VargaPlacementProfile"):
         v.vimshopaka_bala("Venus", _VIMSHOPAKA_CHART, placement_profile="bphs_santhanam")
+
+
+@pytest.mark.parametrize("profile", [None, _PROFILE])
+def test_vimshopaka_batch_reuses_one_directional_d1_matrix(monkeypatch, profile):
+    from moira import vedic_dignities
+
+    positions = {**_VIMSHOPAKA_CHART, "Jupiter": -2**-50 if profile else -5.0, "Mars": 555.0}
+    expected = {
+        body: v.vimshopaka_bala(body, positions, placement_profile=profile)
+        for body in positions
+    }
+    original = vedic_dignities.planetary_relationships
+    chart_calls = []
+
+    def trace(longitudes):
+        chart_calls.append(longitudes)
+        return original(longitudes)
+
+    monkeypatch.setattr(vedic_dignities, "planetary_relationships", trace)
+    assert v.vimshopaka_all(positions, placement_profile=profile) == expected
+    assert len(chart_calls) == 1

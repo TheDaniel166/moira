@@ -1,6 +1,8 @@
 """Compare the Sarasvati Mahal selector with the edition's printed clocks."""
 
 from fractions import Fraction
+import json
+from pathlib import Path
 
 import pytest
 
@@ -106,4 +108,26 @@ def test_selector_requires_its_own_profile_and_does_not_compose() -> None:
             subject_bird=pp.PanchaPakshiBird.VULTURE,
             timing_policy_id=pp.PanchaPakshiSookshmaTimingPolicyId.FIXED_CLOCK,
             selector_policy_id=_Policy.SARASVATI_WAXING_NIGHT,
+        )
+
+
+@pytest.mark.parametrize("schema_version", [3, 2.0, True])
+def test_timing_loader_rejects_an_unrecognized_schema(schema_version):
+    from moira._pancha_pakshi import (
+        _parse_sookshma_selector_profile_document,
+        load_pancha_pakshi_profile,
+    )
+
+    admitted = load_pancha_pakshi_profile(_PROFILE_ID)
+    data = Path(pp.__file__).parent / "data" / f"pancha_pakshi_{_PROFILE_ID}.json"
+    document = json.loads(data.read_text(encoding="utf-8"))
+    assert document["schema_version"] == 2
+    document["schema_version"] = schema_version
+    with pytest.raises(pp.PanchaPakshiDataError, match="schema"):
+        _parse_sookshma_selector_profile_document(
+            document,
+            admission_status=admitted.admission_status,
+            default_selection_allowed=admitted.default_selection_allowed,
+            capabilities=admitted.capabilities,
+            admission_decision_id=admitted.admission_decision_id,
         )

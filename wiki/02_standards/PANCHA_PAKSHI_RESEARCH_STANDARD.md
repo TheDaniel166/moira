@@ -1189,6 +1189,17 @@ relative selector and do not define modern civil-time routing.
 | `sarasvati_mahal_2014_waning_day_sookshma_v1` | 145 | Eat, Die, Sleep, Rule, Walk | 0, 48, 78, 90, 108, 144 |
 | `sarasvati_mahal_2014_waning_night_sookshma_v1` | 146 | Walk, Die, Rule, Eat, Sleep | 0, 42, 66, 84, 126, 144 |
 
+The third waning-day Cock samam on p. 145 prints 11:48 as the
+Owl–Rule to Peacock–Walk boundary. Using p. 132's 18-minute Rule and
+36-minute Walk gives **11:18**, retaining their combined 11:00–11:54
+span. The third waning-night Cock samam on p. 146 prints the first
+Rule interval ending at 23:00 and the next Eat interval beginning
+at 23:06. The 18-minute Rule duration on p. 132 closes the first
+interval at **23:06**, with no gap. The engine uses the stated durations
+for both rows. The schedule composition regression checks each of the
+five intervals in both corrected samams.
+[Duration table, p. 132](https://tamildigitallibrary.in/assets/docs/uploads/primary_files/book/TVA_BOK_0022647_வாலையருள்_பதினெண்_சித்தர்கள்.pdf#page=209)
+
 The waxing-night Vulture table starts at 18:00 and changes from Die to
 Walk at 18:36 in both editions. In the waning-night Cock table, Walk
 ends at 18:42 and Die takes the boundary. The four first-samam rows are

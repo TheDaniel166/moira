@@ -3059,7 +3059,10 @@ while the legacy `is_peak_period` compatibility field remains `false`.
 `POST /v1/varshaphal/sixty-hour/chart` takes `birth_jd_ut1`, a Gregorian
 `return_year`, integer `month` and `period` values from 1 through 12, and
 `latitude` and `longitude`. Optional settings are `timezone` (UTC),
-`ayanamsa_system` (Lahiri), and `house_system` (Placidus).
+`ayanamsa_system` (Lahiri), and `house_system` (Placidus). The Gregorian
+year selects the opening annual return. The closing anchor is the next
+sidereal solar return, which can have the same Gregorian year or skip
+the following one.
 
 The response identifies `rao_sixty_hour_sidereal_ephemeris` and returns
 the annual and monthly UT1 bounds, sidereal solar target, local and UTC

@@ -91,7 +91,7 @@ from dataclasses import dataclass
 from enum import Enum
 from math import isfinite, nextafter
 from .constants import SIGNS, SIGN_SYMBOLS
-from .vedic_dignities import PlanetaryRelationship
+from .vedic_dignities import PlanetaryRelationship, _SIGN_RULER
 
 SHASHTIAMSHA_DEITIES: tuple[str, ...] = (
     "Ghora", "Rakshasa", "Deva", "Kuber", "Yaksh", "Kinnara", "Bhrasht", "Kulaghna",
@@ -1236,6 +1236,19 @@ def vimshopaka_bala(
     Source: Santhanam BPHS I, 7.17–27 (weights and vargavishwa) and 3.55–58
     (Panchadha Maitri). The named profile uses chapter 6 sign placements.
     """
+    return _vimshopaka_scores(
+        (planet,), sidereal_longitudes, group, d60_method, placement_profile
+    )[planet]
+
+
+def _vimshopaka_scores(
+    planets: tuple[str, ...],
+    sidereal_longitudes: dict[str, float],
+    group: str,
+    d60_method: D60Method | None,
+    placement_profile: VargaPlacementProfile | None,
+) -> dict[str, VimshopakaBala]:
+    """Resolve the chart and its D1 relationship matrix once per request."""
     from .vedic_dignities import OWN_SIGNS, planetary_relationships
 
     weights = VIMSHOPAKA_GROUPS.get(group)
@@ -1255,8 +1268,9 @@ def vimshopaka_bala(
         _d60_method(method)
         if 60 not in weights and method is not D60Method.HARMONIC:
             raise ValueError("nondefault d60_method requires a group containing D60")
-    if planet not in sidereal_longitudes:
-        raise KeyError(f"{planet!r} missing from sidereal_longitudes")
+    for planet in planets:
+        if planet not in sidereal_longitudes:
+            raise KeyError(f"{planet!r} missing from sidereal_longitudes")
 
     if placement_profile is not None:
         sidereal_longitudes = {
@@ -1270,20 +1284,28 @@ def vimshopaka_bala(
             for body, lon in sidereal_longitudes.items()
         }
 
-    # Sign lords (classical, no nodes).
-    lord_of_sign: dict[int, str] = {}
-    for _p, _signs in OWN_SIGNS.items():
-        for _s in _signs:
-            lord_of_sign[_s] = _p
-
-    # Compound (Panchadha Maitri) relationships from the D1 chart.
     relationships = {
-        rel.to_planet: rel
-        for rel in planetary_relationships(sidereal_longitudes)
-        if rel.from_planet == planet
+        (relation.from_planet, relation.to_planet): relation
+        for relation in planetary_relationships(sidereal_longitudes)
+    }
+    return {
+        planet: _score_vimshopaka_planet(
+            planet, sidereal_longitudes[planet], group, weights, method, placement_profile, relationships,
+        )
+        for planet in planets
     }
 
-    lon = sidereal_longitudes[planet]
+
+def _score_vimshopaka_planet(
+    planet: str,
+    lon: float,
+    group: str,
+    weights: dict[int, float],
+    method: D60Method,
+    placement_profile: VargaPlacementProfile | None,
+    relationships: dict[tuple[str, str], PlanetaryRelationship],
+) -> VimshopakaBala:
+    """Apply each division's weight to the planet's relationship to its lord."""
     entries: list[VimshopakaVargaEntry] = []
     total = 0.0
     for division in sorted(weights):
@@ -1296,13 +1318,14 @@ def vimshopaka_bala(
             placement = varga_sign(lon, division, profile=placement_profile)
             v_sign = placement.sign_index
             placement_source_reference = placement.source_reference
-        lord = lord_of_sign[v_sign]
-        relationship = None if lord == planet else relationships[lord]
+        lord = _SIGN_RULER[v_sign]
+        relationship = None if lord == planet else relationships[planet, lord]
         dignity = 'own_sign' if relationship is None else relationship.compound
         vishva = VARGA_VISHVA[dignity]
         weight = weights[division]
-        points = weight * vishva / 20.0
-        total += points
+        weighted_vishva = weight * vishva
+        points = weighted_vishva / 20.0
+        total += points if placement_profile is None else weighted_vishva
         entries.append(VimshopakaVargaEntry(
             division=division,
             varga_sign_index=v_sign,
@@ -1318,7 +1341,7 @@ def vimshopaka_bala(
     if placement_profile is not None:
         # The numerator consists of small, exactly representable half-integers.
         # Divide once so a commentary boundary is not displaced by float sums.
-        total = sum(entry.weight * entry.vishva for entry in entries) / 20.0
+        total /= 20.0
 
     return VimshopakaBala(
         planet=planet,
@@ -1338,15 +1361,13 @@ def vimshopaka_all(
     placement_profile: VargaPlacementProfile | None = None,
 ) -> dict[str, VimshopakaBala]:
     """Score every supplied planet, with profile options as in ``vimshopaka_bala``."""
-    if placement_profile is not None and not sidereal_longitudes:
-        raise ValueError("placement_profile requires exactly the seven classical planets")
-    return {
-        planet: vimshopaka_bala(
-            planet, sidereal_longitudes, group,
-            d60_method=d60_method, placement_profile=placement_profile,
-        )
-        for planet in sidereal_longitudes
-    }
+    if not sidereal_longitudes:
+        if placement_profile is not None:
+            raise ValueError("placement_profile requires exactly the seven classical planets")
+        return {}
+    return _vimshopaka_scores(
+        tuple(sidereal_longitudes), sidereal_longitudes, group, d60_method, placement_profile
+    )
 
 
 # ---------------------------------------------------------------------------

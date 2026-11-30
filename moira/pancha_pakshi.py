@@ -1337,13 +1337,7 @@ class PanchaPakshiScheduleSookshmaSelection:
             raise TypeError("schedule must be a PanchaPakshiSchedule")
         if self.schedule.profile_id != self.schedule_profile_id:
             raise ValueError("schedule profile disagrees with schedule_profile_id")
-        if isinstance(self.samam_index, bool) or not isinstance(
-            self.samam_index,
-            int,
-        ):
-            raise TypeError("samam_index must be an integer")
-        if not 1 <= self.samam_index <= 5:
-            raise ValueError("samam_index must lie in [1, 5]")
+        _require_samam_index(self.samam_index)
         if not isinstance(self.subject_bird, PanchaPakshiBird):
             raise TypeError("subject_bird must be a PanchaPakshiBird")
         if not isinstance(self.parent_schedule_cell, PanchaPakshiScheduleCell):
@@ -3425,10 +3419,7 @@ def pancha_pakshi_schedule_sookshma_temporal_selection(
     Uromarisi outcome, condition, score, election, or forecast is inferred.
     """
 
-    if isinstance(samam_index, bool) or not isinstance(samam_index, int):
-        raise TypeError("samam_index must be an integer")
-    if not 1 <= samam_index <= 5:
-        raise ValueError("samam_index must lie in [1, 5]")
+    _require_samam_index(samam_index)
     if not isinstance(subject_bird, PanchaPakshiBird):
         raise TypeError("subject_bird must be a PanchaPakshiBird")
     if isinstance(
@@ -4523,10 +4514,7 @@ def _stage2o_materialized_samam_coordinates(
         or current_cell_selection.current_cell is None
     ):
         raise ValueError("materialized samam coordinates require selected status")
-    if isinstance(samam_index, bool) or not isinstance(samam_index, int):
-        raise TypeError("samam_index must be an integer")
-    if not 1 <= samam_index <= 5:
-        raise ValueError("samam_index must lie in [1, 5]")
+    _require_samam_index(samam_index)
 
     cells = tuple(
         cell

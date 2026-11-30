@@ -10,12 +10,12 @@ from .daily_panchanga import (
     DailyPanchangaPolicy, PanchangaMoment, _civil_bounds, _finite_number, _moment,
     _resolve_timezone, _validate_solar_location,
 )
-from .julian import jd_from_datetime, utc_to_ut1
+from .julian import jd_from_datetime, julian_day, utc_to_ut1
 from .lunar_month import CalendarBoundary, _angular_boundaries
 from .planets import planet_at
 from .sidereal import ayanamsa_with_truth
 from .spk_reader import get_reader, use_reader_override
-from .transits import varshaphal
+from .transits import TransitComputationPolicy, _solar_crossing_in_window, varshaphal
 
 __all__ = [
     "VedicReturnCrossing", "VedicReturnChart", "TithiPraveshaCandidate", "TithiPraveshaResult",
@@ -296,9 +296,23 @@ def _tajika_solar_year(birth_jd_ut1, return_year, system, reader):
 
     natal = solar(birth_jd_ut1)
     annual = varshaphal(birth_jd_ut1, return_year, system, reader=reader)
-    following = varshaphal(birth_jd_ut1, return_year + 1, system, reader=reader)
-    if annual < birth_jd_ut1 - _SECOND_TOL / 86400 or not 360 < following - annual < 370:
-        raise ValueError("annual return must occur at or after birth and precede the following return")
+    if annual < birth_jd_ut1 - _SECOND_TOL / 86400:
+        raise ValueError("annual return must occur at or after birth")
+
+    # Preserve the usual annual anchor. Near New Year the next physical
+    # return can fall in the same Gregorian year or skip the next one.
+    earliest, latest = annual + 360, annual + 370
+    next_year_start = julian_day(return_year + 1, 1, 1)
+    next_year_end = julian_day(return_year + 2, 1, 1)
+    if next_year_start <= earliest and latest <= next_year_end:
+        following = varshaphal(birth_jd_ut1, return_year + 1, system, reader=reader)
+    else:
+        crossing = _solar_crossing_in_window(natal, solar, earliest, latest, TransitComputationPolicy())
+        if crossing is None:
+            raise ValueError("no following solar return within the annual cycle")
+        following = crossing.crossing_jd_ut
+    if not earliest < following < latest:
+        raise ValueError("following solar return lies outside the annual cycle")
     return solar, natal, annual, following
 
 
