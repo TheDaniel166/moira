@@ -12,6 +12,8 @@ import sys
 from datetime import datetime
 from typing import Any
 
+from .dasha import VimshottariNakshatraTimeResult, vimshottari_by_nakshatra_time
+
 _nine_parts = importlib.import_module("moira.nine_parts")
 
 
@@ -78,7 +80,7 @@ Canon: Moira Sovereign Facade Architecture; Hellenistic and medieval
     "scope": "class",
     "id": "moira._facade_classical.ClassicalFacadeMixin",
     "risk": "medium",
-    "api": {"frozen": ["lots", "evaluate_lots", "hellenistic_chart_profile", "horary_evidence_at", "dignities", "solar_proximity_truth", "planetary_solar_phase_truth", "besieging_truth", "mutual_receptions", "astrodynes", "astrodynes_from_geometry", "normal_progressed_astrodynes", "practical_progressed_astrodynes", "progressed_astrodynes_geometry", "progressed_astrodynes_chart", "progressed_astrodyne_dated_aspect", "progressed_astrodyne_major_relation", "progressed_astrodyne_accessory_relation", "progressed_astrodyne_reenforcement", "progressed_astrodyne_total_influence", "progressed_astrodyne_compound_total_influence", "midpoints", "midpoints_to_point", "harmonic", "harmonic_transit_forecast", "profection", "profection_activation_truth", "firdaria", "decennials", "decennial_sequence_truth", "current_decennials", "zodiacal_releasing", "zr_fortune_angularity_truth", "vimshottari_dasha", "almuten_of_degree", "almuten_figuris", "huber_house_zones", "huber_age_point", "huber_age_point_contacts", "huber_dynamic_intensity", "huber_intensity_at", "huber_chart_intensity_profile", "nine_parts"], "internal": []},
+    "api": {"frozen": ["lots", "evaluate_lots", "hellenistic_chart_profile", "horary_evidence_at", "dignities", "solar_proximity_truth", "planetary_solar_phase_truth", "besieging_truth", "mutual_receptions", "astrodynes", "astrodynes_from_geometry", "normal_progressed_astrodynes", "practical_progressed_astrodynes", "progressed_astrodynes_geometry", "progressed_astrodynes_chart", "progressed_astrodyne_dated_aspect", "progressed_astrodyne_major_relation", "progressed_astrodyne_accessory_relation", "progressed_astrodyne_reenforcement", "progressed_astrodyne_total_influence", "progressed_astrodyne_compound_total_influence", "midpoints", "midpoints_to_point", "harmonic", "harmonic_transit_forecast", "profection", "profection_activation_truth", "firdaria", "decennials", "decennial_sequence_truth", "current_decennials", "zodiacal_releasing", "zr_fortune_angularity_truth", "vimshottari_dasha", "vimshottari_dasha_by_nakshatra_time", "almuten_of_degree", "almuten_figuris", "huber_house_zones", "huber_age_point", "huber_age_point_contacts", "huber_dynamic_intensity", "huber_intensity_at", "huber_chart_intensity_profile", "nine_parts"], "internal": []},
     "state": {"mutable": false, "owners": []},
     "effects": {"signals_emitted": [], "io": [], "mutation": "none"},
     "concurrency": {"thread": "pure_computation", "cross_thread_calls": "safe_read_only"},
@@ -851,6 +853,23 @@ Canon: Moira Sovereign Facade Architecture; Hellenistic and medieval
             facade.utc_to_ut1(facade.jd_from_datetime(natal_dt)),
             levels=levels,
             ayanamsa_system=system,
+        )
+
+    def vimshottari_dasha_by_nakshatra_time(
+        self,
+        natal_dt: datetime,
+        levels: int = 2,
+        ayanamsa_system: str | None = None,
+        *,
+        year_basis: str | None = None,
+    ) -> VimshottariNakshatraTimeResult:
+        """Compute the BPHS 46.16 birth balance from the Moon's transit time."""
+        facade = _facade_module()
+        return vimshottari_by_nakshatra_time(
+            facade.utc_to_ut1(facade.jd_from_datetime(natal_dt)),
+            levels=levels,
+            ayanamsa_system=ayanamsa_system,
+            year_basis=year_basis,
         )
 
     def almuten_of_degree(self, longitude: float, is_day: bool) -> str:

@@ -19,11 +19,11 @@ the sequence is determined by the natal Moon's nakshatra (lunar mansion) and the
 fraction of that nakshatra already elapsed at birth, which produces a partial first
 Mahadasha (major period).
 
-The authoritative engine is `vimshottari(moon_tropical_lon, natal_jd)`. It accepts
+The lunar-arc engine is `vimshottari(moon_tropical_lon, natal_jd)`. It accepts
 the Moon's tropical longitude, a Julian Day number, and an optional `levels`
-parameter controlling how many recursive levels of sub-periods are computed. It
-returns a flat list of `DashaPeriod` records covering the full 120-year sequence
-from birth at all requested levels.
+parameter controlling how many recursive levels of sub-periods are computed.
+It returns one rotation of nine `DashaPeriod` records, with the first period
+clipped at birth and its full interval retained for sub-period calculation.
 
 **Dasha lords and their year allocations (`VIMSHOTTARI_YEARS`):**
 
@@ -61,6 +61,32 @@ level, the sub-lord's proportion of the parent is its `VIMSHOTTARI_YEARS` divide
 to calendar years. The `year_basis` field on `DashaPeriod` identifies which was used.
 This is a doctrinal flag preserved from the engine; both doctrines use the same
 proportional structure.
+
+**Birth balance by time in the nakshatra.** Call
+`Moira.vimshottari_dasha_by_nakshatra_time(natal_dt, levels=2)` with an aware
+birth datetime, or `moira.dasha.vimshottari_by_nakshatra_time(natal_jd_ut1)` for
+the JD UT1 entry point. Both accept an ayanāṃśa and a year basis. The module
+function can borrow an explicit planetary reader.
+
+BPHS 46.16, in G. S. Kapoor’s translation and worked example (Ranjan, vol. II,
+printed p. 508), applies the ratio of elapsed time to the full duration of the
+Moon’s passage to the birth lord’s term. For the printed Mṛgaśiras example,
+58 ghaṭīs 15 palas gives **3,495 palas** and 59 ghaṭīs 31 palas gives **3,571
+palas**. Multiplying the elapsed count by Mars’s seven years gives **24,465**.
+The printed intermediate values 3,415 and 24,435 are inconsistent with those
+inputs. The balance is `7 × (1 − 3495/3571)` years, which reproduces the printed
+**1 month, 23 days, 37 ghaṭīs, 55 palas** at the example’s 360-day scale, rounded
+to the nearest pala. [Verse and printed calculation](https://elibraryofyoga.com/server/api/core/bitstreams/c4881ae4-af7a-4952-8194-71e42f2c7a5e/content#page=18)
+
+The dated method samples the apparent geocentric Moon and applies the selected
+true-mode ayanāṃśa at each epoch. It solves the birth mansion’s entry and exit
+from the same sector classifier used at birth. Each crossing belongs to the
+entered sector at the first representable JD in that sector. A birth at
+ingress has the lord’s full allocation remaining. Both crossing JDs are
+included in `VimshottariNakshatraTimeResult`. The first period carries the
+elapsed time fraction, and the selected year basis projects the balance to
+dates on the existing Vimshottari period tree. Missing ephemeris coverage and
+unresolved crossings surface as errors.
 
 **Lord types (`DashaLordType`):**
 

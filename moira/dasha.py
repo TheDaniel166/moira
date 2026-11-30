@@ -22,12 +22,14 @@ Public surface:
         VimshottariComputationPolicy, DEFAULT_VIMSHOTTARI_POLICY
     Vessels:
         DashaPeriod           — single dasha period with nested sub-periods
+        VimshottariNakshatraTimeResult — periods with the birth mansion crossings
         DashaActiveLine       — named chain of active periods across levels
         DashaConditionProfile — integrated per-period condition profile
         DashaSequenceProfile  — chart-wide aggregate over a Mahadasha sequence
         DashaLordPair         — Mahadasha / Antardasha lord network node
     Functions:
         vimshottari            — compute the full Vimshottari sequence from birth
+        vimshottari_by_nakshatra_time — initialize from elapsed lunar transit time
         current_dasha          — active periods at a query Julian Day
         dasha_balance          — birth Mahadasha lord and remaining years
         dasha_active_line      — construct DashaActiveLine from current_dasha output
@@ -47,10 +49,11 @@ External dependency assumptions:
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from .constants import JULIAN_YEAR
+from .constants import Body, JULIAN_YEAR
 from .julian import CalendarDateTime, calendar_datetime_from_jd, datetime_from_jd
 from .sidereal import (
     Ayanamsa,
@@ -60,6 +63,7 @@ from .sidereal import (
     _nakshatra_sector,
     tropical_to_sidereal,
 )
+from .spk_reader import KernelReader
 
 
 # ---------------------------------------------------------------------------
@@ -82,6 +86,7 @@ __all__ = [
     "DEFAULT_VIMSHOTTARI_POLICY",
     # Truth-preservation vessel
     "DashaPeriod",
+    "VimshottariNakshatraTimeResult",
     # Relational vessel
     "DashaActiveLine",
     # Condition vessel
@@ -92,6 +97,7 @@ __all__ = [
     "DashaLordPair",
     # Computational functions
     "vimshottari",
+    "vimshottari_by_nakshatra_time",
     "current_dasha",
     "dasha_balance",
     "dasha_active_line",
@@ -984,6 +990,112 @@ def _build_sub_periods(
 # Public API
 # ---------------------------------------------------------------------------
 
+@dataclass(frozen=True, slots=True)
+class VimshottariNakshatraTimeResult:
+    """Vimshottari periods and the geocentric lunar crossing witnesses in JD UT1.
+
+    The first period's nakshatra_fraction records the fraction of elapsed
+    transit time. Its years property gives the balance in the selected dasha
+    year basis. The ingress belongs to this nakshatra and the egress to the next.
+    """
+
+    periods: tuple[DashaPeriod, ...]
+    ayanamsa_system: str
+    ingress_jd_ut1: float
+    egress_jd_ut1: float
+
+
+def _birth_nakshatra_crossing(
+    moon_sidereal_at: Callable[[float], float],
+    birth_jd: float,
+    birth_longitude: float,
+    birth_index: int,
+    direction: int,
+) -> float:
+    """Find the adjacent crossing and return the first JD in the entered sector."""
+    count = len(NAKSHATRA_NAMES)
+    adjacent = (birth_index + direction) % count
+    inside_jd, inside_lon = birth_jd, birth_longitude
+    # A quarter-day step keeps lunar motion below half a sector. Stop at the
+    # first adjacent sector, within a three-day search cap in either direction.
+    for step in range(1, 13):
+        outside_jd = birth_jd + direction * step / 4.0
+        outside_lon, outside_index, _ = _nakshatra_sector(moon_sidereal_at(outside_jd))
+        advance = (direction * (outside_lon - inside_lon)) % 360.0
+        if not 0.0 < advance < NAKSHATRA_SPAN / 2.0:
+            raise ValueError("lunar motion violates the nakshatra crossing search bound")
+        if outside_index == adjacent:
+            break
+        if outside_index != birth_index:
+            raise ValueError("nakshatra crossing search skipped a sector")
+        inside_jd, inside_lon = outside_jd, outside_lon
+    else:
+        raise ValueError("nakshatra crossing was not bracketed within three days of birth")
+
+    low, high = sorted((inside_jd, outside_jd))
+    entered_index = birth_index if direction < 0 else adjacent
+    previous_index = (entered_index - 1) % count
+    # Refine ownership using the same classifier as the birth itself. Returning
+    # the upper side at adjacent representable JDs makes the boundary reusable.
+    while (middle := low + (high - low) / 2.0) not in (low, high):
+        _, index, _ = _nakshatra_sector(moon_sidereal_at(middle))
+        if index == entered_index:
+            high = middle
+        elif index == previous_index:
+            low = middle
+        else:
+            raise ValueError("unexpected sector inside nakshatra crossing bracket")
+    return high
+
+
+def vimshottari_by_nakshatra_time(
+    natal_jd_ut1: float,
+    levels: int = 2,
+    ayanamsa_system: str | None = None,
+    *,
+    year_basis: str | None = None,
+    policy: VimshottariComputationPolicy | None = None,
+    reader: KernelReader | None = None,
+) -> VimshottariNakshatraTimeResult:
+    """Compute Vimshottari using elapsed nakshatra transit time, per BPHS 46.16.
+
+    G. S. Kapoor, Ranjan Publications, volume II, printed p. 508, gives the
+    ratio of elapsed time to total lunar transit time. Apply that ratio to
+    the birth lord's full term and subtract the elapsed share. Both crossings
+    use the apparent geocentric Moon and true-mode ayanamsa at each sample.
+    The ratio uses JD UT1 and is independent of the selected dasha year length.
+    A supplied reader is borrowed. Ephemeris and search failures propagate.
+    """
+    from .planets import planet_at
+    from .spk_reader import get_reader, use_reader_override
+
+    if isinstance(natal_jd_ut1, bool) or not math.isfinite(natal_jd_ut1):
+        raise ValueError("natal_jd_ut1 must be finite")
+    if type(levels) is not int or not 1 <= levels <= 5:
+        raise ValueError("levels must be an integer in the range 1–5")
+    pol = _resolve_vimshottari_policy(policy)
+    basis = pol.year.year_basis if year_basis is None else year_basis
+    system = pol.ayanamsa.ayanamsa_system if ayanamsa_system is None else ayanamsa_system
+    year_days = _resolve_vimshottari_year_days(basis)
+    reader = get_reader() if reader is None else reader
+
+    def moon_sidereal_at(jd_ut1: float) -> float:
+        moon = planet_at(Body.MOON, jd_ut1, reader=reader)
+        return tropical_to_sidereal(moon.longitude, jd_ut1, system=system, mode="true")
+
+    with use_reader_override(reader):
+        longitude, index, _ = _nakshatra_sector(moon_sidereal_at(natal_jd_ut1))
+        ingress = _birth_nakshatra_crossing(
+            moon_sidereal_at, natal_jd_ut1, longitude, index, -1,
+        )
+        egress = _birth_nakshatra_crossing(
+            moon_sidereal_at, natal_jd_ut1, longitude, index, 1,
+        )
+    fraction = (natal_jd_ut1 - ingress) / (egress - ingress)
+    periods = _vimshottari_periods(natal_jd_ut1, levels, basis, year_days, index, fraction)
+    return VimshottariNakshatraTimeResult(tuple(periods), system, ingress, egress)
+
+
 def vimshottari(
     moon_tropical_lon: float,
     natal_jd: float,
@@ -1042,19 +1154,29 @@ def vimshottari(
     # 3. Compute how far through the nakshatra the Moon has travelled
     fraction_elapsed = degrees_elapsed / NAKSHATRA_SPAN  # 0.0–1.0
 
-    # 4. The first Mahadasha lord is the lord of the birth nakshatra
+    return _vimshottari_periods(natal_jd, levels, year_basis, year_days, nak_idx, fraction_elapsed)
+
+
+def _vimshottari_periods(
+    natal_jd: float,
+    levels: int,
+    year_basis: str,
+    year_days: float,
+    nak_idx: int,
+    fraction_elapsed: float,
+) -> list[DashaPeriod]:
+    """Build the shared sequence from the elapsed fraction of the birth period."""
     starting_lord = NAKSHATRA_LORDS[nak_idx]
     starting_years = VIMSHOTTARI_YEARS[starting_lord]
 
     # Remaining years left in the first Mahadasha at the moment of birth
     remaining_first = starting_years * (1.0 - fraction_elapsed)
 
-    # 5. Build the ordered sequence of Mahadashas starting from the birth lord
+    # Build the ordered sequence of Mahadashas starting from the birth lord.
     maha_sequence = _sequence_from(starting_lord)
 
-    # 6. Generate one full rotation of all 9 Mahadasha lords.
-    #    The actual span is always less than 120 Vimshottari years because the
-    #    first period is truncated to the remaining nakshatra fraction.
+    # Generate one rotation. A birth partway through the first period clips
+    # its visible interval and leaves the full subdivision axis intact.
     mahadashas: list[DashaPeriod] = []
     current_jd = natal_jd
 
