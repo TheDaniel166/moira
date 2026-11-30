@@ -827,11 +827,13 @@ def _validate_fixed_direction(body: str, ra: float, dec: float) -> None:
         raise ValueError(f"RA must be finite and declination in [-90, 90] for {body!r}")
 
 
-def _direction_longitude(ra: float, gast: float, offset: float = 0.0) -> float:
+def _direction_longitude(
+    ra: float, gast: float, offset: float = 0.0, *, shift: float = 0.0,
+) -> float:
     """Preserve small longitudes when RA, GAST and whole turns cancel."""
     right_ascension = math.remainder(ra, 360.0)
     sidereal = math.remainder(gast, 360.0)
-    terms = (right_ascension, -sidereal, offset)
+    terms = (right_ascension, -sidereal, offset, shift)
     turns = round(math.fsum(terms) / 360.0)
     longitude = math.fsum((*terms, -360.0 * turns))
     if abs(longitude) > 180.0:

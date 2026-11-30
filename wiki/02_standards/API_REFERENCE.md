@@ -299,6 +299,7 @@ They are not `moira.predictive` exports.
 | `moira.relationship_forecasting` | `RelationshipChartKind`, `RelationshipTargetKind`, `RelationshipChartIdentity`, `RelationshipTransitTarget`, `RelationshipChartTargetSet`, `RelationshipTransitEvent`, `RelationshipTransitSearchTruth`, `RelationshipTransitSearchResult`, `relationship_chart_targets`, `find_relationship_transits`, `find_composite_transits`, `find_davison_transits` |
 | `moira.astrocartography` | `FixedStarAstrocartographySubject`, `FixedStarAstrocartographyTruth`, `FixedStarAstrocartographyResult`, `fixed_star_equatorial_subject`, `fixed_star_astrocartography`, `fixed_star_astrocartography_from_chart`, `ZenithNadirPoint`, `PrimeVerticalRun`, `PrimeVerticalLocus`, `zenith_nadir_points`, `prime_vertical_loci` |
 | `moira.locational_forecasting` | `ReturnKind`, `ReturnSearchPolicyTruth`, `ReturnMomentTruth`, `ReturnRelocationTruth`, `RelocatedReturnChart`, `DynamicAstrocartographyMode`, `DynamicAstrocartographyPosition`, `DynamicAstrocartographySnapshotTruth`, `DynamicAstrocartographySnapshot`, `AstrocartographyCurvePointShift`, `DynamicAstrocartographyLineTransition`, `DynamicAstrocartographySeriesTruth`, `DynamicAstrocartographySeries`, `relocated_solar_return`, `relocated_lunar_return`, `relocated_planetary_return`, `transiting_astrocartography`, `FrozenRelocatedAxes`, `RelocatedAngleArrival`, `RelocatedAngleArrivalResult`, `relocated_angle_arrivals` |
+| `moira.aspect_angle_lines` | `AspectAngleLineSet`, `AspectAngleLocus`, `AspectAngleReading`, `AspectAngleBoundary`, `AspectAngleEpoch`, `AspectAnglePoint`, `AspectAngleSamples`, `zodiacal_aspect_to_angle_lines`, `placidian_aspect_to_angle_lines`, `aspect_to_angle_lines_at`, `aspect_angle_point_at`, `sample_aspect_angle_locus` |
 | `moira.geodetic_curves` | `GeodeticLongitudeCell`, `GeodeticBirthTimeLoci`, `GeodeticBirthTimeMembership`, `geodetic_birth_time_loci`, `geodetic_birth_time_membership` |
 
 Track B admits a deliberately smaller root/facade surface. Concrete input,
@@ -959,6 +960,52 @@ lunar contacts on all four branches and a Mercury station whose
 longitude falls outside its birth window's endpoint range.
 [JPL SPK format](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/spk.html)
 · [JPL DE440 and DE441](https://ssd.jpl.nasa.gov/doc/de440_de441.html)
+
+### Aspect-to-angle loci
+
+The engine module `moira.aspect_angle_lines` returns exact celestial
+sextile, square, and trine loci to MC, IC, ASC, and DSC. Signed readings
+measure the angle coordinate minus the body coordinate within the
+selected model.
+
+| Engine API | Result |
+|---|---|
+| `zodiacal_aspect_to_angle_lines(body, ecliptic_longitude_deg, gast_deg, *, obliquity_deg, aspects=..., angles=...)` | Signed ecliptic longitude targets at latitude zero. The fixed target sets the meridian or geometric horizon crossing. |
+| `placidian_aspect_to_angle_lines(body, right_ascension_deg, declination_deg, gast_deg, *, aspects=..., angles=...)` | Signed placements of the fixed body in normalized Placidian quadrants. The longitude of a branch can change with geographic latitude even for an aspect to the MC. |
+| `aspect_to_angle_lines_at(body, jd_ut1, *, geometry, reader=None, aspects=..., angles=...)` | Captures a fixed apparent geocentric direction in the true equator and equinox of date, with matched TT, GAST, and serving DE/LE provenance. Select `"zodiacal"` or `"placidian_mundane"`. |
+| `aspect_angle_point_at(locus, latitude_deg)` | Normalized east longitude and signed forward residual or an explicit undefined status. Returns day and night semi-arcs where evaluated. |
+| `sample_aspect_angle_locus(locus, *, latitude_step_deg=2.0, longitude_step_deg=10.0, max_evaluations=4096)` | Sampled runs in unwrapped east longitude, with a bounded evaluation count and gaps at unreliable vertices. |
+
+Zodiacal loci use the zero-latitude degree at the signed longitude offset.
+Complementary readings share one canonical MC or ASC branch. The opposite
+branch reads the complementary aspect at IC or DSC. The result preserves
+every requested reading, including its sign. The signed target field keeps
+small offsets that round to zero in the unsigned longitude field. The model follows the aspect
+angles in Ptolemy and the modular longitude arithmetic in Lilly.
+[Ptolemy, *Tetrabiblos* I.13 and I.24](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Ptolemy/Tetrabiblos/1b%2A.html)
+· [Lilly, *Christian Astrology* III](https://zodiac.stream/library/lilly/104-the-rectification-of-a-nativity-by-accidents-and-framing-of-an/)
+
+Placidian in mundo divides the fixed body's diurnal and nocturnal semi-arcs
+into 90° quadrants. The increasing mundane phase is measured westward.
+The anchors are MC at 0°, DSC at 90°, IC at 180°, and ASC at −90°. Invert
+the body phase implied by each aspect reading to hour angle, then place it
+at east longitude `RA + hour angle − GAST`. The semi-arcs require distinct
+rising and setting. Celestial poles, circumpolar bodies, grazing, and
+always-below latitudes have explicit coverage diagnostics.
+[Placidus, *Primum Mobile*, Cooper translation, Canons XXVII–XXVIII](https://iapsop.com/ssoc/1814__placidus_de_titus_cooper___primum_mobile.pdf#page=92)
+
+Both engines use a geometric center horizon and one fixed apparent geocentric
+direction, including for the Moon. Zodiacal horizon branches mark locations
+where the local horizon coincides with the ecliptic. Boundary records
+disclose whether their latitude is exactly representable. Some open
+grazing intervals are rounded outward to include every representable
+interior latitude. Each latitude solve counts once toward the sampling
+budget. A missing vertex splits its run and flags incomplete sampling. Forward residuals at published vertices
+are at most `1e-8°` in their own aspect coordinate. Sample segments approximate
+the exact analytic branch between vertices. The engine output uses celestial
+geographic coordinates.
+[ERFA horizontal transform](https://raw.githubusercontent.com/liberfa/erfa/master/src/hd2ae.c)
+· [JPL DE441](https://ssd.jpl.nasa.gov/doc/de440_de441.html)
 
 ### Phenomena & occultations
 

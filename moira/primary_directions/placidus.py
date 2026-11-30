@@ -135,6 +135,15 @@ def wrap_mundane_fraction(f: float) -> float:
     return wrapped
 
 
+def _mundane_fraction_hour_angle(fraction: float, day_arc: float, night_arc: float) -> float:
+    """Invert normalized Placidian phase in quadrant units to west-positive hour angle."""
+    if abs(fraction) <= 1.0:
+        return fraction * day_arc
+    if fraction > 1.0:
+        return day_arc + (fraction - 1.0) * night_arc
+    return -day_arc - (-fraction - 1.0) * night_arc
+
+
 def compute_placidian_mundane_aspect_arc(
     sig: SpeculumEntry,
     prom: SpeculumEntry,
@@ -145,12 +154,7 @@ def compute_placidian_mundane_aspect_arc(
     Directs promissor toward significator's mundane aspect fraction (sig.f + fraction_offset).
     """
     target_f = wrap_mundane_fraction(sig.f + fraction_offset)
-    if abs(target_f) <= 1.0:
-        req_ha = target_f * prom.dsa
-    elif target_f > 1.0:
-        req_ha = prom.dsa + (target_f - 1.0) * prom.nsa
-    else:
-        req_ha = -prom.dsa - (-target_f - 1.0) * prom.nsa
+    req_ha = _mundane_fraction_hour_angle(target_f, prom.dsa, prom.nsa)
     return (req_ha - prom.ha) % 360.0
 
 
