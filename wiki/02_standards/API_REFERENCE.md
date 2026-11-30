@@ -961,6 +961,67 @@ longitude falls outside its birth window's endpoint range.
 [JPL SPK format](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/spk.html)
 · [JPL DE440 and DE441](https://ssd.jpl.nasa.gov/doc/de440_de441.html)
 
+### Nearest angular points and Local Space crossings
+
+`moira.angular_line_queries` takes a `FixedDirectionAngularLine` containing
+a body label, MC/IC/ASC/DSC, and a fixed equatorial RA and declination
+with matching GAST. Inputs are in degrees and sites are `(latitude,
+east_longitude)`. A Moon input uses the same fixed-direction geometry
+as other bodies. The horizon uses the geometric center at zero altitude.
+
+| Function | Result |
+| --- | --- |
+| `nearest_angular_line_point(line, site, *, sphere_radius_km=None)` | Nearest point on the open angular branch, its angular distance, or an explicit boundary or tie result. |
+| `local_space_angular_crossings(line, origin, planetary_azimuth_deg, *, path="both", sphere_radius_km=None, polar_reference_meridian_deg=None)` | Isolated crossings and excluded angular endpoints, with signed plane residuals and distance along the Local Space path. |
+
+```python
+from moira.angular_line_queries import (
+    FixedDirectionAngularLine,
+    local_space_angular_crossings,
+    nearest_angular_line_point,
+)
+
+line = FixedDirectionAngularLine("Sun", "MC", 45.0, 0.0, 0.0)
+nearest = nearest_angular_line_point(line, (30.0, 90.0))
+assert nearest.status == "nearest"
+
+crossings = local_space_angular_crossings(line, (0.0, 0.0), 45.0, path="forward")
+(contact,) = crossings.crossings
+assert contact.point.longitude_deg == 45.0
+```
+
+Each angular branch is an open semicircle on the sphere of geographic
+normals. MC and IC select opposite halves of the meridian plane. ASC and DSC
+select the eastern and western horizon events. Geographic poles and
+zero-rate grazing are excluded endpoints. A celestial-pole direction gives
+`undefined_line`, since it has neither a unique culmination nor a rising or
+setting side. Longitudes are normalized to `[-180°, 180°)` and absent at
+the geographic poles. Optional kilometres use the supplied sphere radius.
+
+The nearest-point query projects the site onto the angular plane and checks
+the branch. `limiting_boundary` reports the infimum and its excluded endpoint
+or endpoints. `all_points_tied` reports an attained 90° distance with every
+point tied. `ill_conditioned` means the closest point or limiting endpoint
+could not be resolved at the available precision.
+
+Local Space uses a clockwise-from-north azimuth and a great circle. `forward`
+and `reverse` are closed semicircles from the origin to its antipode. `both`
+evaluates the full great circle. Each origin or antipode contact is returned
+once. Other isolated contacts carry `forward` or `reverse` and a distance in
+`[0°, 180°]`. A polar origin requires a reference meridian for the compass
+frame. With `coincident`, the planes coincide and `has_overlap` indicates
+whether the selected path contains an open interval of the angular branch.
+`boundary_contacts` contains isolated excluded angular endpoints. A
+cancellation that obscures contact or branch identity gives `ill_conditioned`.
+For nearly coincident planes this includes cases where the estimated
+angular position uncertainty exceeds 10⁻⁸ degrees, even with small forward
+residuals on both planes.
+
+The plane equations follow the geometric horizon from the USNO and the
+east/north/up transform in ERFA. The distance and path solve are spherical.
+[USNO geometric horizon](https://aa.usno.navy.mil/faq/RST_defs) ·
+[ERFA equatorial to horizontal transform](https://raw.githubusercontent.com/liberfa/erfa/master/src/hd2ae.c)
+
 ### Aspect-to-angle loci
 
 The engine module `moira.aspect_angle_lines` returns exact celestial
