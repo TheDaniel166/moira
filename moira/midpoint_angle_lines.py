@@ -7,7 +7,7 @@ its two zero-ecliptic-latitude endpoints onto the fixed-epoch local angles.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from sys import float_info
@@ -24,6 +24,7 @@ from .aspect_angle_lines import (
     _ecliptic_ray_projection,
     _sample_angle_locus,
     _zodiacal_angle_geometry,
+    _zodiacal_target_terms,
 )
 from .coordinates import normalize_degrees, rot_x_axis
 from .midpoints import _midpoint
@@ -125,13 +126,8 @@ def _selection(pairs: Sequence[_Pair], angles: Sequence[Angle]) -> tuple[tuple[_
 
 
 def _endpoint(value: Fraction, role: _EndpointRole) -> ZodiacalMidpointEndpoint:
-    signed = float((value + 180) % 360 - 180)
-    signed = -180.0 if signed == 180.0 else signed
-    quadrant = round(value / 90)
-    cardinal = (90 * quadrant + 180) % 360 - 180
-    offset = value - 90 * quadrant
-    offset_sign = (offset > 0) - (offset < 0)
-    return ZodiacalMidpointEndpoint(normalize_degrees(signed), signed, role, (cardinal, float(offset)), offset_sign)
+    signed, terms, side = _zodiacal_target_terms(value)
+    return ZodiacalMidpointEndpoint(normalize_degrees(signed), signed, role, terms, side)
 
 
 def _projected_angle(x: Fraction, y: Fraction) -> Fraction:
@@ -174,20 +170,24 @@ def _projected_midpoint(
     return (axis if use_axis else axis + 180), False
 
 
-def _axis(
-    pair: _Pair, midpoint: tuple[Fraction, bool] | None, gast: float, eps: float, angles: tuple[Angle, ...],
-) -> ZodiacalMidpointAxis:
-    if midpoint is None:
-        return ZodiacalMidpointAxis(pair, "unavailable", (), ())
-    middle, opposition = midpoint
+def _midpoint_from_longitudes(left: Fraction, right: Fraction) -> tuple[Fraction, bool]:
+    return _midpoint(left, right), abs(left - right) == 180
+
+
+def _midpoint_endpoints(middle: Fraction, opposition: bool) -> tuple[ZodiacalMidpointEndpoint, ZodiacalMidpointEndpoint]:
     opposite = (middle + 180) % 360
+    near = _endpoint(middle, "unoriented" if opposition else "near")
+    far = _endpoint(opposite, "unoriented" if opposition else "far")
     # Order the two rays independently of their near/far orientation.
-    rays = sorted((
-        (middle, _endpoint(middle, "unoriented" if opposition else "near")),
-        (opposite, _endpoint(opposite, "unoriented" if opposition else "far")),
-    ))
-    first, second = (value for _, value in rays)
-    loci = []
+    return (near, far) if middle < opposite else (far, near)
+
+
+def _midpoint_angle_groups(
+    endpoints: tuple[ZodiacalMidpointEndpoint, ZodiacalMidpointEndpoint],
+    angles: tuple[Angle, ...],
+) -> Iterator[tuple[Literal["MC", "ASC"], ZodiacalMidpointEndpoint, tuple[ZodiacalMidpointAngleReading, ...]]]:
+    """Associate each canonical ray with its requested angle readings."""
+    first, second = endpoints
     for primary, alternate in (("MC", "IC"), ("ASC", "DSC")):
         if primary not in angles and alternate not in angles:
             continue
@@ -197,14 +197,24 @@ def _axis(
                 readings.append(ZodiacalMidpointAngleReading(primary, target))
             if alternate in angles:
                 readings.append(ZodiacalMidpointAngleReading(alternate, antipode))
-            ray = _zodiacal_angle_geometry(
-                target.signed_longitude_deg, primary, gast, eps, longitude_terms_deg=target.longitude_terms_deg,
-                longitude_offset_sign=target.longitude_offset_sign,
-            )
-            loci.append(ZodiacalMidpointAngleLocus(pair, ray, tuple(readings)))
-    return ZodiacalMidpointAxis(pair, "exact_opposition" if opposition else "oriented",
-                               (first, second), tuple(loci))
+            yield primary, target, tuple(readings)
 
+
+def _axis(
+    pair: _Pair, midpoint: tuple[Fraction, bool] | None, gast: float, eps: float, angles: tuple[Angle, ...],
+) -> ZodiacalMidpointAxis:
+    if midpoint is None:
+        return ZodiacalMidpointAxis(pair, "unavailable", (), ())
+    middle, opposition = midpoint
+    endpoints = _midpoint_endpoints(middle, opposition)
+    loci = []
+    for primary, target, readings in _midpoint_angle_groups(endpoints, angles):
+        ray = _zodiacal_angle_geometry(
+            target.signed_longitude_deg, primary, gast, eps, longitude_terms_deg=target.longitude_terms_deg,
+            longitude_offset_sign=target.longitude_offset_sign,
+        )
+        loci.append(ZodiacalMidpointAngleLocus(pair, ray, readings))
+    return ZodiacalMidpointAxis(pair, "exact_opposition" if opposition else "oriented", endpoints, tuple(loci))
 
 def zodiacal_midpoint_to_angle_lines(
     ecliptic_longitudes_deg: Mapping[str, float],
@@ -237,7 +247,7 @@ def zodiacal_midpoint_to_angle_lines(
     axes = []
     for pair in selected:
         left, right = (longitudes[body] for body in pair)
-        midpoint = _midpoint(left, right), abs(left - right) == 180
+        midpoint = _midpoint_from_longitudes(left, right)
         axes.append(_axis(pair, midpoint, gast_deg, obliquity_deg, angles))
     return ZodiacalMidpointLineSet(gast_deg, obliquity_deg, tuple(axes))
 

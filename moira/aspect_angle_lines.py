@@ -8,8 +8,9 @@ offsets follow Primum Mobile, Cooper (1814), Canons XXVII and XXVIII.
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
+from fractions import Fraction
 from sys import float_info
 from typing import Literal
 
@@ -162,16 +163,41 @@ def _reading_pairs(body, gast_deg, aspects, angles):
         raise ValueError("body must be a nonempty identity")
     if not math.isfinite(gast_deg):
         raise ValueError("gast_deg must be finite")
-    if not aspects or len(set(aspects)) != len(aspects) or any(a not in _ASPECTS for a in aspects):
-        raise ValueError("aspects must select distinct values from 60, 90, and 120")
-    if not angles or len(set(angles)) != len(angles) or any(a not in _ANGLES for a in angles):
-        raise ValueError("angles must select distinct members of MC, IC, ASC, and DSC")
+    _validate_aspect_angles(aspects, angles)
     return (
         AspectAngleReading(angle, sign * aspect)
         for angle in _ANGLES if angle in angles
         for aspect in _ASPECTS if aspect in aspects
         for sign in (-1, 1)
     )
+
+
+def _validate_aspect_angles(aspects: Sequence[int], angles: Sequence[Angle]) -> None:
+    if not aspects or len(set(aspects)) != len(aspects) or any(a not in _ASPECTS for a in aspects):
+        raise ValueError("aspects must select distinct values from 60, 90, and 120")
+    if not angles or len(set(angles)) != len(angles) or any(a not in _ANGLES for a in angles):
+        raise ValueError("angles must select distinct members of MC, IC, ASC, and DSC")
+
+
+def _zodiacal_target_terms(value: Fraction) -> tuple[float, tuple[int, float], int]:
+    """Round a target while keeping its exact side of the adjacent cardinal."""
+    value %= 360
+    signed = float((value + 180) % 360 - 180)
+    quadrant = round(value / 90)
+    cardinal = (90 * quadrant + 180) % 360 - 180
+    offset = value - 90 * quadrant
+    return (-180.0 if signed == 180.0 else signed), (cardinal, float(offset)), (offset > 0) - (offset < 0)
+
+
+def _zodiacal_reading_groups(readings: Iterable[AspectAngleReading]):
+    """Group complementary readings by canonical angle and exact offset."""
+    groups = {}
+    for reading in readings:
+        meridian = reading.angle in ("MC", "IC")
+        opposite = reading.angle in ("IC", "DSC")
+        offset = (reading.signed_offset_deg + (180 if opposite else 0)) % 360
+        groups.setdefault(("MC" if meridian else "ASC", offset), []).append(reading)
+    return groups
 
 
 def _zodiac_target_longitude(longitude: float, offset: float) -> float:
@@ -223,15 +249,8 @@ def zodiacal_aspect_to_angle_lines(
         raise ValueError("ecliptic_longitude_deg must be finite")
     if not math.isfinite(obliquity_deg) or not 0.0 < obliquity_deg < 90.0:
         raise ValueError("obliquity_deg must be in (0, 90)")
-    groups = {}
-    for reading in readings:
-        meridian = reading.angle in ("MC", "IC")
-        opposite = reading.angle in ("IC", "DSC")
-        offset = (reading.signed_offset_deg + (180 if opposite else 0)) % 360
-        groups.setdefault(("MC" if meridian else "ASC", offset), []).append(reading)
-
     loci = []
-    for (angle, offset), aliases in groups.items():
+    for (angle, offset), aliases in _zodiacal_reading_groups(readings).items():
         ray = _zodiacal_angle_geometry(
             _zodiac_target_longitude(ecliptic_longitude_deg, offset), angle, gast_deg, obliquity_deg,
         )
@@ -385,8 +404,10 @@ def _horizon_arcs(latitude: float, declination: float) -> tuple[Status, tuple[fl
 
 def _zodiacal_residual(
     locus: AspectAngleLocus | ZodiacalAngleGeometry, latitude: float, longitude: float,
+    *, meridian_anchor_deg: float | None = None,
 ) -> float | None:
-    theta = _direction_longitude(locus.gast_deg, 0.0, longitude)
+    anchor = locus.gast_deg if meridian_anchor_deg is None else meridian_anchor_deg
+    theta = _direction_longitude(anchor, 0.0, longitude)
     eps = locus.obliquity_deg
     cos_eps = math.sin(math.radians(90.0 - eps))
     if locus.canonical_angle == "MC":
@@ -396,7 +417,7 @@ def _zodiacal_residual(
         # Project local up on the ecliptic plane, measuring the sidereal
         # angle from the nearer meridian that can make the planes coincide.
         side = math.copysign(1.0, theta)
-        offset = math.radians(_direction_longitude(locus.gast_deg, side * 90.0, longitude))
+        offset = math.radians(_direction_longitude(anchor, side * 90.0, longitude))
         sin_theta = side * math.cos(offset)
         cos_theta = -side * math.sin(offset)
         cos_phi = math.sin(math.radians(90.0 - abs(latitude)))
@@ -446,15 +467,23 @@ def _zodiacal_line_longitude(locus: AspectAngleLocus | ZodiacalAngleGeometry, ho
     return _direction_longitude(locus.right_ascension_deg, locus.gast_deg, hour)
 
 
+def _zodiacal_latitude_exclusion(
+    locus: AspectAngleLocus | ZodiacalAngleGeometry, latitude_deg: float,
+) -> Status | None:
+    for boundary in locus.boundaries:
+        if boundary.latitude_deg == latitude_deg and boundary.status in ("coincident_planes", "indeterminate_geometry"):
+            return boundary.status if boundary.latitude_is_exact else "indeterminate_geometry"
+    return None
+
+
 def _angle_point_at(
     locus: AspectAngleLocus | ZodiacalAngleGeometry, latitude_deg: float,
 ) -> AspectAnglePoint:
     if not -90.0 <= latitude_deg <= 90.0:
         raise ValueError("latitude_deg must lie in [-90, 90]")
-    for boundary in locus.boundaries:
-        if boundary.latitude_deg == latitude_deg and boundary.status in ("coincident_planes", "indeterminate_geometry"):
-            status = boundary.status if boundary.latitude_is_exact else "indeterminate_geometry"
-            return AspectAnglePoint(latitude_deg, None, status)
+    exclusion = _zodiacal_latitude_exclusion(locus, latitude_deg)
+    if exclusion is not None:
+        return AspectAnglePoint(latitude_deg, None, exclusion)
     if locus.canonical_angle == "MC":
         if abs(latitude_deg) == 90.0:
             return AspectAnglePoint(latitude_deg, None, "geographic_pole")

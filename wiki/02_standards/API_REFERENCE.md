@@ -1124,6 +1124,56 @@ assert axis.status == "exact_opposition"
 assert midpoint_angle_point_at(axis.loci[0], 35.0).status == "regular"
 ```
 
+### Fixed-epoch Geodetic aspect and midpoint loci
+
+`moira.geodetic_angle_lines` maps fixed zodiacal targets from a
+`GeodeticBodySnapshot` onto Sepharial’s geographic grid. Greenwich
+corresponds to 0° tropical Aries, with east geographic longitude equal
+to the ecliptic MC. The aspect offsets are the signed sextile, square and
+trine. The midpoint targets are the two rays of the zodiacal half-sum axis.
+[Sepharial, *The Theory of Geodetic Equivalents*](https://www.scribd.com/doc/261305196/Sepharial-1924-The-Theory-of-Geodetic-Equivalents-32-p)
+· [Ptolemy, *Tetrabiblos* I.13](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Ptolemy/Tetrabiblos/1b%2A.html)
+· [Witte, *Planetenbilder und sensitive Punkte*](https://www.astrax.de/pdf/KEN2008_12WittePlanBilderSensPkt.pdf)
+
+| Engine API | Result |
+|---|---|
+| `geodetic_aspect_to_angle_lines(snapshot, *, obliquity, aspects=..., angles=...)` | Fixed signed aspect loci for all available snapshot bodies. |
+| `geodetic_midpoint_to_angle_lines(snapshot, pairs, *, obliquity, angles=...)` | Fixed axes for explicit pairs of canonical snapshot identities, with `near` and `far` endpoints or two `unoriented` endpoints at exact opposition. |
+| `geodetic_angle_point_at(locus, latitude_deg)` | Geographic longitude, forward residual and horizon rate where defined, or a domain diagnostic. |
+
+Both constructors retain the input snapshot and use the supplied
+obliquity in the existing 22°–25° Geodetic envelope. The caller may prepare
+a snapshot with `geodetic_snapshot_at` or supply fixed tropical positions.
+Selected-zodiac labels apply the snapshot’s ayanamsa. Geographic geometry
+uses tropical targets. A pair containing a known failed snapshot identity
+has status `unavailable`. Pair identities absent from the snapshot raise
+a selection error.
+
+MC is a fixed geographic meridian. For the horizon, solve the zero-latitude
+ecliptic ray’s rising hour angle and add its right ascension to get ARMC.
+Inverting ARMC to ecliptic MC gives east geographic longitude. Cardinal
+offsets remain separate through the inversion. Each returned horizon point
+passes both the existing Geodetic forward witness and a stable forward
+check at the geographic longitude within `1e-7°`. If rounding displaces a
+candidate at a steep boundary, the point evaluator checks its adjacent
+representable longitudes. A complementary target on IC or DSC shares the geography
+of its opposing MC or ASC reading. Horizon statuses describe the canonical
+rising ray, including polar refusal, coincident planes and unresolved
+grazing at the precision of the derived declination. The latitude intervals
+are closed for meridians and open
+candidate intervals for horizons.
+[ERFA horizontal convention](https://raw.githubusercontent.com/liberfa/erfa/master/src/hd2ae.c)
+
+```python
+from moira.geodetic_angle_lines import geodetic_angle_point_at, geodetic_aspect_to_angle_lines
+from moira.geodetic_inputs import geodetic_snapshot_from_positions
+
+snapshot = geodetic_snapshot_from_positions({"Sun": 359.0}, source_frame="apparent_tropical_ecliptic")
+result = geodetic_aspect_to_angle_lines(snapshot, obliquity=23.44, aspects=(60,), angles=("MC",))
+locus = next(line for line in result.loci if line.readings[0].signed_aspect_deg == 60)
+assert geodetic_angle_point_at(locus, 40.0).longitude_deg == 59.0
+```
+
 ### Phenomena & occultations
 
 | Method | Returns | Description |

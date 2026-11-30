@@ -100,6 +100,11 @@ def _wrap(value):
     return 0.0 if result == 0.0 else result
 
 
+def _geodetic_longitude_from_armc(armc_rad: float, cos_obliquity: float) -> float:
+    """Invert the grid's zero-latitude ecliptic longitude to ARMC map."""
+    return math.degrees(math.atan2(math.sin(armc_rad), math.cos(armc_rad) * cos_obliquity))
+
+
 def geodetic_angular_loci(
     snapshot: GeodeticBodySnapshot, *, obliquity: float,
     angles: Sequence[str] = ("MC", "IC", "ASC", "DSC"),
@@ -175,7 +180,7 @@ def geodetic_angular_loci(
                         else:
                             h = math.acos(c) * (-1 if angle == "ASC" else 1)
                             a = ra + h
-                            longitude = _wrap(math.degrees(math.atan2(math.sin(a), math.cos(a) * math.cos(eps))))
+                            longitude = _wrap(_geodetic_longitude_from_armc(a, math.cos(eps)))
                             geometry = geodetic_geometry(longitude, latitude, obliquity)
                             if geometry.asc_deg is None:
                                 result = (None, geometry.status)
