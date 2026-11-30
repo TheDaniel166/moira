@@ -1,10 +1,10 @@
 {
-  "_comment": "Offline manually transcribed Vimshottari reference fixture. Fill tests/fixtures/vimshottari_reference.manual.json from a trusted external oracle such as Jagannatha Hora or Parashara's Light, then run scripts/build_vimshottari_manual_fixture.py.",
+  "_comment": "Historical Moira major-period dates and sampled later antardashas. Birth antardashas reconstructed from BPHS 51.1-2 and Rao section 16.3. See vimshottari_reference.md for derivation and provenance.",
   "_threshold_days": 1.0,
   "cases": [
     {
       "id": "j2000_noon_lahiri",
-      "source": "Moira doctrinal self-consistency: J2000.0 noon UT, Lahiri, Julian year",
+      "source": "Historical Moira reconstruction for J2000 noon. Birth antardashas use BPHS 51.1-2 and Rao section 16.3.",
       "natal_dt_utc": "2000-01-01T12:00:00+00:00",
       "ayanamsa": "Lahiri",
       "year_basis": "julian_365.25",
@@ -67,22 +67,10 @@
       ],
       "antardasha": [
         {
-          "planet": "Rahu",
+          "planet": "Mars",
           "parent": "Rahu",
           "start_utc": "2000-01-01T12:00:00+00:00",
-          "end_utc": "2000-02-09T15:52:42+00:00"
-        },
-        {
-          "planet": "Jupiter",
-          "parent": "Rahu",
-          "start_utc": "2000-02-09T15:52:42+00:00",
-          "end_utc": "2000-03-15T11:19:34+00:00"
-        },
-        {
-          "planet": "Saturn",
-          "parent": "Rahu",
-          "start_utc": "2000-03-15T11:19:34+00:00",
-          "end_utc": "2000-04-25T19:25:13+00:00"
+          "end_utc": "2000-09-18T13:51:26+00:00"
         },
         {
           "planet": "Jupiter",
@@ -124,7 +112,7 @@
     },
     {
       "id": "india_1947_lahiri",
-      "source": "India independence chart: 1947-08-15 00:00 IST, Lahiri, Julian year. Standard Vedic textbook reference.",
+      "source": "Rao, Chart 80, corroborates the India independence chart inputs. The major-period dates use the historical Moira reconstruction.",
       "natal_dt_utc": "1947-08-14T18:30:00+00:00",
       "ayanamsa": "Lahiri",
       "year_basis": "julian_365.25",
@@ -190,19 +178,55 @@
           "planet": "Saturn",
           "parent": "Saturn",
           "start_utc": "1947-08-14T18:30:00+00:00",
-          "end_utc": "1950-06-24T23:24:37+00:00"
+          "end_utc": "1949-09-13T02:33:44+00:00"
         },
         {
           "planet": "Mercury",
           "parent": "Saturn",
-          "start_utc": "1950-06-24T23:24:37+00:00",
-          "end_utc": "1953-01-15T03:48:13+00:00"
+          "start_utc": "1949-09-13T02:33:44+00:00",
+          "end_utc": "1952-05-23T05:42:44+00:00"
         },
         {
           "planet": "Ketu",
           "parent": "Saturn",
-          "start_utc": "1953-01-15T03:48:13+00:00",
-          "end_utc": "1954-02-04T05:36:45+00:00"
+          "start_utc": "1952-05-23T05:42:44+00:00",
+          "end_utc": "1953-07-02T01:21:44+00:00"
+        },
+        {
+          "planet": "Venus",
+          "parent": "Saturn",
+          "start_utc": "1953-07-02T01:21:44+00:00",
+          "end_utc": "1956-08-31T16:21:44+00:00"
+        },
+        {
+          "planet": "Sun",
+          "parent": "Saturn",
+          "start_utc": "1956-08-31T16:21:44+00:00",
+          "end_utc": "1957-08-13T16:03:44+00:00"
+        },
+        {
+          "planet": "Moon",
+          "parent": "Saturn",
+          "start_utc": "1957-08-13T16:03:44+00:00",
+          "end_utc": "1959-03-14T23:33:44+00:00"
+        },
+        {
+          "planet": "Mars",
+          "parent": "Saturn",
+          "start_utc": "1959-03-14T23:33:44+00:00",
+          "end_utc": "1960-04-22T19:12:44+00:00"
+        },
+        {
+          "planet": "Rahu",
+          "parent": "Saturn",
+          "start_utc": "1960-04-22T19:12:44+00:00",
+          "end_utc": "1963-02-27T18:18:44+00:00"
+        },
+        {
+          "planet": "Jupiter",
+          "parent": "Saturn",
+          "start_utc": "1963-02-27T18:18:44+00:00",
+          "end_utc": "1965-09-10T01:30:44+00:00"
         },
         {
           "planet": "Mercury",
@@ -244,7 +268,7 @@
     },
     {
       "id": "aug1985_lahiri",
-      "source": "Moira doctrinal self-consistency: 1985-08-16 00:00 UTC, Lahiri, Julian year",
+      "source": "Historical Moira reconstruction for 1985-08-16. Birth antardashas use BPHS 51.1-2 and Rao section 16.3.",
       "natal_dt_utc": "1985-08-16T00:00:00+00:00",
       "ayanamsa": "Lahiri",
       "year_basis": "julian_365.25",
@@ -307,22 +331,28 @@
       ],
       "antardasha": [
         {
-          "planet": "Mercury",
+          "planet": "Mars",
           "parent": "Mercury",
           "start_utc": "1985-08-16T00:00:00+00:00",
-          "end_utc": "1986-09-17T02:49:48+00:00"
+          "end_utc": "1985-10-15T18:23:49+00:00"
         },
         {
-          "planet": "Ketu",
+          "planet": "Rahu",
           "parent": "Mercury",
-          "start_utc": "1986-09-17T02:49:48+00:00",
-          "end_utc": "1987-02-27T15:17:21+00:00"
+          "start_utc": "1985-10-15T18:23:49+00:00",
+          "end_utc": "1988-05-04T03:41:49+00:00"
         },
         {
-          "planet": "Venus",
+          "planet": "Jupiter",
           "parent": "Mercury",
-          "start_utc": "1987-02-27T15:17:21+00:00",
-          "end_utc": "1988-06-08T20:01:50+00:00"
+          "start_utc": "1988-05-04T03:41:49+00:00",
+          "end_utc": "1990-08-10T01:17:49+00:00"
+        },
+        {
+          "planet": "Saturn",
+          "parent": "Mercury",
+          "start_utc": "1990-08-10T01:17:49+00:00",
+          "end_utc": "1993-04-19T04:26:49+00:00"
         },
         {
           "planet": "Ketu",
