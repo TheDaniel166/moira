@@ -822,11 +822,24 @@ class PrimeVerticalLocus:
     indeterminate_poles: tuple[float, ...] = ()
 
 
-def _fixed_direction(body: str, ra: float, dec: float, gast: float) -> tuple[float, float]:
-    """Reduce a true-equator-of-date direction to its terrestrial longitude."""
+def _validate_fixed_direction(body: str, ra: float, dec: float) -> None:
     if not (math.isfinite(ra) and math.isfinite(dec) and -90.0 <= dec <= 90.0):
         raise ValueError(f"RA must be finite and declination in [-90, 90] for {body!r}")
-    return _wrap_longitude_deg(ra % 360.0 - gast % 360.0), dec
+
+
+def _direction_longitude(ra: float, gast: float, offset: float = 0.0) -> float:
+    """Preserve small longitudes when RA, GAST and whole turns cancel."""
+    right_ascension = math.remainder(ra, 360.0)
+    sidereal = math.remainder(gast, 360.0)
+    terms = (right_ascension, -sidereal, offset)
+    turns = round(math.fsum(terms) / 360.0)
+    longitude = math.fsum((*terms, -360.0 * turns))
+    if abs(longitude) > 180.0:
+        # The provisional quotient can round to a half turn on the wrong
+        # side of the date line. Repeat the reduction at the adjacent turn.
+        turns += 1 if longitude > 0.0 else -1
+        longitude = math.fsum((*terms, -360.0 * turns))
+    return -180.0 if longitude == 180.0 else longitude
 
 
 def zenith_nadir_points(
@@ -843,11 +856,11 @@ def zenith_nadir_points(
         raise ValueError("gast_deg must be finite")
     points = []
     for body, (ra, dec) in planet_ra_dec.items():
-        lon, lat = _fixed_direction(body, ra, dec, gast_deg)
-        pole = abs(lat) == 90.0
+        _validate_fixed_direction(body, ra, dec)
+        pole = abs(dec) == 90.0
         points.extend((
-            ZenithNadirPoint(body, "Zenith", lat, None if pole else lon),
-            ZenithNadirPoint(body, "Nadir", -lat, None if pole else _wrap_longitude_deg(lon + 180.0)),
+            ZenithNadirPoint(body, "Zenith", dec, None if pole else _direction_longitude(ra, gast_deg)),
+            ZenithNadirPoint(body, "Nadir", -dec, None if pole else _direction_longitude(ra, gast_deg, 180.0)),
         ))
     return tuple(points)
 
@@ -855,7 +868,12 @@ def zenith_nadir_points(
 def _prime_vertical_run(lon, dec, start, stop, step):
     """Sample one quadrant, explicitly evaluating the limiting pole."""
     count = math.ceil(90.0 / step)
-    sin_dec, cos_dec = math.sin(math.radians(dec)), math.cos(math.radians(dec))
+    if abs(dec) > 45.0:
+        colatitude = math.radians(90.0 - abs(dec))
+        sin_dec, cos_dec = math.copysign(math.cos(colatitude), dec), math.sin(colatitude)
+    else:
+        declination = math.radians(dec)
+        sin_dec, cos_dec = math.sin(declination), math.cos(declination)
     near = abs((start + stop) / 2.0) < 90.0
     signed_dec = dec if near else -dec
     vertices = []
@@ -870,6 +888,10 @@ def _prime_vertical_run(lon, dec, start, stop, step):
                 sin_dec if near else -sin_dec,
                 cos_dec * abs(math.cos(math.radians(offset))),
             ))
+            # Only H = ±90° reaches the pole. A distinct interior point
+            # can otherwise round to 90° near a polar declination.
+            if abs(lat) == 90.0:
+                lat = math.nextafter(lat, 0.0)
             point = (lat, lon + offset)
         vertices.append((offset, point))
 
@@ -877,6 +899,8 @@ def _prime_vertical_run(lon, dec, start, stop, step):
     # distinct latitudes can have the same representable hour angle.
     for i in range(1, count):
         latitude = abs(dec) + (90.0 - abs(dec)) * i / count
+        if not abs(dec) < latitude < 90.0:
+            continue
         ratio = (abs(sin_dec) * math.cos(math.radians(latitude))
                  / (cos_dec * math.sin(math.radians(latitude))))
         hour_angle = math.degrees(math.acos(min(1.0, max(0.0, ratio))))
@@ -909,7 +933,8 @@ def prime_vertical_loci(
         raise ValueError("sample_step_deg must be in [0.1, 30]")
     loci = []
     for body, (ra, dec) in planet_ra_dec.items():
-        lon, dec = _fixed_direction(body, ra, dec, gast_deg)
+        _validate_fixed_direction(body, ra, dec)
+        lon = _direction_longitude(ra, gast_deg)
         if abs(dec) == 90.0:
             loci.append(PrimeVerticalLocus(body, (), (-90.0, 90.0)))
             continue

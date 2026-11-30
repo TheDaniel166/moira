@@ -113,3 +113,53 @@ def test_de441_mercury_interior_station_changes_possible_geodetic_meridian(moira
     assert min(c.outer_arc_deg[0] for c in result.cells) <= 215.03348995
     assert geodetic_birth_time_membership(result, 35.0, -144.966, "MC").status == "possible"
     assert geodetic_birth_time_membership(result, 35.0, -144.969, "MC").status == "outside"
+
+
+def test_arrival_accepts_first_ut1_clock_instant_and_clips_internal_padding(moira_engine):
+    first = julian_day(1900, 1, 1)
+    result = relocated_angle_arrivals("Sun", first, 30.0, 0.0, first, first + .01,
+                                      angles=("MC",), reader=moira_engine._reader)
+    assert result.searched_jd_ut1 == result.requested_jd_ut1
+    # The serving clock has negative Delta T at this UTC-era boundary.
+    # A short admitted UT1 interval still maps before the TT frame domain.
+    tt_deficit_seconds = (first - _ut1_to_ephemeris_tt(first, moira_engine._reader)) * 86400.0
+    assert 1.0 < tt_deficit_seconds < 3.0
+    assert not result.complete
+    assert result.meridian_gaps[0].lower_jd_ut1 == first
+    assert all(row.reason in {"tt_frame_outside_1900_2100", "tt_frame_boundary_requires_subdivision"}
+               for row in result.meridian_gaps)
+    last_gap = max(row.upper_jd_ut1 for row in result.meridian_gaps)
+    assert (last_gap - first) * 86400.0 == pytest.approx(tt_deficit_seconds, abs=.25)
+
+
+def test_arrival_search_keeps_the_anchor_as_a_closed_singleton(moira_engine):
+    anchor = julian_day(2026, 6, 21, 12)
+    reader = moira_engine._reader
+    tt = _ut1_to_ephemeris_tt(anchor, reader)
+    moon = planet_at("Moon", anchor, reader=reader, jd_tt=tt, frame="cartesian")
+    ra, _ = erfa.c2s((moon.x, moon.y, moon.z))
+    longitude = math.degrees(ra - erfa.gst06a(anchor, 0.0, tt, 0.0))
+    result = relocated_angle_arrivals("Moon", anchor, 30.0, longitude, anchor - .02, anchor,
+                                      angles=("MC",), reader=reader)
+    assert result.searched_jd_ut1 == (anchor, anchor)
+    assert result.evidence.spk_source_sha256
+    assert all(event.jd_ut1 == anchor for event in result.arrivals)
+    assert not result.complete
+
+
+def test_zodiacal_horizon_coincidence_does_not_invent_ascent_or_descent(moira_engine):
+    from moira.julian import apparent_sidereal_time
+    from moira.obliquity import nutation, true_obliquity
+
+    anchor = julian_day(2026, 6, 21, 12)
+    reader = moira_engine._reader
+    tt = _ut1_to_ephemeris_tt(anchor, reader)
+    eps = true_obliquity(tt)
+    gast = apparent_sidereal_time(anchor, nutation(tt)[0], eps, tt)
+    # With LST 270°, the geodetic up direction and true ecliptic pole coincide.
+    result = relocated_angle_arrivals("Moon", anchor, 90.0 - eps, 270.0 - gast, anchor + .2, anchor + .4,
+                                      projection="in_zodiaco", angles=("ASC", "DSC"), reader=reader)
+    assert not result.arrivals and not result.complete
+    gap, = result.horizon_gaps
+    assert (gap.lower_jd_ut1, gap.upper_jd_ut1) == result.requested_jd_ut1
+    assert gap.reason == "angle_plane_coincides_with_projection"

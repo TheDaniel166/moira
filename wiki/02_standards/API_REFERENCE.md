@@ -909,8 +909,9 @@ vertical. The east component `−cos(dec) sin(H)` gives west VX and east
 AVX along each run's interior. For precisely zero declination, the locus
 includes the equator and both full meridians at `H = ±90°`. At celestial
 declination `±90°`, the two geographic poles have indeterminate branches.
-Other runs also separate at poles, zenith and nadir. Both entry points use
-fixed directions across sites. [USNO altitude and azimuth](https://aa.usno.navy.mil/faq/alt_az)
+Other runs also separate at poles, zenith and nadir. Longitude is defined
+only for nonpolar vertices, including those within one representable step
+of a pole. Both entry points use fixed directions across sites. [USNO altitude and azimuth](https://aa.usno.navy.mil/faq/alt_az)
 · [ERFA horizontal transformation](https://github.com/liberfa/erfa/blob/master/src/hd2ae.c)
 · [ERFA ellipsoidal coordinates](https://github.com/liberfa/erfa/blob/master/src/gd2gce.c)
 
@@ -926,9 +927,11 @@ selected by the east component. A root needs strict endpoint signs, a
 one-sign interval rate, a resolved branch, and a canonical forward
 residual at most `1e-7°`. Tangencies, ambiguous branch or boundary
 ownership, and unavailable enclosures appear as gaps. Search is limited
-to the supported 1900–2100 clock and at most 366 days. The result reports
-any clipping at the anchor by returning both requested and searched
-bounds. [ERFA frame rotation](https://github.com/liberfa/erfa/blob/master/src/pnm06a.c)
+to the supported 1900–2100 clock and at most 366 days. Numerical proof
+padding is clipped to this domain. UT1 instants whose converted TT falls
+outside the frame domain are reported as gaps. The result reports both
+requested and searched bounds, including a singleton when the anchor
+equals the requested upper endpoint. [ERFA frame rotation](https://github.com/liberfa/erfa/blob/master/src/pnm06a.c)
 · [USNO geometric horizon](https://aa.usno.navy.mil/faq/RST_defs)
 
 **Geodetic birth window.** Sepharial's longitude convention identifies
@@ -938,9 +941,9 @@ frame stay fixed. MC/IC use the Geodetic meridian and its opposite.
 ASC/DSC use Moira's existing Geodetic horizon and polar policy. The
 interval reducer tightens monotone cells from their endpoints, then
 subdivides cells that can change the range extrema. Independent point
-reductions supply forward witnesses. The attained arc in a smooth cell
-uses continuity between bounded points. Each cell has its own circular
-lift, and gaps never join adjacent arcs. `outside` requires full outer
+reductions supply forward witnesses in canonical longitude. The attained
+arc in a smooth cell uses continuity between bounded points. Each cell
+has its own circular lift, and gaps never join adjacent arcs. `outside` requires full outer
 coverage excluding the target. Outer margins without attainable evidence
 can return `indeterminate`, including after a cell reaches the
 one-minute refinement floor. The caller supplies the UT1 endpoints
@@ -4036,7 +4039,9 @@ angle. The horizon threshold is the center's geometric altitude. Use
 `-0.5667` for standard refraction under the ACG convention. A contact carries
 both body/angle identities, latitude, east-positive longitude, and signed
 angular residuals. Coincident loci, poles, and unresolved numerical cases
-are reported in `diagnostics`. A grazing horizon and a stationary horizon
+are reported in `diagnostics`. A fixed polar contact requires both planes
+to contain the pole. Near-polar intersections that fail this check leave
+coverage incomplete. A grazing horizon and a stationary horizon
 have explicit labels. The fixed-direction result reports the sine of the
 intersection angle to make shallow crossings visible.
 
@@ -4046,8 +4051,9 @@ the supplied directions still govern all meridians and non-lunar horizons.
 The lunar horizon uses the apparent lunar vector, sea-level WGS-84 observer,
 polar motion, and diurnal aberration at each candidate location. Lunar results
 carry a circle-parameter bracket width. `coverage_complete` is false when an
-interval or branch cannot be resolved, including grazing cases whose existence
-or branch cannot be established at the working precision.
+interval or branch cannot be resolved. This includes grazing contacts and
+lunar brackets near a geographic pole where a local branch cannot be
+distinguished.
 
 The geometry uses the geodetic up-vector convention of
 [ERFA hd2ae](https://github.com/liberfa/erfa/blob/master/src/hd2ae.c).

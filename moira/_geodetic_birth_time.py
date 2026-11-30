@@ -37,7 +37,7 @@ class GeodeticLongitudeCell:
 
     Outer endpoints enclose all serving longitudes. The optional inner arc
     is attained on a continuous source branch. Each point witness records a
-    UT1 sample and its forward longitude in the same lift. The rate bounds
+    UT1 sample and its canonical forward longitude. The rate bounds
     are degrees per UT1 day and show where the motion can reverse.
     """
 
@@ -83,7 +83,9 @@ def _lift(value, reference):
 
 def _contain(arc, longitude):
     middle = (arc[0] + arc[1]) / 2.0
-    return arc[0] <= _lift(longitude, middle) <= arc[1]
+    turn = 360.0 * round((middle - longitude) / 360.0)
+    # Lifting a small longitude to 360° first can erase a deciding difference.
+    return math.fsum((longitude, turn, -arc[0])) >= 0.0 >= math.fsum((longitude, turn, -arc[1]))
 
 
 def _longitude(astronomy, body, a, b, reference):
@@ -106,8 +108,8 @@ def _probe_range(enclose, point, a, b):
     smooth = angle.centered and clock.centered
     monotone = smooth and (rate.lo > 0.0 or rate.hi < 0.0)
     times = (a, b) if monotone else (a, mid, b)
-    point_values = tuple((jd, _lift(point(jd), reference)) for jd in times)
-    if any(not angle.value.lo <= value <= angle.value.hi for _, value in point_values):
+    point_values = tuple((jd, point(jd)) for jd in times)
+    if any(not _contain((angle.value.lo, angle.value.hi), value) for _, value in point_values):
         raise EnclosureUnavailable("point_reducer_outside_longitude_enclosure")
     return angle.value, rate, smooth, monotone, reference, point_values
 
@@ -115,7 +117,7 @@ def _probe_range(enclose, point, a, b):
 def _range_cell(enclose, a, b, probe):
     outer, rate, smooth, monotone, reference, point_values = probe
     bounds = tuple(enclose(jd, jd, reference)[0].value for jd, _ in point_values)
-    if any(not box.lo <= value <= box.hi for (_, value), box in zip(point_values, bounds)):
+    if any(not _contain((box.lo, box.hi), value) for (_, value), box in zip(point_values, bounds)):
         raise EnclosureUnavailable("point_reducer_outside_longitude_enclosure")
 
     if monotone:
@@ -254,8 +256,9 @@ def geodetic_birth_time_membership(
             return GeodeticBirthTimeMembership(angle, None, "indeterminate", geometry.status)
         target = (geometry.asc_deg + (180.0 if angle == "DSC" else 0.0)) % 360.0
 
+    target_remainder = math.remainder(target, 360.0)
     for cell in loci.cells:
-        if any(math.remainder(longitude - target, 360.0) == 0.0
+        if any(math.remainder(longitude, 360.0) == target_remainder
                for _, longitude in cell.point_witnesses):
             return GeodeticBirthTimeMembership(angle, target, "possible", "forward_point")
         if cell.attained_arc_deg is not None and _contain(cell.attained_arc_deg, target):

@@ -39,6 +39,11 @@ class AngularSearchEvidence:
     reader_calls: int
 
 
+def clock_epoch_is_valid(jd_ut1: float) -> bool:
+    """Whether a finite UT1 epoch is in the supported clock domain."""
+    return not isinstance(jd_ut1, bool) and _CLOCK_START <= jd_ut1 < _CLOCK_END
+
+
 def validate_search(body: str, start: float, end: float, *, max_days: float) -> None:
     """Check the source-admitted ordinary planets and finite modern clock domain."""
     if body not in Body.ALL_PLANETS:
@@ -47,6 +52,11 @@ def validate_search(body: str, start: float, end: float, *, max_days: float) -> 
         raise ValueError("search epochs must be finite JD UT1 values")
     if not _CLOCK_START <= start < end < _CLOCK_END or end - start > max_days:
         raise ValueError(f"search requires a positive interval of at most {max_days:g} days in 1900–2100 UT1")
+
+
+def clipped_clock_window(lower: float, upper: float) -> tuple[float, float]:
+    """Bound optional numerical witness padding to admitted UT1 epochs."""
+    return max(lower, _CLOCK_START), min(upper, math.nextafter(_CLOCK_END, -math.inf))
 
 
 @contextmanager
@@ -89,7 +99,7 @@ def tt_bounds(astronomy, lower: float, upper: float):
         reason = "ephemeris_coverage_requires_subdivision" if can_split else "ephemeris_coverage_unavailable"
         raise EnclosureUnavailable(reason) from exc
     if not _CLOCK_START <= tt.lo <= tt.hi < _CLOCK_END:
-        if can_split and tt.lo < _CLOCK_END and tt.hi >= _CLOCK_START:
+        if lower < upper and tt.lo < _CLOCK_END and tt.hi >= _CLOCK_START:
             raise EnclosureUnavailable("tt_frame_boundary_requires_subdivision")
         raise EnclosureUnavailable("tt_frame_outside_1900_2100")
     return tt

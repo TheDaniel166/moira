@@ -355,11 +355,19 @@ def _destination_projection(
     # Equivalent north-component formulae cancel accurately near their
     # respective endpoints. The opposite-meridian offset also keeps the
     # east component accurate when the true longitude difference is near pi.
+    origin_term = origin_lat if opposite_meridian else -origin_lat
+    meridian_arc = destination_lat + origin_term
+    if abs(meridian_arc) > 90.0:
+        # Combine distinct polar colatitudes before rounding near a half turn.
+        defect = math.fsum((destination_lat, origin_term, -math.copysign(180.0, meridian_arc)))
+        meridian_north = -math.sin(math.radians(defect))
+    else:
+        meridian_north = math.sin(math.radians(meridian_arc))
     if opposite_meridian:
-        north = math.sin(math.radians(destination_lat + origin_lat)) - correction
+        north = meridian_north - correction
         east, cos_delta = -east, -cos_delta
     else:
-        north = math.sin(math.radians(destination_lat - origin_lat)) + correction
+        north = meridian_north + correction
     up = sin_origin * sin_destination + cos_origin * cos_destination * cos_delta
     return east, north, up
 

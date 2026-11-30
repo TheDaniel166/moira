@@ -111,6 +111,7 @@ class _Locus:
     kind: _LocusKind
     normal: Vec3 | None
     level: float
+    declination_deg: float | None = None
 
 
 def _dot(a: Vec3, b: Vec3) -> float:
@@ -138,7 +139,7 @@ def _body_loci(body: str, ra_deg: float, dec_deg: float, level: float) -> tuple[
     sin_dec, cos_dec = _sincos_degrees(dec_deg)
     direction = (cos_dec * cos_ra, cos_dec * sin_ra, sin_dec)
     meridian = (-sin_ra, cos_ra, 0.0) if cos_dec != 0.0 else None
-    return _Locus(body, "horizon", direction, level), _Locus(body, "meridian", meridian, 0.0)
+    return _Locus(body, "horizon", direction, level, dec_deg), _Locus(body, "meridian", meridian, 0.0)
 
 
 def _diagnostic(
@@ -240,7 +241,15 @@ def _fixed_locus_contacts(
     for n in roots:
         horizontal = math.hypot(n[0], n[1])
         if horizontal <= _ROUNDOFF:
-            diagnostics.append(_diagnostic(first, second, "polar_contact", math.copysign(90.0, n[2])))
+            pole_sign = math.copysign(1.0, n[2])
+            # At a geographic pole the altitude is signed declination.
+            # Distinct angles can have the same rounded sine.
+            exact_pole = all(
+                locus.declination_deg is None or pole_sign * locus.declination_deg == horizon
+                for locus in (first, second)
+            )
+            status = "polar_contact" if exact_pole else "ill_conditioned"
+            diagnostics.append(_diagnostic(first, second, status, 90.0 * pole_sign if exact_pole else None))
             continue
         latitude, longitude = _geographic(n, gast)
         angle1, residual1 = _branch(first, n, horizontal, horizon)
@@ -359,7 +368,11 @@ def _lunar_locus_contacts(
         horizontal = math.hypot(n[0], n[1])
         latitude, longitude = _geographic(n, gast)
         if horizontal <= _ROUNDOFF:
-            diagnostics.append(_diagnostic(first, second, "polar_contact", math.copysign(90.0, n[2])))
+            # The bracket midpoint cannot establish pole ownership or a local branch.
+            diagnostics.append(BirthMomentParanDiagnostic(
+                first.body, first.kind, second.body, second.kind, "lunar_branch_unresolved",
+                parameter_interval_rad=(box.start, box.end),
+            ))
             continue
         # The midpoint is precise enough for the angular residual covenant.
         # Carry a coarser or unclassifiable bracket as a diagnostic.

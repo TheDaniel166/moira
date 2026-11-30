@@ -11,6 +11,8 @@ from typing import Literal
 from ._angular_search import (
     AngularSearchEvidence,
     AngularSearchGap,
+    clipped_clock_window,
+    clock_epoch_is_valid,
     require_interval_geometry,
     source_error_reason,
     source_evidence,
@@ -125,7 +127,7 @@ def _inertial_enclosure(astronomy, body, lower, upper):
         require_interval_geometry(exc)
 
 
-def _resolve_plane(astronomy, inertial, pointed, normal, discriminator, requested, start, end):
+def _resolve_plane(astronomy, inertial, pointed, normal, discriminator, requested, start, end, *, proof_window=None):
     def enclose(axis, a, b):
         return dot(inertial(a, b), axis)
 
@@ -142,8 +144,10 @@ def _resolve_plane(astronomy, inertial, pointed, normal, discriminator, requeste
     if math.hypot(*normal) <= _GEOMETRY_GUARD:
         return (), (AngularSearchGap(start, end, "angle_plane_coincides_with_projection"),)
 
-    isolation = isolate(signal, start - _PADDING_DAYS, end + _PADDING_DAYS,
-                        step=1.0, tolerance=0.25, meter=astronomy.meter)
+    if proof_window is None:
+        proof_window = (start - _PADDING_DAYS, end + _PADDING_DAYS)
+    proof_start, proof_end = proof_window
+    isolation = isolate(signal, proof_start, proof_end, step=1.0, tolerance=0.25, meter=astronomy.meter)
     gaps = [AngularSearchGap(max(a, start), min(b, end), reason)
             for a, b, reason in isolation.unresolved if a <= end and b >= start]
     arrivals = []
@@ -161,8 +165,8 @@ def _resolve_plane(astronomy, inertial, pointed, normal, discriminator, requeste
             lower = max(lower, (isolation.roots[i - 1].upper + root.lower) / 2.0)
         if i + 1 < len(isolation.roots):
             upper = min(upper, (root.upper + isolation.roots[i + 1].lower) / 2.0)
-        lower = max(lower, start - _PADDING_DAYS)
-        upper = min(upper, end + _PADDING_DAYS)
+        lower = max(lower, proof_start)
+        upper = min(upper, proof_end)
         gap = None
         try:
             proof = signal(lower, upper, False)
@@ -222,11 +226,13 @@ def relocated_angle_arrivals(
     onto the reference epoch's true ecliptic. Both remove the moving
     true-of-date frame before comparing with the fixed reference frame.
     The domain is 1900–2100 UT1, up to 366 days after clipping to the anchor.
+    The search includes an anchor at the requested upper endpoint. Padding
+    for numerical witnesses is clipped to the supported clock domain.
     Only simple crossings with a branch and forward residual are published.
     """
     validate_search(body, start_jd_ut1, end_jd_ut1, max_days=366.0)
-    validate_search(body, start_jd_ut1 - _PADDING_DAYS, end_jd_ut1 + _PADDING_DAYS, max_days=367.0)
-    validate_search(body, anchor_jd_ut1, anchor_jd_ut1 + _PADDING_DAYS, max_days=1.0)
+    if not clock_epoch_is_valid(anchor_jd_ut1):
+        raise ValueError("anchor_jd_ut1 must be a finite epoch in 1900–2100 UT1")
     if not (math.isfinite(latitude_deg) and -90.0 < latitude_deg < 90.0 and math.isfinite(longitude_deg)):
         raise ValueError("location requires a nonpolar latitude and finite east longitude")
     if projection not in ("in_mundo", "in_zodiaco"):
@@ -246,9 +252,10 @@ def relocated_angle_arrivals(
         gast = apparent_sidereal_time(anchor_jd_ut1, dpsi, eps, jd_tt)
         lst = (gast + longitude_deg) % 360.0
         axes = FrozenRelocatedAxes(anchor_jd_ut1, jd_tt, latitude_deg, longitude_deg, lst, eps)
-        searched = (start, end) if start < end else None
+        searched = (start, end) if start <= end else None
         meridian, horizon, meridian_gaps, horizon_gaps = (), (), (), ()
         if searched is not None:
+            proof_window = clipped_clock_window(start - _PADDING_DAYS, end + _PADDING_DAYS)
             phi, theta, epsilon = map(math.radians, (latitude_deg, lst, eps))
             east = (-math.sin(theta), math.cos(theta), 0.0)
             meridian_axis = (math.cos(theta), math.sin(theta), 0.0)
@@ -288,7 +295,9 @@ def relocated_angle_arrivals(
                 branches = tuple(angle if angle in angles else None for angle in (positive, negative))
                 if branches == (None, None):
                     continue
-                events, gaps = _resolve_plane(astronomy, inertial, pointed, normal, side, branches, start, end)
+                events, gaps = _resolve_plane(
+                    astronomy, inertial, pointed, normal, side, branches, start, end, proof_window=proof_window,
+                )
                 if positive == "MC":
                     meridian, meridian_gaps = events, gaps
                 else:
