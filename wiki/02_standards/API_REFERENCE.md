@@ -4015,6 +4015,45 @@ for pos in ls:
           f"Alt {pos.altitude:+.1f}° {arrow}")
 ```
 
+#### Destination alignment
+
+`local_space_destination_alignment` compares an origin and a destination
+with a defined planetary azimuth. Each point is a pair of geodetic latitude
+and east-positive longitude in degrees. The azimuth is measured clockwise
+from north, as in `local_space_positions`.
+
+```python
+from moira.local_space import local_space_destination_alignment
+
+alignment = local_space_destination_alignment(
+    origin=(40.9312, -73.8988),
+    destination=(34.0522, -118.2437),
+    planetary_azimuth_deg=97.261657155,
+    sphere_radius_km=6371.0,
+)
+```
+
+The result contains the destination bearing, the signed bearing error from
+the forward direction, and the unsigned alignment error to the nearer of
+the forward and reverse directions. `direction` is `toward`, `away`, or
+`tied` at a perpendicular destination. Cross-track angle is signed relative
+to the forward bearing, with positive values to its right. Its magnitude is
+the shortest angular distance to the whole great circle. An explicit
+`sphere_radius_km` also returns signed cross-track kilometres.
+
+A coincident or antipodal destination has no unique initial bearing. The
+distance from the great circle is zero when the planetary bearing defines
+one. At a polar origin, `polar_reference_meridian_deg` defines the compass
+frame by the limit along that meridian towards the pole. Without it the
+polar compass frame and its cross-track measurement are undefined.
+`bearing_projection_norm` is the sine of the origin-to-destination angle.
+Small values identify bearings sensitive to small changes in the inputs.
+
+The geometry uses a sphere of geodetic normals. The direction calculation is
+independent of the supplied radius. The validation fixtures use GeographicLib
+in spherical mode, higher-precision spherical calculations for the closest
+endpoint cases, and a DE441 Local Space bearing checked with ERFA.
+
 ### Parans
 
 Parans identify simultaneous horizon and meridian crossings shared by two stars

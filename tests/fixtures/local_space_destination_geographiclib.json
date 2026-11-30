@@ -1,0 +1,291 @@
+{
+  "authority": "GeographicLib 2.1 spherical Geodesic.Inverse (flattening 0)",
+  "reference": "https://geographiclib.sourceforge.io/html/python/code.html",
+  "sphere_radius_km": 6371.0,
+  "derivation": "Karney inverse supplies central angle and initial bearing. Signed cross-track angle is asin(sin(central angle) * sin(bearing error)).",
+  "cases": [
+    {
+      "id": "yonkers-to-los-angeles-sun",
+      "origin": [
+        40.9312,
+        -73.8988
+      ],
+      "destination": [
+        34.0522,
+        -118.2437
+      ],
+      "planetary_azimuth_deg": 97.26165715504007,
+      "central_angle_deg": 35.4624008392165,
+      "destination_bearing_deg": 273.4437197000575,
+      "bearing_error_deg": 176.18206254501746,
+      "alignment_error_deg": 3.817937454982541,
+      "direction": "away",
+      "cross_track_angle_deg": 2.213959395627206,
+      "cross_track_km": 246.1810525907988
+    },
+    {
+      "id": "north-dateline",
+      "origin": [
+        68.2,
+        179.8
+      ],
+      "destination": [
+        54.4,
+        -179.7
+      ],
+      "planetary_azimuth_deg": 42.1,
+      "central_angle_deg": 13.801977078162784,
+      "destination_bearing_deg": 178.7798822582237,
+      "bearing_error_deg": 136.6798822582237,
+      "alignment_error_deg": 43.3201177417763,
+      "direction": "away",
+      "cross_track_angle_deg": 9.420245468536365,
+      "cross_track_km": 1047.4835038476378
+    },
+    {
+      "id": "south-dateline",
+      "origin": [
+        -65.23,
+        179.5
+      ],
+      "destination": [
+        50.1,
+        -179.8
+      ],
+      "planetary_azimuth_deg": 123.0,
+      "central_angle_deg": 115.33127142940904,
+      "destination_bearing_deg": 0.4967744771745905,
+      "bearing_error_deg": -122.5032255228254,
+      "alignment_error_deg": 57.4967744771746,
+      "direction": "away",
+      "cross_track_angle_deg": -49.66484328038341,
+      "cross_track_km": -5522.478605375739
+    },
+    {
+      "id": "high-latitude-destination",
+      "origin": [
+        2,
+        -12
+      ],
+      "destination": [
+        86.3,
+        -59.2
+      ],
+      "planetary_azimuth_deg": -32.0,
+      "central_angle_deg": 85.48926035063432,
+      "destination_bearing_deg": 357.27763270549866,
+      "bearing_error_deg": 29.27763270549864,
+      "alignment_error_deg": 29.27763270549864,
+      "direction": "toward",
+      "cross_track_angle_deg": 29.17818206764075,
+      "cross_track_km": 3244.4658146328925
+    },
+    {
+      "id": "high-northern-origin",
+      "origin": [
+        89.9999,
+        129.75
+      ],
+      "destination": [
+        21.2,
+        -74.8
+      ],
+      "planetary_azimuth_deg": 154.75,
+      "central_angle_deg": 68.80009095990948,
+      "destination_bearing_deg": 24.549983884357438,
+      "bearing_error_deg": -130.20001611564257,
+      "alignment_error_deg": 49.79998388435743,
+      "direction": "away",
+      "cross_track_angle_deg": -45.40648268686699,
+      "cross_track_km": -5048.970511553601
+    },
+    {
+      "id": "high-southern-origin",
+      "origin": [
+        -89.456,
+        12
+      ],
+      "destination": [
+        61,
+        120
+      ],
+      "planetary_azimuth_deg": 245.3,
+      "central_angle_deg": 151.16386671555418,
+      "destination_bearing_deg": 107.06099575758265,
+      "bearing_error_deg": -138.23900424241737,
+      "alignment_error_deg": 41.760995757582634,
+      "direction": "away",
+      "cross_track_angle_deg": -18.73720032576711,
+      "cross_track_km": -2083.481615748076
+    },
+    {
+      "id": "short-distance",
+      "origin": [
+        51.5,
+        -0.1
+      ],
+      "destination": [
+        51.5000003,
+        -0.0999999
+      ],
+      "planetary_azimuth_deg": 12.1,
+      "central_angle_deg": 3.0639067947319766e-07,
+      "destination_bearing_deg": 11.72278865521303,
+      "bearing_error_deg": -0.3772113447869696,
+      "alignment_error_deg": 0.3772113447869696,
+      "direction": "toward",
+      "cross_track_angle_deg": -2.0171329602381015e-09,
+      "cross_track_km": -2.242949515459973e-07,
+      "high_precision": {
+        "destination_bearing_deg": 11.72278876042974,
+        "bearing_error_deg": -0.37721123957026004,
+        "alignment_error_deg": 0.37721123957026004,
+        "central_angle_deg": 3.0639067676169935e-07,
+        "cross_track_angle_deg": -2.0171323797499573e-09,
+        "cross_track_km": -2.2429488699866068e-07
+      }
+    },
+    {
+      "id": "tropical-westbound",
+      "origin": [
+        -1.3,
+        142
+      ],
+      "destination": [
+        2.5,
+        113.6
+      ],
+      "planetary_azimuth_deg": 264.5,
+      "central_angle_deg": 28.646339084485167,
+      "destination_bearing_deg": 277.6171335151456,
+      "bearing_error_deg": 13.11713351514561,
+      "alignment_error_deg": 13.11713351514561,
+      "direction": "toward",
+      "cross_track_angle_deg": 6.245953220490612,
+      "cross_track_km": 694.518310177799
+    },
+    {
+      "id": "near-antipodal",
+      "origin": [
+        -41.32,
+        174.81
+      ],
+      "destination": [
+        40.96,
+        -5.5
+      ],
+      "planetary_azimuth_deg": 131.6,
+      "central_angle_deg": 179.57092656828874,
+      "destination_bearing_deg": 146.93424855727312,
+      "bearing_error_deg": 15.334248557273128,
+      "alignment_error_deg": 15.334248557273128,
+      "direction": "toward",
+      "cross_track_angle_deg": 0.11346729685420537,
+      "cross_track_km": 12.616987750259737
+    },
+    {
+      "id": "closer-to-antipode",
+      "origin": [
+        0,
+        0
+      ],
+      "destination": [
+        1e-08,
+        179.99999999
+      ],
+      "planetary_azimuth_deg": 320.0,
+      "central_angle_deg": 179.99999998585784,
+      "destination_bearing_deg": 45.000022721078494,
+      "bearing_error_deg": 85.0000227210785,
+      "alignment_error_deg": 85.0000227210785,
+      "direction": "toward",
+      "cross_track_angle_deg": 1.4088337903161008e-08,
+      "cross_track_km": 1.5665516996857447e-06,
+      "high_precision": {
+        "destination_bearing_deg": 45.000022725877976,
+        "bearing_error_deg": 85.00002272587797,
+        "alignment_error_deg": 85.00002272587797,
+        "central_angle_deg": 179.99999998585787,
+        "cross_track_angle_deg": 1.408832660495633e-08,
+        "cross_track_km": 1.5665504433827046e-06
+      }
+    },
+    {
+      "id": "nearly-right-of-axis",
+      "origin": [
+        10,
+        12
+      ],
+      "destination": [
+        61,
+        39
+      ],
+      "planetary_azimuth_deg": 293.75,
+      "central_angle_deg": 54.74039517837712,
+      "destination_bearing_deg": 15.637440910340636,
+      "bearing_error_deg": 81.88744091034062,
+      "alignment_error_deg": 81.88744091034062,
+      "direction": "toward",
+      "cross_track_angle_deg": 53.937313676554254,
+      "cross_track_km": 5997.555637669005
+    },
+    {
+      "id": "quarter-sphere",
+      "origin": [
+        0,
+        0
+      ],
+      "destination": [
+        0,
+        90
+      ],
+      "planetary_azimuth_deg": 0.0,
+      "central_angle_deg": 90.0,
+      "destination_bearing_deg": 90.0,
+      "bearing_error_deg": 90.0,
+      "alignment_error_deg": 90.0,
+      "direction": "tied",
+      "cross_track_angle_deg": 90.0,
+      "cross_track_km": 10007.543398010286
+    },
+    {
+      "id": "destination-at-north-pole",
+      "origin": [
+        20.1,
+        15
+      ],
+      "destination": [
+        90,
+        0
+      ],
+      "planetary_azimuth_deg": 0.0,
+      "central_angle_deg": 69.9,
+      "destination_bearing_deg": 0.0,
+      "bearing_error_deg": -0.0,
+      "alignment_error_deg": 0.0,
+      "direction": "toward",
+      "cross_track_angle_deg": -0.0,
+      "cross_track_km": -0.0
+    },
+    {
+      "id": "destination-at-south-pole",
+      "origin": [
+        34.5,
+        42
+      ],
+      "destination": [
+        -90,
+        120
+      ],
+      "planetary_azimuth_deg": 190.0,
+      "central_angle_deg": 124.49999999999999,
+      "destination_bearing_deg": 180.0,
+      "bearing_error_deg": -10.0,
+      "alignment_error_deg": 10.0,
+      "direction": "toward",
+      "cross_track_angle_deg": -8.227733597132696,
+      "cross_track_km": -914.8822337841415
+    }
+  ],
+  "conditioned_reference": "Two endpoint-adjacent cases use mpmath 1.3.0 at 80 decimal digits, with exact binary64 input values and independently evaluated spherical inverse formulae. GeographicLib results are kept in the same rows for comparison."
+}

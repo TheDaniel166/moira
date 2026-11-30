@@ -14,7 +14,7 @@ elevation above or below the horizon.
 Boundary declaration
 --------------------
 Owns: azimuth/altitude computation, 8-point compass labelling, and the
-      ``LocalSpacePosition`` result vessel.
+      ``LocalSpacePosition`` result vessel, and spherical destination alignment.
 Delegates: apparent RA/Dec retrieval to ``moira.planets.sky_position_at``,
            Local Sidereal Time computation to ``moira.julian``,
            nutation to ``moira.obliquity``.
@@ -32,6 +32,7 @@ Public surface
 ``LocalSpacePosition``    — vessel for a body's horizon-based position.
 ``local_space_positions`` — compute azimuth/altitude for a dict of bodies.
 ``local_space_from_chart``— convenience wrapper for a ``ChartContext``.
+``local_space_destination_alignment`` — compare a destination with a known bearing.
 """
 
 from __future__ import annotations
@@ -39,6 +40,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from typing import Literal
 
 from .constants import DEG2RAD, RAD2DEG
 
@@ -46,6 +48,8 @@ __all__ = [
     "LocalSpacePosition",
     "local_space_positions",
     "local_space_from_chart",
+    "LocalSpaceDestinationAlignment",
+    "local_space_destination_alignment",
 ]
 
 # ---------------------------------------------------------------------------
@@ -275,6 +279,168 @@ def _validate_local_space_inputs(
             raise ValueError(f"RA/Dec for {body!r} must be finite")
         if not -90.0 <= dec <= 90.0:
             raise ValueError(f"declination for {body!r} must lie in [-90, 90], got {dec!r}")
+
+
+# ---------------------------------------------------------------------------
+# Destination alignment
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True, slots=True)
+class LocalSpaceDestinationAlignment:
+    """Spherical geography for one destination and one Local Space bearing.
+
+    Bearing error and cross-track measurements are signed clockwise or to
+    the right of the forward bearing. Alignment error is the unsigned
+    angular offset from the nearer of the forward and reverse bearings.
+    The cross-track magnitude is the distance to the whole great circle.
+
+    The bearing projection norm is sin(central angle), which approaches
+    zero as the destination bearing becomes ill-conditioned. Undefined
+    measurements are None. Angles are in degrees and an exact reverse
+    bearing has a forward bearing error of +180 degrees.
+    """
+
+    destination_bearing_deg: float | None
+    bearing_error_deg: float | None
+    alignment_error_deg: float | None
+    direction: Literal["toward", "away", "tied"] | None
+    central_angle_deg: float
+    cross_track_angle_deg: float | None
+    cross_track_km: float | None
+    sphere_radius_km: float | None
+    bearing_projection_norm: float
+    status: Literal["resolved", "coincident", "antipodal", "undefined_origin_bearing", "unresolved_bearing"]
+
+
+def _geographic_coordinates(point: tuple[float, float], name: str) -> tuple[float, float]:
+    lat, lon = point
+    if not math.isfinite(lat) or not -90.0 <= lat <= 90.0:
+        raise ValueError(f"{name} latitude must be finite and in [-90, 90]")
+    if not math.isfinite(lon):
+        raise ValueError(f"{name} longitude must be finite")
+    return lat, math.remainder(lon, 360.0)
+
+
+def _longitude_offset(origin_lon: float, destination_lon: float) -> tuple[float, bool]:
+    """Return a small longitude difference measured from 0 or 180 degrees."""
+    delta = destination_lon - origin_lon
+    if abs(delta) > 270.0:
+        return math.fsum((destination_lon, -origin_lon, -math.copysign(360.0, delta))), False
+    if abs(delta) > 90.0:
+        return math.fsum((destination_lon, -origin_lon, -math.copysign(180.0, delta))), True
+    return delta, False
+
+
+def _latitude_sin_cos(latitude: float) -> tuple[float, float]:
+    if abs(latitude) <= 45.0:
+        angle = math.radians(latitude)
+        return math.sin(angle), math.cos(angle)
+    colatitude = math.radians(90.0 - abs(latitude))
+    return math.copysign(math.cos(colatitude), latitude), math.sin(colatitude)
+
+
+def _destination_projection(
+    origin_lat: float, destination_lat: float, longitude_offset: float, opposite_meridian: bool,
+) -> tuple[float, float, float]:
+    """Project a unit destination vector into the origin's east, north and up."""
+    sin_origin, cos_origin = _latitude_sin_cos(origin_lat)
+    sin_destination, cos_destination = _latitude_sin_cos(destination_lat)
+    if cos_destination == 0.0:
+        # A geographic pole is a single point at all longitudes.
+        return 0.0, sin_destination * cos_origin, sin_destination * sin_origin
+    offset = math.radians(longitude_offset)
+    correction = sin_origin * cos_destination * 2.0 * math.sin(offset / 2.0)**2
+    east = cos_destination * math.sin(offset)
+    cos_delta = math.cos(offset)
+    # Equivalent north-component formulae cancel accurately near their
+    # respective endpoints. The opposite-meridian offset also keeps the
+    # east component accurate when the true longitude difference is near pi.
+    if opposite_meridian:
+        north = math.sin(math.radians(destination_lat + origin_lat)) - correction
+        east, cos_delta = -east, -cos_delta
+    else:
+        north = math.sin(math.radians(destination_lat - origin_lat)) + correction
+    up = sin_origin * sin_destination + cos_origin * cos_destination * cos_delta
+    return east, north, up
+
+
+def local_space_destination_alignment(
+    origin: tuple[float, float],
+    destination: tuple[float, float],
+    planetary_azimuth_deg: float,
+    *,
+    sphere_radius_km: float | None = None,
+    polar_reference_meridian_deg: float | None = None,
+) -> LocalSpaceDestinationAlignment:
+    """Compare a destination with a defined planetary azimuth on a sphere.
+
+    Points are (geodetic latitude, east longitude) in degrees, placed on
+    the sphere of geographic normals. Supply the planetary bearing clockwise
+    from north. At a pole, a supplied reference meridian defines compass
+    directions by the limit along that longitude towards the pole.
+
+    A sphere radius enables signed cross-track kilometres. With no radius,
+    the angular geometry is still complete. Coincident and antipodal
+    destinations have no unique initial bearing. Their cross-track angle is
+    zero whenever the origin has a defined compass frame.
+    """
+    origin_lat, origin_lon = _geographic_coordinates(origin, "origin")
+    destination_lat, destination_lon = _geographic_coordinates(destination, "destination")
+    if not math.isfinite(planetary_azimuth_deg):
+        raise ValueError("planetary_azimuth_deg must be finite")
+    if sphere_radius_km is not None and (not math.isfinite(sphere_radius_km) or sphere_radius_km <= 0.0):
+        raise ValueError("sphere_radius_km must be finite and positive")
+    origin_at_pole = abs(origin_lat) == 90.0
+    if polar_reference_meridian_deg is not None:
+        if not origin_at_pole or not math.isfinite(polar_reference_meridian_deg):
+            raise ValueError("polar_reference_meridian_deg must be finite and used at a polar origin")
+        origin_lon = math.remainder(polar_reference_meridian_deg, 360.0)
+    compass_defined = not origin_at_pole or polar_reference_meridian_deg is not None
+
+    offset, opposite = _longitude_offset(origin_lon, destination_lon)
+    same_meridian = not opposite and offset == 0.0
+    opposed_meridian = opposite and offset == 0.0
+    coincident = origin_lat == destination_lat and (same_meridian or origin_at_pole)
+    antipodal = origin_lat == -destination_lat and (opposed_meridian or origin_at_pole)
+    if coincident or antipodal:
+        return LocalSpaceDestinationAlignment(
+            None, None, None, None, 0.0 if coincident else 180.0,
+            0.0 if compass_defined else None,
+            0.0 if compass_defined and sphere_radius_km is not None else None,
+            sphere_radius_km, 0.0, "coincident" if coincident else "antipodal",
+        )
+
+    east, north, up = _destination_projection(origin_lat, destination_lat, offset, opposite)
+    projection = math.hypot(east, north)
+    central = math.degrees(math.atan2(projection, up))
+    if not compass_defined or projection == 0.0:
+        return LocalSpaceDestinationAlignment(
+            None, None, None, None, central, None, None, sphere_radius_km, projection,
+            "undefined_origin_bearing" if not compass_defined else "unresolved_bearing",
+        )
+
+    azimuth = math.radians(math.remainder(planetary_azimuth_deg, 360.0))
+    sin_az, cos_az = math.sin(azimuth), math.cos(azimuth)
+    along = north * cos_az + east * sin_az
+    right = east * cos_az - north * sin_az
+    # Treat a perpendicular offset as tied within the projection's
+    # arithmetic roundoff. This is a numerical policy, independent of range.
+    if abs(along) <= 8.0 * math.ulp(1.0) * projection:
+        direction, alignment = "tied", 90.0
+    else:
+        direction = "toward" if along > 0.0 else "away"
+        alignment = math.degrees(math.atan2(abs(right), abs(along)))
+    bearing = math.degrees(math.atan2(east, north)) % 360.0
+    error = math.degrees(math.atan2(right, along))
+    cross_track_rad = math.atan2(right, math.hypot(along, up))
+    cross_track_km = None if sphere_radius_km is None else sphere_radius_km * cross_track_rad
+    if cross_track_km is not None and not math.isfinite(cross_track_km):
+        raise ValueError("sphere_radius_km gives an unrepresentable cross-track distance")
+    return LocalSpaceDestinationAlignment(
+        0.0 if bearing == 360.0 else bearing, 180.0 if error == -180.0 else error,
+        alignment, direction, central, math.degrees(cross_track_rad),
+        cross_track_km, sphere_radius_km, min(projection, 1.0), "resolved",
+    )
 
 
 # ---------------------------------------------------------------------------
