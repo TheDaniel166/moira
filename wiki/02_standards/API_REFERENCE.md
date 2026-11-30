@@ -3561,7 +3561,7 @@ from moira import (
     shadbala, hora_lord_at,
     shadbala_condition_profile, shadbala_chart_profile,
     PlanetShadbala, ShadbalaResult, ShadbalaConditionProfile, ShadbalaChartProfile,
-    ShadbalaPolicy, validate_shadbala_output,
+    RamanStrengthInputs, ShadbalaPolicy, validate_shadbala_output,
 )
 ```
 
@@ -3652,11 +3652,29 @@ from moira import (
 
 | Public symbol | Kind | Description |
 |---|---|---|
-| `ShadbalaPolicy` | dataclass | `ayanamsa_system` |
+| `ShadbalaPolicy` | dataclass | Ayanamsa, Saptavargaja scale, Hora mode and timezone, full calculation profile |
+| `RamanStrengthInputs` | dataclass | Ahargaṇa, tropical Sun, and five raw motion rows for the full Raman calculation |
 | `ShadbalaTier` | enum-like class | `SUFFICIENT`, `INSUFFICIENT` |
 | `NAISARGIKA_BALA` | `dict[str, float]` | Natural fixed-strength constants in shashtiamsas |
 | `REQUIRED_RUPAS` | `dict[str, float]` | Required sufficiency thresholds in rupas |
 | `MEAN_DAILY_MOTION` | `dict[str, float]` | Mean daily motion constants used in Chesta Bala |
+
+For a chart with tropical Śrīpati house geometry, select the full Raman
+profile through the chart facade. The reader provides a dated projection
+whose calculation basis is recorded in `result.context.raman_inputs`.
+
+```python
+policy = ShadbalaPolicy("Raman", calculation_profile="raman_graha_bhava_balas_1996")
+result = m.shadbala_for_chart(
+    chart, houses, policy=policy,
+    observer_latitude=latitude, observer_longitude=longitude,
+)
+```
+
+Select `ShadbalaPolicy(hora_mode="sunrise")` for computed Hora in the default
+Shadbala profile. The applicable Hora status is in `result.context.hora_status`.
+Full Raman supplied-input runs use `context.raman_inputs` and
+`declination_frame="raman_kranti"`. [Shadbala standard](SHADBALA_BACKEND_STANDARD.md)
 
 ---
 

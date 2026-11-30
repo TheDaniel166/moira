@@ -1156,12 +1156,17 @@ Canon: Moira Sovereign Facade Architecture; moira.panchanga,
         )
 
     def shadbala_context(self, jd: float, latitude: float, longitude: float, *,
-                         ayanamsa_system: str = 'Lahiri', hora_lord: str | None = None,
-                         jd_utc: float | None = None):
+                         ayanamsa_system: str | None = None, hora_lord: str | None = None,
+                         jd_utc: float | None = None, policy=None):
         """Derive immutable Shadbala evidence through this engine's reader."""
+        system = ayanamsa_system if ayanamsa_system is not None else (
+            'Lahiri' if policy is None else policy.ayanamsa_system
+        )
         return _shadbala.derive_shadbala_context(jd, latitude, longitude,
-            ayanamsa_system=ayanamsa_system, hora_lord=hora_lord,
-            jd_utc=jd_utc, reader=self._reader)
+            ayanamsa_system=system, hora_lord=hora_lord,
+            jd_utc=jd_utc, reader=self._reader,
+            calculation_profile='moira' if policy is None else policy.calculation_profile,
+            hora_timezone=None if policy is None else policy.hora_timezone)
 
     def shadbala_for_chart(
         self,
@@ -1178,13 +1183,15 @@ Canon: Moira Sovereign Facade Architecture; moira.panchanga,
     ):
         """Compute Shadbala using an existing chart, houses, and Panchanga truth."""
         facade = _facade_module()
-        system = facade.Ayanamsa.LAHIRI if ayanamsa_system is None else ayanamsa_system
+        system = ayanamsa_system if ayanamsa_system is not None else (
+            facade.Ayanamsa.LAHIRI if policy is None else policy.ayanamsa_system
+        )
         jd_ut1 = facade.utc_to_ut1(chart.jd_ut)
         if context is None:
             if observer_latitude is None or observer_longitude is None:
                 raise _shadbala.ShadbalaContextError('chart Shadbala requires observer coordinates or explicit context')
             context = self.shadbala_context(jd_ut1, observer_latitude, observer_longitude,
-                ayanamsa_system=system, hora_lord=hora_lord, jd_utc=chart.jd_ut)
+                ayanamsa_system=system, hora_lord=hora_lord, jd_utc=chart.jd_ut, policy=policy)
         seven = ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn")
         sidereal_longitudes = self._sidereal_longitudes_from_chart(
             chart,
@@ -1202,6 +1209,10 @@ Canon: Moira Sovereign Facade Architecture; moira.panchanga,
                 for planet in seven
             }
         panchanga_result = self.panchanga(chart, ayanamsa_system=system)
+        vara_lord = (
+            context.vara_lord if context.vara_basis == "raman_ahargana"
+            else panchanga_result.vara_lord
+        )
         day_chart = (
             context.is_day
             if is_day is None
@@ -1213,7 +1224,7 @@ Canon: Moira Sovereign Facade Architecture; moira.panchanga,
             houses,
             jd_ut1,
             panchanga_result.tithi.number,
-            panchanga_result.vara_lord,
+            vara_lord,
             day_chart,
             ayanamsa_system=system,
             hora_lord=hora_lord,
@@ -1263,12 +1274,11 @@ Canon: Moira Sovereign Facade Architecture; moira.panchanga,
         """Compute Bhava Bala using an existing chart and houses, deriving
         the prerequisite Shadbala internally via ``shadbala_for_chart``."""
         facade = _facade_module()
-        system = facade.Ayanamsa.LAHIRI if ayanamsa_system is None else ayanamsa_system
         seven = ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn")
         graha_result = self.shadbala_for_chart(
             chart,
             houses,
-            ayanamsa_system=system,
+            ayanamsa_system=ayanamsa_system,
             is_day=is_day,
             hora_lord=hora_lord,
             planet_latitudes=planet_latitudes,
@@ -1278,7 +1288,7 @@ Canon: Moira Sovereign Facade Architecture; moira.panchanga,
         sidereal_longitudes = self._sidereal_longitudes_from_chart(
             chart,
             seven,
-            ayanamsa_system=system,
+            ayanamsa_system=graha_result.ayanamsa_system,
         )
         return facade.bhava_bala(graha_result, sidereal_longitudes, houses)
 

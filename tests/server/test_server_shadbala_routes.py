@@ -7,6 +7,10 @@ from datetime import datetime, timezone
 import pytest
 from fastapi.testclient import TestClient
 
+from moira import ShadbalaPolicy
+from moira.constants import HouseSystem
+from moira.shadbala_context import RAMAN_PROFILE
+from moira.sidereal import tropical_to_sidereal
 from moira_server.app import create_app
 from moira_server.config import ServerConfig
 from moira_server.models.shadbala import ShadbalaChartRequest, ShadbalaConditionChartRequest
@@ -245,6 +249,69 @@ def test_shadbala_full_route_matches_individual_services(
     # War records disclose the transferred amount when wars are active.
     for war in body["network"]["active_wars"]:
         assert "shashtiamsas_transferred" in war
+
+
+@pytest.mark.requires_ephemeris
+def test_raman_standard_chart_strength_policies_with_de441(client_with_engine, moira_engine):
+    birth = datetime(1918, 10, 16, 8, 55, 56, tzinfo=timezone.utc)
+    lat, lon = 13.0, 77 + 35 / 60
+    payload = dict(dt=birth.isoformat(), observer_lat=lat, observer_lon=lon)
+    house_system = HouseSystem.SRIPATI
+    baseline_policy = dict(ayanamsa_system="Raman")
+    prefix = "/v1/shadbala/chart"
+
+    def post(path, body):
+        response = client_with_engine.post(prefix + path, json=body)
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    legacy = post("/full", dict(payload, house_system=house_system, policy=baseline_policy))
+    assert legacy["policy_receipt"]["hora_status"] == "omitted"
+    selected = post("/full", dict(
+        payload, house_system=house_system, policy=dict(baseline_policy, hora_mode="sunrise"),
+    ))
+    assert selected["policy_receipt"]["hora_status"] == "derived"
+    assert selected["policy_receipt"]["hora_lord"] == "Moon"
+    assert selected["policy_receipt"]["hora"]["hour_index"] == 8
+    moon_before = legacy["chart"]["planets"]["Moon"]
+    moon_with_hora = selected["chart"]["planets"]["Moon"]
+    assert moon_before["total_rupas"] == pytest.approx(5.482136, abs=1e-6)
+    assert moon_with_hora["total_rupas"] == pytest.approx(6.482136, abs=1e-6)
+    assert not moon_before["is_sufficient"] and moon_with_hora["is_sufficient"]
+
+    target = dict(payload, policy=dict(baseline_policy, calculation_profile=RAMAN_PROFILE))
+    full = post("/full", target)
+    assert full["policy_receipt"]["effective_house_system"] == house_system
+    assert full["policy_receipt"]["calculation_profile"] == RAMAN_PROFILE
+    assert full["policy_receipt"]["raman_input_basis"] == "reader_osculating_projection"
+    assert full["chart"]["context"]["raman_inputs"]["ahargana"] == 714_404_130_045
+    assert full["chart"]["context"]["hora_lord"] == "Moon"
+    assert full["chart"]["context"]["declination_frame"] == "raman_kranti"
+    for key, endpoint in (("chart", ""), ("profile", "/profile"), ("network", "/network"), ("bhava", "/bhava")):
+        assert post(endpoint, target) == full[key]
+    condition = post("/condition", dict(target, planet="Moon"))
+    assert condition["policy_receipt"] == full["policy_receipt"]
+    assert condition["total_rupas"] == full["chart"]["planets"]["Moon"]["total_rupas"]
+
+    chart = moira_engine.chart(birth, bodies=list(full["chart"]["planets"]), include_nodes=False)
+    houses = moira_engine.houses(birth, lat, lon, system=house_system)
+    args = dict(
+        policy=ShadbalaPolicy("Raman", calculation_profile=RAMAN_PROFILE),
+        observer_latitude=lat, observer_longitude=lon,
+    )
+    replay = moira_engine.shadbala_for_chart(chart, houses, **args)
+    py_houses = moira_engine.bhava_bala_for_chart(chart, houses, **args)
+    expected_dig = (48.0973, 31.5526, 55.7204, 21.0324, 11.4685, 15.1560, 58.0124)
+    for (p, row), dig in zip(replay.planets.items(), expected_dig, strict=True):
+        rest = full["chart"]["planets"][p]
+        assert row.dig_bala == pytest.approx(dig, abs=0.00005, rel=0)
+        assert rest["total_shashtiamsas"] == row.total_shashtiamsas
+        assert rest["phala_chesta_bala"] == row.phala_chesta_bala
+    for i, center in enumerate(houses.house_centers, 1):
+        madhya = tropical_to_sidereal(center, replay.jd, system="Raman")
+        for result in (legacy, selected, full):
+            assert result["bhava"]["houses"][str(i)]["madhya_sidereal_lon"] == madhya
+        assert full["bhava"]["houses"][str(i)]["rank"] == py_houses.houses[i].rank
 
 
 def test_shadbala_full_route_rejects_naive_datetime(

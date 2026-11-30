@@ -5,8 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from moira import Moira
-from moira.julian import utc_to_ut1
-from moira.panchanga import _panchanga_from_utc
+from moira.constants import HouseSystem
+from moira.shadbala_context import RAMAN_PROFILE
 from moira.shadbala import (
     BhavaBalaResult,
     GrahaYuddha,
@@ -21,7 +21,6 @@ from moira.shadbala import (
     shadbala_network_profile,
     validate_shadbala_output,
 )
-from moira.sidereal import tropical_to_sidereal
 from moira.spk_reader import use_reader_override
 
 from ..models.shadbala import (
@@ -34,6 +33,7 @@ from ..serializers.shadbala import (
     serialize_bhava_bala_result, serialize_shadbala_chart_profile,
     serialize_shadbala_condition_profile, serialize_shadbala_full,
     serialize_shadbala_network_profile, serialize_shadbala_result,
+    serialize_shadbala_hora,
 )
 from ._shared import require_aware_datetime
 
@@ -73,6 +73,16 @@ def _derive_shadbala_support_truth(
 
         ayanamsa_system = _ayanamsa_from_request(request)
         house_system = resolve_vedic_house_system(request.house_system)
+        profile = request.policy.saptavargaja_profile if request.policy else 'raman_1996'
+        policy = ShadbalaPolicy(
+            ayanamsa_system, profile,
+            hora_mode=request.policy.hora_mode if request.policy else 'explicit',
+            hora_timezone=request.policy.hora_timezone if request.policy else None,
+            calculation_profile=request.policy.calculation_profile if request.policy else 'moira',
+        )
+        raman = policy.calculation_profile == RAMAN_PROFILE
+        if raman and "house_system" not in request.model_fields_set:
+            house_system = HouseSystem.SRIPATI
 
         chart = engine.chart(
             request.dt,
@@ -85,55 +95,10 @@ def _derive_shadbala_support_truth(
             longitude=request.observer_lon,
             system=house_system,
         )
-        jd_utc = chart.jd_ut
-        jd_ut = utc_to_ut1(jd_utc)
-
-        tropical_longitudes = chart.longitudes(include_nodes=False)
-        sidereal_longitudes = {
-            planet: tropical_to_sidereal(
-                tropical_longitudes[planet],
-                jd_ut,
-                system=ayanamsa_system,
-            )
-            for planet in _SEVEN_PLANETS
-        }
-        planet_speeds = {
-            planet: chart.planets[planet].speed
-            for planet in _SEVEN_PLANETS
-        }
-        planet_latitudes = {
-            planet: chart.planets[planet].latitude
-            for planet in _SEVEN_PLANETS
-        }
-
-        panchanga_support = _panchanga_from_utc(
-            tropical_longitudes["Sun"],
-            tropical_longitudes["Moon"],
-            jd_utc,
-            ayanamsa_system=ayanamsa_system,
-            policy=None,
-        )
-        tithi_number = panchanga_support.tithi.number
-        vara_lord = panchanga_support.vara_lord
-        hora_lord = request.hora_lord
-        context = engine.shadbala_context(jd_ut, request.observer_lat, request.observer_lon,
-            ayanamsa_system=ayanamsa_system, hora_lord=hora_lord, jd_utc=jd_utc)
-        context.require_complete()
-        day_chart = context.is_day
-        profile = request.policy.saptavargaja_profile if request.policy else 'raman_1996'
-
-        result = engine.shadbala(
-            sidereal_longitudes=sidereal_longitudes,
-            planet_speeds=planet_speeds,
-            houses=houses,
-            jd=jd_ut,
-            tithi_number=tithi_number,
-            vara_lord=vara_lord,
-            is_day=day_chart,
-            ayanamsa_system=ayanamsa_system,
-            hora_lord=hora_lord,
-            planet_latitudes=planet_latitudes,
-            context=context, policy=ShadbalaPolicy(ayanamsa_system, profile),
+        result = engine.shadbala_for_chart(
+            chart, houses, ayanamsa_system=ayanamsa_system, hora_lord=request.hora_lord,
+            observer_latitude=request.observer_lat, observer_longitude=request.observer_lon,
+            policy=policy,
         )
         try:
             validate_shadbala_output(result)
@@ -144,19 +109,35 @@ def _derive_shadbala_support_truth(
         return _ShadbalaSupportTruth(
             result=result,
             wars=wars,
-            sidereal_longitudes=sidereal_longitudes,
+            sidereal_longitudes=dict(result.context.sidereal_longitudes),
             houses=houses,
             policy_receipt=ShadbalaAppliedPolicyResponse(
                 requested_ayanamsa_system=request.ayanamsa_system,
                 policy_ayanamsa_system=(request.policy.ayanamsa_system if request.policy else None),
                 applied_ayanamsa_system=ayanamsa_system,
                 ayanamsa_precedence="policy" if request.policy else "request",
-                requested_house_system=request.house_system,
+                requested_house_system=(
+                    house_system if "house_system" not in request.model_fields_set
+                    else request.house_system
+                ),
                 resolved_house_system=house_system,
                 effective_house_system=houses.effective_system,
                 polar_fallback_applied=houses.effective_system != house_system,
-                hora_lord=request.hora_lord,
+                hora_lord=result.context.hora_lord,
+                hora_status=result.context.hora_status,
+                hora=serialize_shadbala_hora(result.context),
+                hora_sunrise_jd=result.context.sunrise_jd if result.context.hora else None,
                 saptavargaja_profile=profile,
+                calculation_profile=policy.calculation_profile,
+                raman_input_basis=result.context.raman_inputs.basis if raman else None,
+                kala_components=(
+                    'raman_1996_apparent_time_kranti' if raman
+                    else 'raman_1996_apparent_time_actual_declination'
+                ),
+                amvh_convention=(
+                    'raman_ahargana_sunrise_hora' if raman
+                    else 'moira_ingress_year_month_jd_weekday_optional_hora'
+                ),
             ),
         )
 

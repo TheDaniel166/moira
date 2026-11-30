@@ -30,6 +30,7 @@ from ..models.shadbala import (
     ShadbalaResultResponse,
     SthanaBalaResponse,
     ShadbalaContextResponse, WarResolutionResponse, SaptavargajaEntryResponse,
+    ShadbalaHoraResponse,
 )
 
 
@@ -73,6 +74,7 @@ def serialize_planet_shadbala(planet: PlanetShadbala) -> PlanetShadbalaResponse:
         dig_bala=planet.dig_bala,
         kala_bala=serialize_kala_bala(planet.kala_bala),
         chesta_bala=planet.chesta_bala,
+        phala_chesta_bala=planet.phala_chesta_bala,
         naisargika_bala=planet.naisargika_bala,
         drig_bala=planet.drig_bala,
         ishta_phala=planet.ishta_phala,
@@ -96,19 +98,33 @@ def _ayanamsa_degrees(jd: float, ayanamsa_system: str) -> float:
     return ayanamsa(jd, ayanamsa_system, "true")
 
 
+def serialize_shadbala_hora(context) -> ShadbalaHoraResponse | None:
+    """Serialize the applied sunrise Hora evidence."""
+    hora = context.hora
+    if hora is None:
+        return None
+    return ShadbalaHoraResponse(**asdict(hora), date_basis=hora.date_basis)
+
+
 def serialize_shadbala_result(result: ShadbalaResult, *, policy_receipt: ShadbalaAppliedPolicyResponse | None = None) -> ShadbalaResultResponse:
     ledger = None
     if result.war_resolution is not None:
         values = asdict(result.war_resolution)
         values['pairs'] = [serialize_graha_yuddha(w) for w in result.war_resolution.pairs]
         ledger = WarResolutionResponse(**values)
+    context = None
+    if result.context is not None:
+        values = asdict(result.context)
+        values["hora"] = serialize_shadbala_hora(result.context)
+        context = ShadbalaContextResponse(**values, hora_status=result.context.hora_status)
     return ShadbalaResultResponse(
-        context=ShadbalaContextResponse(**asdict(result.context)) if result.context else None,
+        context=context,
         war_resolution=ledger,
         saptavargaja_profile=result.saptavargaja_profile,
         saptavargaja_evidence={p:[SaptavargajaEntryResponse(**asdict(e)) for e in entries]
                              for p,entries in result.saptavargaja_evidence},
         policy_receipt=policy_receipt,
+        calculation_profile=result.calculation_profile,
         jd=result.jd,
         ayanamsa_system=result.ayanamsa_system,
         ayanamsa_degrees=_ayanamsa_degrees(result.jd, result.ayanamsa_system),

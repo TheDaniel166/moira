@@ -2116,12 +2116,19 @@ admission. The separate Ramesey v1 route is a different product.
 | POST | `/v1/shadbala/chart/bhava` | `bhava_bala_chart_route` |
 | POST | `/v1/shadbala/chart/full` | `shadbala_full_route` |
 
-All six routes include `policy_receipt`: requested/applied ayanamsa,
-requested/resolved/effective house system, actual polar fallback and optional
-Hora lord. Unknown house systems reject before computation; supported names
-and codes resolve through the engine registry. The calculation uses its owning
-engine's reader, including when the kernel is automatically discovered.
-See [Vedic REST admission](../02_standards/VEDIC_REST_ADMISSION_STANDARD.md).
+All six routes include the applied ayanamsa, resolved and effective house
+system, calculation profile, and Hora status in `policy_receipt`.
+Use `policy.hora_mode="sunrise"` for automatic Hora in the default
+calculation, with an optional `policy.hora_timezone` specifying the IANA
+zone. The receipt shows the applied lord and the derivation evidence.
+
+Use `policy.calculation_profile="raman_graha_bhava_balas_1996"` for the
+reader-backed Raman projection. It defaults to Śrīpati houses and derives
+Hora when omitted. The chart result carries the Ahargaṇa, local date,
+motion inputs, and input basis. Its two luminaries carry
+`phala_chesta_bala` separately from the contribution to the total.
+[Shadbala standard](../02_standards/SHADBALA_BACKEND_STANDARD.md) ·
+[Vedic REST admission](../02_standards/VEDIC_REST_ADMISSION_STANDARD.md)
 
 ## Jaimini Routes
 

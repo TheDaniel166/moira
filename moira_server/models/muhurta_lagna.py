@@ -5,6 +5,7 @@ from pydantic import Field, model_validator
 from moira.muhurta_lagna import MuhurtaLagnaPolicy, evaluate_muhurta_lagna_strength
 from moira.shadbala import (SthanaBala, KalaBala, PlanetShadbala, ShadbalaResult,
     ShadbalaContext, WarResolution, GrahaYuddha, SaptavargajaEntry)
+from moira.shadbala_context import RAMAN_PROFILE, RamanStrengthInputs, ShadbalaHora
 from .shadbala import ShadbalaContextResponse
 from .common import _StrictModel
 from ._vedic_inputs import FiniteNumber, ClassicalPlanet, CivilDateTime
@@ -59,6 +60,7 @@ class LagnaStrengthModel(_StrictModel):
     dig_bala: FiniteNumber
     kala_bala: LagnaKalaModel
     chesta_bala: FiniteNumber
+    phala_chesta_bala: FiniteNumber | None = None
     naisargika_bala: FiniteNumber
     drig_bala: FiniteNumber
     total_shashtiamsas: FiniteNumber
@@ -85,6 +87,21 @@ class LagnaShadbalaContext(ShadbalaContextResponse):
     next_sunrise_jd: FiniteNumber | None
     observer_latitude: FiniteNumber | None
     observer_longitude: FiniteNumber | None
+
+    def to_engine(self) -> ShadbalaContext:
+        values = self.model_dump(exclude={'hora', 'hora_status', 'raman_inputs'})
+        hora = None if self.hora is None else ShadbalaHora(
+            **self.hora.model_dump(exclude={'date_basis'}),
+        )
+        raman = None if self.raman_inputs is None else RamanStrengthInputs(
+            **self.raman_inputs.model_dump(),
+        )
+        context = ShadbalaContext(**values, hora=hora, raman_inputs=raman)
+        if self.hora_status != context.hora_status or (
+            hora is not None and self.hora.date_basis != hora.date_basis
+        ):
+            raise ValueError('Hora receipt disagrees with context evidence')
+        return context
 
 
 class LagnaWarPair(_StrictModel):
@@ -125,6 +142,7 @@ class LagnaShadbalaInput(_StrictModel):
     war_resolution: LagnaWarResolution | None = None
     saptavargaja_profile: Literal['raman_1996', 'bphs_santhanam_27'] | None = None
     saptavargaja_evidence: tuple[tuple[ClassicalPlanet, tuple[LagnaSaptavargajaEntry, ...]], ...] = ()
+    calculation_profile: Literal['moira', RAMAN_PROFILE] = 'moira'
 
     def to_engine(self):
         ledger = None
@@ -133,8 +151,9 @@ class LagnaShadbalaInput(_StrictModel):
             ledger = WarResolution(pairs=tuple(GrahaYuddha(**p.model_dump()) for p in self.war_resolution.pairs), **values)
         return ShadbalaResult(self.jd, self.ayanamsa_system, {p:v.to_engine() for p,v in self.planets.items()},
             war_resolution=ledger,
-            context=None if self.context is None else ShadbalaContext(**self.context.model_dump()),
+            context=None if self.context is None else self.context.to_engine(),
             saptavargaja_profile=self.saptavargaja_profile,
+            calculation_profile=self.calculation_profile,
             saptavargaja_evidence=tuple((p, tuple(SaptavargajaEntry(**e.model_dump()) for e in entries))
                                       for p,entries in self.saptavargaja_evidence))
 

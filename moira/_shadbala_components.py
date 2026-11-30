@@ -6,6 +6,85 @@ from dataclasses import dataclass
 from .shadbala_context import ShadbalaContextError, SEVEN, SAPTAVARGAJA_PROFILES
 
 
+_RAMAN_SPECIAL_ASPECTS = {
+    "Mars": (15.0, ((90, 120), (210, 240))),
+    "Jupiter": (30.0, ((120, 150), (240, 270))),
+    "Saturn": (45.0, ((60, 90), (270, 300))),
+}
+
+
+def raman_drishti_arc(caster, source, target):
+    """Unsigned directed aspect in Sha, Raman §§113–115."""
+    arc = (target - source) % 360
+    if arc < 30 or arc >= 300:
+        return 0.0
+    if arc < 60:
+        ordinary = (arc - 30) / 2
+    elif arc < 90:
+        ordinary = arc - 45
+    elif arc < 120:
+        ordinary = (120 - arc) / 2 + 30
+    elif arc < 150:
+        ordinary = 150 - arc
+    elif arc < 180:
+        ordinary = (arc - 150) * 2
+    else:
+        ordinary = (300 - arc) / 2
+    bonus, intervals = _RAMAN_SPECIAL_ASPECTS.get(caster, (0.0, ()))
+    return ordinary + bonus * any(start <= arc < end for start, end in intervals)
+
+
+def raman_drishti(target, positions, mercury_nature, *, planet=None):
+    """Aggregate Graha Drik (§120) or Bhava Drishti (§132)."""
+    waxing = 0 < (positions["Moon"] - positions["Sun"]) % 360 <= 180
+    malefics = {"Sun", "Mars", "Saturn"}
+    if not waxing:
+        malefics.add("Moon")
+    if planet is not None and (
+        mercury_nature == "malefic"
+        or (mercury_nature == "same_sign_malefic_association" and any(
+            positions["Mercury"] // 30 == positions[p] // 30 for p in malefics
+        ))
+    ):
+        malefics.add("Mercury")
+    return sum(
+        raman_drishti_arc(p, source, target)
+        * (-1 if p in malefics else 1)
+        * (1.0 if planet is None and p in ("Jupiter", "Mercury") else 0.25)
+        for p, source in positions.items() if p != planet
+    )
+
+
+def raman_kranti(tropical):
+    """Apply the 15-degree declination table in Raman §§73–74."""
+    angle = tropical % 360
+    half_circle = angle % 180
+    bhuja = min(half_circle, 180 - half_circle)
+    if bhuja == 90:
+        return 24.0 if angle < 180 else -24.0
+    step = int(bhuja // 15)
+    minutes = (0, 362, 703, 1002, 1238, 1388, 1440)
+    fraction = (bhuja - step * 15) / 15
+    declination = (minutes[step] + fraction * (minutes[step + 1] - minutes[step])) / 60
+    return declination if angle < 180 else -declination
+
+
+def raman_motion_values(inputs, positions):
+    """Chesta operands from Chapters VI and X, before selecting total contributions."""
+    from .shadbala import chesta_bala
+
+    motion = {}
+    for p, mean, true, sighrocca in inputs.motion:
+        # Put the mean and true longitudes on the same turn before averaging.
+        midpoint = mean + ((true - mean + 180) % 360 - 180) / 2
+        motion[p] = chesta_bala(p, chesta_kendra=sighrocca - midpoint)
+    motion["Sun"] = chesta_bala("Sun", planet_tropical_lon=inputs.sun_tropical_longitude)
+    motion["Moon"] = chesta_bala(
+        "Moon", planet_sidereal_lon=positions["Moon"], sun_sidereal_lon=positions["Sun"],
+    )
+    return motion
+
+
 @dataclass(frozen=True, slots=True)
 class SaptavargajaEntry:
     """One source-defined sign, relationship and award."""

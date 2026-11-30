@@ -132,13 +132,18 @@ P12 -- Public API curation: __all__, docstring.
 
 import math
 from dataclasses import dataclass, replace
-from .shadbala_context import ShadbalaContext, ShadbalaContextError, derive_shadbala_context
+from .shadbala_context import (
+    ShadbalaContext, ShadbalaContextError, derive_shadbala_context,
+    RamanStrengthInputs, RAMAN_PROFILE, SHADBALA_PROFILES, resolve_shadbala_hora,
+    select_raman_context,
+)
 from ._shadbala_components import (
     SaptavargajaEntry, saptavargaja_breakdown, kala_components, positional_components,
+    raman_drishti, raman_motion_values,
 )
 
 __all__ = [
-    "ShadbalaContext", "ShadbalaContextError", "derive_shadbala_context",
+    "ShadbalaContext", "ShadbalaContextError", "RamanStrengthInputs", "derive_shadbala_context",
     "SaptavargajaEntry", "saptavargaja_breakdown", "WarResolution",
     "NAISARGIKA_BALA",
     "REQUIRED_RUPAS",
@@ -270,6 +275,8 @@ REQUIRED_RUPAS: dict[str, float] = {
     'Venus':   5.5,
     'Saturn':  5.0,
 }
+
+_RAMAN_REQUIRED_RUPAS = {**REQUIRED_RUPAS, 'Sun': 5.0}  # Chapter VIII §122
 
 # ---------------------------------------------------------------------------
 # Mean daily motions (°/day) — used for Chesta Bala speed comparison.
@@ -471,6 +478,8 @@ class PlanetShadbala:
         Temporal Strength breakdown.
     chesta_bala : float
         Motional Strength in Shashtiamsas.
+    phala_chesta_bala : float or None
+        Separate luminary Chesta operand for the Raman profile's Phala.
     naisargika_bala : float
         Natural Fixed Strength in Shashtiamsas (constant).
     drig_bala : float
@@ -496,6 +505,7 @@ class PlanetShadbala:
     total_rupas:        float
     required_rupas:     float
     is_sufficient:      bool
+    phala_chesta_bala:  float | None = None
 
     def __post_init__(self) -> None:
         if self.planet not in _SEVEN_PLANETS:
@@ -525,12 +535,12 @@ class PlanetShadbala:
 
         ``√(Uchcha Bala × Chesta Bala)`` per BPHS Ch. 27 (Ishta-Kashta
         Adhyaya); Raman, "Graha and Bhava Balas", Part on predicting
-        results.  Uses this vessel's displayed Chesta Bala, so the Sun and
-        Moon consume the retained motion convention shown in the breakdown.
-        Canonical war adjustments leave Chesta unchanged.
+        results. The Raman profile supplies the luminaries' separate
+        Chapter X operand. Other cases use the Chesta contribution.
         """
         u = min(max(self.sthana_bala.uchcha, 0.0), 60.0)
-        c = min(max(self.chesta_bala, 0.0), 60.0)
+        motion = self.chesta_bala if self.phala_chesta_bala is None else self.phala_chesta_bala
+        c = min(max(motion, 0.0), 60.0)
         return math.sqrt(u * c)
 
     @property
@@ -538,11 +548,12 @@ class PlanetShadbala:
         """P3 -- Kaṣṭa Phala (malefic potential) in Shashtiamsas [0, 60].
 
         ``√((60 − Uchcha Bala) × (60 − Chesta Bala))`` — the complement of
-        Iṣṭa Phala.  Same BPHS Ch. 27 source and same displayed-Chesta
-        policy as ``ishta_phala``.
+        Iṣṭa Phala. Same BPHS Ch. 27 source and motion operand as
+        ``ishta_phala``.
         """
         u = min(max(self.sthana_bala.uchcha, 0.0), 60.0)
-        c = min(max(self.chesta_bala, 0.0), 60.0)
+        motion = self.chesta_bala if self.phala_chesta_bala is None else self.phala_chesta_bala
+        c = min(max(motion, 0.0), 60.0)
         return math.sqrt((60.0 - u) * (60.0 - c))
 
 
@@ -569,6 +580,7 @@ class ShadbalaResult:
     context: ShadbalaContext | None = None
     saptavargaja_profile: str | None = None
     saptavargaja_evidence: tuple[tuple[str, tuple[SaptavargajaEntry, ...]], ...] = ()
+    calculation_profile: str = 'moira'
 
     def __post_init__(self) -> None:
         if not self.ayanamsa_system:
@@ -980,6 +992,12 @@ def sthana_bala(
     )
 
 
+def _strength_reference_longitudes(houses: object):
+    """Return tropical strength references, using madhyas when available."""
+    centers = getattr(houses, 'house_centers', None)
+    return getattr(houses, 'cusps', None) if centers is None else centers
+
+
 def dig_bala(
     planet: str,
     sidereal_lon: float,
@@ -1017,9 +1035,7 @@ def dig_bala(
     if strong_house_idx is None:
         return 0.0
 
-    direction_points = getattr(houses, 'house_centers', None)
-    if direction_points is None:
-        direction_points = getattr(houses, 'cusps', None)
+    direction_points = _strength_reference_longitudes(houses)
     if direction_points is None:
         # Fallback: use equal house from Ascendant
         asc_trop  = float(getattr(houses, 'asc', 0.0))
@@ -1066,6 +1082,24 @@ def kala_bala(
         raise ShadbalaContextError('day/vara/hora inputs disagree with context')
     values = kala_components(planet, context)
     return KalaBala(*values, 0., sum(values))
+
+
+def _dated_chesta_operands(planet, longitude, sun_longitude, jd, system, reader):
+    """Return mean, true, and śīghrocca under the reader's osculating projection."""
+    from .orbits import osculating_elements, OrbitalCenter, OrbitalFrame
+    from .sidereal import tropical_to_sidereal
+    from .spk_reader import get_reader
+
+    elements = osculating_elements(
+        planet, jd, center=OrbitalCenter.SUN,
+        frame=OrbitalFrame.TRUE_ECLIPTIC_OF_DATE,
+        reader=get_reader() if reader is None else reader,
+    )
+    if planet in ("Mercury", "Venus"):
+        apogee = tropical_to_sidereal(elements.true_longitude_deg, jd, system=system)
+        return sun_longitude, longitude, apogee
+    mean = elements.true_longitude_deg if elements.mean_longitude_deg is None else elements.mean_longitude_deg
+    return tropical_to_sidereal(mean, jd, system=system), longitude, sun_longitude
 
 
 def chesta_bala(
@@ -1215,26 +1249,10 @@ def chesta_bala(
         return max(0.0, min(60.0, red / 3.0))
 
     if jd is not None and planet_sidereal_lon is not None and sun_sidereal_lon is not None:
-        from .orbits import osculating_elements, OrbitalCenter, OrbitalFrame
-        from .sidereal import tropical_to_sidereal
-        from .spk_reader import get_reader as _get_reader
-        r = reader if reader is not None else _get_reader()
-        el = osculating_elements(
-            planet,
-            jd,
-            center=OrbitalCenter.SUN,
-            frame=OrbitalFrame.TRUE_ECLIPTIC_OF_DATE,
-            reader=r,
+        mean, true, apogee = _dated_chesta_operands(
+            planet, planet_sidereal_lon, sun_sidereal_lon, jd, ayanamsa_system, reader,
         )
-        if planet in ("Mars", "Jupiter", "Saturn"):
-            s_lon = sun_sidereal_lon
-            mean_deg = el.mean_longitude_deg if el.mean_longitude_deg is not None else el.true_longitude_deg
-            m_lon = tropical_to_sidereal(mean_deg, jd, system=ayanamsa_system)
-        else:  # Mercury, Venus
-            s_lon = tropical_to_sidereal(el.true_longitude_deg, jd, system=ayanamsa_system)
-            m_lon = sun_sidereal_lon
-
-        kendra = (s_lon - (m_lon + planet_sidereal_lon) / 2.0) % 360.0
+        kendra = (apogee - (mean + true) / 2.0) % 360.0
         red = 360.0 - kendra if kendra > 180.0 else kendra
         return max(0.0, min(60.0, red / 3.0))
 
@@ -1375,19 +1393,18 @@ def _bhava_madhya_sidereal(
     """
     Return the twelve bhava madhya sidereal longitudes, houses 1–12 in order.
 
-    The house-strength policy uses ``houses.cusps`` as its reference points.
-    When ``cusps`` is unavailable, equal houses from the Ascendant are used,
-    with the Ascendant as the reference point of house 1.
+    Prefer explicit tropical house centers, then tropical cusps. Equal
+    houses from the Ascendant provide the fallback.
     """
     from .sidereal import tropical_to_sidereal
 
-    cusps_trop = getattr(houses, 'cusps', None)
-    if cusps_trop is None:
+    reference_points = _strength_reference_longitudes(houses)
+    if reference_points is None:
         asc_trop = float(getattr(houses, 'asc', 0.0))
         asc_sid  = tropical_to_sidereal(asc_trop, jd, system=ayanamsa_system)
         return [(asc_sid + i * 30.0) % 360.0 for i in range(12)]
     return [
-        tropical_to_sidereal(float(cusps_trop[i]), jd, system=ayanamsa_system) % 360.0
+        tropical_to_sidereal(float(reference_points[i]), jd, system=ayanamsa_system)
         for i in range(12)
     ]
 
@@ -1477,7 +1494,8 @@ def bhava_bala(
     -------
     BhavaBalaResult
     """
-    if shadbala_result.context is not None:
+    raman = shadbala_result.calculation_profile == RAMAN_PROFILE
+    if shadbala_result.context is not None or raman:
         validate_shadbala_output(shadbala_result)
         shadbala_result.context.check_positions(
             shadbala_result.jd, shadbala_result.ayanamsa_system, sidereal_longitudes)
@@ -1494,7 +1512,11 @@ def bhava_bala(
         lord = _RASI_LORDS[rasi_index]
         adhipati = shadbala_result.planets[lord].total_shashtiamsas
         dig = bhava_dig_bala(house, madhya)
-        drishti = bhava_drishti_bala(madhya, sidereal_longitudes)
+        drishti = (
+            raman_drishti(madhya, sidereal_longitudes, shadbala_result.context.mercury_nature)
+            if raman
+            else bhava_drishti_bala(madhya, sidereal_longitudes)
+        )
         records.append({
             'house': house,
             'madhya': madhya,
@@ -1588,8 +1610,7 @@ def shadbala(
     context : ShadbalaContext
         Required same-epoch geometry, continuous phase and motion evidence.
     policy : ShadbalaPolicy or None
-        Named Saptavargaja scale; defaults to Raman 1996. Other component
-        conventions retain their separate attribution.
+        Calculation profile, Saptavargaja scale, and chart Hora policy.
 
     Returns
     -------
@@ -1619,10 +1640,26 @@ def shadbala(
         raise ShadbalaContextError('Full Shadbala requires explicit context; dated callers use derive_shadbala_context')
     context.check_positions(jd, ayanamsa_system, sidereal_longitudes)
     context.require_complete()
+    raman = active.calculation_profile == RAMAN_PROFILE
+    if raman:
+        if getattr(houses, 'house_centers', None) is None:
+            raise ShadbalaContextError("Raman strength requires explicit Śrīpati house centers")
+        if vara_lord != context.vara_lord:
+            raise ShadbalaContextError("Shadbala context Vara disagrees with caller")
+        context = select_raman_context(context, timezone=active.hora_timezone)
+        vara_lord = context.vara_lord
+    elif context.raman_inputs is not None:
+        raise ShadbalaContextError("Raman evidence requires the Raman calculation profile")
+    if active.hora_mode == 'sunrise' or raman:
+        context = resolve_shadbala_hora(
+            context, hora_lord, derive=True, timezone=active.hora_timezone,
+        )
+        hora_lord = context.hora_lord
     # The receipt is authoritative after same-frame comparison (1e-9 degrees).
     # Use its normalized values consistently at discrete Varga boundaries.
     sidereal_longitudes = dict(context.sidereal_longitudes)
     sun_sid = sidereal_longitudes['Sun']
+    motion = dict(context.chesta_values)
 
     # --- First pass: raw balas for all planets (yuddha = 0 initially) ---
     _raw: dict[str, tuple] = {}
@@ -1636,9 +1673,12 @@ def shadbala(
         k_bala = kala_bala(planet, p_lon, sun_sid, jd, tithi_number,
             is_day, vara_lord, planet_speeds, hora_lord=hora_lord,
             ayanamsa_system=ayanamsa_system, context=context)
-        c_bala = dict(context.chesta_values)[planet]
+        c_bala = 0.0 if raman and planet in ('Sun', 'Moon') else motion[planet]
         n_bala  = NAISARGIKA_BALA[planet]
-        dr_bala = drig_bala(planet, sidereal_longitudes)
+        dr_bala = (
+            raman_drishti(p_lon, sidereal_longitudes, context.mercury_nature, planet=planet)
+            if raman else drig_bala(planet, sidereal_longitudes)
+        )
         _raw[planet] = (s_bala, d_bala, k_bala, c_bala, n_bala, dr_bala)
 
     resolution = _resolve_wars(_raw, sidereal_longitudes)
@@ -1657,7 +1697,7 @@ def shadbala(
             s_bala.total + d_bala + k_bala.total + c_bala + n_bala + dr_bala
         )
         total_rup = total_sha / 60.0
-        req_rup   = REQUIRED_RUPAS[planet]
+        req_rup = (_RAMAN_REQUIRED_RUPAS if raman else REQUIRED_RUPAS)[planet]
 
         result[planet] = PlanetShadbala(
             planet=planet,
@@ -1671,6 +1711,7 @@ def shadbala(
             total_rupas=total_rup,
             required_rupas=req_rup,
             is_sufficient=(total_rup >= req_rup),
+            phala_chesta_bala=motion[planet] if raman and planet in ('Sun', 'Moon') else None,
         )
 
     output = ShadbalaResult(
@@ -1680,6 +1721,7 @@ def shadbala(
         war_resolution=resolution,
         context=context,
         saptavargaja_profile=active.saptavargaja_profile,
+        calculation_profile=active.calculation_profile,
         saptavargaja_evidence=tuple((p, saptavargaja_breakdown(p, sidereal_longitudes[p],
             sidereal_longitudes, active.saptavargaja_profile)) for p in _SEVEN_PLANETS),
     )
@@ -1704,13 +1746,36 @@ class ShadbalaPolicy:
     ayanamsa_system : str
         Ayanamsa system for sidereal conversion.  Must be non-empty.
         Default 'Lahiri'.
+    saptavargaja_profile : str
+        Component-level dignity scale.
+    hora_mode : str
+        'explicit' preserves the optional supplied lord. 'sunrise' derives
+        the lord when omitted. The Raman calculation also derives it.
+    hora_timezone : str or None
+        IANA date basis for sunrise. None uses local mean time.
+    calculation_profile : str
+        'moira' or the named Raman calculation profile.
     """
 
     ayanamsa_system: str = 'Lahiri'
 
     saptavargaja_profile: str = 'raman_1996'
+    hora_mode: str = 'explicit'
+    hora_timezone: str | None = None
+    calculation_profile: str = 'moira'
 
     def __post_init__(self) -> None:
+        if self.calculation_profile not in SHADBALA_PROFILES:
+            raise ValueError('unsupported Shadbala calculation profile')
+        if (self.calculation_profile == RAMAN_PROFILE
+                and self.saptavargaja_profile != 'raman_1996'):
+            raise ValueError('full Raman profile requires the Raman Saptavargaja scale')
+        if self.hora_mode not in ('explicit', 'sunrise'):
+            raise ValueError('unsupported Shadbala Hora mode')
+        if self.hora_timezone is not None and (
+            not isinstance(self.hora_timezone, str) or not self.hora_timezone
+        ):
+            raise ValueError('Shadbala Hora timezone must be a non-empty zone name')
         if self.saptavargaja_profile not in ('raman_1996', 'bphs_santhanam_27'):
             raise ValueError('unsupported Saptavargaja profile')
         if not self.ayanamsa_system:
@@ -1886,6 +1951,20 @@ def validate_shadbala_output(result: ShadbalaResult) -> None:
         raise ValueError('Shadbala epoch and ayanamsa must be valid')
     if set(result.planets) != set(_SEVEN_PLANETS):
         raise ValueError('Shadbala must contain exactly seven classical planets')
+    if getattr(result, 'calculation_profile', None) not in SHADBALA_PROFILES:
+        raise ValueError('unknown Shadbala calculation profile')
+    raman = result.calculation_profile == RAMAN_PROFILE
+    if raman and (
+        not isinstance(result.context, ShadbalaContext)
+        or result.context.raman_inputs is None
+        or result.context.vara_basis != "raman_ahargana"
+        or result.context.declination_frame != "raman_kranti"
+        or result.context.hora_lord is None
+        or result.saptavargaja_profile != 'raman_1996'
+    ):
+        raise ValueError('Raman Shadbala requires its applied source evidence')
+    if not raman and result.context is not None and getattr(result.context, 'raman_inputs', None) is not None:
+        raise ValueError('Raman evidence requires the Raman calculation profile')
     def equal(a,b,label):
         if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in (a,b)) or abs(a-b) > 1e-6:
             raise ValueError(f'Shadbala {label} is inconsistent')
@@ -1911,7 +1990,9 @@ def validate_shadbala_output(result: ShadbalaResult) -> None:
         equal(kb.total, sum(kvals), 'subcomponent total')
         equal(ps.total_shashtiamsas, sb.total+ps.dig_bala+kb.total+ps.chesta_bala+ps.naisargika_bala+ps.drig_bala, 'total')
         equal(ps.total_rupas, ps.total_shashtiamsas/60, 'total_rupas')
-        equal(ps.required_rupas, REQUIRED_RUPAS[planet], 'required_rupas')
+        equal(ps.required_rupas, (_RAMAN_REQUIRED_RUPAS if raman else REQUIRED_RUPAS)[planet], 'required_rupas')
+        if ps.phala_chesta_bala is not None and (not raman or planet not in ("Sun", "Moon")):
+            raise ValueError('unexpected separate Phala Chesta')
         if type(ps.is_sufficient) is not bool or ps.is_sufficient != (ps.total_rupas >= ps.required_rupas):
             raise ValueError('Shadbala is_sufficient inconsistent with rupas threshold')
     if result.context is None and (result.saptavargaja_profile is not None or result.saptavargaja_evidence):
@@ -1926,6 +2007,13 @@ def validate_shadbala_output(result: ShadbalaResult) -> None:
         if result.jd != result.context.jd or result.ayanamsa_system != result.context.ayanamsa_system:
             raise ValueError('Shadbala context frame/epoch mismatch')
         positions = dict(result.context.sidereal_longitudes)
+        motion = (
+            raman_motion_values(result.context.raman_inputs, positions)
+            if raman else dict(result.context.chesta_values)
+        )
+        if raman:
+            for planet, value in result.context.chesta_values:
+                equal(value, motion[planet], 'Raman motion operand')
         if len(result.saptavargaja_evidence) != 7 or {p for p,_ in result.saptavargaja_evidence} != set(_SEVEN_PLANETS):
             raise ValueError('Saptavargaja evidence must cover seven planets')
         for p, ps in result.planets.items():
@@ -1937,12 +2025,20 @@ def validate_shadbala_output(result: ShadbalaResult) -> None:
                     or sb.drekkana not in (0., 15.) or sb.kendradi not in (15., 30., 60.)
                     or not 0 <= ps.dig_bala <= 60):
                 raise ValueError('Shadbala positional awards outside admitted ranges')
-            equal(ps.drig_bala, drig_bala(p, positions), 'context Drig')
+            expected_drig = (
+                raman_drishti(positions[p], positions, result.context.mercury_nature, planet=p)
+                if raman else drig_bala(p, positions)
+            )
+            equal(ps.drig_bala, expected_drig, 'context Drig')
             expected_kala = kala_components(p, result.context)
             actual_kala = ps.kala_bala
             for name,value in zip(('nathonnatha','paksha','tribhaga','abda_masa_vara_hora','ayana'), expected_kala):
                 equal(getattr(actual_kala,name),value,'context Kala '+name)
-            equal(ps.chesta_bala,dict(result.context.chesta_values)[p],'context Chesta')
+            if raman and p in ("Sun", "Moon"):
+                equal(ps.phala_chesta_bala, motion[p], 'context Phala Chesta')
+                equal(ps.chesta_bala, 0.0, 'context Chesta')
+            else:
+                equal(ps.chesta_bala, motion[p], 'context Chesta')
         for p,entries in result.saptavargaja_evidence:
             if any(not isinstance(e,SaptavargajaEntry) or type(e.division) is not int
                    or type(e.sign_index) is not int or isinstance(e.shashtiamsas,bool) for e in entries):
