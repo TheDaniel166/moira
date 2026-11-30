@@ -11,12 +11,21 @@ import heapq
 from dataclasses import dataclass
 from collections.abc import Sequence
 
+from ._geodetic_birth_time import (
+    GeodeticBirthTimeLoci,
+    GeodeticBirthTimeMembership,
+    GeodeticLongitudeCell,
+    geodetic_birth_time_loci,
+    geodetic_birth_time_membership,
+)
 from .geodetic import _circular_delta, _normalize_angle, geodetic_geometry, geodetic_mc
 from .geodetic_inputs import GeodeticBodySnapshot
 
 __all__ = [
     "GeodeticCurvePolicy", "GeodeticCurveVertex", "GeodeticCurveExclusion",
     "GeodeticAngularLocus", "GeodeticLociResult", "geodetic_angular_loci",
+    "GeodeticBirthTimeLoci", "GeodeticBirthTimeMembership", "GeodeticLongitudeCell",
+    "geodetic_birth_time_loci", "geodetic_birth_time_membership",
 ]
 
 

@@ -297,8 +297,9 @@ They are not `moira.predictive` exports.
 | Owning module | Admitted symbols |
 |---|---|
 | `moira.relationship_forecasting` | `RelationshipChartKind`, `RelationshipTargetKind`, `RelationshipChartIdentity`, `RelationshipTransitTarget`, `RelationshipChartTargetSet`, `RelationshipTransitEvent`, `RelationshipTransitSearchTruth`, `RelationshipTransitSearchResult`, `relationship_chart_targets`, `find_relationship_transits`, `find_composite_transits`, `find_davison_transits` |
-| `moira.astrocartography` | `FixedStarAstrocartographySubject`, `FixedStarAstrocartographyTruth`, `FixedStarAstrocartographyResult`, `fixed_star_equatorial_subject`, `fixed_star_astrocartography`, `fixed_star_astrocartography_from_chart` |
-| `moira.locational_forecasting` | `ReturnKind`, `ReturnSearchPolicyTruth`, `ReturnMomentTruth`, `ReturnRelocationTruth`, `RelocatedReturnChart`, `DynamicAstrocartographyMode`, `DynamicAstrocartographyPosition`, `DynamicAstrocartographySnapshotTruth`, `DynamicAstrocartographySnapshot`, `AstrocartographyCurvePointShift`, `DynamicAstrocartographyLineTransition`, `DynamicAstrocartographySeriesTruth`, `DynamicAstrocartographySeries`, `relocated_solar_return`, `relocated_lunar_return`, `relocated_planetary_return`, `transiting_astrocartography` |
+| `moira.astrocartography` | `FixedStarAstrocartographySubject`, `FixedStarAstrocartographyTruth`, `FixedStarAstrocartographyResult`, `fixed_star_equatorial_subject`, `fixed_star_astrocartography`, `fixed_star_astrocartography_from_chart`, `ZenithNadirPoint`, `PrimeVerticalRun`, `PrimeVerticalLocus`, `zenith_nadir_points`, `prime_vertical_loci` |
+| `moira.locational_forecasting` | `ReturnKind`, `ReturnSearchPolicyTruth`, `ReturnMomentTruth`, `ReturnRelocationTruth`, `RelocatedReturnChart`, `DynamicAstrocartographyMode`, `DynamicAstrocartographyPosition`, `DynamicAstrocartographySnapshotTruth`, `DynamicAstrocartographySnapshot`, `AstrocartographyCurvePointShift`, `DynamicAstrocartographyLineTransition`, `DynamicAstrocartographySeriesTruth`, `DynamicAstrocartographySeries`, `relocated_solar_return`, `relocated_lunar_return`, `relocated_planetary_return`, `transiting_astrocartography`, `FrozenRelocatedAxes`, `RelocatedAngleArrival`, `RelocatedAngleArrivalResult`, `relocated_angle_arrivals` |
+| `moira.geodetic_curves` | `GeodeticLongitudeCell`, `GeodeticBirthTimeLoci`, `GeodeticBirthTimeMembership`, `geodetic_birth_time_loci`, `geodetic_birth_time_membership` |
 
 Track B admits a deliberately smaller root/facade surface. Concrete input,
 search, clock, consideration, and event receipts remain available from their
@@ -884,6 +885,77 @@ motion semantics.
 | `geodetic_uncertainty(chart, uncertainty, *, policy)` | `GeodeticNonlinearityResult` | Nonlinear input-uncertainty diagnostic with first-order sensitivity; sampled, not an error bound |
 | `synodic_phase(body1, body2, dt)` | `dict[str, float \| str]` | Synodic separation, cycle fraction, and phase label for two bodies |
 | `galactic_houses(dt, latitude, longitude)` | `GalacticHouseCusps` | Galactic Porphyry house cusps for a time and observer location; `cusps_gal` gives native galactic membership, `cusps_ecl` provides ecliptic interoperability |
+
+### Fixed-direction locational geometry
+
+| Engine API | Result |
+|---|---|
+| `moira.astrocartography.zenith_nadir_points(planet_ra_dec, gast_deg)` | Two geodetic surface-normal points per direction. East longitude is in `[-180, 180)`, with `None` at a pole. |
+| `moira.astrocartography.prime_vertical_loci(planet_ra_dec, gast_deg, *, sample_step_deg=2.0)` | Sampled geographic VX/AVX runs with unwrapped east longitudes. A polar vertex has longitude `None`. |
+| `moira.locational_forecasting.relocated_angle_arrivals(body, anchor_jd_ut1, latitude_deg, longitude_deg, start_jd_ut1, end_jd_ut1, *, projection="in_mundo", angles=..., reader=None)` | Timed apparent geocentric contacts with a fixed relocated meridian or horizon. Returns proof brackets, signed forward residuals, coverage gaps and SPK receipts. |
+| `moira.geodetic_curves.geodetic_birth_time_loci(body, start_jd_ut1, end_jd_ut1, *, obliquity, range_margin_deg=0.001, reader=None)` | Closed UT1 cells with source-bounded tropical longitude arcs, attained subsets and explicit gaps. |
+| `moira.geodetic_curves.geodetic_birth_time_membership(loci, latitude_deg, longitude_deg, angle)` | Forward Geodetic angle and `possible`, `outside`, or `indeterminate` membership. |
+
+**Geographic points and prime vertical.** Use apparent RA and declination
+in the true equator and equinox of date with matching GAST. The fixed-ray
+zenith is at geodetic latitude `dec` and east longitude `RA − GAST`.
+The nadir is antipodal. The legacy `subplanetary_points` entry point uses
+the intersections of the Earth-centered ray with the WGS-84 ellipsoid,
+with its existing `Zenith` and `Nadir` labels.
+
+At geodetic latitude `φ` and hour angle `H`, the north component is
+`sin(dec) cos(φ) − cos(dec) cos(H) sin(φ)`. Its zero set is the prime
+vertical. The east component `−cos(dec) sin(H)` gives west VX and east
+AVX along each run's interior. For precisely zero declination, the locus
+includes the equator and both full meridians at `H = ±90°`. At celestial
+declination `±90°`, the two geographic poles have indeterminate branches.
+Other runs also separate at poles, zenith and nadir. Both entry points use
+fixed directions across sites. [USNO altitude and azimuth](https://aa.usno.navy.mil/faq/alt_az)
+· [ERFA horizontal transformation](https://github.com/liberfa/erfa/blob/master/src/hd2ae.c)
+· [ERFA ellipsoidal coordinates](https://github.com/liberfa/erfa/blob/master/src/gd2gce.c)
+
+**Frozen relocated angles.** Fix the reference site's east and up axes
+and its equatorial meridian direction at the anchor epoch. Express the
+mover and axes in one frame by undoing the mover's date rotation and
+applying the anchor rotation. For `in_mundo`, use the full apparent
+geocentric direction. For `in_zodiaco`, remove its component normal to
+the anchor's true ecliptic. The MC/IC equation is the zero east component
+with upper/lower selected by the equatorial meridian direction. The
+ASC/DSC equation is zero geometric altitude of the center with east/west
+selected by the east component. A root needs strict endpoint signs, a
+one-sign interval rate, a resolved branch, and a canonical forward
+residual at most `1e-7°`. Tangencies, ambiguous branch or boundary
+ownership, and unavailable enclosures appear as gaps. Search is limited
+to the supported 1900–2100 clock and at most 366 days. The result reports
+any clipping at the anchor by returning both requested and searched
+bounds. [ERFA frame rotation](https://github.com/liberfa/erfa/blob/master/src/pnm06a.c)
+· [USNO geometric horizon](https://aa.usno.navy.mil/faq/RST_defs)
+
+**Geodetic birth window.** Sepharial's longitude convention identifies
+Greenwich with 0° Aries. Timing varies the body's apparent tropical
+longitude of date while the supplied obliquity and the place's Geodetic
+frame stay fixed. MC/IC use the Geodetic meridian and its opposite.
+ASC/DSC use Moira's existing Geodetic horizon and polar policy. The
+interval reducer tightens monotone cells from their endpoints, then
+subdivides cells that can change the range extrema. Independent point
+reductions supply forward witnesses. The attained arc in a smooth cell
+uses continuity between bounded points. Each cell has its own circular
+lift, and gaps never join adjacent arcs. `outside` requires full outer
+coverage excluding the target. Outer margins without attainable evidence
+can return `indeterminate`, including after a cell reaches the
+one-minute refinement floor. The caller supplies the UT1 endpoints
+after resolving any civil-time transitions. The clock scope is
+1900–2100 and the maximum window is 31 days.
+[Sepharial, *The Theory of Geodetic Equivalents*, pp. 37–38](https://www.scribd.com/doc/261305196/Sepharial-1924-The-Theory-of-Geodetic-Equivalents-32-p)
+
+Both time searches use an explicit reader or the active Moira reader
+context. They use the serving JPL SPK type 2 records for interval bounds
+and enforce bounded work. An exhausted request raises the engine's
+`SearchBudgetError`. The DE441 validation fixtures cover frozen
+lunar contacts on all four branches and a Mercury station whose
+longitude falls outside its birth window's endpoint range.
+[JPL SPK format](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/spk.html)
+· [JPL DE440 and DE441](https://ssd.jpl.nasa.gov/doc/de440_de441.html)
 
 ### Phenomena & occultations
 

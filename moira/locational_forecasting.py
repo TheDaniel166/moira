@@ -17,6 +17,12 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from ._ephemeris_time import _ut1_to_ephemeris_tt
+from ._relocated_arrivals import (
+    FrozenRelocatedAxes,
+    RelocatedAngleArrival,
+    RelocatedAngleArrivalResult,
+    relocated_angle_arrivals,
+)
 from ._strenum import StrEnum
 from .astrocartography import ACGLine, acg_lines
 from .chart import ChartContext, create_chart, relocated_chart
@@ -51,6 +57,10 @@ __all__ = [
     "relocated_lunar_return",
     "relocated_planetary_return",
     "transiting_astrocartography",
+    "FrozenRelocatedAxes",
+    "RelocatedAngleArrival",
+    "RelocatedAngleArrivalResult",
+    "relocated_angle_arrivals",
 ]
 
 

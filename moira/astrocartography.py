@@ -38,7 +38,9 @@ from __future__ import annotations
 
 import inspect
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass, field
+from typing import Literal
 
 from .constants import DEG2RAD, Body
 from .coordinates import Vec3
@@ -56,6 +58,11 @@ __all__ = [
     "FixedStarAstrocartographyResult",
     "acg_lines",
     "acg_from_chart",
+    "ZenithNadirPoint",
+    "PrimeVerticalRun",
+    "PrimeVerticalLocus",
+    "zenith_nadir_points",
+    "prime_vertical_loci",
     "subplanetary_points",
     "subplanetary_from_chart",
     "fixed_star_equatorial_subject",
@@ -779,12 +786,161 @@ def acg_from_chart(
     return acg_lines(planet_ra_dec, gmst_deg, **kwargs)
 
 
+@dataclass(frozen=True, slots=True)
+class ZenithNadirPoint:
+    """Fixed-direction overhead or underfoot point in geodetic coordinates.
+
+    Coordinates are degrees, east-positive. Longitude is undefined at a pole.
+    """
+
+    planet: str
+    point_type: Literal["Zenith", "Nadir"]
+    latitude: float
+    longitude: float | None
+
+
+@dataclass(frozen=True, slots=True)
+class PrimeVerticalRun:
+    """One continuous prime-vertical branch in the local geodetic frame.
+
+    Interior points lie west (VX) or east (AVX). Endpoints may be poles,
+    zenith, or nadir where the east/west distinction is undefined. Longitudes
+    are unwrapped east-positive degrees for continuity within each run.
+    """
+
+    planet: str
+    branch: Literal["VX", "AVX"]
+    coordinates: tuple[tuple[float, float | None], ...]
+
+
+@dataclass(frozen=True, slots=True)
+class PrimeVerticalLocus:
+    """Runs for one fixed direction, or two poles with indeterminate branch."""
+
+    planet: str
+    runs: tuple[PrimeVerticalRun, ...]
+    indeterminate_poles: tuple[float, ...] = ()
+
+
+def _fixed_direction(body: str, ra: float, dec: float, gast: float) -> tuple[float, float]:
+    """Reduce a true-equator-of-date direction to its terrestrial longitude."""
+    if not (math.isfinite(ra) and math.isfinite(dec) and -90.0 <= dec <= 90.0):
+        raise ValueError(f"RA must be finite and declination in [-90, 90] for {body!r}")
+    return _wrap_longitude_deg(ra % 360.0 - gast % 360.0), dec
+
+
+def zenith_nadir_points(
+    planet_ra_dec: Mapping[str, tuple[float, float]],
+    gast_deg: float,
+) -> tuple[ZenithNadirPoint, ...]:
+    """Find where an apparent geocentric direction is along the surface normal.
+
+    Use true-equator, true-equinox RA and declination with matching GAST.
+    Directions are fixed across sites. Finite-distance topocentric parallax
+    is outside this model. Horizontal coordinates follow ERFA iauHd2ae.
+    """
+    if not math.isfinite(gast_deg):
+        raise ValueError("gast_deg must be finite")
+    points = []
+    for body, (ra, dec) in planet_ra_dec.items():
+        lon, lat = _fixed_direction(body, ra, dec, gast_deg)
+        pole = abs(lat) == 90.0
+        points.extend((
+            ZenithNadirPoint(body, "Zenith", lat, None if pole else lon),
+            ZenithNadirPoint(body, "Nadir", -lat, None if pole else _wrap_longitude_deg(lon + 180.0)),
+        ))
+    return tuple(points)
+
+
+def _prime_vertical_run(lon, dec, start, stop, step):
+    """Sample one quadrant, explicitly evaluating the limiting pole."""
+    count = math.ceil(90.0 / step)
+    sin_dec, cos_dec = math.sin(math.radians(dec)), math.cos(math.radians(dec))
+    near = abs((start + stop) / 2.0) < 90.0
+    signed_dec = dec if near else -dec
+    vertices = []
+    for i in range(count + 1):
+        offset = start + (stop - start) * i / count
+        if abs(offset) == 90.0:
+            point = (math.copysign(90.0, signed_dec), None)
+        elif offset in (0.0, -180.0, 180.0):
+            point = (signed_dec, lon + offset)
+        else:
+            lat = math.degrees(math.atan2(
+                sin_dec if near else -sin_dec,
+                cos_dec * abs(math.cos(math.radians(offset))),
+            ))
+            point = (lat, lon + offset)
+        vertices.append((offset, point))
+
+    # Keep latitude itself for the inverse samples. Near zero declination,
+    # distinct latitudes can have the same representable hour angle.
+    for i in range(1, count):
+        latitude = abs(dec) + (90.0 - abs(dec)) * i / count
+        ratio = (abs(sin_dec) * math.cos(math.radians(latitude))
+                 / (cos_dec * math.sin(math.radians(latitude))))
+        hour_angle = math.degrees(math.acos(min(1.0, max(0.0, ratio))))
+        if not near:
+            hour_angle = 180.0 - hour_angle
+        offset = math.copysign(hour_angle, start + stop)
+        vertices.append((offset, (math.copysign(latitude, signed_dec), lon + offset)))
+    toward_pole = abs(stop) == 90.0
+    vertices.sort(key=lambda vertex: (vertex[0], abs(vertex[1][0]) * (1 if toward_pole else -1)))
+    return tuple(dict.fromkeys(point for _, point in vertices))
+
+
+def prime_vertical_loci(
+    planet_ra_dec: Mapping[str, tuple[float, float]],
+    gast_deg: float,
+    *,
+    sample_step_deg: float = 2.0,
+) -> tuple[PrimeVerticalLocus, ...]:
+    """Sample the geographic loci where the body's geodetic north component is zero.
+
+    Use apparent true-equator, true-equinox directions and matching GAST.
+    The local east component selects VX (west) or AVX (east). At zero
+    declination the locus contains the equator and two complete meridians.
+    Exactly polar directions give only the two branch-indeterminate poles.
+    Samples are split at geographic poles and at zenith and nadir.
+    """
+    if not math.isfinite(gast_deg):
+        raise ValueError("gast_deg must be finite")
+    if not math.isfinite(sample_step_deg) or not 0.1 <= sample_step_deg <= 30.0:
+        raise ValueError("sample_step_deg must be in [0.1, 30]")
+    loci = []
+    for body, (ra, dec) in planet_ra_dec.items():
+        lon, dec = _fixed_direction(body, ra, dec, gast_deg)
+        if abs(dec) == 90.0:
+            loci.append(PrimeVerticalLocus(body, (), (-90.0, 90.0)))
+            continue
+        runs = []
+        if dec == 0.0:
+            count = math.ceil(180.0 / sample_step_deg)
+            for branch, start, offset in (("AVX", -180.0, -90.0), ("VX", 0.0, 90.0)):
+                equator = tuple((0.0, lon + start + 180.0 * i / count) for i in range(count + 1))
+                meridian = (
+                    (-90.0, None),
+                    *((-90.0 + 180.0 * i / count, lon + offset) for i in range(1, count)),
+                    (90.0, None),
+                )
+                runs.extend((PrimeVerticalRun(body, branch, equator), PrimeVerticalRun(body, branch, meridian)))
+        else:
+            for start, stop in ((-180., -90.), (-90., 0.), (0., 90.), (90., 180.)):
+                branch = "AVX" if stop <= 0.0 else "VX"
+                runs.append(PrimeVerticalRun(body, branch, _prime_vertical_run(lon, dec, start, stop, sample_step_deg)))
+        loci.append(PrimeVerticalLocus(body, tuple(runs)))
+    return tuple(loci)
+
+
 def subplanetary_points(
     planet_ra_dec: dict[str, tuple[float, float]],
     gmst_deg: float,
 ) -> list[SubPlanetaryPoint]:
     """
-    Return zenith and nadir geographic points for bodies at one epoch.
+    Return antipodal intersections of Earth-centered rays with WGS-84.
+
+    The legacy Zenith and Nadir labels identify the two radial intersections.
+    For fixed-direction overhead/underfoot geometry, see zenith_nadir_points.
 
     Parameters
     ----------
@@ -829,7 +985,7 @@ def subplanetary_from_chart(
     bodies: list[str] | None = None,
 ) -> list[SubPlanetaryPoint]:
     """
-    Convenience wrapper: compute sub-planetary zenith/nadir points from a chart.
+    Compute legacy radial WGS-84 sub-planetary points from a chart.
 
     Uses the admitted apparent geocentric ecliptic surface, then converts the
     result into true-of-date equatorial RA/Dec so the geographic points remain
