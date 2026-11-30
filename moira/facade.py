@@ -1971,6 +1971,7 @@ from .prashna import (
 )
 from .kp import (
     KPChart, KPLongitude, KPProfile, KPSector, kp_chart_for_datetime, kp_longitude, kp_profiles,
+    KPHoraryCusp, kp_horary_cusp,
     KPHouseSignificators, KPPlanetPlacement, KPSignificator, KPSignificatorChart,
     KPSignificatorEvidence, KPSignificators, kp_significators, kp_significators_for_datetime,
     KPRulingNodeAgent, KPRulingPlanetRole, KPRulingPlanets, KPRulingPlanetsMoment,
@@ -3549,6 +3550,7 @@ __all__ += [
     "PrashnaSphutas", "PrashnaGulikaEvidence", "PrashnaSphutasChart",
     "prashna_sphutas", "prashna_sphutas_for_datetime",
     "KPChart", "KPLongitude", "KPProfile", "KPSector", "kp_chart_for_datetime", "kp_longitude", "kp_profiles",
+    "KPHoraryCusp", "kp_horary_cusp",
     "KPHouseSignificators", "KPPlanetPlacement", "KPSignificator", "KPSignificatorChart",
     "KPSignificatorEvidence", "KPSignificators", "kp_significators", "kp_significators_for_datetime",
     "KPRulingNodeAgent", "KPRulingPlanetRole", "KPRulingPlanets", "KPRulingPlanetsMoment",

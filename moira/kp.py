@@ -1,13 +1,14 @@
-"""Krishnamurti charts, house significators and ruling planets."""
+"""Krishnamurti charts, horary cusps, house significators and ruling planets."""
 from bisect import bisect_right
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
+from functools import cache
 from itertools import pairwise
 from typing import Literal
 
 from ._ephemeris_time import _bind_ephemeris_time
-from .constants import HouseSystem
+from .constants import SIGNS, HouseSystem
 from .daily_panchanga import (
     PanchangaMoment, PanchangaSunriseDefinition, _finite_number, _resolve_timezone, _solar_date, _validate_solar_location,
 )
@@ -26,6 +27,7 @@ from .vedic_dignities import _SIGN_RULER
 
 __all__ = [
     "KPProfile", "KPSector", "KPLongitude", "KPChart", "kp_profiles", "kp_longitude", "kp_chart_for_datetime",
+    "KPHoraryCusp", "kp_horary_cusp",
     "KPPlanetPlacement", "KPSignificatorEvidence", "KPSignificator", "KPHouseSignificators",
     "KPSignificators", "KPSignificatorChart", "kp_significators", "kp_significators_for_datetime",
     "KPRulingPlanetRole", "KPRulingNodeAgent", "KPRulingPlanets", "KPRulingPlanetsMoment",
@@ -37,6 +39,7 @@ KPNodeMode = Literal["mean", "true"]
 KPSignificatorRank = Literal[1, 2, 3, 4]
 KPRulingRole = Literal["day_lord", "moon_star_lord", "moon_sign_lord", "ascendant_sign_lord", "ascendant_star_lord"]
 _RULING_SOURCE = "Krishnamurti Reader III pp. 506, 511; Reader VI pp. 123, 125–127, 223–224"
+_HORARY_SOURCE = "K. S. Krishnamurti, Horary Astrology (Reader VI), first ed. (1970), pp. 89–97"
 
 
 _TICKS_PER_DEGREE = 10800  # three ticks per arcsecond
@@ -110,6 +113,28 @@ class KPChart:
     cusp_unavailable_reason: str | None
 
 
+@dataclass(frozen=True, slots=True)
+class KPHoraryCusp:
+    """One numbered Reader VI interval, with its lower endpoint as the first cusp."""
+
+    number: int
+    start_ticks: int
+    end_ticks: int
+    sign: str
+    sign_lord: str
+    star_lord: str
+    sub_lord: str
+    profile_id: Literal["krishnamurti_reader_vi_1970_249"] = field(
+        init=False, default="krishnamurti_reader_vi_1970_249",
+    )
+    source_reference: str = field(init=False, default=_HORARY_SOURCE)
+
+    @property
+    def sidereal_cusp_degrees(self) -> float:
+        """Convert the exact lower endpoint to degrees from sidereal Aries."""
+        return self.start_ticks / _TICKS_PER_DEGREE
+
+
 def kp_profiles() -> tuple[KPProfile, ...]:
     """List the admitted KP profile."""
 
@@ -151,6 +176,35 @@ def kp_longitude(
     return KPLongitude(
         profile_id, sidereal_longitude, sign_index, sign, star_index, NAKSHATRA_NAMES[star_index], star, sub, sub_sub,
     )
+
+
+@cache
+def _kp_horary_cusps() -> tuple[KPHoraryCusp, ...]:
+    """Enumerate the common partition of sign and stellar sub intervals."""
+    rows = []
+    start_ticks = 0
+    for number in range(1, 250):
+        chain = kp_longitude(start_ticks / _TICKS_PER_DEGREE)
+        end_ticks = min(chain.sign.end_ticks, chain.sub.end_ticks)
+        rows.append(KPHoraryCusp(
+            number, start_ticks, end_ticks, SIGNS[chain.sign_index],
+            chain.sign.lord, chain.star.lord, chain.sub.lord,
+        ))
+        start_ticks = end_ticks
+    if start_ticks != 360 * _TICKS_PER_DEGREE:
+        raise ArithmeticError("KP horary intervals do not cover the full zodiac")
+    return tuple(rows)
+
+
+def kp_horary_cusp(number: int) -> KPHoraryCusp:
+    """Look up Reader VI's sidereal first cusp for an integer from 1 to 249.
+
+    Each numbered row spans the intersection of a zodiac sign and a KP sub.
+    Its lower bound is the first cusp. Bounds are in thirds of an arcsecond.
+    """
+    if type(number) is not int or not 1 <= number <= 249:
+        raise ValueError("number must be an integer in [1, 249]")
+    return _kp_horary_cusps()[number - 1]
 
 
 def _kp_utc_datetime(dt: datetime) -> datetime:

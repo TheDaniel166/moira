@@ -2,13 +2,14 @@
 from fastapi import APIRouter, Depends
 
 from moira import Moira
-from moira.kp import kp_longitude, kp_profiles, kp_ruling_planets, kp_significators
+from moira.kp import kp_horary_cusp, kp_longitude, kp_profiles, kp_ruling_planets, kp_significators
 from moira.kp_period import kp_period_interpretation
 from moira.kuta import kuta_match, kuta_profiles
 
 from ..dependencies import get_engine
 from ..models.vedic_matching import (
-    KPChartRequest, KPChartResponse, KPLongitudeRequest, KPLongitudeResponse, KPProfileResponse,
+    KPChartRequest, KPChartResponse, KPHoraryCuspRequest, KPHoraryCuspResponse,
+    KPLongitudeRequest, KPLongitudeResponse, KPProfileResponse,
     KPSignificatorChartResponse, KPSignificatorsRequest, KPSignificatorsResponse,
     KPRulingPlanetsMomentRequest, KPRulingPlanetsMomentResponse, KPRulingPlanetsRequest, KPRulingPlanetsResponse,
     KPPeriodInterpretationMomentRequest, KPPeriodInterpretationMomentResponse,
@@ -42,6 +43,12 @@ def kp_profiles_route() -> tuple[KPProfileResponse, ...]:
 def kp_longitude_route(request: KPLongitudeRequest) -> KPLongitudeResponse:
     """Classify a sidereal longitude by sign, star, sub and sub-sub."""
     return KPLongitudeResponse.model_validate(kp_longitude(**request.model_dump()), from_attributes=True)
+
+
+@kp_router.post("/horary/cusp", response_model=KPHoraryCuspResponse)
+def kp_horary_cusp_route(request: KPHoraryCuspRequest) -> KPHoraryCuspResponse:
+    """Look up the numbered sidereal first cusp from Krishnamurti Reader VI."""
+    return KPHoraryCuspResponse.model_validate(kp_horary_cusp(request.number), from_attributes=True)
 
 
 @kp_router.post("/chart", response_model=KPChartResponse)

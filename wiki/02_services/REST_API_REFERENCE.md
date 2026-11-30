@@ -21,10 +21,10 @@ have no registered route.
 
 <!-- BEGIN GENERATED REST SURFACE SUMMARY -->
 - Application: `Moira Server` `0.1.0`
-- Registered OpenAPI paths: 652
-- Registered OpenAPI operations: 652 (GET 62, POST 590)
+- Registered OpenAPI paths: 653
+- Registered OpenAPI operations: 653 (GET 62, POST 591)
 - Operational/meta paths: 4
-- Versioned `/v1` paths: 648
+- Versioned `/v1` paths: 649
 - OpenAPI path, when enabled by server configuration: `/openapi.json`
 - Interactive docs, when enabled by server configuration: `/docs` and `/redoc`
 - Generation source: `moira_server.app.create_app().openapi()` via `scripts/sync_rest_api_reference.py`
@@ -2584,6 +2584,14 @@ explicit `rahu_mode` of `mean` or `true`. Both routes return `tri`, `chatus`,
 dated response nests the six sphutas and their operands under `result`
 and carries the Māndi-based Gulika anchor when available.
 
+`POST /v1/kp/horary/cusp` takes a JSON object with an integer `number`
+from 1 through 249. The response identifies
+`krishnamurti_reader_vi_1970_249` and returns the first sidereal cusp in
+degrees from Aries, exact `start_ticks` and `end_ticks` in thirds of an
+arcsecond, and the sign, star and sub rulers. The lower bound of the
+half-open interval is the cusp.
+[Source collation and worked example](../06_roadmap/VEDIC_WAVE_4_PRIMARY_SOURCE_CHECKPOINT.md#kp-249-horary-number-to-cusp-lookup)
+
 Choghadiya's direct route takes the sunrise weekday (Monday=0) and three
 ordered UT1 solar anchors. The dated route resolves those anchors for the
 local date, place and horizon policy and gives the 17 boundary instants in
@@ -4773,6 +4781,7 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `POST` | `/v1/kp/chart/period-interpretation` | kp | `kp_chart_period_interpretation_route_v1_kp_chart_period_interpretation_post` |
 | `POST` | `/v1/kp/chart/ruling-planets` | kp | `kp_chart_ruling_planets_route_v1_kp_chart_ruling_planets_post` |
 | `POST` | `/v1/kp/chart/significators` | kp | `kp_chart_significators_route_v1_kp_chart_significators_post` |
+| `POST` | `/v1/kp/horary/cusp` | kp | `kp_horary_cusp_route_v1_kp_horary_cusp_post` |
 | `POST` | `/v1/kp/longitude` | kp | `kp_longitude_route_v1_kp_longitude_post` |
 | `POST` | `/v1/kp/period-interpretation` | kp | `kp_period_interpretation_route_v1_kp_period_interpretation_post` |
 | `GET` | `/v1/kp/profiles` | kp | `kp_profiles_route_v1_kp_profiles_get` |

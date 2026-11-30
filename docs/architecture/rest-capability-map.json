@@ -700,6 +700,14 @@
       ]
     },
     {
+      "capability": "kp_horary_cusp",
+      "engine": ["moira.kp:kp_horary_cusp","moira.facade:Moira.kp_horary_cusp"],
+      "witness": "tests/server/test_server_vedic_wave4.py::test_kp_horary_cusp_http_and_facade",
+      "routes": [
+        {"operation":"POST /v1/kp/horary/cusp","request":["number"],"response":["krishnamurti_reader_vi_1970_249","source_reference","number","sidereal_cusp_degrees","start_ticks","end_ticks","sign","sign_lord","star_lord","sub_lord"]}
+      ]
+    },
+    {
       "capability": "kp_placidus_chart",
       "engine": ["moira.kp:kp_chart_for_datetime","moira.facade:Moira.kp_chart_for_datetime"],
       "witness": "tests/server/test_server_vedic_wave4.py::test_kp_chart_reader_placidus_and_rest",

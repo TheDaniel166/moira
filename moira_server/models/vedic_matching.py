@@ -76,6 +76,12 @@ class KPLongitudeRequest(_StrictModel):
     profile_id: KPProfileId = "krishnamurti_moira_placidus"
 
 
+class KPHoraryCuspRequest(_StrictModel):
+    """The consultant's one-based Reader VI horary number."""
+
+    number: Annotated[int, Field(strict=True, ge=1, le=249)]
+
+
 class KPChartRequest(_StrictModel):
     """Natal instant, observer and explicit lunar node policy."""
 
@@ -116,6 +122,21 @@ class KPLongitudeResponse(_StrictModel):
     star: KPSectorResponse
     sub: KPSectorResponse
     sub_sub: KPSectorResponse
+
+
+class KPHoraryCuspResponse(_StrictModel):
+    """The source profile, first cusp, and exact numbered interval."""
+
+    profile_id: Literal["krishnamurti_reader_vi_1970_249"]
+    source_reference: str
+    number: int
+    sidereal_cusp_degrees: float
+    start_ticks: int
+    end_ticks: int
+    sign: str
+    sign_lord: ClassicalPlanet
+    star_lord: ClassicalPlanet | NodePlanet
+    sub_lord: ClassicalPlanet | NodePlanet
 
 
 class KPChartResponse(_StrictModel):

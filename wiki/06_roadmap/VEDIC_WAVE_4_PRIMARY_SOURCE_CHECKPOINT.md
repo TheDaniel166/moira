@@ -118,6 +118,47 @@ pair as the geocentric planetary reductions and reports the effective
 system. If the geometry cannot define ordered Placidus cusps, those
 cusps are unavailable and the planet chains are still returned.
 
+## KP 249 horary number-to-cusp lookup
+
+K. S. Krishnamurti's *Horary Astrology* (Reader VI), Mahabala Publishers
+and Booksellers, first edition (1970), pp. 89–97, gives one-based numbers,
+sign, star and sub lords, and two DMS endpoints within each sign. Page 89
+takes the commencement of the numbered interval as the first sidereal
+cusp. Adjacent intervals are represented as half open.
+
+The lookup uses the existing KP Vimshottari rotation. It intersects each
+of the 243 sub intervals with the zodiac signs and enumerates the
+resulting intervals from 0° Aries. The six additional boundaries are
+30°, 90°, 150°, 210°, 270°, and 330°. For example, nos. 22 and 23 share
+the Sun star and Rahu sub and have different sign lords on either side
+of 0° Taurus.
+
+The scan's printed pp. 89–97 (PDF sheets 59–63) were visually transcribed
+before implementation. An independent calculation used exact rational
+arcseconds for all sub endpoints and then inserted the sign boundaries.
+All 249 numbered rows were compared by both endpoints and all three
+lords. The scan used has SHA-256
+`09260634077df6f2008ec6f56f89ce5a4b612d88c9d35df7f8d3c1e506e949c6`.
+239 rows match the original typesetting. Two print corrections reconcile
+the remaining ten rows.
+
+| Printed page and row | Reading used in the profile | Corroboration |
+| --- | --- | --- |
+| p. 90, no. 10 and the ditto marks through no. 18 | Venus is the star lord for all nine rows. | The scan has a handwritten Venus over the typeset Mars for no. 10. The bounds 13°20′–26°40′ Aries belong to the Venus star, and the nine sub lords start with Venus. The corresponding Leo and Sagittarius groups on pp. 92 and 95 print Venus. |
+| p. 95, no. 196 | The Capricorn lower bound is 11°06′40″. | The printed start is 11°06′00″. No. 195 ends at 11°06′40″, matching the exact end of the Moon sub. The equivalent Mars-sub starts in Taurus and Virgo on pp. 90 and 93 agree. |
+
+Example 1, pp. 97–99, uses no. 48. The lookup returns Gemini 8°40′00″
+through 10°26′40″ with Mercury as sign lord, Rahu as star lord and Jupiter
+as sub lord. Adding the printed ayanāṃśa of 23°20′ to the lower endpoint
+gives tropical Cancer 2°00′. The chart on p. 99 repeats the sidereal cusp.
+The lookup returns this first cusp and its interval without a date or
+location. The other eleven house cusps and planetary positions belong to
+the subsequent chart calculation described in the example.
+
+[Reader VI, table](https://storage.yandexcloud.net/j108/library/3sf9ydin/K.S._Krishnamurti_-_Horary_Astrology_Krishnamurti_Padhdhati_Advanced_Stellar_System.pdf#page=59)
+· [Example 1](https://storage.yandexcloud.net/j108/library/3sf9ydin/K.S._Krishnamurti_-_Horary_Astrology_Krishnamurti_Padhdhati_Advanced_Stellar_System.pdf#page=63)
+· [Full-table regression](../../tests/unit/test_kp_horary_cusp.py)
+
 ## Public surfaces
 
 | Operation | Python function | REST |
@@ -126,6 +167,7 @@ cusps are unavailable and the planet chains are still returned.
 | Two-Moon evaluation | `kuta_match` | `POST /v1/kuta/match` |
 | KP profile discovery | `kp_profiles` | `GET /v1/kp/profiles` |
 | KP subdivision | `kp_longitude` | `POST /v1/kp/longitude` |
+| KP numbered horary cusp | `kp_horary_cusp` | `POST /v1/kp/horary/cusp` |
 | Reader-bound KP chart | `kp_chart_for_datetime` | `POST /v1/kp/chart` |
 
 The regression fixtures cover the eight printed Charak factors, Iyer's

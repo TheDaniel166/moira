@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Krishnamurti Reader VI's 249-number horary cusp lookup in Python and
+  REST, with exact sidereal bounds and the sign, star, and sub lords.
+  [Source collation and worked example](wiki/06_roadmap/VEDIC_WAVE_4_PRIMARY_SOURCE_CHECKPOINT.md#kp-249-horary-number-to-cusp-lookup)
 - Rao's sixty-hour Tājika charts in Python and REST. Each period opens at
   a 2°30′ sidereal solar step from its monthly anchor and includes the
   solved time, chart, and parent bounds.

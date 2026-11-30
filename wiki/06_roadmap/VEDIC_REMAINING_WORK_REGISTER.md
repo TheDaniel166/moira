@@ -1840,6 +1840,23 @@ the notes on p. 249 are independently sourced variants.
 [Raman, alternate Prāṇa](https://storage.yandexcloud.net/j108/library/touvip7g/Panangadu_Nambudhiri_-_Prasna_Marga_%28Part_I%29.pdf#page=193)
 [Raman, navāṃśa-derived points](https://storage.yandexcloud.net/j108/library/touvip7g/Panangadu_Nambudhiri_-_Prasna_Marga_%28Part_I%29.pdf#page=278)
 
+### Number-based Prashna
+
+- **KP 249.** Reader VI, pp. 89–97, numbers the Vimshottari subs in zodiac
+  order, with six further cuts at 30°, 90°, 150°, 210°, 270°, and 330°
+  where the sign lord changes within a sub. An exact arcsecond derivation
+  yields 249 cells and agrees with Moira's KP chains at the inspected
+  boundaries. Printed rows 22/23 split the same Sun-star, Rahu-sub interval
+  at Aries/Taurus. The printed examples give **48 → Gemini 8°40′**
+  (Mercury/Rahu/Jupiter), **108 → Virgo 3°00′** (Mercury/Sun/Saturn), and
+  **127 → Libra 2°40′** (Venus/Mars/Venus). The selected cusp is the cell's
+  beginning. The 1970 first-edition table has now been collated in full.
+  The lookup covers all 249 rows, with the printed
+  example and two print corrections recorded in the
+  [source checkpoint](VEDIC_WAVE_4_PRIMARY_SOURCE_CHECKPOINT.md#kp-249-horary-number-to-cusp-lookup).
+  [Reader VI, sign split](https://storage.yandexcloud.net/j108/library/3sf9ydin/K.S._Krishnamurti_-_Horary_Astrology_Krishnamurti_Padhdhati_Advanced_Stellar_System.pdf#page=60)
+  [Reader VI, Virgo and Libra rows](https://storage.yandexcloud.net/j108/library/3sf9ydin/K.S._Krishnamurti_-_Horary_Astrology_Krishnamurti_Padhdhati_Advanced_Stellar_System.pdf#page=61)
+
 ### Tājika below the month
 
 - **Rao's sixty-hour charts.** §27.4 of *Vedic Astrology: An Integrated

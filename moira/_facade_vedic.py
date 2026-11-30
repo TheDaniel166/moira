@@ -206,6 +206,10 @@ Canon: Moira Sovereign Facade Architecture; moira.panchanga,
         """Classify one sidereal longitude in the KP partition."""
         return _facade_module().kp_longitude(sidereal_longitude, profile_id=profile_id)
 
+    def kp_horary_cusp(self, number: int):
+        """Find Reader VI's numbered first cusp and its sidereal interval."""
+        return _facade_module().kp_horary_cusp(number)
+
     def kp_chart_for_datetime(self, dt: datetime, latitude: float, longitude: float, *,
                               node_mode, profile_id="krishnamurti_moira_placidus"):
         """Calculate KP planet and cusp chains using this facade's reader."""

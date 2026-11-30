@@ -3088,6 +3088,18 @@ successive period opens after 2°30′ of sidereal solar motion. The
 solar target, solved moment, crossing details when available, and chart.
 [Rao's rule and worked example](../06_roadmap/VEDIC_REMAINING_WORK_REGISTER.md#tājika-below-the-month)
 
+### KP 249 horary cusp
+
+`kp_horary_cusp(number)` is available from `moira`, `moira.vedic`, and
+`moira.kp`. `Moira.kp_horary_cusp` returns the same `KPHoraryCusp` without
+reading an ephemeris. Supply an integer from 1 through 249.
+
+`sidereal_cusp_degrees` is the lower endpoint measured from sidereal
+Aries. `start_ticks` and `end_ticks` give exact bounds in thirds of an
+arcsecond. The result also identifies the sign, its lord, the star lord,
+the sub lord, and the fixed Reader VI source profile.
+[Source collation and worked example](../06_roadmap/VEDIC_WAVE_4_PRIMARY_SOURCE_CHECKPOINT.md#kp-249-horary-number-to-cusp-lookup)
+
 ### Prasna Marga sphutas
 
 `prashna_sphutas` takes the sidereal longitudes of Lagna, Moon, Gulika, Sun,

@@ -4,13 +4,13 @@ from datetime import datetime
 import pytest
 from fastapi.testclient import TestClient
 
-from moira import HouseSystem, kp_longitude, kuta_match
+from moira import HouseSystem, kp_horary_cusp, kp_longitude, kuta_match
 from moira.houses import HousePolicy, calculate_houses
 from moira.nodes import mean_node, true_node
 from moira.planets import planet_at
 from moira_server.app import create_app
 from moira_server.config import ServerConfig
-from moira_server.models.vedic_matching import KPChartResponse, KPLongitudeResponse, KutaResponse
+from moira_server.models.vedic_matching import KPChartResponse, KPHoraryCuspResponse, KPLongitudeResponse, KutaResponse
 
 pytestmark = pytest.mark.loopback
 _INSTANT = "2024-04-08T00:00:00Z"
@@ -47,6 +47,20 @@ def kp_client(moira_engine):
         patch.setattr("moira_server.app.create_engine", lambda config: moira_engine)
         with TestClient(create_app(ServerConfig(prewarm_enabled=False))) as client:
             yield client
+
+
+def test_kp_horary_cusp_http_and_facade(kp_client, moira_engine):
+    route = "/v1/kp/horary/cusp"
+    for number in (1, 22, 23, 48, 196, 249):
+        response = kp_client.post(route, json={"number": number})
+        assert response.status_code == 200, response.text
+        direct = kp_horary_cusp(number)
+        assert moira_engine.kp_horary_cusp(number) == direct
+        expected = KPHoraryCuspResponse.model_validate(direct, from_attributes=True)
+        assert response.json() == expected.model_dump(mode="json")
+    for invalid in ({}, {"number": 0}, {"number": 250}, {"number": True}, {"number": 48.0},
+                    {"number": "48"}, {"number": None}, {"number": 48, "latitude": 13}):
+        assert kp_client.post(route, json=invalid).status_code == 422, invalid
 
 
 @pytest.mark.requires_ephemeris
