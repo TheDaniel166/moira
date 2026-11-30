@@ -3075,6 +3075,15 @@ from moira import (
 | `KARAKA_NAMES_7` | `tuple[str, ...]` | Canonical 7-karaka role sequence |
 | `KARAKA_NAMES_8` | `tuple[str, ...]` | Canonical 8-karaka role sequence |
 
+### Prasna Marga sphutas
+
+`prashna_sphutas` takes the sidereal longitudes of Lagna, Moon, Gulika, Sun,
+and Rahu. `prashna_sphutas_for_datetime` resolves these from the question
+chart and the Māndi clock for Gulika. Both expose `tri`, `chatus`, `pancha`,
+`prana`, `deha`, and `mrityu` under `prasna_marga_raman_1991`. The dated
+operation places them on the available chart's `result`.
+[Raman's rules and worked example](VEDIC_DIVISIONS_PRASHNA_CHOGHADIYA_STANDARD.md#prashna-marga-sphutas)
+
 ### Vedic Dignities
 
 ```python

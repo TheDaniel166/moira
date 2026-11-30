@@ -1,4 +1,4 @@
-"""Tri-, Chatus- and Pancha-sphuta in B. V. Raman's Prasna Marga edition."""
+"""The six longitude-based sphutas in B. V. Raman's Prasna Marga V.17–19."""
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone as utc_timezone
 from fractions import Fraction
@@ -23,9 +23,14 @@ __all__ = ["PrashnaSphutas", "PrashnaGulikaEvidence", "PrashnaSphutasChart",
            "prashna_sphutas", "prashna_sphutas_for_datetime"]
 
 
+def _sphuta_longitude(value: Fraction) -> float:
+    """Reduce an exact sum and retain the correct side of the 360° seam."""
+    return min(float(value % 360), nextafter(360.0, 0.0))
+
+
 @dataclass(frozen=True, slots=True)
 class PrashnaSphutas:
-    """Five sidereal operands and their three reduced sums."""
+    """Five sidereal operands, their ordered chain, and the V.19 sphutas."""
 
     lagna: float
     moon: float
@@ -36,7 +41,22 @@ class PrashnaSphutas:
     chatus: float
     pancha: float
     profile_id: Literal["prasna_marga_raman_1991"] = field(init=False, default="prasna_marga_raman_1991")
-    source_reference: str = field(init=False, default="Prasna Marga, Raman part I (1991), V.17–18, pp. 162–163")
+    source_reference: str = field(init=False, default="Prasna Marga, Raman part I (1991), V.17–19, pp. 162–163")
+
+    @property
+    def prana(self) -> float:
+        """Prāṇa sphuta, five times Lagna plus Gulika."""
+        return _sphuta_longitude(5 * Fraction(self.lagna) + Fraction(self.gulika))
+
+    @property
+    def deha(self) -> float:
+        """Deha sphuta, eight times the Moon plus Gulika."""
+        return _sphuta_longitude(8 * Fraction(self.moon) + Fraction(self.gulika))
+
+    @property
+    def mrityu(self) -> float:
+        """Mṛtyu sphuta, seven times Gulika plus the Sun."""
+        return _sphuta_longitude(7 * Fraction(self.gulika) + Fraction(self.sun))
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,18 +100,17 @@ class PrashnaSphutasChart:
 
 
 def prashna_sphutas(*, lagna: float, moon: float, gulika: float, sun: float, rahu: float) -> PrashnaSphutas:
-    """Evaluate the three successive sums from one frame's supplied longitudes."""
+    """Evaluate Raman V.17–19 from one frame's supplied longitudes."""
     inputs = dict(lagna=lagna, moon=moon, gulika=gulika, sun=sun, rahu=rahu)
     for name, value in inputs.items():
         _finite_number(name, value)
         if not 0 <= value < 360:
             raise ValueError(f"{name} must be a sidereal longitude in [0, 360)")
     lagna_x, moon_x, gulika_x, sun_x, rahu_x = map(Fraction, inputs.values())
-    tri = (lagna_x + moon_x + gulika_x) % 360
-    chatus = (tri + sun_x) % 360
-    pancha = (chatus + rahu_x) % 360
-    # Retain the correct side of the wrap when a fraction rounds up to 360.
-    sums = tuple(min(float(value), nextafter(360.0, 0.0)) for value in (tri, chatus, pancha))
+    tri = lagna_x + moon_x + gulika_x
+    chatus = tri + sun_x
+    pancha = chatus + rahu_x
+    sums = tuple(_sphuta_longitude(value) for value in (tri, chatus, pancha))
     return PrashnaSphutas(lagna, moon, gulika, sun, rahu, *sums)
 
 

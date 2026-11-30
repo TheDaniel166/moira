@@ -598,9 +598,9 @@
     {
       "capability": "prashna_sphutas_from_sidereal_longitudes",
       "engine": ["moira.prashna:prashna_sphutas","moira.facade:Moira.prashna_sphutas"],
-      "witness": "tests/server/test_server_vedic_wave2.py::test_direct_routes_have_no_ephemeris_dependency",
+      "witness": "tests/server/test_server_vedic_wave2.py::test_prashna_http_reproduces_raman_verse_19",
       "routes": [
-        {"operation":"POST /v1/prashna/sphutas","request":["lagna","moon","gulika","sun","rahu"],"response":["tri","chatus","pancha","prasna_marga_raman_1991"]}
+        {"operation":"POST /v1/prashna/sphutas","request":["lagna","moon","gulika","sun","rahu"],"response":["tri","chatus","pancha","prana","deha","mrityu","prasna_marga_raman_1991"]}
       ]
     },
     {
@@ -608,7 +608,7 @@
       "engine": ["moira.prashna:prashna_sphutas_for_datetime","moira.facade:Moira.prashna_sphutas_for_datetime"],
       "witness": "tests/server/test_server_vedic_wave2.py::test_prashna_http_facade_mandi_and_explicit_nodes",
       "routes": [
-        {"operation":"POST /v1/prashna/chart/sphutas","request":["dt","timezone","rahu_mode","mean","true","sunrise_definition"],"response":["raman_mandi_30_ghati_table","gulika","unavailable_reason","result"]}
+        {"operation":"POST /v1/prashna/chart/sphutas","request":["dt","timezone","rahu_mode","mean","true","sunrise_definition"],"response":["raman_mandi_30_ghati_table","gulika","unavailable_reason","result","prana","deha","mrityu"]}
       ]
     },
     {

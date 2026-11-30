@@ -11,7 +11,7 @@ router = APIRouter(prefix="/v1/prashna", tags=["prashna"])
 
 @router.post("/sphutas", response_model=PrashnaResponse)
 def prashna_sphutas_route(request: PrashnaRequest) -> PrashnaResponse:
-    """Add the five supplied longitudes in the ordered three-sphuta chain."""
+    """Calculate the six V.17–19 sphutas from supplied sidereal longitudes."""
     return PrashnaResponse.model_validate(prashna_sphutas(**request.model_dump()), from_attributes=True)
 
 

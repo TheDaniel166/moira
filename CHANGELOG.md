@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Prāṇa, Deha, and Mṛtyu sphutas from Raman's *Prasna Marga* V.19 in the
+  existing direct and dated Prashna calculations in Python and REST.
+  [Source and worked example](wiki/02_standards/VEDIC_DIVISIONS_PRASHNA_CHOGHADIYA_STANDARD.md#prashna-marga-sphutas)
 - Santhanam BPHS placement selection for Vimshopaka in all four groups,
   with per-division rule references, D1 relationships to the divisional
   lords, and Santhanam's chapter 7 raw-score grades in Python and REST.

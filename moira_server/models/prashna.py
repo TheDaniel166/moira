@@ -14,7 +14,7 @@ _CanonicalLongitude = Annotated[FiniteNumber, Field(ge=0, lt=360)]
 
 
 class PrashnaRequest(_StrictModel):
-    """The five canonical sidereal longitudes for the three sums."""
+    """The five canonical sidereal longitudes for Raman's six sphutas."""
 
     lagna: _CanonicalLongitude
     moon: _CanonicalLongitude
@@ -24,11 +24,14 @@ class PrashnaRequest(_StrictModel):
 
 
 class PrashnaResponse(PrashnaRequest):
-    """The input longitudes and the three reduced sphutas."""
+    """The input longitudes and the six reduced sphutas."""
 
     tri: float
     chatus: float
     pancha: float
+    prana: float
+    deha: float
+    mrityu: float
     profile_id: Literal["prasna_marga_raman_1991"]
     source_reference: str
 

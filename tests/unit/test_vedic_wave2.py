@@ -4,7 +4,7 @@ from math import inf, nextafter
 
 import pytest
 
-from moira import choghadiya_from_solar_times, khara_divisions, prashna_sphutas
+from moira import PrashnaSphutas, choghadiya_from_solar_times, khara_divisions, prashna_sphutas
 from moira.julian import jd_from_datetime
 from moira.upagrahas import _mandi_defining_jd
 
@@ -58,9 +58,28 @@ def test_raman_printed_sphuta_example_and_exact_wrap():
     result = prashna_sphutas(lagna=43 + 9 / 60, moon=18 + 29 / 60, gulika=64 + 26 / 60,
                              sun=301 + 12 / 60, rahu=6 + 9 / 60)
     assert (result.tri, result.chatus, result.pancha) == pytest.approx((126 + 4 / 60, 67 + 16 / 60, 73 + 25 / 60))
+    # V.19, p. 163, uses the same chart as the three preceding sphutas.
+    assert (result.prana, result.deha, result.mrityu) == pytest.approx(
+        (280 + 11 / 60, 212 + 18 / 60, 32 + 14 / 60), abs=1e-12, rel=0,
+    )
+    assert result == PrashnaSphutas(
+        result.lagna, result.moon, result.gulika, result.sun, result.rahu,
+        result.tri, result.chatus, result.pancha,
+    )
     result = prashna_sphutas(lagna=150, moon=150, gulika=60, sun=nextafter(360, 0), rahu=2**-45)
     assert result.tri == 0
     assert result.chatus == result.pancha == nextafter(360, 0)
+
+
+def test_raman_verse_19_wraps_at_and_beside_full_turns():
+    # Prāṇa and Deha make one turn, Mṛtyu makes two, at Gulika = 60°.
+    before = prashna_sphutas(lagna=60, moon=37.5, gulika=nextafter(60, 0), sun=300, rahu=0)
+    assert before.prana == before.deha == before.mrityu == nextafter(360, 0)
+    exact = prashna_sphutas(lagna=60, moon=37.5, gulika=60, sun=300, rahu=0)
+    assert exact.prana == exact.deha == exact.mrityu == 0
+    after = prashna_sphutas(lagna=60, moon=37.5, gulika=nextafter(60, 360), sun=300, rahu=0)
+    assert after.prana == after.deha == 2**-47
+    assert after.mrityu == 7 * 2**-47
 
 
 def test_raman_printed_day_and_night_mandi_clocks():

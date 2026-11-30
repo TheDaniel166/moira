@@ -2579,8 +2579,10 @@ signs and lords.
 
 Prashna's direct route takes five sidereal longitudes in `[0, 360)`. The
 chart route takes a zoned question instant and location and requires an
-explicit `rahu_mode` of `mean` or `true`. It returns the three sphutas,
-their operands, and the Māndi-based Gulika anchor when available.
+explicit `rahu_mode` of `mean` or `true`. Both routes return `tri`, `chatus`,
+`pancha`, `prana`, `deha`, and `mrityu` when the inputs are available. The
+dated response nests the six sphutas and their operands under `result`
+and carries the Māndi-based Gulika anchor when available.
 
 Choghadiya's direct route takes the sunrise weekday (Monday=0) and three
 ordered UT1 solar anchors. The dated route resolves those anchors for the

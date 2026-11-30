@@ -55,6 +55,17 @@ def test_direct_routes_have_no_ephemeris_dependency(pure_client, route, request_
     assert response.json() == model.model_validate(function(**request_body), from_attributes=True).model_dump(mode="json")
 
 
+def test_prashna_http_reproduces_raman_verse_19(pure_client):
+    response = pure_client.post("/v1/prashna/sphutas", json=DIRECT_PRASHNA)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["profile_id"] == "prasna_marga_raman_1991"
+    assert "V.17–19" in body["source_reference"]
+    assert (body["prana"], body["deha"], body["mrityu"]) == pytest.approx(
+        (280 + 11 / 60, 212 + 18 / 60, 32 + 14 / 60), abs=1e-12, rel=0,
+    )
+
+
 @pytest.mark.parametrize("route,payload", [
     ("/v1/varga/khara-divisions", dict(DIRECT_KHARA, moon_sidereal_longitude=True)),
     ("/v1/varga/chart/khara-divisions", {"dt": QUESTION["dt"]}),
@@ -147,6 +158,13 @@ def test_prashna_http_facade_mandi_and_explicit_nodes(dated_client, moira_engine
     assert mean.result.tri == true.result.tri
     assert mean.result.chatus == true.result.chatus
     assert mean.result.pancha != true.result.pancha
+    result = mean.result
+    assert (result.prana, result.deha, result.mrityu) == pytest.approx((
+        (5 * result.lagna + mean.gulika.sidereal_longitude) % 360,
+        (8 * result.moon + mean.gulika.sidereal_longitude) % 360,
+        (7 * mean.gulika.sidereal_longitude + result.sun) % 360,
+    ), abs=1e-12, rel=0)
+    assert (result.prana, result.deha, result.mrityu) == (true.result.prana, true.result.deha, true.result.mrityu)
     polar = dated_client.post("/v1/prashna/chart/sphutas", json=dict(QUESTION, latitude=90))
     assert polar.status_code == 200, polar.text
     assert polar.json()["unavailable_reason"] == "lagna_geometry_undefined"

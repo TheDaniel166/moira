@@ -1814,3 +1814,28 @@ religious calendar work returns to scope.
   dates, check a Kṣaya year with a different omitted month, and make the
   relation between the tithi ending, Niśītha and sunrise explicit in Python
   and REST results.
+
+## 73. Prashna and submonthly Tājika source follow-through - 30 November 2026
+
+This research extends C-02, C-03, and C-04 after the four engine waves.
+The candidates below describe source evidence and proposed engine scope.
+
+### Prāṇa, Deha, and Mṛtyu sphutas
+
+*Prasna Marga*, B. V. Raman, part I, second edition (1991), V.19, printed
+p. 163, uses `5 × Lagna + Gulika`, `8 × Moon + Gulika`, and
+`7 × Gulika + Sun`, respectively, reduced to `[0°, 360°)`. The printed
+example is the same chart as V.17–18. In arcminutes, Lagna is 2,589,
+Moon 1,109, Gulika 3,866, and Sun 18,072. The sums are 16,811, 12,738,
+and 45,134 arcminutes. Reduction gives **280°11′**, **212°18′**, and
+**32°14′**, which reproduce all three printed results.
+[Raman, verse 19 and worked table](https://storage.yandexcloud.net/j108/library/touvip7g/Panangadu_Nambudhiri_-_Prasna_Marga_%28Part_I%29.pdf#page=192)
+
+The existing `prasna_marga_raman_1991` profile now returns all three
+longitudes in its supplied and dated Python and REST operations. It uses
+the same Māndi clock for Gulika and sidereal-frame receipts. The fixtures
+verify the printed values, exact 360° seams, and dated Python/HTTP parity.
+The time-of-query Prāṇa recipe in V.20–22 and the navāṃśa-derived points in
+the notes on p. 249 are independently sourced variants.
+[Raman, alternate Prāṇa](https://storage.yandexcloud.net/j108/library/touvip7g/Panangadu_Nambudhiri_-_Prasna_Marga_%28Part_I%29.pdf#page=193)
+[Raman, navāṃśa-derived points](https://storage.yandexcloud.net/j108/library/touvip7g/Panangadu_Nambudhiri_-_Prasna_Marga_%28Part_I%29.pdf#page=278)

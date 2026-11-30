@@ -41,7 +41,7 @@ of Charak's 24°31′ Leo and reproduce both projected lords.
 ## Prashna Marga sphutas
 
 **Profile `prasna_marga_raman_1991`.** *Prasna Marga*, part I, B. V. Raman,
-second edition (Motilal Banarsidass, 1991), V.17–18 and notes, pp. 162–163.
+second edition (Motilal Banarsidass, 1991), V.17–19 and notes, pp. 162–163.
 Add Lagna, Moon and Gulika for Tri-sphuta. Add the Sun for Chatus-sphuta.
 Add Rahu for Pancha-sphuta. Reduce by complete 360° cycles at each stage. The
 printed five inputs, in this order, are 43°09′, 18°29′, 64°26′, 301°12′ and
@@ -49,6 +49,23 @@ printed five inputs, in this order, are 43°09′, 18°29′, 64°26′, 301°12
 (126°04′). Adding 18,072 and subtracting 21,600 gives 4,036 (67°16′).
 Adding 369 gives 4,405 (73°25′).
 [Verses and worked example](https://storage.yandexcloud.net/j108/library/touvip7g/Panangadu_Nambudhiri_-_Prasna_Marga_%28Part_I%29.pdf#page=191)
+
+Verse 19 uses the same chart for three separate sums. Reduce each result
+by full 360° turns.
+
+| Sphuta | Formula before reduction | Printed result |
+| --- | --- | --- |
+| Prāṇa | `5 × Lagna + Gulika` | 280°11′ |
+| Deha | `8 × Moon + Gulika` | 212°18′ |
+| Mṛtyu | `7 × Gulika + Sun` | 32°14′ |
+
+The unreduced sums are 16,811, 12,738, and 45,134 arcminutes. The third
+sum loses two full turns, leaving 1,934 arcminutes. Both the direct and the
+dated result expose `prana`, `deha`, and `mrityu` alongside the original
+chain. These three use the same Gulika and are independent of the Rahu
+model. The profile computes the V.19 longitudes. V.20–22 and the
+navāṃśa method discussed on p. 249 remain separate variants.
+[Verse 19 and worked table](https://storage.yandexcloud.net/j108/library/touvip7g/Panangadu_Nambudhiri_-_Prasna_Marga_%28Part_I%29.pdf#page=192)
 
 Raman's notes on pp. 160–162 distinguish the end-of-Saturn-eighth Gulika
 from the Māndi clock in general usage. For this text, he directs the reader
