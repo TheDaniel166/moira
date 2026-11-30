@@ -990,9 +990,10 @@ def dig_bala(
     """
     Compute Dig Bala (Directional Strength) for one planet.
 
-    Each planet has a "strong direction" (a house cusp where it reaches
-    maximum Dig Bala of 60 Sha).  Strength decreases linearly with angular
-    distance from that cusp, reaching 0 Sha at the opposite cusp.
+    Each planet reaches 60 Sha at its strong direction. Strength decreases
+    linearly with angular distance and reaches 0 Sha at the point 180° away.
+    For Śrīpati houses the strong directions are the angular bhāva madhyas
+    (Raman, Graha and Bhava Balas, Chapter IV §§43–45).
 
     Parameters
     ----------
@@ -1000,8 +1001,8 @@ def dig_bala(
     sidereal_lon : float
         Sidereal longitude of the planet.
     houses : HouseCusps
-        Chart house cusps; must expose a ``cusps`` attribute (tuple/list of
-        12 tropical longitudes, 0-based, cusp[0] = Ascendant).
+        House geometry in tropical longitude. Use ``house_centers`` when
+        available, otherwise ``cusps`` or equal houses based on ``asc``.
     jd : float
     ayanamsa_system : str
 
@@ -1016,14 +1017,16 @@ def dig_bala(
     if strong_house_idx is None:
         return 0.0
 
-    cusps_trop = getattr(houses, 'cusps', None)
-    if cusps_trop is None:
+    direction_points = getattr(houses, 'house_centers', None)
+    if direction_points is None:
+        direction_points = getattr(houses, 'cusps', None)
+    if direction_points is None:
         # Fallback: use equal house from Ascendant
         asc_trop  = float(getattr(houses, 'asc', 0.0))
         asc_sid   = tropical_to_sidereal(asc_trop, jd, system=ayanamsa_system)
         strong_lon = (asc_sid + strong_house_idx * 30.0) % 360.0
     else:
-        strong_trop = float(cusps_trop[strong_house_idx])
+        strong_trop = float(direction_points[strong_house_idx])
         strong_lon  = tropical_to_sidereal(strong_trop, jd, system=ayanamsa_system)
 
     lon = sidereal_lon % 360.0
@@ -1372,11 +1375,9 @@ def _bhava_madhya_sidereal(
     """
     Return the twelve bhava madhya sidereal longitudes, houses 1–12 in order.
 
-    Policy (explicit): the chart's house cusps are taken as the bhava
-    madhya reference points, mirroring the module-wide house doctrine used
-    by ``dig_bala`` (``houses.cusps`` are 12 tropical longitudes, 0-based,
-    ``cusps[0]`` = Ascendant).  When ``cusps`` is unavailable, equal houses
-    from the Ascendant are used, with the Ascendant as madhya of house 1.
+    The house-strength policy uses ``houses.cusps`` as its reference points.
+    When ``cusps`` is unavailable, equal houses from the Ascendant are used,
+    with the Ascendant as the reference point of house 1.
     """
     from .sidereal import tropical_to_sidereal
 

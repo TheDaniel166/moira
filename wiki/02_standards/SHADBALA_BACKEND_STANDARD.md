@@ -58,7 +58,7 @@ The following core computations are admitted and constitutionally frozen:
 | Function | Sub-component | Raman Ch. |
 |---|---|---|
 | `sthana_bala` | Positional Strength (5 sub-components) | Ch. 2–3 |
-| `dig_bala` | Directional Strength | Ch. 3 |
+| `dig_bala` | Directional Strength | Ch. 4, §§43–45 |
 | `kala_bala` | Temporal Strength (6 sub-components) | Ch. 4 |
 | `chesta_bala` | Motional Strength | Ch. 6 (non-luminaries), Ch. 10 §§136–137 (luminaries) |
 | Naisargika Bala | Natural/Fixed Strength (constant) | Ch. 5 |
@@ -69,6 +69,14 @@ The following core computations are admitted and constitutionally frozen:
 | `bhava_bala` | Bhava Bala grand total (all 12 houses) | Part II |
 
 ### 4. Computational Policies
+
+#### Dig Bala
+
+Śrīpati uses the angular bhāva madhyas (house centers) as the directional
+reference points. Strength equals the shorter ecliptic arc between the
+planet and the point opposite its strong direction, divided by three.
+House geometry without explicit centers uses the supplied cusps, with equal
+houses from the Ascendant as the fallback. [Raman, *Graha and Bhava Balas*, Chapter IV](https://astrojyotish.info/pdf/graha-bhava-balas.pdf#page=35).
 
 #### Chesta Bala
 
@@ -156,11 +164,9 @@ Three components per house, summed to `total_shashtiamsas`:
   classical planets aspecting, using the same sign-based aspect doctrine as
   Drig Bala (shared core: `_sign_aspect_drig_sha`).
 
-Bhava madhya policy (explicit): the chart's house cusps are taken as the
-madhya reference points, mirroring the module-wide house doctrine used by
-`dig_bala`; equal houses from the Ascendant are the fallback when cusps are
-unavailable.  Houses are ranked 1–12 by total strength (ties broken by lower
-house number).
+Bhava Bala uses the chart's house cusps as its madhya reference points, with
+equal houses from the Ascendant as the fallback when cusps are unavailable.
+Houses are ranked 1–12 by total strength (ties broken by lower house number).
 
 No required/threshold marker exists for houses: the tradition defines
 required Rupas for planets only, so Bhava Bala is reported as raw strength
@@ -303,7 +309,11 @@ The following are verified by the test suite (`tests/unit/test_shadbala.py`,
 - `drig_bala`: Jupiter/Saturn 7th-sign opposition, Mars special aspects, no-aspect → 0.
 - `kala_bala`: local solar time, continuous phase/nature, actual thirds, declination rules and explicit AMVH inputs.
 - `sthana_bala`: sub-component sum equals total.
-- `dig_bala`: float in [0, 60]; at strong cusp → maximum.
+- `dig_bala`: float in [0, 60], with the maximum at the strong direction.
+  All seven arcs in Raman’s Example 14 are covered by `test_shadbala_source_repairs.py`.
+  The test follows the printed operands and §45. Mercury’s 63°05′ gives
+  21.0278 Sha and Jupiter’s 34°26′ gives 11.4778 Sha. Example 15 prints
+  21.09 and 11.50, respectively. [Raman, Examples 14–15](https://astrojyotish.info/pdf/graha-bhava-balas.pdf#page=37).
 - `shadbala` integration: 7 planets present; total_rupas = total_shashtiamsas / 60; is_sufficient correct; invalid tithi raises.
 - Vessel invariants: all vessels frozen, slots=True.
 - `__all__` surface: all exported names importable.

@@ -2,7 +2,8 @@
 
 Raman 1996 local PDF SHA256
 727c8063f64816a0c1c7f6bc577c249629854e980bf860bf4cfd8de16ec9bab2:
-PDF7 positions; PDF27-28 article30/example9; PDF40-46 temporal rules;
+PDF7 positions; PDF27-28 article30/example9; PDF37-38 Dig Bala;
+PDF40-46 temporal rules;
 PDF64-66 Ayana and war algebra. Printed decimal precision is retained.
 BPHS Santhanam I PDF264/printed265 supplies the separately named scale.
 """
@@ -13,8 +14,10 @@ from types import SimpleNamespace
 import math
 import pytest
 
+from moira.houses import _sripati
 from moira.shadbala import (
     sthana_bala,
+    dig_bala,
     kala_bala,
     shadbala,
     ShadbalaPolicy,
@@ -26,6 +29,7 @@ from moira.shadbala import (
     graha_yuddha_pairs,
 )
 from moira.shadbala_context import ShadbalaContext, ShadbalaContextError, SEVEN
+from moira.sidereal import sidereal_to_tropical
 from moira._shadbala_components import saptavargaja_breakdown, strength_varga_sign
 
 
@@ -55,6 +59,34 @@ def kala(p, c):
     lons = dict(c.sidereal_longitudes)
     return kala_bala(
         p, lons[p], lons["Sun"], c.jd, 1, c.is_day, c.vara_lord, {}, context=c
+    )
+
+
+@pytest.mark.parametrize(
+    "planet,longitude_dms,arc_dms",
+    [
+        ("Sun", (180, 54), (144, 18)),
+        ("Moon", (311, 17), (94, 41)),
+        ("Mars", (229, 31), (167, 5)),
+        ("Mercury", (181, 32), (63, 5)),
+        ("Jupiter", (84, 1), (34, 26)),
+        ("Venus", (171, 10), (45, 26)),
+        ("Saturn", (124, 23), (174, 4)),
+    ],
+)
+def test_raman_dig_bala_uses_sripati_centers(planet, longitude_dms, arc_dms):
+    # Example 14, p. 32, gives the longitudes, cardinal centers and arcs.
+    # Divide the arcs by three per §45; Example 15 has arithmetic discrepancies.
+    jd = 2421882.872175926
+    asc = sidereal_to_tropical(298 + 27 / 60, jd, system="Raman")
+    mc = sidereal_to_tropical(216 + 36 / 60, jd, system="Raman")
+    centers, sandhis = _sripati(asc, mc)
+    houses = SimpleNamespace(asc=asc, cusps=sandhis, house_centers=centers)
+    longitude = longitude_dms[0] + longitude_dms[1] / 60
+    expected = (arc_dms[0] + arc_dms[1] / 60) / 3
+
+    assert dig_bala(planet, longitude, houses, jd, "Raman") == pytest.approx(
+        expected, rel=0, abs=1e-10
     )
 
 
