@@ -1,18 +1,20 @@
 # Astronomy Validation: Methods, Results, and Limits
 
-**Version:** 2.2
+**Version:** 2.3
 
-**Date:** 2026-10-29
+**Date:** 2026-12-01
 
-**Engine:** Moira 6.11.1
+**October calculation baseline:** Moira 6.11.1 at `b5bc031b2085621aa2d21179ea3f6b128945279a`
 
-**Calculation baseline:** `b5bc031b2085621aa2d21179ea3f6b128945279a`
+**December planetary baseline (Sections 5.2–5.3):** Moira 6.15.0, published Windows wheel
 
-**Validation runtime:** Python 3.14.8
+**Eclipse Stage 7 generating revision (Section 6.1):** `b6d2ad89ef38f88ca71d03bc50f5a9543d465150`
+
+**October and December planetary runtime:** Python 3.14.8
 
 **Fixed-star baseline (Section 8):** `ff97e87`
 
-**Previous revision:** 2.1, 2026-10-28, Moira 6.11.1 at `b5bc031`
+**Previous revision:** 2.2, 2026-10-29
 
 **Planetary kernel:** JPL DE441
 
@@ -28,12 +30,14 @@ time scale, correction regime, corpus, and acceptance envelope.
 
 The strongest current numerical results are:
 
-- 120 apparent geocentric major-body comparisons against JPL Horizons pass a
-  `0.35 arcsecond` angular and `0.1 km` distance gate. The recorded maxima are
-  `0.244422 arcsecond` and `0.015717 km`.
-- 80 geometric ICRF vector comparisons against JPL Horizons pass a
-  `0.001 arcsecond` angular and `0.01 km` vector-difference gate. The recorded
-  maxima are `0.000021255 arcsecond` and `0.002472 km`.
+- The December 1 Moira 6.15.0 rerun passed all 120 apparent geocentric
+  major-body comparisons against JPL Horizons. The maxima were
+  `0.244422 arcsecond` and `0.587 m`, against gates of `0.35 arcsecond`
+  and `0.1 km`.
+- The same rerun passed all 80 geometric ICRF vector comparisons against
+  JPL Horizons. The largest vector residual was `0.983 mm`, and the largest
+  angular-equivalent residual was `8.20e-11 arcsecond`, against gates of
+  `0.01 km` and `0.001 arcsecond`.
 - IAU 2006/2000A frame and Earth-rotation functions agree with their matching
   ERFA functions within `0.001 arcsecond` across the declared test epochs.
 - Lunar orientation matches five JPL Horizons geocentric/topocentric cases at
@@ -47,9 +51,13 @@ The strongest current numerical results are:
   `0.001 arcsecond` (worst `0.00014 arcsecond`). Sirius A and α Centauri A
   and B follow their published orbits, checked against orbit catalogs, HST,
   ALMA, and Hipparcos measurements.
+- Eclipse Stage 7 accepted five-millennium catalogs with 11,898 native
+  solar, 12,068 native lunar, and 12,069 NASA-compatible lunar events. For
+  the 92 selected solar events, the widest certified geographic-width
+  interval returned by the evidence API spanned less than `0.942 km`.
 - NASA/GSFC, JPL Horizons, IOTA, USNO, and source-specific visibility corpora
-  validate named eclipse, occultation, rise/set, and visibility slices. They do
-  not establish universal event accuracy outside those slices.
+  validate additional named eclipse, occultation, rise/set, and visibility
+  slices.
 
 The two planetary suites now enforce exact target identity and exact
 ephemeris-epoch identity. Older planetary residuals that mixed planet centers
@@ -94,15 +102,15 @@ separate quantities.
 
 ## 2. System under test and reproducibility
 
-The results in this revision were rerun on 2026-10-28 against Moira 6.11.1 at
+The October validation baseline was run on 2026-10-28 against Moira 6.11.1 at
 calculation baseline `b5bc031`, using Python 3.14.8 and the discovered DE441
 resource with downloads disabled, `MOIRA_TEST_MODE=1`, and
 `MOIRA_STRICT_KNOWN_ISSUES=1`. The repository's `tests/KNOWN_ISSUES.yml`
 contained no active entries. The engine checkout carried unrelated
 uncommitted horary work that none of the suites below import.
 
-This revision supersedes 2.0 because four engine commits since then change
-quantities this paper reports or the contracts behind them:
+Revision 2.1 incorporated four engine changes to reported quantities and
+comparison contracts:
 
 - `690359d` corrects the IAU 2006 Fukushima-Williams `gamma_bar` coefficient
   and preserves SPK record time, and corrects the TT/TDB epoch sent to
@@ -112,7 +120,7 @@ quantities this paper reports or the contracts behind them:
   differential is bit-identical to whole-segment evaluation; and
 - `b350715` finds orb windows narrower than the timing scan step.
 
-The offline run of every suite named in this paper, with live cases
+The October offline run of the suites then named in the paper, with live cases
 deselected, collected 777 tests: 773 passed, 3 were skipped and 1 failed. The
 failure is
 `test_orbital_elements_kernels.py::test_packaged_twenty_five_asteroids_have_strict_receipted_elements`:
@@ -141,23 +149,27 @@ They skipped because their admission record binds them to the older
 release can serve a given body. On 2026-10-29 a successor admission re-admitted
 the four asteroid holdouts on `2026.10.10.1`, and a second successor admitted
 the two comet holdouts on `moira-comets@2026.10.10.1` against freshly frozen
-Horizons records. All six now run and pass. Section 5.6 gives the details.
+Horizons records. All six passed on those releases. Section 5.6 also records
+the December 1 asteroid successor admission on `2026.11.24.1`.
 The regression tests added by the four commits pass (77 passed, 6 skipped as
 out of scope by their own declarations).
 
-Revision 2.2 adds Section 8, the fixed-star account. Its evidence was run on
+Revision 2.2 added Section 8, the fixed-star account. Its evidence was run on
 2026-10-29 at `ff97e87`, which carries four fixed-star commits after
 `b5bc031`: `c1f45ca` (one shared space-motion core and per-row reference
 epochs), `38cfe6e` (catalog radial velocities), `59e5a02` (named position
 products and one shared Earth stage), and `ff97e87` (binary components on
-their orbits). The other sections were not rerun for 2.2; their numbers are
-the 2.1 results at `b5bc031`.
+their orbits).
 
-The two major-body maxima quoted in the abstract and Section 5 are dated
-receipts from the isolated live Horizons run on 2026-10-28. The acceptance
-thresholds and comparison contracts are executable tests; the observed maxima
-are not promoted to frozen golden truth and should be refreshed with a later
-live-oracle run rather than copied forward unexamined.
+Revision 2.3 adds the November 18 eclipse acceptance, the December 1 live
+Horizons planetary results, and the December 1 asteroid successor
+admission. The planetary run used the published Moira 6.15.0 Windows wheel
+with DE441 and Python 3.14.8. It applied the existing assertions to 20 live
+discrete `TLIST` queries, one per target for each product, and confirmed the
+four reported maxima with individual requests. A source-checkout replay at
+`f912079a` reproduced all 200 residual rows from the same responses. The
+dated receipt records the release, kernel, time scales, per-case residuals,
+and executed test paths. [December planetary receipt](../../tests/artifacts/oracle/planetary_horizons_validation_2026-12-01.json)
 
 DE441 is the kernel used for the numerical results in this paper. Moira can
 open other compatible SPK kernels, but this paper does **not** transfer the
@@ -182,15 +194,15 @@ where a dedicated differential exists; it is not assumed for every product.
 | Product | Evidence and corpus | Enforced gate | Claim status |
 |---|---|---|---|
 | IAU frames and Earth rotation | Official SOFA C 2023-10-11 frame fixture plus secondary ERFA parity | Matrix-specific binary64 gates | Authority-validated on the named epochs and declared frame-router boundaries |
-| Apparent geocentric major bodies | JPL Horizons; 10 targets × 12 epochs = 120 | `<= 0.35 arcsecond`, `<= 0.1 km` | Cross-model angle; same-target/same-epoch distance |
-| Geometric geocentric major-body vectors | JPL Horizons; 10 targets × 8 epochs = 80 | `<= 0.001 arcsecond`, `<= 0.01 km` | Authority comparison of matched ICRF vector geometry |
+| Apparent geocentric major bodies | JPL Horizons; 10 targets × 12 epochs = 120 | `<= 0.35 arcsecond`, `<= 0.1 km` | December maxima of `0.244422 arcsecond` across reduction models and `0.587 m` in same-target, same-epoch distance |
+| Geometric geocentric major-body vectors | JPL Horizons; 10 targets × 8 epochs = 80 | `<= 0.001 arcsecond`, `<= 0.01 km` | December maxima of `8.20e-11 arcsecond` angular-equivalent and `0.983 mm` in matched DE441 ICRF vectors |
 | Topocentric apparent RA/Dec | JPL Horizons; 18 cases | Per-case RA `15–30 arcseconds`, Dec `4–12 arcseconds` | Authority-validated on the named sites/epochs; not an azimuth/altitude claim |
-| Osculating orbital elements | Frozen exact-JDTDB JPL Horizons VECTORS and ELEMENTS; 4 calibration, 7 planet holdout, 6 current-catalog holdout cases | Exact-kernel gates from `2e-14` to `5e-10 degree`; sampled-catalog product gates from `1e-5 AU` to `0.05 degree` | Strict core authority-validated; September releases admitted on six holdouts; current `2026.10.10.1` releases admitted on all six (2026-10-29; Encke against a refreshed record, Section 5.6); live drift 17/17 on 2026-10-29; full 11,720-body runtime inventory passed |
+| Osculating orbital elements | Frozen exact-JDTDB JPL Horizons VECTORS and ELEMENTS; 4 calibration, 7 planet holdout, 6 current-catalog holdout cases | Exact-kernel gates from `2e-14` to `5e-10 degree`; sampled-catalog product gates from `1e-5 AU` to `0.05 degree` | Four asteroid holdouts passed on `2026.11.24.1` on 2026-12-01; two comet holdouts passed on `2026.10.10.1` against the October fixture. The October 11,720-body runtime inventory passed on the two `2026.10.10.1` releases (Section 5.6). |
 | Heliocentric distance extrema | JPL Horizons vectors; 8 bodies | `<= 1 day`, `<= 3e-4 AU` | Authority-validated for the next local extrema in each case |
 | Asteroid apparent ecliptic positions | Frozen JPL Horizons fixture; 203 cases, 61 bodies | `0.5 arcsecond` default; four named TNO exceptions at `1.5` or `5.0 arcseconds` | Product-specific authority fixture; not the planetary threshold |
 | Delta T policies | Source-priority, continuity, policy, and compatibility tests | Product-specific invariants and source envelopes | Documented/partially validated; no universal Delta-T accuracy claim |
 | Lunar orientation and libration | Native/SPICE matrices, JPL Horizons quantities 14-17, NASA SVS 2026 hourly data | Matrix `<= 3e-12`; Horizons surface `<= 0.001 degree`, axis `<= 0.002 degree`, rounded bright-limb `<= 0.02 degree`; SVS `<= 0.01 degree` | Authority-validated on two calibration and six disjoint holdout cases, including one topocentric site |
-| Solar and lunar eclipses | NASA/GSFC catalogs, detailed products, and geometric invariants | Product-specific classification, time, coordinate, and topology gates | Authority-validated only for named catalog/product slices |
+| Solar and lunar eclipses | NASA/GSFC catalogs and detailed products, plus Stage 7 five-millennium catalogs and selected geometry proofs | Product-specific classification, time, coordinate, and topology gates | 1901–2100 NASA completeness check and three accepted Stage 7 model catalogs. Section 6.1 reports the catalog counts and selected width enclosures. |
 | Lunar occultations | JPL Horizons, IOTA, LOLA, cached Swiss cases, and invariants | Product-specific time/path/topography gates | Mixed authority, corroboration, and invariant evidence |
 | Fixed-star space motion | ERFA `pmsafe`; all 1,809 catalog stars at 1800 and 2200, plus 4 anchor stars at 7 epochs over 1000-3000 | `<= 0.01 arcsecond`; anchors `<= 0.0004 degree` | Authority-validated straight-line motion; the second-order light-time term is declared (Section 8.2) |
 | Fixed-star apparent place | ERFA `apcg` with Moira's DE441 Earth state, then `atciq`; 12 stars × 6 epochs = 72 | `<= 0.001 arcsecond` | Authority-validated stage 2 (parallax, light deflection, aberration) |
@@ -343,19 +355,18 @@ a different product and cannot be mixed into these residuals.
 **Moira reduction:** ICRF geometry reduced with IAU 2006 precession and IAU
 2000A nutation
 
-**Horizons product:** Earth-based apparent RA/Dec, quantity 2
+**Horizons product:** Earth-based apparent RA/Dec and range, quantities 2 and 20
 
 **Epoch contract:** reader-bound ephemeris JD sent as discrete `TLIST` with
 `TIME_TYPE=TT`
 
-All 120 cases pass:
+All 120 December cases passed the angular separation gate of
+`0.35 arcsecond` and the distance difference gate of `0.1 km`.
 
-- angular separation `<= 0.35 arcsecond`;
-- distance difference `<= 0.1 km`;
-- recorded maximum angular separation `0.244422 arcsecond` for the Moon at
-  the 1900 epoch; and
-- recorded maximum distance difference `0.015717 km` for Mercury at the 1950
-  epoch.
+| Recorded maximum | 2026-10-28, Moira 6.11.1 | 2026-12-01, Moira 6.15.0 |
+|---|---|---|
+| Angular separation | `0.244422 arcsecond`, Moon, 1900-01-01 | `0.244422 arcsecond`, Moon, 1900-01-01 |
+| Distance difference | `15.717 m`, Mercury, 1950-06-15 | `0.587 m`, Mercury, 2025-09-01 |
 
 Revision 2.0 recorded `0.277781 arcsecond` (Saturn system barycenter, 1900)
 and `0.066846 km` (Mercury, 1933) on 2026-08-13. The gates are unchanged; the
@@ -363,10 +374,11 @@ lower maxima follow the corrected precession coefficient and SPK record time
 and a later Horizons service state, and are not separated between those
 causes here.
 
-The angle is a cross-reduction-model comparison. Moira uses IAU 2006/2000A
-true-of-date reduction, while the Horizons manual describes apparent quantity
-2 using its EOP-corrected IAU 1976/1980 true equator and equinox of date. The
-distance comparison is same-target and same-epoch.
+The angle compares two reduction models. Moira uses IAU 2006/2000A
+true-of-date reduction. Horizons apparent quantity 2 uses its EOP-corrected
+IAU 1976/1980 true equator and equinox of date. The distance comparison
+holds target and epoch fixed. The two dates record the engine and Horizons
+service as tested on each run. [JPL Horizons manual](https://ssd.jpl.nasa.gov/horizons/manual.html)
 
 ### 5.3 Geometric ICRF vectors
 
@@ -382,13 +394,19 @@ distance comparison is same-target and same-epoch.
 the SPK boundary; Horizons receives that same converted TDB instant as a
 discrete `TLIST` with `TIME_TYPE=TDB`
 
-All 80 cases pass:
+All 80 December cases passed the angular-equivalent gate of
+`0.001 arcsecond` and the absolute vector difference gate of `0.01 km`.
 
-- angular vector difference `<= 0.001 arcsecond`;
-- absolute vector difference `<= 0.01 km`;
-- recorded maximum angular difference `0.000021255 arcsecond` for the Moon at
-  2150-01-01; and
-- recorded maximum vector difference `0.002472 km` for Mercury at J2000.
+| Recorded maximum | 2026-10-28, Moira 6.11.1 | 2026-12-01, Moira 6.15.0 |
+|---|---|---|
+| Angular-equivalent residual | `0.000021255 arcsecond`, Moon, 2150-01-01 | `8.20e-11 arcsecond`, Saturn system barycenter, 2150-01-01 |
+| Euclidean vector residual | `2.472 m`, Mercury, J2000 | `0.983 mm`, Neptune system barycenter, 1950-06-15 |
+
+The angular equivalent is the arcsine of the Euclidean vector residual
+divided by the Moira range, expressed in arcseconds. It includes radial
+residuals. Horizons identified both Earth and every target as DE441 in the
+December run, so these figures quantify matched-kernel agreement at the
+sampled epochs. [December planetary receipt](../../tests/artifacts/oracle/planetary_horizons_validation_2026-12-01.json)
 
 Revision 2.0 sent the unconverted TT value to Horizons labelled as TDB, a
 difference of up to about `1.7 milliseconds` in epoch. Its maxima
@@ -584,6 +602,17 @@ shards byte-identical to the September release. The live drift audit of
 2026-10-29 passes for all four asteroid records, so the frozen asteroid
 authority still matches Horizons.
 
+On 2026-12-01 a [successor admission](../../tests/artifacts/oracle/small_body_orbital_catalog_admission_2026-12-01_asteroids.json)
+qualified `moira-asteroids@2026.11.24.1` on Ceres, Hektor, Atira and Apophis.
+The test reused their frozen Sun-centered J2000 ecliptic elements at the
+same TDB epochs and applied the existing gates. Fresh Horizons VECTORS and
+ELEMENTS queries reproduced all four frozen references within the drift
+gates. All four states came from the sealed release's Type 13 shards, with
+the manifest and shard SHA-256 identities recorded in the successor receipt.
+The largest distance-element residual was `2.803e-11 AU` for Apophis's
+pericenter, and the largest angular residual was `6.134e-9 degree` for
+Hektor's argument of pericenter.
+
 The comet holdouts needed a new frozen authority record, because Horizons had
 changed Encke's solution. `scripts/build_orbital_elements_fixtures.py`
 regenerated all 17 Stage 1 authority records on 2026-10-29, outside
@@ -618,9 +647,12 @@ and `/24`. The largest comet residuals are:
 - `1.5e-5 degree` in argument of pericenter.
 
 All of these are Encke's, and each is at least 30 times inside its gate.
-Halley's residuals are below `1.1e-9 AU` and `8.6e-8 degree`. The September
-comet records remain bound to the uninstalled `2026.07.28.1` release and skip
-as historical records.
+Halley's residuals are below `1.1e-9 AU` and `8.6e-8 degree`. The December 1
+local run selected the October records for both comets and the four newly
+admitted asteroid holdouts. With the local test-selection update, the
+orbital-element and geometric-node suites and their focused admission checks
+passed 58 tests with zero skips. The September comet records remain bound to
+the exact `2026.07.28.1` release for historical replay.
 
 The 2026-10-28 rerun of that audit passes 15 of the 17 cases and fails two.
 Both failures are changes in the authority, not Moira residuals: the audit
@@ -797,7 +829,8 @@ one-to-one pairing within `0.5 day`, greatest-eclipse times within a `300 s`
 cross-model envelope, and agreement of the type family except at the two
 declared limits below. It runs 2001-2100 on the native route and 1901-2000 on
 the Python route, because that range crosses the 1969 segment boundary. The
-longer windows in the table remain diagnostic audit runs.
+December 1 replay recovered all 452 solar and 457 lunar events. The longer
+windows in the table below are from the October diagnostic audit.
 
 | Window (UT) | Solar: Moira / NASA / paired | Lunar: Moira / NASA / paired | Largest timing difference |
 |---|---|---|---|
@@ -848,7 +881,7 @@ extreme grazing events (solar gamma `-1.49` to `-1.54`, lunar gamma `1.50` to
 superset (`4664cd1`); the solar events by `fff4416`, which classifies
 overlap from exact WGS84 cones.
 
-**Repaired defect.** From `fff4416` until this revision,
+**October repair.** From `fff4416` until `fab7e670`,
 `next_solar_eclipse`, `previous_solar_eclipse` and `calculate_jd` raised
 `_SearchLimitReached` on the 1986 October 3 eclipse. So did every range search
 that took the Python route, such as one crossing DE441's 1969 internal segment
@@ -860,6 +893,40 @@ the forward, backward, Python-range and native-range paths, and checks that no
 point within 30 km beats the returned site. The 1000-2000 CE row above ran
 through the repaired Python route. Chained `next_solar_eclipse` and
 `next_lunar_eclipse` searches over 1900-2100 complete with no failures.
+
+#### Five-millennium catalog acceptance (2026-11-18)
+
+Stage 7 regenerated three DE441 catalogs over TT Julian dates
+`[990923.5, 2817152.5)` from the frozen source and model configurations.
+Every discovery row had a detail row and passed the identity, time-scale,
+contact-order, and availability checks.
+
+| Model | Discovery rows | Detail rows |
+|---|---:|---:|
+| Native solar | 11,898 | 11,898 |
+| Native lunar | 12,068 | 12,068 |
+| NASA-compatible lunar | 12,069 | 12,069 |
+
+The acceptance ledger documents individual differences found in the NASA
+and other source comparisons, including 20 solar type disputes, five
+presence anomalies, and 26 lunar discrepancies. Among the occurrence cases,
+three exclusions were certified over their full eight-hour UT1 intervals
+and the WGS 84 surface. Two positive occurrence witnesses were also
+verified. [Stage 7 acceptance record](../../docs/architecture/ECLIPSE_STAGE7_READINESS.md)
+
+For 92 selected solar events, Stage 7 enclosed the central-footprint
+boundaries over the full event domains. The maximum two-sided spatial
+error bound was `73.303 km`. The separate time-stamped geographic-width
+intervals spanned less than `0.201 km` in the detailed replay. All 92
+bounded evidence API requests met the default `1 km` width-interval
+target with the 4,096-predicate budget. The widest returned interval
+spanned less than `0.942 km`. [Stage 7 acceptance record](../../docs/architecture/ECLIPSE_STAGE7_READINESS.md)
+
+The source-width audit checked 424 NASA widths and 17 EclipseWise widths
+using the published Besselian inputs and their historical width convention.
+Every comparison interval overlapped at the precision of the source table.
+The solar closure records the source convention and the definition of the
+Moira geographic width. [Stage 7 solar closure](../../docs/architecture/ECLIPSE_STAGE7_CLOSURE.md)
 
 ### 6.2 Besselian elements and central paths
 
@@ -1243,6 +1310,9 @@ date, target identities, query semantics, and result envelope. A later run can
 legitimately differ if the authority data, EOP inputs, or service behavior
 changes.
 
+The full five-millennium acceptance uses frozen inputs and a separate
+catalog-generation and replay procedure. [Stage 7 acceptance record](../../docs/architecture/ECLIPSE_STAGE7_READINESS.md)
+
 Documentation and publication guards:
 
 ```powershell
@@ -1290,6 +1360,9 @@ Repository evidence records with more detail include:
 - `wiki/03_validation/PHYSICAL_HELIACAL_VISIBILITY_VALIDATION_2026-08-05.md`;
 - `wiki/03_validation/PHYSICAL_HELIACAL_VISIBILITY_CAPABILITY_MATRIX.generated.md`;
 - `wiki/03_validation/PHYSICAL_HELIACAL_VISIBILITY_API_INVENTORY.generated.md`;
+- `tests/artifacts/oracle/planetary_horizons_validation_2026-12-01.json`;
+- `docs/architecture/ECLIPSE_STAGE7_READINESS.md` and
+  `docs/architecture/ECLIPSE_STAGE7_CLOSURE.md`;
 - `tests/fixtures/eclipse_nasa_reference.json`;
 - `tests/fixtures/eclipse_nasa_lunar_1901_2000.json`;
 - `tests/fixtures/nasa_solar_besselian_reference.json`;
@@ -1322,8 +1395,6 @@ Open items from the 2026-10-28 rerun:
 - the current comet release was built from Encke solution `JPL#K273/22`,
   which Horizons has since replaced; a future comet release would rebuild
   Encke on the current solution (Section 5.6); and
-- the eclipse completeness windows outside 1901-2100 in Section 6.1 are
-  diagnostic audit runs, not executable tests; and
 - the Swiss star comparison, which has not been rerun on DE441-based files
   (Section 8.5).
 

@@ -1,0 +1,178 @@
+{
+  "acceptance_gates": {
+    "apocenter_distance_absolute_au": 1e-05,
+    "arg_pericenter_angular_absolute_deg": 0.05,
+    "eccentricity_absolute": 1e-05,
+    "inclination_absolute_deg": 0.001,
+    "mean_anomaly_angular_absolute_deg": 0.05,
+    "node_angular_absolute_deg": 0.001,
+    "pericenter_distance_absolute_au": 1e-05,
+    "semi_major_axis_absolute_au": 1e-05
+  },
+  "authority_fixture": {
+    "bytes": 19914,
+    "path": "tests/fixtures/horizons_orbital_elements_catalog_holdout_2026_09_28.json",
+    "record_count": 6,
+    "retrieved_utc": "2026-09-28T18:29:00.900325Z",
+    "sha256": "1e0b5fa423a87087c084f00f4e4e2be377a96f30602c1b3ca8b2374871f33395",
+    "source": "official NASA/JPL Horizons API",
+    "target_solutions": {
+      "1P/Halley": "JPL#75",
+      "2P/Encke": "JPL#K273/17",
+      "Apophis": "JPL#220",
+      "Atira": "JPL#225",
+      "Ceres": "JPL#48",
+      "Hektor": "JPL#139"
+    }
+  },
+  "authority_shards": {
+    "Apophis": {
+      "bytes": 56079360,
+      "sha256": "a8104c3a5b0692f17b398a8767625c545b882e9ae76503aae49167947e6131fe",
+      "shard": "asteroid_shard_398.bsp",
+      "since_2026.10.10.1": "changed"
+    },
+    "Atira": {
+      "bytes": 110721024,
+      "sha256": "918dad37afb6e59f9d93280991ceb949dc27ef9381db029750f94851a073bf30",
+      "shard": "asteroid_shard_399.bsp",
+      "since_2026.10.10.1": "changed"
+    },
+    "Ceres": {
+      "bytes": 46116864,
+      "sha256": "8fe1dac53ccfb070adc5f5af687077f734fc9b9aa2492789bced6074f4f8163a",
+      "shard": "asteroid_shard_000.bsp",
+      "since_2026.10.10.1": "changed"
+    },
+    "Hektor": {
+      "bytes": 46115840,
+      "sha256": "0d10a61c78fe93ca27510a7f902dfa2e45cf057260d848dbc247039810da6ee4",
+      "shard": "asteroid_shard_024.bsp",
+      "since_2026.10.10.1": "changed"
+    }
+  },
+  "catalog_release_identity": [
+    {
+      "authority_bodies": [
+        "Ceres",
+        "Hektor",
+        "Atira",
+        "Apophis"
+      ],
+      "authority_records": 4,
+      "body_count": 11250,
+      "catalog_id": "moira-asteroids",
+      "catalog_version": "2026.11.24.1",
+      "manifest_sha256": "6ba756bfc291983b306986b7f0e51319c88795d9723b5e4d97e13dd6d8260173",
+      "sampling_base_step_days": 10,
+      "sampling_policy_version": "moira-small-body-type13-apsidal-adaptive-v4",
+      "shard_count": 450
+    }
+  ],
+  "excluded_records": {
+    "1P/Halley": "outside the four-asteroid admission",
+    "2P/Encke": "outside the four-asteroid admission"
+  },
+  "gate_origin": "Pre-existing product tolerances from tests/integration/test_horizons_orbits.py::test_orbital_elements_match_horizons; no tolerance was widened from the measured catalog residuals.",
+  "limitations": [
+    "Four held-out asteroid states at the declared epochs. The release-integrity check verifies the sealed files; it does not provide all-body orbital-element or node accuracy evidence.",
+    "The September authority fixture and the prior admissions are retained unchanged."
+  ],
+  "measured_maxima": {
+    "apocenter_distance_absolute_au": 7.858602657506708e-12,
+    "arg_pericenter_angular_absolute_deg": 6.133831220722641e-09,
+    "eccentricity_absolute": 2.0687646040684626e-11,
+    "inclination_absolute_deg": 1.1468159755168017e-11,
+    "mean_anomaly_angular_absolute_deg": 5.858112217538292e-09,
+    "node_angular_absolute_deg": 1.1368683772161603e-11,
+    "pericenter_distance_absolute_au": 2.8028357412779314e-11,
+    "semi_major_axis_absolute_au": 1.1060152793618272e-11
+  },
+  "measurement_contract": {
+    "center_naif_id": 10,
+    "epoch_scale": "TDB_JD",
+    "orbital_frame": "J2000_ECLIPTIC",
+    "planetary_ephemeris": "DE441",
+    "small_body_spk_type": 13,
+    "trajectory": "geometric"
+  },
+  "measurement_date": "2026-12-01",
+  "measurement_runtime": {
+    "moira_version": "6.15.0",
+    "native_module_sha256": "bbe0743aa77f097de9c8ec6d0f5c1662509f24465f68394a45765a99fca4ef41",
+    "python_version": "3.14.8"
+  },
+  "measurements": [
+    {
+      "body": "Ceres",
+      "case_key": "2000001:10:2451545.000000000000",
+      "jd_tdb": 2451545.0,
+      "residuals": {
+        "apocenter_distance_absolute_au": 6.692424392440444e-13,
+        "arg_pericenter_angular_absolute_deg": 2.447109181957785e-11,
+        "eccentricity_absolute": 1.0960676810611858e-13,
+        "inclination_absolute_deg": 1.7763568394002505e-14,
+        "mean_anomaly_angular_absolute_deg": 2.1657342585967854e-11,
+        "node_angular_absolute_deg": 6.821210263296962e-13,
+        "pericenter_distance_absolute_au": 8.43769498715119e-15,
+        "semi_major_axis_absolute_au": 3.383959779057477e-13
+      }
+    },
+    {
+      "body": "Hektor",
+      "case_key": "2000624:10:2460676.500000000000",
+      "jd_tdb": 2460676.5,
+      "residuals": {
+        "apocenter_distance_absolute_au": 7.858602657506708e-12,
+        "arg_pericenter_angular_absolute_deg": 6.133831220722641e-09,
+        "eccentricity_absolute": 3.662868619525028e-13,
+        "inclination_absolute_deg": 1.1468159755168017e-11,
+        "mean_anomaly_angular_absolute_deg": 5.858112217538292e-09,
+        "node_angular_absolute_deg": 1.1368683772161603e-11,
+        "pericenter_distance_absolute_au": 3.715250329605624e-12,
+        "semi_major_axis_absolute_au": 5.787370582766016e-12
+      }
+    },
+    {
+      "body": "Atira",
+      "case_key": "2163693:10:2461298.500000000000",
+      "jd_tdb": 2461298.5,
+      "residuals": {
+        "apocenter_distance_absolute_au": 9.992007221626409e-15,
+        "arg_pericenter_angular_absolute_deg": 6.508571459562518e-12,
+        "eccentricity_absolute": 3.9246383920499284e-14,
+        "inclination_absolute_deg": 4.902744876744691e-13,
+        "mean_anomaly_angular_absolute_deg": 6.139089236967266e-12,
+        "node_angular_absolute_deg": 1.3642420526593924e-12,
+        "pericenter_distance_absolute_au": 4.884981308350689e-14,
+        "semi_major_axis_absolute_au": 2.930988785010413e-14
+      }
+    },
+    {
+      "body": "Apophis",
+      "case_key": "2099942:10:2458850.500000000000",
+      "jd_tdb": 2458850.5,
+      "residuals": {
+        "apocenter_distance_absolute_au": 5.907940803240308e-12,
+        "arg_pericenter_angular_absolute_deg": 4.529169927991461e-09,
+        "eccentricity_absolute": 2.0687646040684626e-11,
+        "inclination_absolute_deg": 8.126832540256146e-14,
+        "mean_anomaly_angular_absolute_deg": 2.258843778690789e-09,
+        "node_angular_absolute_deg": 1.9042545318370685e-12,
+        "pericenter_distance_absolute_au": 2.8028357412779314e-11,
+        "semi_major_axis_absolute_au": 1.1060152793618272e-11
+      }
+    }
+  ],
+  "network_boundary": {
+    "external_network_used": true,
+    "live_drift_audit_cases_passed": 4,
+    "live_drift_audit_cases_total": 4,
+    "live_drift_audit_date": "2026-12-01",
+    "source": "official NASA/JPL Horizons API"
+  },
+  "predecessor": "tests/artifacts/oracle/small_body_orbital_catalog_admission_2026-10-29.json",
+  "release_or_deployment_performed": false,
+  "schema": "moira.small-body-orbital-catalog-admission/v1",
+  "status": "admitted"
+}

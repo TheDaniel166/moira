@@ -1,0 +1,1712 @@
+{
+  "schema": "moira.planetary-horizons-validation/v1",
+  "measurement_date": "2026-12-01",
+  "engine_version": "6.15.0",
+  "python_version": "3.14.8",
+  "published_wheel": {
+    "filename": "moira_astro-6.15.0-cp314-cp314-win_amd64.whl",
+    "source_revision": "88d54c2c6ffe243c33e4c4ed201d0897509aef59",
+    "wheel_sha256": "d2a5157210c5250e4499c53b78cf8b104efb18a92f845441dfec1c330c3912a8",
+    "native_module_sha256": "1b30696afa11bdcb1fb7eab146a43707a0bd8245ea76bf4321d1a4a8feab5b2c"
+  },
+  "checkout_replay": {
+    "source_revision": "f912079af3a830dacafbe471b3a32389a2e66a71",
+    "native_module_sha256": "bbe0743aa77f097de9c8ec6d0f5c1662509f24465f68394a45765a99fca4ef41",
+    "identical_residual_rows": 200
+  },
+  "kernel": {
+    "filename": "de441.bsp",
+    "bytes": 3307878400,
+    "sha256": "9a824e6a8ce3d39f8a513b17278ff7b7ad226f964c76d2019b0a51d8808d6ff5"
+  },
+  "reference": {
+    "source": "NASA/JPL Horizons",
+    "endpoint": "https://ssd.jpl.nasa.gov/api/horizons.api",
+    "target_and_center_ephemeris": "DE441",
+    "eop_file": "eop.261130.p270226"
+  },
+  "method": [
+    "Run the existing target, epoch, residual and acceptance assertions for each case. Supply live Horizons data through one discrete TLIST request per target and product.",
+    "Confirm each of the four reported maxima against a separate request for its single epoch. The returned reference values were identical to those from the batched requests.",
+    "The geometric angular-equivalent metric is asin(norm(Moira minus Horizons) divided by norm(Moira)), expressed in arcseconds. The comparison shares DE441.",
+    "Epoch labels identify the test inputs. The request_jd field records the converted Julian date in the time scale declared by its product."
+  ],
+  "suites": {
+    "apparent": {
+      "test": "tests/integration/test_horizons_planet_apparent.py",
+      "request": {
+        "EPHEM_TYPE": "OBSERVER",
+        "QUANTITIES": "2,20",
+        "ANG_FORMAT": "DEG",
+        "EXTRA_PREC": "YES",
+        "CENTER": "500@399",
+        "TLIST_TYPE": "JD",
+        "TIME_TYPE": "TT"
+      },
+      "cases_passed": 120,
+      "acceptance_gates": {
+        "angular_separation_arcsec": 0.35,
+        "distance_difference_km": 0.1
+      },
+      "maxima": {
+        "angular_separation_arcsec": {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_separation_arcsec": 0.24442249702298474,
+          "distance_difference_km": 1.3297989253758992e-06
+        },
+        "distance_difference_km": {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997556,
+          "angular_separation_arcsec": 0.049845174434018584,
+          "distance_difference_km": 0.0005869846771177522
+        }
+      },
+      "rows": [
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_separation_arcsec": 0.2439582563436497,
+          "distance_difference_km": 7.972176023329779e-07
+        },
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "1918-11-11",
+          "request_jd": 2421908.958575106,
+          "angular_separation_arcsec": 0.18520741507560315,
+          "distance_difference_km": 5.713392816719675e-06
+        },
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "1933-03-15",
+          "request_jd": 2427147.0002813614,
+          "angular_separation_arcsec": 0.14746803914671971,
+          "distance_difference_km": 2.8068703082140266e-06
+        },
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.000336834,
+          "angular_separation_arcsec": 0.09307432895754675,
+          "distance_difference_km": 9.300872027218075e-07
+        },
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "1969-07-20",
+          "request_jd": 2440423.333790404,
+          "angular_separation_arcsec": 0.04751647295034305,
+          "distance_difference_km": 1.195826403499467e-06
+        },
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "1987-09-23",
+          "request_jd": 2447061.5006441358,
+          "angular_separation_arcsec": 0.05234126864783112,
+          "distance_difference_km": 5.281566615455979e-06
+        },
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.000738761,
+          "angular_separation_arcsec": 0.04820729903603629,
+          "distance_difference_km": 4.6504360136090377e-07
+        },
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "2010-07-01",
+          "request_jd": 2455379.0007666764,
+          "angular_separation_arcsec": 0.04791245040446369,
+          "distance_difference_km": 5.314784015553186e-07
+        },
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "2017-08-21",
+          "request_jd": 2457987.2507968103,
+          "angular_separation_arcsec": 0.050316757069659476,
+          "distance_difference_km": 3.122435609137497e-06
+        },
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "2020-01-01",
+          "request_jd": 2458850.000802794,
+          "angular_separation_arcsec": 0.04721731065034359,
+          "distance_difference_km": 2.159131006318482e-07
+        },
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "2024-04-08",
+          "request_jd": 2460409.2508009323,
+          "angular_separation_arcsec": 0.05059759696464605,
+          "distance_difference_km": 6.643480019441483e-08
+        },
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997556,
+          "angular_separation_arcsec": 0.05078396075195902,
+          "distance_difference_km": 6.610262619344276e-06
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_separation_arcsec": 0.24442249702298474,
+          "distance_difference_km": 1.3297989253758992e-06
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "1918-11-11",
+          "request_jd": 2421908.958575106,
+          "angular_separation_arcsec": 0.18642757045142472,
+          "distance_difference_km": 1.3876049868731878e-06
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "1933-03-15",
+          "request_jd": 2427147.0002813614,
+          "angular_separation_arcsec": 0.14409837721040142,
+          "distance_difference_km": 8.881761861929091e-07
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.000336834,
+          "angular_separation_arcsec": 0.09086590621962061,
+          "distance_difference_km": 8.953127369950436e-09
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "1969-07-20",
+          "request_jd": 2440423.333790404,
+          "angular_separation_arcsec": 0.05078396075195902,
+          "distance_difference_km": 3.3204424550294444e-07
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "1987-09-23",
+          "request_jd": 2447061.5006441358,
+          "angular_separation_arcsec": 0.05234126864783112,
+          "distance_difference_km": 3.3061693534251755e-07
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.000738761,
+          "angular_separation_arcsec": 0.051614271276706127,
+          "distance_difference_km": 4.1807212153594644e-07
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "2010-07-01",
+          "request_jd": 2455379.0007666764,
+          "angular_separation_arcsec": 0.05179697723308924,
+          "distance_difference_km": 4.0872972775860683e-07
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "2017-08-21",
+          "request_jd": 2457987.2507968103,
+          "angular_separation_arcsec": 0.050128656384820176,
+          "distance_difference_km": 4.1696920004834384e-07
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "2020-01-01",
+          "request_jd": 2458850.000802794,
+          "angular_separation_arcsec": 0.051062231113085395,
+          "distance_difference_km": 1.1186218993672857e-06
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "2024-04-08",
+          "request_jd": 2460409.2508009323,
+          "angular_separation_arcsec": 0.050504157185987,
+          "distance_difference_km": 5.328408339811806e-07
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997556,
+          "angular_separation_arcsec": 0.04485749812309946,
+          "distance_difference_km": 2.021914597713807e-06
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_separation_arcsec": 0.24386142829603966,
+          "distance_difference_km": 0.0004668041235660558
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "1918-11-11",
+          "request_jd": 2421908.958575106,
+          "angular_separation_arcsec": 0.18418444445118487,
+          "distance_difference_km": 0.0002324885832803547
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "1933-03-15",
+          "request_jd": 2427147.0002813614,
+          "angular_separation_arcsec": 0.14627811293960885,
+          "distance_difference_km": 0.00015291630134749433
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.000336834,
+          "angular_separation_arcsec": 0.09433453158385091,
+          "distance_difference_km": 0.0001725643935049925
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "1969-07-20",
+          "request_jd": 2440423.333790404,
+          "angular_separation_arcsec": 0.04691624077503886,
+          "distance_difference_km": 7.473915021871669e-05
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "1987-09-23",
+          "request_jd": 2447061.5006441358,
+          "angular_separation_arcsec": 0.051430916269940744,
+          "distance_difference_km": 0.00020574857620210272
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.000738761,
+          "angular_separation_arcsec": 0.04791245040446369,
+          "distance_difference_km": 6.23158425823611e-05
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "2010-07-01",
+          "request_jd": 2455379.0007666764,
+          "angular_separation_arcsec": 0.04721731065034359,
+          "distance_difference_km": 6.27144513835276e-05
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "2017-08-21",
+          "request_jd": 2457987.2507968103,
+          "angular_separation_arcsec": 0.051430916269940744,
+          "distance_difference_km": 4.477705533103559e-05
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "2020-01-01",
+          "request_jd": 2458850.000802794,
+          "angular_separation_arcsec": 0.04661322636196498,
+          "distance_difference_km": 7.307828021385631e-06
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "2024-04-08",
+          "request_jd": 2460409.2508009323,
+          "angular_separation_arcsec": 0.05003434086122745,
+          "distance_difference_km": 1.5495917145347257e-05
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997556,
+          "angular_separation_arcsec": 0.049845174434018584,
+          "distance_difference_km": 0.0005869846771177522
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_separation_arcsec": 0.24419048700674734,
+          "distance_difference_km": 0.0001227715107592786
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "1918-11-11",
+          "request_jd": 2421908.958575106,
+          "angular_separation_arcsec": 0.18558957535900267,
+          "distance_difference_km": 9.267654627120868e-06
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "1933-03-15",
+          "request_jd": 2427147.0002813614,
+          "angular_separation_arcsec": 0.14762810436169616,
+          "distance_difference_km": 1.6110439047145597e-05
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.000336834,
+          "angular_separation_arcsec": 0.09458455728497096,
+          "distance_difference_km": 6.294697318420805e-05
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "1969-07-20",
+          "request_jd": 2440423.333790404,
+          "angular_separation_arcsec": 0.047714872447701645,
+          "distance_difference_km": 9.126480676707736e-05
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "1987-09-23",
+          "request_jd": 2447061.5006441358,
+          "angular_separation_arcsec": 0.052250947150597686,
+          "distance_difference_km": 2.7603659480779363e-05
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.000738761,
+          "angular_separation_arcsec": 0.049845174434018584,
+          "distance_difference_km": 8.629880545254486e-05
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "2010-07-01",
+          "request_jd": 2455379.0007666764,
+          "angular_separation_arcsec": 0.049939847215301106,
+          "distance_difference_km": 0.00020691118520550498
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "2017-08-21",
+          "request_jd": 2457987.2507968103,
+          "angular_separation_arcsec": 0.04801093447632602,
+          "distance_difference_km": 9.36730682741249e-05
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "2020-01-01",
+          "request_jd": 2458850.000802794,
+          "angular_separation_arcsec": 0.048791651268727206,
+          "distance_difference_km": 2.0661222860463012e-05
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "2024-04-08",
+          "request_jd": 2460409.2508009323,
+          "angular_separation_arcsec": 0.051062231113085395,
+          "distance_difference_km": 4.9826100145811125e-06
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997556,
+          "angular_separation_arcsec": 0.048500355224879096,
+          "distance_difference_km": 0.00016741569648992538
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_separation_arcsec": 0.24372580440297112,
+          "distance_difference_km": 1.3220525238688552e-05
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "1918-11-11",
+          "request_jd": 2421908.958575106,
+          "angular_separation_arcsec": 0.1847477792544445,
+          "distance_difference_km": 7.643323762367426e-05
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "1933-03-15",
+          "request_jd": 2427147.0002813614,
+          "angular_separation_arcsec": 0.14724365552060065,
+          "distance_difference_km": 2.087713596109486e-05
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.000336834,
+          "angular_separation_arcsec": 0.09552868711471768,
+          "distance_difference_km": 6.354488638595778e-05
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "1969-07-20",
+          "request_jd": 2440423.333790404,
+          "angular_separation_arcsec": 0.04620611615091964,
+          "distance_difference_km": 5.530697116185034e-05
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "1987-09-23",
+          "request_jd": 2447061.5006441358,
+          "angular_separation_arcsec": 0.052250947150597686,
+          "distance_difference_km": 3.301809569662417e-05
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.000738761,
+          "angular_separation_arcsec": 0.05124690524613072,
+          "distance_difference_km": 7.307828021385632e-05
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "2010-07-01",
+          "request_jd": 2455379.0007666764,
+          "angular_separation_arcsec": 0.051705704955597384,
+          "distance_difference_km": 0.00019820822638003663
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "2017-08-21",
+          "request_jd": 2457987.2507968103,
+          "angular_separation_arcsec": 0.049464671354798574,
+          "distance_difference_km": 1.6741569648992535e-05
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "2020-01-01",
+          "request_jd": 2458850.000802794,
+          "angular_separation_arcsec": 0.0485976479108746,
+          "distance_difference_km": 2.6175311276599442e-05
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "2024-04-08",
+          "request_jd": 2460409.2508009323,
+          "angular_separation_arcsec": 0.050504157185987,
+          "distance_difference_km": 7.307828021385631e-06
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997556,
+          "angular_separation_arcsec": 0.051062231113085395,
+          "distance_difference_km": 0.00011440072593478234
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_separation_arcsec": 0.2436094952556161,
+          "distance_difference_km": 0.00028633398883792793
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "1918-11-11",
+          "request_jd": 2421908.958575106,
+          "angular_separation_arcsec": 0.18564047062263844,
+          "distance_difference_km": 0.00027756459521226516
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "1933-03-15",
+          "request_jd": 2427147.0002813614,
+          "angular_separation_arcsec": 0.14766009658319246,
+          "distance_difference_km": 1.4748525643160092e-05
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.000336834,
+          "angular_separation_arcsec": 0.09523155206486117,
+          "distance_difference_km": 0.0001299464691802754
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "1969-07-20",
+          "request_jd": 2440423.333790404,
+          "angular_separation_arcsec": 0.051062231113085395,
+          "distance_difference_km": 0.00016874439249381368
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "1987-09-23",
+          "request_jd": 2447061.5006441358,
+          "angular_separation_arcsec": 0.05152267533713223,
+          "distance_difference_km": 0.00011440072593478234
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.000738761,
+          "angular_separation_arcsec": 0.05197904098331289,
+          "distance_difference_km": 0.00020807379420890724
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "2010-07-01",
+          "request_jd": 2455379.0007666764,
+          "angular_separation_arcsec": 0.052160469252151814,
+          "distance_difference_km": 0.00042597993884658787
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "2017-08-21",
+          "request_jd": 2457987.2507968103,
+          "angular_separation_arcsec": 0.05124690524613072,
+          "distance_difference_km": 0.00018615031014475035
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "2020-01-01",
+          "request_jd": 2458850.000802794,
+          "angular_separation_arcsec": 0.047317241578318237,
+          "distance_difference_km": 4.650436013609038e-06
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "2024-04-08",
+          "request_jd": 2460409.2508009323,
+          "angular_separation_arcsec": 0.04888836425018704,
+          "distance_difference_km": 1.2888351237716477e-05
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997556,
+          "angular_separation_arcsec": 0.04721731065034359,
+          "distance_difference_km": 0.0003575520946463406
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_separation_arcsec": 0.2439969768035941,
+          "distance_difference_km": 9.619759068151267e-05
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "1918-11-11",
+          "request_jd": 2421908.958575106,
+          "angular_separation_arcsec": 0.1863768901268641,
+          "distance_difference_km": 0.00035077574502651027
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "1933-03-15",
+          "request_jd": 2427147.0002813614,
+          "angular_separation_arcsec": 0.1472115727975876,
+          "distance_difference_km": 8.636524025273927e-05
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.000336834,
+          "angular_separation_arcsec": 0.09528113892167872,
+          "distance_difference_km": 0.0001411075156129371
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "1969-07-20",
+          "request_jd": 2440423.333790404,
+          "angular_separation_arcsec": 0.049939847215301106,
+          "distance_difference_km": 0.00019797570457935618
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "1987-09-23",
+          "request_jd": 2447061.5006441358,
+          "angular_separation_arcsec": 0.0485976479108746,
+          "distance_difference_km": 0.00026095589516366146
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.000738761,
+          "angular_separation_arcsec": 0.05133899320044929,
+          "distance_difference_km": 0.000192660920563803
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "2010-07-01",
+          "request_jd": 2455379.0007666764,
+          "angular_separation_arcsec": 0.052160469252151814,
+          "distance_difference_km": 0.0004528195981251315
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "2017-08-21",
+          "request_jd": 2457987.2507968103,
+          "angular_separation_arcsec": 0.04751647295034305,
+          "distance_difference_km": 0.00023677362789289446
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "2020-01-01",
+          "request_jd": 2458850.000802794,
+          "angular_separation_arcsec": 0.047813763481139145,
+          "distance_difference_km": 1.4084177641215944e-05
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "2024-04-08",
+          "request_jd": 2460409.2508009323,
+          "angular_separation_arcsec": 0.050504157185987,
+          "distance_difference_km": 8.503654424885098e-06
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997556,
+          "angular_separation_arcsec": 0.05133899320044929,
+          "distance_difference_km": 0.00017538787251325513
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_separation_arcsec": 0.24333789105126588,
+          "distance_difference_km": 0.00022959866947189764
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "1918-11-11",
+          "request_jd": 2421908.958575106,
+          "angular_separation_arcsec": 0.1863515447959348,
+          "distance_difference_km": 0.0003757552298996103
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "1933-03-15",
+          "request_jd": 2427147.0002813614,
+          "angular_separation_arcsec": 0.14689036016784987,
+          "distance_difference_km": 5.474227536019782e-05
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.000336834,
+          "angular_separation_arcsec": 0.09302356575281205,
+          "distance_difference_km": 2.1790614463768065e-05
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "1969-07-20",
+          "request_jd": 2440423.333790404,
+          "angular_separation_arcsec": 0.05115465151651435,
+          "distance_difference_km": 0.00017379343730858918
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "1987-09-23",
+          "request_jd": 2447061.5006441358,
+          "angular_separation_arcsec": 0.04801093447632602,
+          "distance_difference_km": 0.0002790261608165423
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.000738761,
+          "angular_separation_arcsec": 0.05022279478958982,
+          "distance_difference_km": 0.0001371214276012722
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "2010-07-01",
+          "request_jd": 2455379.0007666764,
+          "angular_separation_arcsec": 0.052250947150597686,
+          "distance_difference_km": 0.00046026029574690596
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "2017-08-21",
+          "request_jd": 2457987.2507968103,
+          "angular_separation_arcsec": 0.050690864503642435,
+          "distance_difference_km": 0.00022959866947189764
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "2020-01-01",
+          "request_jd": 2458850.000802794,
+          "angular_separation_arcsec": 0.050410544209887324,
+          "distance_difference_km": 5.155340495086591e-05
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "2024-04-08",
+          "request_jd": 2460409.2508009323,
+          "angular_separation_arcsec": 0.0485976479108746,
+          "distance_difference_km": 1.966470085754679e-05
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997556,
+          "angular_separation_arcsec": 0.04820729903603629,
+          "distance_difference_km": 0.0005006526542651102
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_separation_arcsec": 0.24405504597504898,
+          "distance_difference_km": 0.00012117707555461265
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "1918-11-11",
+          "request_jd": 2421908.958575106,
+          "angular_separation_arcsec": 0.1862501289817319,
+          "distance_difference_km": 0.0003635312266638379
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "1933-03-15",
+          "request_jd": 2427147.0002813614,
+          "angular_separation_arcsec": 0.14759610520572,
+          "distance_difference_km": 2.763687688087657e-05
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.000336834,
+          "angular_separation_arcsec": 0.09542974489540394,
+          "distance_difference_km": 0.00013658994919971688
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "1969-07-20",
+          "request_jd": 2440423.333790404,
+          "angular_separation_arcsec": 0.048500355224879096,
+          "distance_difference_km": 0.00018389152693814025
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "1987-09-23",
+          "request_jd": 2447061.5006441358,
+          "angular_separation_arcsec": 0.04820729903603629,
+          "distance_difference_km": 0.00026786511438388057
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.000738761,
+          "angular_separation_arcsec": 0.049560071002452244,
+          "distance_difference_km": 8.29106306426297e-05
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "2010-07-01",
+          "request_jd": 2455379.0007666764,
+          "angular_separation_arcsec": 0.05087688664989626,
+          "distance_difference_km": 0.0003481183530187337
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "2017-08-21",
+          "request_jd": 2457987.2507968103,
+          "angular_separation_arcsec": 0.050969643129182965,
+          "distance_difference_km": 6.909219220219143e-05
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "2020-01-01",
+          "request_jd": 2458850.000802794,
+          "angular_separation_arcsec": 0.05124690524613072,
+          "distance_difference_km": 5.2616361753976546e-05
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "2024-04-08",
+          "request_jd": 2460409.2508009323,
+          "angular_separation_arcsec": 0.05115465151651435,
+          "distance_difference_km": 7.97217602332978e-06
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997556,
+          "angular_separation_arcsec": 0.05115465151651435,
+          "distance_difference_km": 0.0001860174405443615
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_separation_arcsec": 0.24413245005120232,
+          "distance_difference_km": 0.00018920631095369344
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "1918-11-11",
+          "request_jd": 2421908.958575106,
+          "angular_separation_arcsec": 0.18640223201155892,
+          "distance_difference_km": 0.0002848724232336508
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "1933-03-15",
+          "request_jd": 2427147.0002813614,
+          "angular_separation_arcsec": 0.14637495380618434,
+          "distance_difference_km": 0.00010948455072039563
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.000336834,
+          "angular_separation_arcsec": 0.09184826889049441,
+          "distance_difference_km": 0.00010098089629551053
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "1969-07-20",
+          "request_jd": 2440423.333790404,
+          "angular_separation_arcsec": 0.04888836425018704,
+          "distance_difference_km": 0.00015519169325415303
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "1987-09-23",
+          "request_jd": 2447061.5006441358,
+          "angular_separation_arcsec": 0.052431434552130146,
+          "distance_difference_km": 0.00015891204206504027
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.000738761,
+          "angular_separation_arcsec": 0.05152267533713223,
+          "distance_difference_km": 0.0001142678563343935
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "2010-07-01",
+          "request_jd": 2455379.0007666764,
+          "angular_separation_arcsec": 0.04936908735948391,
+          "distance_difference_km": 6.165149458041695e-05
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "2017-08-21",
+          "request_jd": 2457987.2507968103,
+          "angular_separation_arcsec": 0.047615776032430265,
+          "distance_difference_km": 0.0001860174405443615
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "2020-01-01",
+          "request_jd": 2458850.000802794,
+          "angular_separation_arcsec": 0.04741696190300266,
+          "distance_difference_km": 1.594435204665956e-05
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "2024-04-08",
+          "request_jd": 2460409.2508009323,
+          "angular_separation_arcsec": 0.04691624077503886,
+          "distance_difference_km": 2.4448006471544658e-05
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997556,
+          "angular_separation_arcsec": 0.04671444955687334,
+          "distance_difference_km": 0.0003337684361767401
+        }
+      ]
+    },
+    "geometric": {
+      "test": "tests/integration/test_horizons_planet_vectors_wide.py",
+      "request": {
+        "EPHEM_TYPE": "VECTORS",
+        "REF_SYSTEM": "ICRF",
+        "REF_PLANE": "FRAME",
+        "VEC_CORR": "NONE",
+        "OUT_UNITS": "KM-S",
+        "VEC_TABLE": 2,
+        "CENTER": "500@399",
+        "TLIST_TYPE": "JD",
+        "TIME_TYPE": "TDB"
+      },
+      "cases_passed": 80,
+      "acceptance_gates": {
+        "angular_equivalent_arcsec": 0.001,
+        "vector_difference_km": 0.01
+      },
+      "maxima": {
+        "angular_equivalent_arcsec": {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "2150-01-01",
+          "request_jd": 2506332.0013166755,
+          "angular_equivalent_arcsec": 8.201419244315856e-11,
+          "vector_difference_km": 4.805480091749757e-07
+        },
+        "vector_difference_km": {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.0003368403,
+          "angular_equivalent_arcsec": 4.529854568684443e-11,
+          "vector_difference_km": 9.830249847454215e-07
+        }
+      },
+      "rows": [
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "1800-06-24",
+          "request_jd": 2378671.0002163886,
+          "angular_equivalent_arcsec": 4.041682770026183e-11,
+          "vector_difference_km": 2.9802322387695312e-08
+        },
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "1850-01-01",
+          "request_jd": 2396759.000108875,
+          "angular_equivalent_arcsec": 6.290522304422263e-11,
+          "vector_difference_km": 4.485843546238652e-08
+        },
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_equivalent_arcsec": 5.223835825167693e-12,
+          "vector_difference_km": 3.725290298461914e-09
+        },
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.0003368403,
+          "angular_equivalent_arcsec": 1.0423386331792318e-11,
+          "vector_difference_km": 7.679882693323606e-09
+        },
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.00073876,
+          "angular_equivalent_arcsec": 2.0893999132572647e-11,
+          "vector_difference_km": 1.4901161193847656e-08
+        },
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997397,
+          "angular_equivalent_arcsec": 4.103633426985442e-11,
+          "vector_difference_km": 3.003425057343598e-08
+        },
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "2100-01-01",
+          "request_jd": 2488070.000983763,
+          "angular_equivalent_arcsec": 6.268049166112461e-11,
+          "vector_difference_km": 4.470348358154297e-08
+        },
+        {
+          "body": "Sun",
+          "target_naif_id": 10,
+          "epoch_label": "2150-01-01",
+          "request_jd": 2506332.0013166755,
+          "angular_equivalent_arcsec": 6.267611371379348e-11,
+          "vector_difference_km": 4.470348358154297e-08
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "1800-06-24",
+          "request_jd": 2378671.0002163886,
+          "angular_equivalent_arcsec": 2.127805458396833e-11,
+          "vector_difference_km": 4.1159031748919956e-11
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "1850-01-01",
+          "request_jd": 2396759.000108875,
+          "angular_equivalent_arcsec": 1.6484997803699957e-11,
+          "vector_difference_km": 2.9103830456733704e-11
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_equivalent_arcsec": 4.6316541172868645e-11,
+          "vector_difference_km": 8.231806349783991e-11
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.0003368403,
+          "angular_equivalent_arcsec": 1.4937960886673265e-11,
+          "vector_difference_km": 2.9103830456733704e-11
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.00073876,
+          "angular_equivalent_arcsec": 0.0,
+          "vector_difference_km": 0.0
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997397,
+          "angular_equivalent_arcsec": 3.38155638605746e-11,
+          "vector_difference_km": 6.548361852765083e-11
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "2100-01-01",
+          "request_jd": 2488070.000983763,
+          "angular_equivalent_arcsec": 0.0,
+          "vector_difference_km": 0.0
+        },
+        {
+          "body": "Moon",
+          "target_naif_id": 301,
+          "epoch_label": "2150-01-01",
+          "request_jd": 2506332.0013166755,
+          "angular_equivalent_arcsec": 1.515278623293947e-11,
+          "vector_difference_km": 2.9103830456733704e-11
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "1800-06-24",
+          "request_jd": 2378671.0002163886,
+          "angular_equivalent_arcsec": 3.2267331150840016e-11,
+          "vector_difference_km": 3.0719530773294423e-08
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "1850-01-01",
+          "request_jd": 2396759.000108875,
+          "angular_equivalent_arcsec": 2.987309211226875e-11,
+          "vector_difference_km": 2.9802322387695312e-08
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_equivalent_arcsec": 0.0,
+          "vector_difference_km": 0.0
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.0003368403,
+          "angular_equivalent_arcsec": 4.4413022244079464e-11,
+          "vector_difference_km": 2.9802322387695312e-08
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.00073876,
+          "angular_equivalent_arcsec": 2.9028944854924916e-11,
+          "vector_difference_km": 2.9802322387695312e-08
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997397,
+          "angular_equivalent_arcsec": 6.665252966840396e-11,
+          "vector_difference_km": 5.960464477539063e-08
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "2100-01-01",
+          "request_jd": 2488070.000983763,
+          "angular_equivalent_arcsec": 0.0,
+          "vector_difference_km": 0.0
+        },
+        {
+          "body": "Mercury",
+          "target_naif_id": 199,
+          "epoch_label": "2150-01-01",
+          "request_jd": 2506332.0013166755,
+          "angular_equivalent_arcsec": 3.6987167285926636e-11,
+          "vector_difference_km": 3.0719530773294423e-08
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "1800-06-24",
+          "request_jd": 2378671.0002163886,
+          "angular_equivalent_arcsec": 2.4525962794937012e-11,
+          "vector_difference_km": 3.003425057343598e-08
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "1850-01-01",
+          "request_jd": 2396759.000108875,
+          "angular_equivalent_arcsec": 0.0,
+          "vector_difference_km": 0.0
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_equivalent_arcsec": 5.620062037415706e-11,
+          "vector_difference_km": 5.960464477539063e-08
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.0003368403,
+          "angular_equivalent_arcsec": 3.996316081530387e-11,
+          "vector_difference_km": 3.414284955677271e-08
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.00073876,
+          "angular_equivalent_arcsec": 0.0,
+          "vector_difference_km": 0.0
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997397,
+          "angular_equivalent_arcsec": 0.0,
+          "vector_difference_km": 0.0
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "2100-01-01",
+          "request_jd": 2488070.000983763,
+          "angular_equivalent_arcsec": 2.0464897822670028e-11,
+          "vector_difference_km": 1.666000468656264e-08
+        },
+        {
+          "body": "Venus",
+          "target_naif_id": 299,
+          "epoch_label": "2150-01-01",
+          "request_jd": 2506332.0013166755,
+          "angular_equivalent_arcsec": 3.001319746615796e-11,
+          "vector_difference_km": 8.33000234328132e-09
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "1800-06-24",
+          "request_jd": 2378671.0002163886,
+          "angular_equivalent_arcsec": 3.850919694445624e-11,
+          "vector_difference_km": 2.9802322387695312e-08
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "1850-01-01",
+          "request_jd": 2396759.000108875,
+          "angular_equivalent_arcsec": 8.234357426111011e-12,
+          "vector_difference_km": 3.725290298461914e-09
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_equivalent_arcsec": 0.0,
+          "vector_difference_km": 0.0
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.0003368403,
+          "angular_equivalent_arcsec": 1.3411546085656952e-12,
+          "vector_difference_km": 1.041250292910165e-09
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.00073876,
+          "angular_equivalent_arcsec": 3.3324328673741716e-11,
+          "vector_difference_km": 4.470348358154297e-08
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997397,
+          "angular_equivalent_arcsec": 3.657408050447695e-11,
+          "vector_difference_km": 6.006850114687196e-08
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "2100-01-01",
+          "request_jd": 2488070.000983763,
+          "angular_equivalent_arcsec": 7.049008614983201e-11,
+          "vector_difference_km": 4.470348358154297e-08
+        },
+        {
+          "body": "Mars",
+          "target_naif_id": 4,
+          "epoch_label": "2150-01-01",
+          "request_jd": 2506332.0013166755,
+          "angular_equivalent_arcsec": 1.7483453495705993e-11,
+          "vector_difference_km": 3.0719530773294423e-08
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "1800-06-24",
+          "request_jd": 2378671.0002163886,
+          "angular_equivalent_arcsec": 1.4820477777747638e-11,
+          "vector_difference_km": 6.664001874625056e-08
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "1850-01-01",
+          "request_jd": 2396759.000108875,
+          "angular_equivalent_arcsec": 2.0390706432923642e-12,
+          "vector_difference_km": 7.450580596923828e-09
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_equivalent_arcsec": 1.3455243921904092e-11,
+          "vector_difference_km": 5.960464477539063e-08
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.0003368403,
+          "angular_equivalent_arcsec": 1.2525214545686034e-11,
+          "vector_difference_km": 4.2146848510894035e-08
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.00073876,
+          "angular_equivalent_arcsec": 4.4460145372871716e-12,
+          "vector_difference_km": 1.4901161193847656e-08
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997397,
+          "angular_equivalent_arcsec": 1.601462646462549e-11,
+          "vector_difference_km": 6.664001874625056e-08
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "2100-01-01",
+          "request_jd": 2488070.000983763,
+          "angular_equivalent_arcsec": 0.0,
+          "vector_difference_km": 0.0
+        },
+        {
+          "body": "Jupiter",
+          "target_naif_id": 5,
+          "epoch_label": "2150-01-01",
+          "request_jd": 2506332.0013166755,
+          "angular_equivalent_arcsec": 1.3180913751569949e-11,
+          "vector_difference_km": 5.960464477539063e-08
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "1800-06-24",
+          "request_jd": 2378671.0002163886,
+          "angular_equivalent_arcsec": 5.027004676188011e-11,
+          "vector_difference_km": 3.625608998714816e-07
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "1850-01-01",
+          "request_jd": 2396759.000108875,
+          "angular_equivalent_arcsec": 3.4507840829748756e-11,
+          "vector_difference_km": 2.38912831914782e-07
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_equivalent_arcsec": 4.659793380291272e-13,
+          "vector_difference_km": 3.725290298461914e-09
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.0003368403,
+          "angular_equivalent_arcsec": 6.911199128630267e-11,
+          "vector_difference_km": 4.777675730550706e-07
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.00073876,
+          "angular_equivalent_arcsec": 9.497848342706422e-12,
+          "vector_difference_km": 5.960464477539063e-08
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997397,
+          "angular_equivalent_arcsec": 7.639805900921818e-11,
+          "vector_difference_km": 4.768517098963155e-07
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "2100-01-01",
+          "request_jd": 2488070.000983763,
+          "angular_equivalent_arcsec": 3.357875496232508e-11,
+          "vector_difference_km": 2.4027400458748785e-07
+        },
+        {
+          "body": "Saturn",
+          "target_naif_id": 6,
+          "epoch_label": "2150-01-01",
+          "request_jd": 2506332.0013166755,
+          "angular_equivalent_arcsec": 8.201419244315856e-11,
+          "vector_difference_km": 4.805480091749757e-07
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "1800-06-24",
+          "request_jd": 2378671.0002163886,
+          "angular_equivalent_arcsec": 3.5717349523685753e-11,
+          "vector_difference_km": 4.777675730550706e-07
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "1850-01-01",
+          "request_jd": 2396759.000108875,
+          "angular_equivalent_arcsec": 1.6701316975085096e-11,
+          "vector_difference_km": 2.384185791015625e-07
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_equivalent_arcsec": 3.3148861908677954e-11,
+          "vector_difference_km": 4.76837158203125e-07
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.0003368403,
+          "angular_equivalent_arcsec": 0.0,
+          "vector_difference_km": 0.0
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.00073876,
+          "angular_equivalent_arcsec": 4.4858503727341925e-11,
+          "vector_difference_km": 6.743495761743046e-07
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997397,
+          "angular_equivalent_arcsec": 4.805672286062493e-11,
+          "vector_difference_km": 6.743495761743046e-07
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "2100-01-01",
+          "request_jd": 2488070.000983763,
+          "angular_equivalent_arcsec": 3.340734302325394e-11,
+          "vector_difference_km": 4.805480091749757e-07
+        },
+        {
+          "body": "Uranus",
+          "target_naif_id": 7,
+          "epoch_label": "2150-01-01",
+          "request_jd": 2506332.0013166755,
+          "angular_equivalent_arcsec": 3.744215629605322e-11,
+          "vector_difference_km": 5.331201499700045e-07
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "1800-06-24",
+          "request_jd": 2378671.0002163886,
+          "angular_equivalent_arcsec": 3.84308453712084e-11,
+          "vector_difference_km": 8.259061849445711e-07
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "1850-01-01",
+          "request_jd": 2396759.000108875,
+          "angular_equivalent_arcsec": 2.1505156760478584e-11,
+          "vector_difference_km": 4.76837158203125e-07
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_equivalent_arcsec": 1.17156996197544e-11,
+          "vector_difference_km": 2.457562461863554e-07
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.0003368403,
+          "angular_equivalent_arcsec": 4.529854568684443e-11,
+          "vector_difference_km": 9.830249847454215e-07
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.00073876,
+          "angular_equivalent_arcsec": 1.0595835910897983e-11,
+          "vector_difference_km": 2.384185791015625e-07
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997397,
+          "angular_equivalent_arcsec": 7.096866063196674e-13,
+          "vector_difference_km": 1.4901161193847656e-08
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "2100-01-01",
+          "request_jd": 2488070.000983763,
+          "angular_equivalent_arcsec": 0.0,
+          "vector_difference_km": 0.0
+        },
+        {
+          "body": "Neptune",
+          "target_naif_id": 8,
+          "epoch_label": "2150-01-01",
+          "request_jd": 2506332.0013166755,
+          "angular_equivalent_arcsec": 2.1216625648223824e-11,
+          "vector_difference_km": 4.805480091749757e-07
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "1800-06-24",
+          "request_jd": 2378671.0002163886,
+          "angular_equivalent_arcsec": 1.6211683141709788e-11,
+          "vector_difference_km": 4.76837158203125e-07
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "1850-01-01",
+          "request_jd": 2396759.000108875,
+          "angular_equivalent_arcsec": 0.0,
+          "vector_difference_km": 0.0
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "1900-01-01",
+          "request_jd": 2415020.9999773772,
+          "angular_equivalent_arcsec": 7.133534259988209e-12,
+          "vector_difference_km": 2.384185791015625e-07
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "1950-06-15",
+          "request_jd": 2433448.0003368403,
+          "angular_equivalent_arcsec": 1.7859597660311907e-11,
+          "vector_difference_km": 4.76837158203125e-07
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "2000-01-01",
+          "request_jd": 2451545.00073876,
+          "angular_equivalent_arcsec": 1.0582212922431523e-11,
+          "vector_difference_km": 2.384185791015625e-07
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "2025-09-01",
+          "request_jd": 2460920.0007997397,
+          "angular_equivalent_arcsec": 0.0,
+          "vector_difference_km": 0.0
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "2100-01-01",
+          "request_jd": 2488070.000983763,
+          "angular_equivalent_arcsec": 0.0,
+          "vector_difference_km": 0.0
+        },
+        {
+          "body": "Pluto",
+          "target_naif_id": 9,
+          "epoch_label": "2150-01-01",
+          "request_jd": 2506332.0013166755,
+          "angular_equivalent_arcsec": 7.18148131585204e-12,
+          "vector_difference_km": 2.384185791015625e-07
+        }
+      ]
+    }
+  }
+}
