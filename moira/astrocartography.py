@@ -523,6 +523,8 @@ def _compute_acg_curve_samples(
     gmst_deg: float,
     lats: list[float],
     horizon_altitude_deg: float,
+    *,
+    ra_offset: float = 0.0,
 ) -> tuple[list[tuple[float, float]], list[tuple[float, float]]]:
     """Solve the geodetic horizon for a fixed equatorial direction.
 
@@ -552,8 +554,8 @@ def _compute_acg_curve_samples(
         sin_term = math.cos(horizon_rad + half_above) * math.sin(half_above)
         cos_term = math.cos(horizon_rad - half_below) * math.sin(half_below)
         ha_deg = math.degrees(2.0 * math.atan2(math.sqrt(sin_term), math.sqrt(cos_term)))
-        asc_pts.append((phi, (ra - gmst_deg - ha_deg) % 360.0))
-        dsc_pts.append((phi, (ra - gmst_deg + ha_deg) % 360.0))
+        asc_pts.append((phi, _direction_longitude(ra, gmst_deg, -ha_deg, shift=ra_offset, unsigned=True)))
+        dsc_pts.append((phi, _direction_longitude(ra, gmst_deg, ha_deg, shift=ra_offset, unsigned=True)))
 
     return asc_pts, dsc_pts
 
@@ -687,6 +689,20 @@ def acg_lines(
     -------
     list[ACGLine] - four lines per planet (MC, IC, ASC, DSC).
     """
+    return _acg_lines(planet_ra_dec, gmst_deg, lat_step, jd_ut, refraction, reader)
+
+
+def _acg_lines(
+    planet_ra_dec: dict[str, tuple[float, float]],
+    gmst_deg: float,
+    lat_step: float,
+    jd_ut: float | None = None,
+    refraction: bool = False,
+    reader=None,
+    *,
+    ra_offsets: Mapping[str, float] | None = None,
+) -> list[ACGLine]:
+    """Retain fixed-ray RA offsets from cardinal degrees through the map reduction."""
     if not math.isfinite(gmst_deg):
         raise ValueError(f"gmst_deg must be finite, got {gmst_deg!r}")
     if not math.isfinite(lat_step) or not 0.0 < lat_step <= 178.0:
@@ -708,15 +724,16 @@ def acg_lines(
             raise ValueError(
                 f"declination for {body!r} must lie in [-90, 90] degrees, got {dec_geo!r}"
             )
-        lon_mc = (ra_geo - gmst_deg) % 360.0
-        lon_ic = (lon_mc + 180.0) % 360.0
+        ra_offset = 0.0 if ra_offsets is None else ra_offsets[body]
+        lon_mc = _direction_longitude(ra_geo, gmst_deg, shift=ra_offset, unsigned=True)
+        lon_ic = _direction_longitude(ra_geo, gmst_deg, 180.0, shift=ra_offset, unsigned=True)
 
         lines.append(ACGLine(planet=body, line_type="MC", longitude=lon_mc))
         lines.append(ACGLine(planet=body, line_type="IC", longitude=lon_ic))
 
         if body != Body.MOON or jd_ut is None:
             asc_points, dsc_points = _compute_acg_curve_samples(
-                ra_geo, dec_geo, gmst_deg, lats, h0
+                ra_geo, dec_geo, gmst_deg, lats, h0, ra_offset=ra_offset,
             )
         else:
             asc_points, dsc_points = _compute_lunar_curve_samples(
@@ -832,7 +849,7 @@ def _validate_fixed_direction(body: str, ra: float, dec: float) -> None:
 
 
 def _direction_longitude(
-    ra: float, gast: float, offset: float = 0.0, *, shift: float = 0.0,
+    ra: float, gast: float, offset: float = 0.0, *, shift: float = 0.0, unsigned: bool = False,
 ) -> float:
     """Preserve small longitudes when RA, GAST and whole turns cancel."""
     right_ascension = math.remainder(ra, 360.0)
@@ -845,6 +862,11 @@ def _direction_longitude(
         # side of the date line. Repeat the reduction at the adjacent turn.
         turns += 1 if longitude > 0.0 else -1
         longitude = math.fsum((*terms, -360.0 * turns))
+    if unsigned:
+        if longitude < 0.0:
+            # Round the published turn from the original terms, once.
+            longitude = math.fsum((*terms, -360.0 * (turns - 1)))
+        return 0.0 if longitude == 360.0 else longitude
     return -180.0 if longitude == 180.0 else longitude
 
 

@@ -297,6 +297,7 @@ They are not `moira.predictive` exports.
 | Owning module | Admitted symbols |
 |---|---|
 | `moira.relationship_forecasting` | `RelationshipChartKind`, `RelationshipTargetKind`, `RelationshipChartIdentity`, `RelationshipTransitTarget`, `RelationshipChartTargetSet`, `RelationshipTransitEvent`, `RelationshipTransitSearchTruth`, `RelationshipTransitSearchResult`, `relationship_chart_targets`, `find_relationship_transits`, `find_composite_transits`, `find_davison_transits` |
+| `moira.relationship_astrocartography` | `RelationshipAstrocartographyLayer`, `SynastryAstrocartographyResult`, `DavisonAstrocartographyResult`, `CompositeAstrocartographyFrame`, `CompositeAstrocartographyResult`, `synastry_astrocartography`, `davison_astrocartography`, `composite_astrocartography` |
 | `moira.astrocartography` | `FixedStarAstrocartographySubject`, `FixedStarAstrocartographyTruth`, `FixedStarAstrocartographyResult`, `fixed_star_equatorial_subject`, `fixed_star_astrocartography`, `fixed_star_astrocartography_from_chart`, `ZenithNadirPoint`, `PrimeVerticalRun`, `PrimeVerticalLocus`, `zenith_nadir_points`, `prime_vertical_loci` |
 | `moira.locational_forecasting` | `ReturnKind`, `ReturnSearchPolicyTruth`, `ReturnMomentTruth`, `ReturnRelocationTruth`, `RelocatedReturnChart`, `DynamicAstrocartographyMode`, `DynamicAstrocartographyPosition`, `DynamicAstrocartographySnapshotTruth`, `DynamicAstrocartographySnapshot`, `AstrocartographyCurvePointShift`, `DynamicAstrocartographyLineTransition`, `DynamicAstrocartographySeriesTruth`, `DynamicAstrocartographySeries`, `relocated_solar_return`, `relocated_lunar_return`, `relocated_planetary_return`, `transiting_astrocartography`, `FrozenRelocatedAxes`, `RelocatedAngleArrival`, `RelocatedAngleArrivalResult`, `relocated_angle_arrivals` |
 | `moira.aspect_angle_lines` | `AspectAngleLineSet`, `AspectAngleLocus`, `AspectAngleReading`, `AspectAngleBoundary`, `AspectAngleEpoch`, `AspectAnglePoint`, `AspectAngleSamples`, `zodiacal_aspect_to_angle_lines`, `placidian_aspect_to_angle_lines`, `aspect_to_angle_lines_at`, `aspect_angle_point_at`, `sample_aspect_angle_locus` |
@@ -851,6 +852,39 @@ motion semantics.
 | `transiting_astrocartography(epochs_jd_ut, bodies, **geometry_options)` | `DynamicAstrocartographySeries` | Reader-bound explicit-epoch snapshots and adjacent line-displacement receipts |
 | `local_space(chart, latitude, longitude, bodies=None)` | `list[LocalSpacePosition]` | Horizon azimuth and altitude for each planet |
 | `gauquelin_sectors(chart, latitude, longitude, bodies=None)` | `list[GauquelinPosition]` | Gauquelin sector placements for chart bodies at a location |
+
+### Relationship astrocartography
+
+The functions in `moira.relationship_astrocartography` return MC, IC, ASC,
+and DSC geometry.
+
+| Engine API | Result |
+|---|---|
+| `synastry_astrocartography(chart_a, chart_b, *, layer_ids=("A", "B"), bodies_a=None, bodies_b=None, lat_step=2.0, refraction=False, reader=None)` | Two independently identified natal layers in input order. Each `ChartContext` supplies its own UT1, TT, and observer site. |
+| `davison_astrocartography(source, *, bodies=None, lat_step=2.0, refraction=False, reader=None)` | One physical layer and the original `DavisonChart`, including its selected method, resolved epoch, and midpoint or reference place. |
+| `composite_astrocartography(source, *, frame, bodies=None, lat_step=2.0, refraction=False)` | Symbolic loci with the original `CompositeChart` and the supplied `CompositeAstrocartographyFrame`. |
+
+The two physical products use `acg_from_chart` and its ephemeris-backed
+lunar horizon model. Supply the reader or an active reader context. The
+Davison adapter resolves the civil epoch in the chart to UT1 and TT using
+the same converters as the Davison chart constructor. The arithmetic method
+uses the Greenwich equivalent of the printed local mean times in the Windsor
+fixture. [Davison’s worked example, chapter 9](https://attachments.are.na/20244190/3e4d605b597bd1b45cfb475ef20a807b.pdf?1675703841=#page=142)
+
+`CompositeAstrocartographyFrame(greenwich_sidereal_deg, obliquity_deg)` fixes
+the right ascension at Greenwich and the tilt of the tropical ecliptic. The
+tilt must lie in `[0°, 90°)`. The frame records the policy
+`explicit_tropical_zero_latitude`. Stored composite longitudes are interpreted
+as zero-ecliptic-latitude rays. The Moon uses the fixed-direction horizon in
+this frame. The composite mean JD remains reference metadata. Increasing the
+Greenwich orientation by `Δ` shifts every east longitude west by `Δ`, modulo
+360°. The engine retains offsets from cardinal degrees through the final
+east-longitude reduction. [ERFA horizontal convention](https://raw.githubusercontent.com/liberfa/erfa/master/src/hd2ae.c)
+
+Each map defaults to the planets in its source chart. A composite can also
+map explicitly selected stored nodes. A selected name shared by a planet and
+a node is ambiguous and raises `ValueError`. Each request admits up to 500,000
+candidate latitude samples summed over the selected bodies and layers.
 
 ### Fixed stars, mansions & parans
 
