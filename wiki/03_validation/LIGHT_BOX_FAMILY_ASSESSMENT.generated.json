@@ -1,5 +1,5 @@
 {
-  "engine_version": "6.15.0",
+  "engine_version": "7.0.0",
   "families": [
     {
       "assessment_status": "partial",
@@ -460,12 +460,8 @@
       "family_id": "asteroids",
       "family_label": "Asteroids",
       "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
-      "missing_documentation_surface_ids": [
-        "python:moira.facade:asteroid_orbit_classes"
-      ],
-      "missing_test_surface_ids": [
-        "python:moira.facade:asteroid_orbit_classes"
-      ],
+      "missing_documentation_surface_ids": [],
+      "missing_test_surface_ids": [],
       "ownership_sources": [
         "moira/asteroid_families.py",
         "moira/asteroids.py",
@@ -488,6 +484,7 @@
       ],
       "review_state": "reviewed",
       "test_leads": [
+        "tests/integration/test_builtin_ephemeris.py",
         "tests/integration/test_custom_type13_toutatis_kernel.py",
         "tests/integration/test_horizons_accuracy.py",
         "tests/integration/test_horizons_asteroid_apparent.py",
@@ -509,13 +506,13 @@
     },
     {
       "assessment_status": "partial",
-      "canonical_surface_count": 19,
+      "canonical_surface_count": 29,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 6,
-        "unresolved": 13
+        "unresolved": 23
       },
       "documentation_leads": [
         "docs/architecture/MOIRA_SERVER_PHASE10_LEDGER.md",
@@ -543,7 +540,8 @@
         "moira/astrocartography.py",
         "moira/locational_forecasting.py",
         "moira_server/routers/astrocartography.py",
-        "moira_server/routers/forecasting.py"
+        "moira_server/routers/forecasting.py",
+        "moira_server/routers/locational_geometry.py"
       ],
       "production_user_surface_count": 6,
       "production_user_surface_ids": [
@@ -555,7 +553,7 @@
         "rest:POST:/v1/astrocartography/lines"
       ],
       "python_surface_count": 11,
-      "rest_surface_count": 8,
+      "rest_surface_count": 18,
       "review_stages": [
         "stage_3_product_use",
         "stage_5_remaining_tail"
@@ -563,16 +561,25 @@
       "review_state": "reviewed",
       "test_leads": [
         "tests/integration/test_astrocartography_physical_horizon.py",
+        "tests/integration/test_locational_geometry_de441.py",
+        "tests/integration/test_paran_contacts_de441.py",
+        "tests/integration/test_relationship_astrocartography_de441.py",
         "tests/server/test_server_astrocartography_routes.py",
         "tests/server/test_server_forecasting_routes.py",
+        "tests/server/test_server_locational_geometry_routes.py",
+        "tests/unit/test_adversarial_locational_geometry.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
         "tests/unit/test_astrocartography.py",
         "tests/unit/test_astrocartography_physical_horizon.py",
         "tests/unit/test_facade_clock_boundaries.py",
         "tests/unit/test_fixed_star_astrocartography.py",
         "tests/unit/test_locational_forecasting.py",
+        "tests/unit/test_locational_geometry.py",
+        "tests/unit/test_lunar_eclipse_visibility.py",
+        "tests/unit/test_relationship_astrocartography.py",
         "tests/unit/test_session_fixes.py",
-        "tests/unit/test_track_a_public_contract.py"
+        "tests/unit/test_track_a_public_contract.py",
+        "tests/unit/test_transits.py"
       ]
     },
     {
@@ -704,7 +711,8 @@
         "CHANGELOG.md",
         "wiki/02_services/REST_API_REFERENCE.md",
         "wiki/02_standards/AYANAMSA_DOCTRINE_STANDARD.md",
-        "wiki/02_standards/SIDEREAL_NAKSHATRA_UTILITY_BACKEND_STANDARD.md"
+        "wiki/02_standards/SIDEREAL_NAKSHATRA_UTILITY_BACKEND_STANDARD.md",
+        "wiki/03_validation/VALIDATION_ASTROLOGY.md"
       ],
       "domain_group": "specialist-and-compositional",
       "family_id": "ayanamsa-doctrine",
@@ -726,6 +734,7 @@
       "test_leads": [
         "tests/integration/test_ayanamsa_polar_erfa.py",
         "tests/server/test_server_ayanamsa_doctrine.py",
+        "tests/server/test_server_rest_capability_parity.py",
         "tests/unit/test_ayanamsa_doctrine.py",
         "tests/unit/test_galactic_ayanamsa.py"
       ]
@@ -783,7 +792,9 @@
       "test_leads": [
         "tests/server/test_server_adversarial_routes.py",
         "tests/server/test_server_batch_routes.py",
+        "tests/server/test_server_bounded_astronomical_searches.py",
         "tests/server/test_server_natal_aspect_routes.py",
+        "tests/server/test_server_rest_capability_parity.py",
         "tests/server/test_server_spk_batch_routes.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
         "tests/unit/test_aspect_consumer_contracts.py",
@@ -833,18 +844,19 @@
     },
     {
       "assessment_status": "partial",
-      "canonical_surface_count": 3,
+      "canonical_surface_count": 5,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 3,
-        "unresolved": 0
+        "unresolved": 2
       },
       "documentation_leads": [
         "docs/architecture/MOIRA_SERVER_BOUNDARY.md",
         "docs/architecture/MOIRA_SERVER_FULL_ENGINE_EXPOSURE_PLAN.md",
         "docs/architecture/MOIRA_SERVER_IMPLEMENTATION_PLAN.md",
+        "docs/architecture/MOIRA_SERVER_PHASE10_LEDGER.md",
         "docs/superpowers/plans/2026-08-15-mean-lilith-iers.md",
         "wiki/02_services/REST_API_REFERENCE.md",
         "wiki/02_services/REST_REDUCTION_VISIBILITY_AUDIT.md",
@@ -859,7 +871,9 @@
       "missing_documentation_surface_ids": [],
       "missing_test_surface_ids": [],
       "ownership_sources": [
+        "moira_server/dependencies.py",
         "moira_server/routers/chart.py",
+        "moira_server/routers/forecasting.py",
         "moira_server/routers/relationship.py"
       ],
       "production_user_surface_count": 3,
@@ -869,7 +883,7 @@
         "rest:POST:/v1/chart/reduction"
       ],
       "python_surface_count": 0,
-      "rest_surface_count": 3,
+      "rest_surface_count": 5,
       "review_stages": [
         "stage_2_exemplars"
       ],
@@ -878,8 +892,11 @@
         "tests/server/test_server_adversarial_routes.py",
         "tests/server/test_server_chart_cache.py",
         "tests/server/test_server_chart_routes.py",
+        "tests/server/test_server_forecasting_routes.py",
+        "tests/server/test_server_phase8_dasha_routes.py",
         "tests/server/test_server_profile_bundle_routes.py",
-        "tests/server/test_server_relationship_routes.py"
+        "tests/server/test_server_relationship_routes.py",
+        "tests/server/test_server_rest_capability_parity.py"
       ]
     },
     {
@@ -921,6 +938,42 @@
       "test_leads": [
         "tests/server/test_server_relationship_routes.py",
         "tests/unit/test_chart_shape.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
+      "canonical_surface_count": 2,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 2
+      },
+      "documentation_leads": [],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "choghadiya",
+      "family_label": "Choghadiya",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [
+        "python:moira.facade:choghadiya_for_date",
+        "python:moira.facade:choghadiya_from_solar_times"
+      ],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/choghadiya.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 2,
+      "rest_surface_count": 0,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/server/test_server_vedic_wave2.py",
+        "tests/unit/test_vedic_wave2.py"
       ]
     },
     {
@@ -1064,13 +1117,13 @@
     },
     {
       "assessment_status": "partial",
-      "canonical_surface_count": 13,
+      "canonical_surface_count": 14,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 4,
-        "unresolved": 9
+        "unresolved": 10
       },
       "documentation_leads": [
         "docs/architecture/MOIRA_NATIVE_PLANETARY_PATH.md",
@@ -1103,7 +1156,8 @@
       "missing_documentation_surface_ids": [],
       "missing_test_surface_ids": [],
       "ownership_sources": [
-        "moira/coordinates.py"
+        "moira/coordinates.py",
+        "moira_server/routers/coordinates.py"
       ],
       "production_user_surface_count": 2,
       "production_user_surface_ids": [
@@ -1111,7 +1165,7 @@
         "python:moira.facade:equatorial_to_horizontal"
       ],
       "python_surface_count": 13,
-      "rest_surface_count": 0,
+      "rest_surface_count": 1,
       "review_stages": [
         "stage_3_product_use",
         "stage_5_remaining_tail"
@@ -1134,6 +1188,7 @@
         "tests/server/test_server_lunar_eclipse_visibility.py",
         "tests/server/test_server_natal_discovery.py",
         "tests/server/test_server_occultation_path_topology.py",
+        "tests/server/test_server_supplied_coordinate_routes.py",
         "tests/unit/test_adversarial_dual_singularities.py",
         "tests/unit/test_adversarial_hardmode_singularities.py",
         "tests/unit/test_adversarial_quad_singularities.py",
@@ -1209,6 +1264,9 @@
         "unresolved": 11
       },
       "documentation_leads": [
+        "docs/architecture/BOUNDED_ASTRONOMICAL_SEARCHES_ADMISSION.md",
+        "docs/architecture/MOIRA_SERVER_PHASE12_LEDGER.md",
+        "docs/architecture/P12-03_PHASE_PHOTOMETRY_TRANSPORT_DESIGN.md",
         "docs/superpowers/plans/2026-05-04-conftest-fixture-adoption.md",
         "wiki/02_standards/API_REFERENCE.md",
         "wiki/02_standards/PLANETARY_HOURS_BACKEND_STANDARD.md",
@@ -1235,7 +1293,9 @@
       ],
       "review_state": "reviewed",
       "test_leads": [
+        "tests/server/test_server_bounded_astronomical_searches.py",
         "tests/server/test_server_mundane_routes.py",
+        "tests/server/test_server_phase_routes.py",
         "tests/test_api_reference_validation.py",
         "tests/unit/test_cycles.py",
         "tests/unit/test_mundane.py"
@@ -1256,6 +1316,7 @@
         "wiki/02_standards/API_REFERENCE.md",
         "wiki/02_standards/DAILY_PANCHANGA_STANDARD.md",
         "wiki/02_standards/PANCHANGA_BACKEND_STANDARD.md",
+        "wiki/06_roadmap/VEDIC_OPENJYOTISH_GAP_IMPLEMENTATION_PLAN_2026-11-27.md",
         "wiki/06_roadmap/VEDIC_PANCHANGA_SHUDDHI_SOURCE_RESEARCH_2026-10-08.md",
         "wiki/06_roadmap/VEDIC_REMAINING_WORK_REGISTER.md",
         "wiki/06_roadmap/VEDIC_SAYANADI_IMPLEMENTATION_PLAN_2026-10-08.md"
@@ -1279,27 +1340,30 @@
       "review_state": "reviewed",
       "test_leads": [
         "tests/integration/test_daily_panchanga.py",
+        "tests/integration/test_observances.py",
         "tests/named_muhurta_support.py",
         "tests/sayanadi_support.py",
         "tests/server/test_server_daily_panchanga.py",
         "tests/server/test_server_muhurta_dosha.py",
         "tests/server/test_server_panchanga_shuddhi.py",
+        "tests/server/test_server_special_lagnas_pushkara.py",
         "tests/special_muhurta_support.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
         "tests/unit/test_ayanamsa_doctrine.py",
         "tests/unit/test_daily_panchanga.py",
-        "tests/unit/test_named_muhurta.py"
+        "tests/unit/test_named_muhurta.py",
+        "tests/unit/test_special_lagnas.py"
       ]
     },
     {
       "assessment_status": "partial",
-      "canonical_surface_count": 16,
+      "canonical_surface_count": 18,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 3,
-        "unresolved": 13
+        "unresolved": 15
       },
       "documentation_leads": [
         "docs/architecture/MOIRA_SERVER_PHASE8_LEDGER.md",
@@ -1313,6 +1377,7 @@
         "wiki/03_release/SPECIALIST_AUDIT_COMPLETION_2026-04-10.md",
         "wiki/06_roadmap/MOIRA_ROADMAP.md",
         "wiki/06_roadmap/VEDIC_ADVERSARIAL_REPAIR_PLAN_2026-10-09.md",
+        "wiki/06_roadmap/VEDIC_OPENJYOTISH_GAP_IMPLEMENTATION_PLAN_2026-11-27.md",
         "wiki/06_roadmap/vedic_jyotish_completion.md"
       ],
       "domain_group": "vedic-and-electional",
@@ -1332,8 +1397,8 @@
         "rest:POST:/v1/dasha/vimshottari/current",
         "rest:POST:/v1/dasha/vimshottari/sequence"
       ],
-      "python_surface_count": 11,
-      "rest_surface_count": 5,
+      "python_surface_count": 12,
+      "rest_surface_count": 6,
       "review_stages": [
         "stage_3_product_use",
         "stage_5_remaining_tail"
@@ -1342,6 +1407,7 @@
       "test_leads": [
         "tests/integration/test_vimshottari_external_reference.py",
         "tests/server/test_server_alternate_dashas_routes.py",
+        "tests/server/test_server_kp_period.py",
         "tests/server/test_server_phase8_dasha_routes.py",
         "tests/server/test_server_profile_bundle_routes.py",
         "tests/server/test_server_route_smoke.py",
@@ -1357,7 +1423,9 @@
         "tests/unit/test_dasha_systems.py",
         "tests/unit/test_facade_clock_boundaries.py",
         "tests/unit/test_sidereal_nakshatra_boundaries.py",
-        "tests/unit/test_vedic_second_pass_repairs.py"
+        "tests/unit/test_vedic_second_pass_repairs.py",
+        "tests/unit/test_vedic_surface_completeness.py",
+        "tests/unit/test_vimshottari_nakshatra_time.py"
       ]
     },
     {
@@ -1568,13 +1636,13 @@
     },
     {
       "assessment_status": "partial",
-      "canonical_surface_count": 33,
+      "canonical_surface_count": 36,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 8,
-        "unresolved": 25
+        "unresolved": 28
       },
       "documentation_leads": [
         "CHANGELOG.md",
@@ -1623,7 +1691,11 @@
       "missing_documentation_surface_ids": [
         "python:moira.facade:halb_required_hemisphere"
       ],
-      "missing_test_surface_ids": [],
+      "missing_test_surface_ids": [
+        "rest:POST:/v1/dignities/dispositorship/compare",
+        "rest:POST:/v1/dignities/dispositorship/network",
+        "rest:POST:/v1/dignities/dispositorship/subsystem"
+      ],
       "ownership_sources": [
         "moira/dignities.py",
         "moira_server/routers/dignities.py"
@@ -1640,7 +1712,7 @@
         "rest:POST:/v1/dignities/chart/receptions"
       ],
       "python_surface_count": 27,
-      "rest_surface_count": 6,
+      "rest_surface_count": 9,
       "review_stages": [
         "stage_3_product_use",
         "stage_5_remaining_tail"
@@ -1653,6 +1725,7 @@
         "tests/server/test_server_astrodynes_routes.py",
         "tests/server/test_server_classical_perfection_routes.py",
         "tests/server/test_server_dignities_routes.py",
+        "tests/server/test_server_dispositorship.py",
         "tests/server/test_server_egyptian_bounds_routes.py",
         "tests/server/test_server_hellenistic_systems_routes.py",
         "tests/server/test_server_horary_lilly_routes.py",
@@ -1777,6 +1850,7 @@
       ],
       "review_state": "reviewed",
       "test_leads": [
+        "tests/integration/test_inpop19a_planetary.py",
         "tests/integration/test_solar_local_search_ordering.py",
         "tests/oracle/test_oracle_validation.py",
         "tests/server/test_server_phenomena_routes.py",
@@ -2141,13 +2215,13 @@
     },
     {
       "assessment_status": "partial",
-      "canonical_surface_count": 22,
+      "canonical_surface_count": 25,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 2,
-        "unresolved": 20
+        "unresolved": 23
       },
       "documentation_leads": [
         "CHANGELOG.md",
@@ -2167,7 +2241,8 @@
       "missing_test_surface_ids": [],
       "ownership_sources": [
         "moira/geodetic.py",
-        "moira_server/routers/geodetic.py"
+        "moira_server/routers/geodetic.py",
+        "moira_server/routers/locational_geometry.py"
       ],
       "production_user_surface_count": 2,
       "production_user_surface_ids": [
@@ -2175,7 +2250,7 @@
         "rest:POST:/v1/geodetic/chart/location-chart"
       ],
       "python_surface_count": 6,
-      "rest_surface_count": 16,
+      "rest_surface_count": 19,
       "review_stages": [
         "stage_3_product_use",
         "stage_5_remaining_tail"
@@ -2190,6 +2265,7 @@
         "tests/unit/test_angles_branch_doctrine.py",
         "tests/unit/test_geodetic.py",
         "tests/unit/test_geodetic_analysis.py",
+        "tests/unit/test_geodetic_angle_lines.py",
         "tests/unit/test_geodetic_curves.py",
         "tests/unit/test_geodetic_facade.py",
         "tests/unit/test_geodetic_geometry.py",
@@ -3074,13 +3150,13 @@
     },
     {
       "assessment_status": "partial",
-      "canonical_surface_count": 26,
+      "canonical_surface_count": 29,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 3,
-        "unresolved": 23
+        "unresolved": 26
       },
       "documentation_leads": [
         "CHANGELOG.md",
@@ -3136,7 +3212,7 @@
         "rest:POST:/v1/houses/reduction"
       ],
       "python_surface_count": 20,
-      "rest_surface_count": 6,
+      "rest_surface_count": 9,
       "review_stages": [
         "stage_2_exemplars"
       ],
@@ -3150,16 +3226,22 @@
         "tests/integration/test_oracle_hostile_semantic_audit.py",
         "tests/integration/test_panchanga_shuddhi_ephemeris.py",
         "tests/server/test_server_chart_routes.py",
+        "tests/server/test_server_dated_house_anchor_routes.py",
         "tests/server/test_server_dorotheus_rooted_context_routes.py",
         "tests/server/test_server_electional_routes.py",
+        "tests/server/test_server_forecasting_routes.py",
         "tests/server/test_server_gauquelin_routes.py",
         "tests/server/test_server_horary_routes.py",
         "tests/server/test_server_house_boundary_geometry.py",
+        "tests/server/test_server_house_comparison_routes.py",
         "tests/server/test_server_house_dynamics_routes.py",
+        "tests/server/test_server_house_placement_comparison_routes.py",
         "tests/server/test_server_huber_routes.py",
         "tests/server/test_server_polar_admissibility_routes.py",
         "tests/server/test_server_profile_bundle_routes.py",
+        "tests/server/test_server_rest_capability_parity.py",
         "tests/server/test_server_stelliums.py",
+        "tests/server/test_server_vedic_wave4.py",
         "tests/test_api_reference_validation.py",
         "tests/tools/ritual.py",
         "tests/unit/test_adversarial_dual_singularities.py",
@@ -3228,6 +3310,7 @@
         "tests/unit/test_polar_house_breadth_gauntlet.py",
         "tests/unit/test_porphyry_prespan.py",
         "tests/unit/test_pullen_houses.py",
+        "tests/unit/test_rest_capability_map.py",
         "tests/unit/test_sahl_electional.py",
         "tests/unit/test_sahl_matter_profiles.py",
         "tests/unit/test_savard_a_houses.py",
@@ -3368,13 +3451,13 @@
     },
     {
       "assessment_status": "major_gap",
-      "canonical_surface_count": 25,
+      "canonical_surface_count": 27,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 0,
-        "unresolved": 25
+        "unresolved": 27
       },
       "documentation_leads": [
         "CHANGELOG.md",
@@ -3415,7 +3498,7 @@
       "production_user_surface_count": 0,
       "production_user_surface_ids": [],
       "python_surface_count": 11,
-      "rest_surface_count": 14,
+      "rest_surface_count": 16,
       "review_stages": [
         "stage_5_remaining_tail"
       ],
@@ -3424,6 +3507,7 @@
         "tests/server/test_server_jaimini_profiles.py",
         "tests/server/test_server_jaimini_routes.py",
         "tests/server/test_server_jaimini_service.py",
+        "tests/server/test_server_narayana.py",
         "tests/server/test_server_route_smoke.py",
         "tests/server/test_vedic_chara_d60_admission.py",
         "tests/server/test_vedic_direct_input_hardening.py",
@@ -3457,6 +3541,7 @@
         "docs/architecture/MOIRA_NATIVE_BACKEND_ARCHITECTURE.md",
         "docs/architecture/MOIRA_NATIVE_MIGRATION_TRACKER.md",
         "docs/architecture/MOIRA_NATIVE_PLANETARY_PATH.md",
+        "docs/architecture/MOIRA_SERVER_IMPLEMENTATION_PLAN.md",
         "docs/architecture/MOIRA_SERVER_REST_FACADE_INIT_GAP_LEDGER.md",
         "docs/architecture/P10-03C_GEODETIC_TIMING_TRANSPORT_DESIGN.md",
         "docs/architecture/P10-06_GAUQUELIN_SECTORS_TRANSPORT_DESIGN.md",
@@ -3496,7 +3581,6 @@
         "wiki/03_validation/SWISS_EPHEMERIS_NONE_SUPPORT_REPORT.md",
         "wiki/03_validation/SWISS_EPHEMERIS_SYMBOL_TABLE.md",
         "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
-        "wiki/03_validation/VALIDATION_ASTROLOGY.md",
         "wiki/03_validation/VALIDATION_ASTRONOMY.md",
         "wiki/05_research/native_heliacal_parity_validation_2026-07-12.md",
         "wiki/06_roadmap/MOIRA_ROADMAP.md"
@@ -3529,6 +3613,8 @@
       "review_state": "reviewed",
       "test_leads": [
         "tests/harness_meta/test_reference_epoch_policy.py",
+        "tests/integration/test_angular_line_queries_de441.py",
+        "tests/integration/test_aspect_angle_lines_de441.py",
         "tests/integration/test_astrocartography_physical_horizon.py",
         "tests/integration/test_astrometric_corrections_external.py",
         "tests/integration/test_bulletin_a_044_c2t_erfa.py",
@@ -3549,11 +3635,13 @@
         "tests/integration/test_eclipse_nasa_completeness.py",
         "tests/integration/test_eclipse_nasa_reference.py",
         "tests/integration/test_eclipse_occultation_where_reference.py",
+        "tests/integration/test_eclipse_piecewise_vectors.py",
         "tests/integration/test_eclipse_stage5_controls.py",
         "tests/integration/test_eclipse_stage6_runtime.py",
         "tests/integration/test_erfa_validation.py",
         "tests/integration/test_gast_matches_erfa.py",
         "tests/integration/test_gauquelin_external_reference.py",
+        "tests/integration/test_geodetic_angle_lines_de441.py",
         "tests/integration/test_horary_moon_de441.py",
         "tests/integration/test_horary_perfection_routes_de441.py",
         "tests/integration/test_horizons_planet_apparent.py",
@@ -3561,22 +3649,29 @@
         "tests/integration/test_horizons_vectors.py",
         "tests/integration/test_houses_external_reference.py",
         "tests/integration/test_houses_polar_external_reference.py",
+        "tests/integration/test_inpop19a_planetary.py",
         "tests/integration/test_iota_spica_moira_lola_model.py",
+        "tests/integration/test_local_space_destination_de441.py",
+        "tests/integration/test_locational_geometry_de441.py",
         "tests/integration/test_lunar_eclipse_global_reference.py",
         "tests/integration/test_lunar_month.py",
         "tests/integration/test_lunar_orientation_authority.py",
         "tests/integration/test_lunar_shadow_candidates.py",
         "tests/integration/test_marriage_tradition_geometry.py",
         "tests/integration/test_mean_node_frame_consistency.py",
+        "tests/integration/test_midpoint_angle_lines_de441.py",
         "tests/integration/test_muhurta_search.py",
+        "tests/integration/test_observances.py",
         "tests/integration/test_occultation_target_classes.py",
         "tests/integration/test_oracle_hostile_semantic_audit.py",
         "tests/integration/test_oracle_hostile_semantic_audit_wave2.py",
         "tests/integration/test_out_of_bounds_de441.py",
+        "tests/integration/test_paran_contacts_de441.py",
         "tests/integration/test_physical_visibility_phase7_broad_oracle.py",
         "tests/integration/test_polar_motion_erfa.py",
         "tests/integration/test_progressions_external_reference.py",
         "tests/integration/test_r2b_truth_evidence.py",
+        "tests/integration/test_relationship_astrocartography_de441.py",
         "tests/integration/test_rise_set_published_reference.py",
         "tests/integration/test_solar_clipped_p5.py",
         "tests/integration/test_solar_eclipse_clipped.py",
@@ -3597,11 +3692,16 @@
         "tests/oracle/test_oracle_validation.py",
         "tests/sayanadi_support.py",
         "tests/server/test_eclipse_diagnostics_api.py",
+        "tests/server/test_server_astrocartography_routes.py",
+        "tests/server/test_server_astronomical_calendar_routes.py",
         "tests/server/test_server_chart_routes.py",
         "tests/server/test_server_daily_panchanga.py",
+        "tests/server/test_server_dated_house_anchor_routes.py",
         "tests/server/test_server_deep_sky_routes.py",
         "tests/server/test_server_eclipse_footprint.py",
+        "tests/server/test_server_forecasting_routes.py",
         "tests/server/test_server_frame_positions_routes.py",
+        "tests/server/test_server_galactic_routes.py",
         "tests/server/test_server_gauquelin_routes.py",
         "tests/server/test_server_geodetic_timing_route.py",
         "tests/server/test_server_gochara_windows.py",
@@ -3626,7 +3726,9 @@
         "tests/server/test_server_phase8_zr_routes.py",
         "tests/server/test_server_primary_directions_time_keys.py",
         "tests/server/test_server_primary_directions_timeline_routes.py",
+        "tests/server/test_server_rest_capability_parity.py",
         "tests/server/test_server_shadbala_service.py",
+        "tests/server/test_server_sidereal_time_routes.py",
         "tests/server/test_server_small_body_list_routes.py",
         "tests/server/test_server_solar_eclipse_noncentral.py",
         "tests/server/test_server_solar_eclipse_products.py",
@@ -3635,6 +3737,7 @@
         "tests/server/test_server_stars_routes.py",
         "tests/server/test_server_time_scale_adapters.py",
         "tests/server/test_server_transit_routes.py",
+        "tests/server/test_server_vedic_returns.py",
         "tests/server/test_track_b_horary_openapi.py",
         "tests/test_api_reference_validation.py",
         "tests/test_native_parity.py",
@@ -3725,6 +3828,7 @@
         "tests/unit/test_leap_second_gap.py",
         "tests/unit/test_local_solar_day.py",
         "tests/unit/test_local_space.py",
+        "tests/unit/test_locational_geometry.py",
         "tests/unit/test_lunar_candidate_supplement.py",
         "tests/unit/test_lunar_catalog_runner.py",
         "tests/unit/test_lunar_limb_event_profile.py",
@@ -3758,11 +3862,14 @@
         "tests/unit/test_primary_directions_timeline.py",
         "tests/unit/test_r2b_additive_truth.py",
         "tests/unit/test_reader_bound_sidereal_time.py",
+        "tests/unit/test_rectification.py",
         "tests/unit/test_relationship_forecasting.py",
         "tests/unit/test_rise_set.py",
+        "tests/unit/test_shadbala_source_repairs.py",
         "tests/unit/test_sidereal.py",
         "tests/unit/test_sidereal_nakshatra_boundaries.py",
         "tests/unit/test_sothic.py",
+        "tests/unit/test_special_lagnas.py",
         "tests/unit/test_stars_heliacal.py",
         "tests/unit/test_swiss_ephemeris_migration_guide.py",
         "tests/unit/test_topocentric_jitter.py",
@@ -3771,7 +3878,10 @@
         "tests/unit/test_varshaphal.py",
         "tests/unit/test_vedic_facade.py",
         "tests/unit/test_vedic_second_pass_repairs.py",
-        "tests/unit/test_vertex_oracle.py"
+        "tests/unit/test_vedic_wave2.py",
+        "tests/unit/test_vertex_oracle.py",
+        "tests/unit/test_vimshottari_nakshatra_time.py",
+        "tests/unit/test_western_revolutions.py"
       ]
     },
     {
@@ -3896,6 +4006,161 @@
     },
     {
       "assessment_status": "partial",
+      "canonical_surface_count": 1,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 1
+      },
+      "documentation_leads": [],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "khara-divisions",
+      "family_label": "Khara Divisions",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [
+        "python:moira.facade:khara_divisions"
+      ],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/khara_divisions.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 1,
+      "rest_surface_count": 0,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/server/test_server_vedic_wave2.py",
+        "tests/unit/test_vedic_wave2.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
+      "canonical_surface_count": 17,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 17
+      },
+      "documentation_leads": [
+        "wiki/02_services/REST_API_REFERENCE.md",
+        "wiki/02_standards/API_REFERENCE.md",
+        "wiki/06_roadmap/VEDIC_KP_PERIOD_INTERPRETATION_PRIMARY_SOURCE_CHECKPOINT.md",
+        "wiki/06_roadmap/VEDIC_KP_RULING_PLANETS_PRIMARY_SOURCE_CHECKPOINT.md",
+        "wiki/06_roadmap/VEDIC_KP_SIGNIFICATORS_PRIMARY_SOURCE_CHECKPOINT.md",
+        "wiki/06_roadmap/VEDIC_WAVE_4_PRIMARY_SOURCE_CHECKPOINT.md"
+      ],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "kp",
+      "family_label": "Kp",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/kp.py",
+        "moira_server/routers/vedic_matching.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 8,
+      "rest_surface_count": 9,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/server/test_server_kp_period.py",
+        "tests/server/test_server_kp_ruling_planets.py",
+        "tests/server/test_server_kp_significators.py",
+        "tests/server/test_server_vedic_wave4.py",
+        "tests/unit/test_kp_horary_cusp.py",
+        "tests/unit/test_kp_ruling_planets.py",
+        "tests/unit/test_kp_significators.py",
+        "tests/unit/test_vedic_wave4.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
+      "canonical_surface_count": 2,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 2
+      },
+      "documentation_leads": [
+        "wiki/06_roadmap/VEDIC_KP_PERIOD_INTERPRETATION_PRIMARY_SOURCE_CHECKPOINT.md"
+      ],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "kp-period",
+      "family_label": "Kp Period",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/kp_period.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 2,
+      "rest_surface_count": 0,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/server/test_server_kp_period.py",
+        "tests/unit/test_kp_period.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
+      "canonical_surface_count": 3,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 3
+      },
+      "documentation_leads": [
+        "wiki/02_services/REST_API_REFERENCE.md",
+        "wiki/02_standards/API_REFERENCE.md",
+        "wiki/06_roadmap/VEDIC_WAVE_4_PRIMARY_SOURCE_CHECKPOINT.md"
+      ],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "kuta",
+      "family_label": "Kuta",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/kuta.py",
+        "moira_server/routers/vedic_matching.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 2,
+      "rest_surface_count": 1,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/server/test_server_vedic_wave4.py",
+        "tests/unit/test_vedic_wave4.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
       "canonical_surface_count": 2,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
@@ -3936,13 +4201,13 @@
     },
     {
       "assessment_status": "partial",
-      "canonical_surface_count": 4,
+      "canonical_surface_count": 6,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 1,
-        "unresolved": 3
+        "unresolved": 5
       },
       "documentation_leads": [
         "docs/architecture/MOIRA_SERVER_PHASE10_LEDGER.md",
@@ -3961,20 +4226,22 @@
       "missing_test_surface_ids": [],
       "ownership_sources": [
         "moira/local_space.py",
-        "moira_server/routers/local_space.py"
+        "moira_server/routers/local_space.py",
+        "moira_server/routers/locational_geometry.py"
       ],
       "production_user_surface_count": 1,
       "production_user_surface_ids": [
         "rest:POST:/v1/local-space/chart/positions"
       ],
       "python_surface_count": 2,
-      "rest_surface_count": 2,
+      "rest_surface_count": 4,
       "review_stages": [
         "stage_3_product_use",
         "stage_5_remaining_tail"
       ],
       "review_state": "reviewed",
       "test_leads": [
+        "tests/integration/test_local_space_destination_de441.py",
         "tests/server/test_server_local_space_routes.py",
         "tests/unit/test_facade_clock_boundaries.py",
         "tests/unit/test_local_space.py"
@@ -4274,6 +4541,7 @@
       ],
       "review_state": "reviewed",
       "test_leads": [
+        "tests/integration/test_inpop19a_planetary.py",
         "tests/integration/test_lunar_orientation_authority.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
         "tests/unit/test_lunar_orientation.py"
@@ -4383,6 +4651,7 @@
         "tests/server/test_server_antiscia_routes.py",
         "tests/server/test_server_phase8_primary_directions_routes.py",
         "tests/server/test_server_relationship_routes.py",
+        "tests/server/test_server_rest_capability_parity.py",
         "tests/unit/test_antiscia_motion.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
         "tests/unit/test_astrology_adversarial_gauntlet.py",
@@ -4396,13 +4665,13 @@
     },
     {
       "assessment_status": "partial",
-      "canonical_surface_count": 48,
+      "canonical_surface_count": 51,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 0,
-        "unresolved": 48
+        "unresolved": 51
       },
       "documentation_leads": [
         "CHANGELOG.md",
@@ -4452,7 +4721,7 @@
       "production_user_surface_count": 0,
       "production_user_surface_ids": [],
       "python_surface_count": 18,
-      "rest_surface_count": 30,
+      "rest_surface_count": 33,
       "review_stages": [
         "stage_5_remaining_tail"
       ],
@@ -4481,10 +4750,12 @@
         "tests/server/test_server_named_muhurta.py",
         "tests/server/test_server_panchanga_shuddhi.py",
         "tests/server/test_server_route_discoverability.py",
+        "tests/server/test_server_section5_chart_evidence.py",
         "tests/server/test_server_special_muhurta.py",
         "tests/server/test_server_vedic_phase2_routes.py",
         "tests/server/test_server_vedic_repair_acceptance.py",
         "tests/server/test_server_vedic_second_pass_repairs.py",
+        "tests/server/test_server_vedic_wave2.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
         "tests/unit/test_muhurta.py",
         "tests/unit/test_muhurta_business.py",
@@ -4789,6 +5060,7 @@
       },
       "documentation_leads": [
         "CHANGELOG.md",
+        "docs/architecture/CHART_EVIDENCE_REST_ADMISSION.md",
         "wiki/02_standards/API_REFERENCE.md",
         "wiki/02_standards/MUHURTA_PERSONAL_SEARCH_STANDARD.md"
       ],
@@ -4812,6 +5084,7 @@
       "test_leads": [
         "tests/integration/test_muhurta_search.py",
         "tests/server/test_server_muhurta_search.py",
+        "tests/server/test_server_section5_chart_evidence.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
         "tests/unit/test_muhurta_search.py"
       ]
@@ -4850,6 +5123,7 @@
       ],
       "review_state": "reviewed",
       "test_leads": [
+        "tests/server/test_server_bounded_astronomical_searches.py",
         "tests/server/test_server_mundane_routes.py",
         "tests/server/test_track_b_mundane_openapi.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
@@ -4896,6 +5170,42 @@
     },
     {
       "assessment_status": "partial",
+      "canonical_surface_count": 2,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 2
+      },
+      "documentation_leads": [],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "narayana",
+      "family_label": "Narayana",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [
+        "python:moira.facade:active_narayana",
+        "python:moira.facade:narayana_dasha"
+      ],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/narayana.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 2,
+      "rest_surface_count": 0,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/server/test_server_narayana.py",
+        "tests/unit/test_narayana.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
       "canonical_surface_count": 3,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
@@ -4932,6 +5242,7 @@
       ],
       "review_state": "reviewed",
       "test_leads": [
+        "tests/server/test_server_dispositorship.py",
         "tests/server/test_server_natal_discovery.py"
       ]
     },
@@ -4973,13 +5284,13 @@
     },
     {
       "assessment_status": "partial",
-      "canonical_surface_count": 7,
+      "canonical_surface_count": 8,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 2,
-        "unresolved": 5
+        "unresolved": 6
       },
       "documentation_leads": [
         "CHANGELOG.md",
@@ -5020,7 +5331,7 @@
         "python:moira.facade:true_lilith"
       ],
       "python_surface_count": 4,
-      "rest_surface_count": 3,
+      "rest_surface_count": 4,
       "review_stages": [
         "stage_3_product_use",
         "stage_5_remaining_tail"
@@ -5028,10 +5339,12 @@
       "review_state": "reviewed",
       "test_leads": [
         "tests/integration/test_derived_points_kernels.py",
+        "tests/integration/test_inpop19a_planetary.py",
         "tests/integration/test_r2b_truth_evidence.py",
         "tests/integration/test_true_lilith_speed.py",
         "tests/oracle/test_oracle_validation.py",
         "tests/server/test_server_nodes_routes.py",
+        "tests/server/test_server_rest_capability_parity.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
         "tests/unit/test_batch.py",
         "tests/unit/test_chart_metadata_truth.py",
@@ -5069,6 +5382,7 @@
         "docs/architecture/P10-01_ASTROCARTOGRAPHY_TRANSPORT_DESIGN.md",
         "docs/architecture/P10-02_LOCAL_SPACE_TRANSPORT_DESIGN.md",
         "docs/architecture/P10-06_GAUQUELIN_SECTORS_TRANSPORT_DESIGN.md",
+        "docs/builtin_ephemeris.md",
         "docs/eclipse-bounded-evidence.md",
         "docs/superpowers/plans/2026-05-20-adversarial-singularity-tests.md",
         "docs/superpowers/plans/2026-05-21-asteroid-integration-refactor.md",
@@ -5129,6 +5443,7 @@
         "wiki/03_validation/SWISS_EPHEMERIS_SYMBOL_TABLE.md",
         "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
         "wiki/03_validation/SWISS_HTML_FAMILY_COVERAGE_AUDIT_2026-04-09.md",
+        "wiki/03_validation/VALIDATION_ASTROLOGY.md",
         "wiki/03_validation/VALIDATION_ASTRONOMY.md",
         "wiki/03_validation/VEDIC_ADVERSARIAL_REPAIR_VALIDATION_2026-10-09.md",
         "wiki/03_validation/observer_motion_precision_2026_10_27.md",
@@ -5144,6 +5459,7 @@
         "wiki/06_roadmap/VEDIC_GOCHAR_WINDOWS_IMPLEMENTATION_PLAN_2026-10-11.md",
         "wiki/06_roadmap/VEDIC_GOCHAR_WINDOWS_SOURCE_RESEARCH_2026-10-11.md",
         "wiki/06_roadmap/VEDIC_KALACHAKRA_IMPLEMENTATION_PLAN_2026-10-12.md",
+        "wiki/06_roadmap/VEDIC_WAVE_4_PRIMARY_SOURCE_CHECKPOINT.md",
         "wiki/06_roadmap/vedic_jyotish_completion.md",
         "wiki/07_audit/FEATURE_AUDIT_2026.md",
         "wiki/07_audit/MOIRA_COMPETITIVE_ANALYSIS_2026-05-25.md"
@@ -5169,23 +5485,32 @@
       ],
       "review_state": "reviewed",
       "test_leads": [
+        "tests/integration/test_aspect_angle_lines_de441.py",
         "tests/integration/test_astrocartography_physical_horizon.py",
         "tests/integration/test_erfa_validation.py",
         "tests/integration/test_gast_matches_erfa.py",
         "tests/integration/test_gauquelin_external_reference.py",
+        "tests/integration/test_geodetic_angle_lines_de441.py",
         "tests/integration/test_geodetic_small_bodies.py",
         "tests/integration/test_horary_moon_de441.py",
         "tests/integration/test_horary_perfection_routes_de441.py",
         "tests/integration/test_houses_external_reference.py",
         "tests/integration/test_houses_polar_external_reference.py",
+        "tests/integration/test_inpop19a_planetary.py",
+        "tests/integration/test_local_space_destination_de441.py",
+        "tests/integration/test_locational_geometry_de441.py",
         "tests/integration/test_mean_node_frame_consistency.py",
+        "tests/integration/test_midpoint_angle_lines_de441.py",
         "tests/integration/test_oracle_hostile_semantic_audit.py",
         "tests/integration/test_out_of_bounds_de441.py",
+        "tests/integration/test_paran_contacts_de441.py",
         "tests/integration/test_r2b_truth_evidence.py",
         "tests/integration/test_true_lilith_speed.py",
         "tests/integration/test_true_node_frame_consistency.py",
         "tests/server/test_server_chart_routes.py",
+        "tests/server/test_server_dated_house_anchor_routes.py",
         "tests/server/test_server_derived_points.py",
+        "tests/server/test_server_galactic_routes.py",
         "tests/server/test_server_pancha_pakshi_astronomical_paksha.py",
         "tests/server/test_server_time_scale_adapters.py",
         "tests/server/test_server_website_routes.py",
@@ -5259,6 +5584,42 @@
       ]
     },
     {
+      "assessment_status": "partial",
+      "canonical_surface_count": 1,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 1
+      },
+      "documentation_leads": [],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "observances",
+      "family_label": "Observances",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [
+        "python:moira.facade:evaluate_observance"
+      ],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/observances.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 1,
+      "rest_surface_count": 0,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/integration/test_observances.py",
+        "tests/server/test_server_observances.py",
+        "tests/unit/test_observances.py"
+      ]
+    },
+    {
       "assessment_status": "major_gap",
       "canonical_surface_count": 8,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
@@ -5317,6 +5678,7 @@
         "PROVENANCE.md",
         "docs/architecture/MOIRA_SERVER_REST_FACADE_INIT_GAP_LEDGER.md",
         "docs/architecture/P-GAP-03_ORBITAL_ELEMENTS_TRANSPORT_DESIGN.md",
+        "docs/architecture/P11-04_ASTEROIDS_TRANSPORT_DESIGN.md",
         "docs/architecture/P11-08_PLANETARY_NODES_TRANSPORT_DESIGN.md",
         "docs/superpowers/plans/2026-09-15-orbital-core-stage-1.md",
         "docs/superpowers/plans/2026-09-15-orbital-core-stage-2.md",
@@ -5370,6 +5732,9 @@
         "tests/integration/test_small_body_candidate_release_integration.py",
         "tests/server/test_error_mapping.py",
         "tests/server/test_server_orbits_routes.py",
+        "tests/server/test_server_rest_capability_parity.py",
+        "tests/server/test_server_small_body_list_routes.py",
+        "tests/server/test_server_strict_orbit_variants.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
         "tests/unit/test_apsidal_passages.py",
         "tests/unit/test_daf_writer_ui.py",
@@ -5422,13 +5787,13 @@
     },
     {
       "assessment_status": "strong_exemplar",
-      "canonical_surface_count": 33,
+      "canonical_surface_count": 41,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 16,
-        "unresolved": 17
+        "unresolved": 25
       },
       "documentation_leads": [
         "CHANGELOG.md",
@@ -5468,8 +5833,8 @@
         "rest:POST:/v1/pancha-pakshi/sookshma/schedule-select",
         "rest:POST:/v1/pancha-pakshi/sookshma/select"
       ],
-      "python_surface_count": 17,
-      "rest_surface_count": 16,
+      "python_surface_count": 21,
+      "rest_surface_count": 20,
       "review_stages": [
         "stage_2_exemplars"
       ],
@@ -5486,6 +5851,7 @@
         "tests/server/test_server_pancha_pakshi_service.py",
         "tests/server/test_server_pancha_pakshi_sookshma.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
+        "tests/unit/test_pancha_pakshi_adhikara.py",
         "tests/unit/test_pancha_pakshi_astronomical_paksha.py",
         "tests/unit/test_pancha_pakshi_civil_time_sookshma_selection.py",
         "tests/unit/test_pancha_pakshi_data_integrity.py",
@@ -5502,9 +5868,13 @@
         "tests/unit/test_pancha_pakshi_phase4_policy.py",
         "tests/unit/test_pancha_pakshi_public_contract.py",
         "tests/unit/test_pancha_pakshi_public_facade.py",
+        "tests/unit/test_pancha_pakshi_sarasvati_nominal_schedule.py",
+        "tests/unit/test_pancha_pakshi_sarasvati_schedule_sookshma.py",
+        "tests/unit/test_pancha_pakshi_sarasvati_sookshma.py",
         "tests/unit/test_pancha_pakshi_schedule_sookshma_composition.py",
         "tests/unit/test_pancha_pakshi_solar_proportional_current_cell.py",
         "tests/unit/test_pancha_pakshi_solar_proportional_materialization.py",
+        "tests/unit/test_pancha_pakshi_sookshma_bird.py",
         "tests/unit/test_pancha_pakshi_sookshma_temporal_selection.py",
         "tests/unit/test_pancha_pakshi_stage2p_research.py",
         "tests/unit/test_pancha_pakshi_stage2q_research.py",
@@ -5516,13 +5886,13 @@
     },
     {
       "assessment_status": "major_gap",
-      "canonical_surface_count": 9,
+      "canonical_surface_count": 10,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 0,
-        "unresolved": 9
+        "unresolved": 10
       },
       "documentation_leads": [
         "docs/architecture/MOIRA_SERVER_PHASE9_LEDGER.md",
@@ -5551,7 +5921,7 @@
       "production_user_surface_count": 0,
       "production_user_surface_ids": [],
       "python_surface_count": 3,
-      "rest_surface_count": 6,
+      "rest_surface_count": 7,
       "review_stages": [
         "stage_5_remaining_tail"
       ],
@@ -5562,6 +5932,7 @@
         "tests/server/test_server_lunar_month.py",
         "tests/server/test_server_muhurta_routes.py",
         "tests/server/test_server_muhurta_search.py",
+        "tests/server/test_server_observances.py",
         "tests/server/test_server_panchanga_routes.py",
         "tests/server/test_server_panchanga_service.py",
         "tests/server/test_server_profile_bundle_routes.py",
@@ -5883,13 +6254,13 @@
     },
     {
       "assessment_status": "major_gap",
-      "canonical_surface_count": 71,
+      "canonical_surface_count": 80,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 23,
-        "unresolved": 48
+        "unresolved": 57
       },
       "documentation_leads": [
         "CHANGELOG.md",
@@ -5955,9 +6326,7 @@
       "family_label": "Phenomena",
       "finding": "Prioritize paired receipt or generated-documentation coverage; do not infer evidence from implementation depth alone.",
       "missing_documentation_surface_ids": [],
-      "missing_test_surface_ids": [
-        "python:moira.facade:moon_phases_in_range"
-      ],
+      "missing_test_surface_ids": [],
       "ownership_sources": [
         "moira/phenomena.py",
         "moira_server/routers/generic_phenomena.py",
@@ -5986,7 +6355,7 @@
         "rest:POST:/v1/void-of-course/window"
       ],
       "python_surface_count": 17,
-      "rest_surface_count": 54,
+      "rest_surface_count": 63,
       "review_stages": [
         "stage_3_product_use",
         "stage_4_phenomena_relationships"
@@ -5998,10 +6367,12 @@
         "tests/integration/test_geometric_nodes_full_catalog.py",
         "tests/integration/test_geometric_nodes_kernels.py",
         "tests/integration/test_horizons_orbits.py",
+        "tests/integration/test_inpop19a_planetary.py",
         "tests/integration/test_small_body_candidate_release_integration.py",
         "tests/oracle/oracle_policy.py",
         "tests/oracle/test_oracle_validation.py",
         "tests/server/test_eclipse_diagnostics_api.py",
+        "tests/server/test_server_bounded_astronomical_searches.py",
         "tests/server/test_server_eclipse_footprint.py",
         "tests/server/test_server_expensive_response_cache.py",
         "tests/server/test_server_generic_phenomena_routes.py",
@@ -6012,6 +6383,7 @@
         "tests/server/test_server_occultation_path_topology.py",
         "tests/server/test_server_paran_packet.py",
         "tests/server/test_server_phenomena_routes.py",
+        "tests/server/test_server_rest_capability_parity.py",
         "tests/server/test_server_route_smoke.py",
         "tests/server/test_server_small_body_list_routes.py",
         "tests/server/test_server_solar_eclipse_noncentral.py",
@@ -6023,6 +6395,7 @@
         "tests/unit/test_distance_extremes.py",
         "tests/unit/test_eclipse_global_ordering_contract.py",
         "tests/unit/test_ephemeris_stress_proofs.py",
+        "tests/unit/test_geocentric_conjunction_search.py",
         "tests/unit/test_orbital_elements.py",
         "tests/unit/test_phenomena_regressions.py",
         "tests/unit/test_planetary_nodes_orbital_core.py",
@@ -6097,6 +6470,41 @@
     },
     {
       "assessment_status": "partial",
+      "canonical_surface_count": 2,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 2
+      },
+      "documentation_leads": [
+        "docs/PLANETARY_MOONS.md",
+        "wiki/02_services/REST_API_REFERENCE.md"
+      ],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "planetary-moons",
+      "family_label": "Planetary Moons",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira_server/routers/planetary_moons.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 0,
+      "rest_surface_count": 2,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/server/test_server_planetary_moons_routes.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
       "canonical_surface_count": 3,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
@@ -6156,7 +6564,6 @@
         "unresolved": 2
       },
       "documentation_leads": [
-        "docs/architecture/P-GAP-01_FRAME_SPECIFIC_POSITIONS_TRANSPORT_DESIGN.md",
         "wiki/02_standards/API_REFERENCE.md",
         "wiki/02_standards/FRAME_SPECIFIC_POSITIONS_BACKEND_STANDARD.md"
       ],
@@ -6178,7 +6585,6 @@
       ],
       "review_state": "reviewed",
       "test_leads": [
-        "tests/server/test_server_frame_positions_routes.py",
         "tests/unit/test_planetary_frame_contracts.py",
         "tests/unit/test_planetocentric.py"
       ]
@@ -6238,6 +6644,7 @@
       "test_leads": [
         "tests/integration/test_r2b_truth_evidence.py",
         "tests/oracle/test_oracle_validation.py",
+        "tests/server/test_server_rest_capability_parity.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
         "tests/unit/test_phase2_helpers.py",
         "tests/unit/test_planetary_frame_contracts.py",
@@ -6248,13 +6655,13 @@
     },
     {
       "assessment_status": "partial",
-      "canonical_surface_count": 4,
+      "canonical_surface_count": 5,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 4,
-        "unresolved": 0
+        "unresolved": 1
       },
       "documentation_leads": [
         "docs/architecture/MOIRA_SERVER_IMPLEMENTATION_PLAN.md",
@@ -6282,7 +6689,7 @@
         "rest:POST:/v1/positions/sky"
       ],
       "python_surface_count": 0,
-      "rest_surface_count": 4,
+      "rest_surface_count": 5,
       "review_stages": [
         "stage_2_exemplars"
       ],
@@ -6290,6 +6697,7 @@
       "test_leads": [
         "tests/server/test_server_adversarial_routes.py",
         "tests/server/test_server_chart_routes.py",
+        "tests/server/test_server_rest_capability_parity.py",
         "tests/server/test_server_website_routes.py"
       ]
     },
@@ -6331,13 +6739,50 @@
     },
     {
       "assessment_status": "partial",
-      "canonical_surface_count": 10,
+      "canonical_surface_count": 4,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 4
+      },
+      "documentation_leads": [
+        "wiki/02_services/REST_API_REFERENCE.md",
+        "wiki/02_standards/API_REFERENCE.md"
+      ],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "prashna",
+      "family_label": "Prashna",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/prashna.py",
+        "moira_server/routers/prashna.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 2,
+      "rest_surface_count": 2,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/server/test_server_vedic_wave2.py",
+        "tests/unit/test_vedic_wave2.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
+      "canonical_surface_count": 13,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 9,
-        "unresolved": 1
+        "unresolved": 4
       },
       "documentation_leads": [
         "CHANGELOG.md",
@@ -6351,7 +6796,8 @@
         "wiki/03_release/RELEASE_NOTES_6.14.0.md",
         "wiki/03_release/RELEASE_NOTES_6.2.0.md",
         "wiki/03_release/RELEASE_NOTES_6.4.0.md",
-        "wiki/03_release/RELEASE_NOTES_6.4.1.md"
+        "wiki/03_release/RELEASE_NOTES_6.4.1.md",
+        "wiki/06_roadmap/WESTERN_TRACK_C_IMPLEMENTATION_PLAN_2026-11-28.md"
       ],
       "domain_group": "specialist-and-compositional",
       "family_id": "predictive",
@@ -6362,6 +6808,7 @@
       "ownership_sources": [
         "moira_server/routers/forecasting.py",
         "moira_server/routers/out_of_bounds.py",
+        "moira_server/routers/rectification.py",
         "moira_server/routers/returns.py",
         "moira_server/routers/transits.py"
       ],
@@ -6378,7 +6825,7 @@
         "rest:POST:/v1/transits/search"
       ],
       "python_surface_count": 0,
-      "rest_surface_count": 10,
+      "rest_surface_count": 13,
       "review_stages": [
         "stage_3_product_use",
         "stage_5_remaining_tail"
@@ -6390,6 +6837,8 @@
         "tests/server/test_server_heliacal_eclipse_phase_routes.py",
         "tests/server/test_server_natal_aspect_routes.py",
         "tests/server/test_server_out_of_bounds_routes.py",
+        "tests/server/test_server_rectification.py",
+        "tests/server/test_server_rest_capability_parity.py",
         "tests/server/test_server_transit_routes.py"
       ]
     },
@@ -6431,6 +6880,7 @@
         "wiki/06_roadmap/ENGINE_FRONTIERS_AND_POLISH_REGISTER.md",
         "wiki/06_roadmap/HELLENISTIC_FREE_ENHANCED_WORKSPACE_PRODUCT_PLAN.md",
         "wiki/06_roadmap/MOIRA_ROADMAP.md",
+        "wiki/06_roadmap/WESTERN_TRACK_C_IMPLEMENTATION_PLAN_2026-11-28.md",
         "wiki/06_roadmap/primary_directions/primary_directions_roadmap.md",
         "wiki/07_audit/MOIRA_COMPETITIVE_ANALYSIS_2026-05-25.md"
       ],
@@ -6464,6 +6914,7 @@
         "tests/server/test_server_primary_directions_time_keys.py",
         "tests/server/test_server_primary_directions_timeline_routes.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
+        "tests/unit/test_aspect_angle_lines.py",
         "tests/unit/test_primary_direction_adversarial_hardening.py",
         "tests/unit/test_primary_direction_antiscia.py",
         "tests/unit/test_primary_direction_campanus_topocentric_authority.py",
@@ -6692,6 +7143,7 @@
         "tests/server/test_server_phase8_arc_progression_routes.py",
         "tests/server/test_server_phase8_house_frame_routes.py",
         "tests/server/test_server_phase8_progression_routes.py",
+        "tests/server/test_server_section5_chart_evidence.py",
         "tests/server/test_server_time_scale_adapters.py",
         "tests/test_api_reference_validation.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
@@ -6704,14 +7156,86 @@
       ]
     },
     {
+      "assessment_status": "partial",
+      "canonical_surface_count": 1,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 1
+      },
+      "documentation_leads": [
+        "wiki/02_services/REST_API_REFERENCE.md",
+        "wiki/02_standards/API_REFERENCE.md",
+        "wiki/02_standards/SPECIAL_LAGNAS_PUSHKARA_STANDARD.md"
+      ],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "pushkara",
+      "family_label": "Pushkara",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/pushkara.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 1,
+      "rest_surface_count": 0,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/server/test_server_special_lagnas_pushkara.py",
+        "tests/unit/test_pushkara.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
+      "canonical_surface_count": 1,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 1
+      },
+      "documentation_leads": [],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "rectification",
+      "family_label": "Rectification",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [
+        "python:moira.facade:rectification_evidence"
+      ],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/rectification.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 1,
+      "rest_surface_count": 0,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/server/test_server_rectification.py",
+        "tests/unit/test_rectification.py"
+      ]
+    },
+    {
       "assessment_status": "mixed",
-      "canonical_surface_count": 42,
+      "canonical_surface_count": 45,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 14,
-        "unresolved": 28
+        "unresolved": 31
       },
       "documentation_leads": [
         "CHANGELOG.md",
@@ -6765,18 +7289,20 @@
         "rest:POST:/v1/synastry/overlays"
       ],
       "python_surface_count": 20,
-      "rest_surface_count": 22,
+      "rest_surface_count": 25,
       "review_stages": [
         "stage_2_exemplars"
       ],
       "review_state": "reviewed",
       "test_leads": [
+        "tests/integration/test_relationship_astrocartography_de441.py",
         "tests/server/test_server_aspect_consumer_contracts.py",
         "tests/server/test_server_aspect_motion_witness.py",
         "tests/server/test_server_aspects_from_longitudes.py",
         "tests/server/test_server_declination_aspect_motion.py",
         "tests/server/test_server_declination_aspects.py",
         "tests/server/test_server_forecasting_routes.py",
+        "tests/server/test_server_locational_geometry_routes.py",
         "tests/server/test_server_mathematical_patterns.py",
         "tests/server/test_server_moon_connection_flow.py",
         "tests/server/test_server_optional_aspects.py",
@@ -6784,6 +7310,7 @@
         "tests/server/test_server_pattern_templates.py",
         "tests/server/test_server_patterns_policy.py",
         "tests/server/test_server_relationship_routes.py",
+        "tests/server/test_server_rest_capability_parity.py",
         "tests/test_api_reference_validation.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
         "tests/unit/test_aspect_catalog.py",
@@ -6792,6 +7319,7 @@
         "tests/unit/test_moira_synastry.py",
         "tests/unit/test_optional_aspects.py",
         "tests/unit/test_progressed_synastry.py",
+        "tests/unit/test_relationship_astrocartography.py",
         "tests/unit/test_relationship_forecasting.py",
         "tests/unit/test_synastry_public_api.py",
         "tests/unit/test_track_a_public_contract.py"
@@ -6811,8 +7339,7 @@
         "CHANGELOG.md",
         "wiki/02_standards/API_REFERENCE.md",
         "wiki/03_validation/SWISS_EPHEMERIS_SYMBOL_TABLE.md",
-        "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
-        "wiki/03_validation/VALIDATION_ASTROLOGY.md"
+        "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md"
       ],
       "domain_group": "phenomena-and-visibility",
       "family_id": "rise-set",
@@ -6925,13 +7452,13 @@
     },
     {
       "assessment_status": "major_gap",
-      "canonical_surface_count": 18,
+      "canonical_surface_count": 19,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 2,
-        "unresolved": 16
+        "unresolved": 17
       },
       "documentation_leads": [
         "CHANGELOG.md",
@@ -6953,6 +7480,7 @@
         "wiki/03_validation/VEDIC_ADVERSARIAL_REPAIR_VALIDATION_2026-10-09.md",
         "wiki/03_validation/VEDIC_REST_ADMISSION_VALIDATION_2026-10-08.md",
         "wiki/06_roadmap/VEDIC_ADVERSARIAL_REPAIR_PLAN_2026-10-09.md",
+        "wiki/06_roadmap/VEDIC_NATAL_STRENGTH_IMPLEMENTATION_PLAN.md",
         "wiki/06_roadmap/vedic_jyotish_completion.md",
         "wiki/06_roadmap/vedic_jyotish_phase2_gaps.md",
         "wiki/07_audit/FEATURE_AUDIT_2026.md"
@@ -6973,7 +7501,7 @@
         "rest:POST:/v1/shadbala/chart/full"
       ],
       "python_surface_count": 12,
-      "rest_surface_count": 6,
+      "rest_surface_count": 7,
       "review_stages": [
         "stage_3_product_use",
         "stage_5_remaining_tail"
@@ -7086,6 +7614,7 @@
         "CHANGELOG.md",
         "PROVENANCE.md",
         "README.md",
+        "docs/architecture/CHART_EVIDENCE_REST_ADMISSION.md",
         "docs/architecture/DERIVED_CHART_POSITIONS_ANALYSIS_ARC.md",
         "docs/architecture/MOIRA_SERVER_FULL_ENGINE_EXPOSURE_PLAN.md",
         "docs/architecture/MOIRA_SERVER_IMPLEMENTATION_PLAN.md",
@@ -7150,8 +7679,10 @@
         "wiki/02_standards/SAYANADI_ADMISSION_STANDARD.md",
         "wiki/02_standards/SHADBALA_BACKEND_STANDARD.md",
         "wiki/02_standards/SIDEREAL_NAKSHATRA_UTILITY_BACKEND_STANDARD.md",
+        "wiki/02_standards/SPECIAL_LAGNAS_PUSHKARA_STANDARD.md",
         "wiki/02_standards/VARGA_BACKEND_STANDARD.md",
         "wiki/02_standards/VEDIC_DIGNITIES_BACKEND_STANDARD.md",
+        "wiki/02_standards/VEDIC_DIVISIONS_PRASHNA_CHOGHADIYA_STANDARD.md",
         "wiki/02_standards/VEDIC_REST_ADMISSION_STANDARD.md",
         "wiki/03_release/ASTROLOGY_KILLER_TEST_RESULTS.md",
         "wiki/03_release/COMPATIBILITY_NOTES_6.10.0.md",
@@ -7192,13 +7723,20 @@
         "wiki/06_roadmap/VEDIC_GOCHAR_WINDOWS_SOURCE_RESEARCH_2026-10-11.md",
         "wiki/06_roadmap/VEDIC_KALACHAKRA_IMPLEMENTATION_PLAN_2026-10-12.md",
         "wiki/06_roadmap/VEDIC_KALACHAKRA_SOURCE_RESEARCH_2026-10-12.md",
+        "wiki/06_roadmap/VEDIC_KP_PERIOD_INTERPRETATION_PRIMARY_SOURCE_CHECKPOINT.md",
+        "wiki/06_roadmap/VEDIC_KP_RULING_PLANETS_PRIMARY_SOURCE_CHECKPOINT.md",
+        "wiki/06_roadmap/VEDIC_KP_SIGNIFICATORS_PRIMARY_SOURCE_CHECKPOINT.md",
         "wiki/06_roadmap/VEDIC_LAGNA_SOURCE_AND_PLAN_2026-10-09.md",
         "wiki/06_roadmap/VEDIC_MARRIAGE_ELECTION_IMPLEMENTATION_PLAN_2026-10-10.md",
         "wiki/06_roadmap/VEDIC_MARRIAGE_ELECTION_SOURCE_RESEARCH_2026-10-10.md",
+        "wiki/06_roadmap/VEDIC_OPENJYOTISH_GAP_IMPLEMENTATION_PLAN_2026-11-27.md",
         "wiki/06_roadmap/VEDIC_PANCHANGA_SHUDDHI_SOURCE_RESEARCH_2026-10-08.md",
         "wiki/06_roadmap/VEDIC_REMAINING_WORK_REGISTER.md",
         "wiki/06_roadmap/VEDIC_SAYANADI_IMPLEMENTATION_PLAN_2026-10-08.md",
         "wiki/06_roadmap/VEDIC_SURFACE_REST_COMPLETENESS_2026-10-06.md",
+        "wiki/06_roadmap/VEDIC_WAVE_3_PRIMARY_SOURCE_CHECKPOINT.md",
+        "wiki/06_roadmap/VEDIC_WAVE_4_PRIMARY_SOURCE_CHECKPOINT.md",
+        "wiki/06_roadmap/WESTERN_TRACK_C_IMPLEMENTATION_PLAN_2026-11-28.md",
         "wiki/06_roadmap/vedic_jyotish_completion.md",
         "wiki/06_roadmap/vedic_jyotish_phase2_gaps.md",
         "wiki/07_audit/ASTROLOGY_COVERAGE_FRONTIER_AUDIT_2026-08.md",
@@ -7250,13 +7788,16 @@
         "tests/server/test_server_natal_discovery.py",
         "tests/server/test_server_pancha_pakshi_rest_completeness.py",
         "tests/server/test_server_panchanga_routes.py",
+        "tests/server/test_server_phase8_dasha_routes.py",
         "tests/server/test_server_profile_bundle_routes.py",
+        "tests/server/test_server_rest_capability_parity.py",
         "tests/server/test_server_shadbala_routes.py",
         "tests/server/test_server_shadbala_service.py",
         "tests/server/test_server_sidereal_context.py",
         "tests/server/test_server_sidereal_routes.py",
         "tests/server/test_server_time_scale_adapters.py",
         "tests/server/test_server_vedic_phase2_routes.py",
+        "tests/server/test_server_vedic_wave4.py",
         "tests/server/test_vedic_rest_admission.py",
         "tests/server/test_vedic_rest_models.py",
         "tests/special_muhurta_support.py",
@@ -7286,12 +7827,15 @@
         "tests/unit/test_phase2_helpers.py",
         "tests/unit/test_physics_layer.py",
         "tests/unit/test_sade_sati.py",
+        "tests/unit/test_shadbala_source_repairs.py",
         "tests/unit/test_sidereal.py",
         "tests/unit/test_sidereal_nakshatra_boundaries.py",
+        "tests/unit/test_special_lagnas.py",
         "tests/unit/test_stelliums.py",
         "tests/unit/test_transits.py",
         "tests/unit/test_varshaphal.py",
-        "tests/unit/test_vedic_facade.py"
+        "tests/unit/test_vedic_facade.py",
+        "tests/unit/test_vimshottari_nakshatra_time.py"
       ]
     },
     {
@@ -7349,6 +7893,45 @@
     },
     {
       "assessment_status": "partial",
+      "canonical_surface_count": 4,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 4
+      },
+      "documentation_leads": [
+        "wiki/02_services/REST_API_REFERENCE.md",
+        "wiki/02_standards/API_REFERENCE.md",
+        "wiki/02_standards/SPECIAL_LAGNAS_PUSHKARA_STANDARD.md",
+        "wiki/06_roadmap/VEDIC_OPENJYOTISH_GAP_IMPLEMENTATION_PLAN_2026-11-27.md"
+      ],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "special-lagnas",
+      "family_label": "Special Lagnas",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/special_lagnas.py",
+        "moira_server/routers/vedic_extended.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 2,
+      "rest_surface_count": 2,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/server/test_server_special_lagnas_pushkara.py",
+        "tests/unit/test_special_lagnas.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
       "canonical_surface_count": 2,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
@@ -7386,16 +7969,17 @@
     },
     {
       "assessment_status": "partial",
-      "canonical_surface_count": 53,
+      "canonical_surface_count": 55,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 3,
-        "unresolved": 50
+        "unresolved": 52
       },
       "documentation_leads": [
         "CHANGELOG.md",
+        "docs/architecture/CHART_EVIDENCE_REST_ADMISSION.md",
         "docs/architecture/MOIRA_SERVER_FULL_ENGINE_EXPOSURE_PLAN.md",
         "docs/architecture/MOIRA_SERVER_PHASE11_LEDGER.md",
         "docs/architecture/ORBITAL_CORE_STAGE1_CONSUMER_INVENTORY.md",
@@ -7451,7 +8035,7 @@
         "rest:POST:/v1/stars/bulk"
       ],
       "python_surface_count": 46,
-      "rest_surface_count": 7,
+      "rest_surface_count": 9,
       "review_stages": [
         "stage_3_product_use",
         "stage_5_remaining_tail"
@@ -7474,12 +8058,15 @@
         "tests/integration/test_visibility_validation.py",
         "tests/oracle/test_heliacal_rising_oracle.py",
         "tests/server/test_server_astrocartography_routes.py",
+        "tests/server/test_server_bounded_astronomical_searches.py",
         "tests/server/test_server_forecasting_routes.py",
         "tests/server/test_server_heliacal_eclipse_phase_routes.py",
         "tests/server/test_server_kalachakra.py",
         "tests/server/test_server_occultation_path_topology.py",
         "tests/server/test_server_paran_packet.py",
         "tests/server/test_server_phenomena_routes.py",
+        "tests/server/test_server_rest_capability_parity.py",
+        "tests/server/test_server_section5_chart_evidence.py",
         "tests/server/test_server_sothic_routes.py",
         "tests/server/test_server_stars_routes.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
@@ -7559,6 +8146,7 @@
         "tests/unit/test_api_surface_adversarial_audit.py",
         "tests/unit/test_astrology_adversarial_gauntlet.py",
         "tests/unit/test_batch.py",
+        "tests/unit/test_bounded_return_series.py",
         "tests/unit/test_classical_perfection.py",
         "tests/unit/test_dignities_scoring_policy.py",
         "tests/unit/test_lilly_1647_doctrine.py",
@@ -7615,6 +8203,42 @@
         "tests/unit/test_api_surface_adversarial_audit.py",
         "tests/unit/test_stelliums.py",
         "tests/unit/test_stelliums_public_api.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
+      "canonical_surface_count": 3,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 3
+      },
+      "documentation_leads": [
+        "wiki/02_services/REST_API_REFERENCE.md"
+      ],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "time",
+      "family_label": "Time",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira_server/routers/time.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 0,
+      "rest_surface_count": 3,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/server/test_server_astronomical_calendar_routes.py",
+        "tests/server/test_server_rest_capability_parity.py",
+        "tests/server/test_server_sidereal_time_routes.py"
       ]
     },
     {
@@ -7704,13 +8328,47 @@
     },
     {
       "assessment_status": "partial",
-      "canonical_surface_count": 25,
+      "canonical_surface_count": 1,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 1
+      },
+      "documentation_leads": [
+        "wiki/02_services/REST_API_REFERENCE.md"
+      ],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "tithi-pravesha",
+      "family_label": "Tithi Pravesha",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira_server/dependencies.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 0,
+      "rest_surface_count": 1,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/server/test_server_vedic_returns.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
+      "canonical_surface_count": 26,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 4,
-        "unresolved": 21
+        "unresolved": 22
       },
       "documentation_leads": [
         "CHANGELOG.md",
@@ -7740,7 +8398,9 @@
         "wiki/03_validation/YEAR_SEMANTICS_AUDIT.md",
         "wiki/06_roadmap/MOIRA_ROADMAP.md",
         "wiki/06_roadmap/VEDIC_GOCHAR_WINDOWS_SOURCE_RESEARCH_2026-10-11.md",
+        "wiki/06_roadmap/VEDIC_OPENJYOTISH_GAP_IMPLEMENTATION_PLAN_2026-11-27.md",
         "wiki/06_roadmap/VEDIC_REMAINING_WORK_REGISTER.md",
+        "wiki/06_roadmap/WESTERN_TRACK_C_IMPLEMENTATION_PLAN_2026-11-28.md",
         "wiki/06_roadmap/lord_of_the_turn/lord_of_the_turn_roadmap.md",
         "wiki/06_roadmap/vedic_jyotish_phase2_gaps.md",
         "wiki/07_audit/ASTROLOGY_COVERAGE_FRONTIER_AUDIT_2026-08.md",
@@ -7763,7 +8423,7 @@
         "python:moira.facade:last_full_moon",
         "python:moira.facade:last_new_moon"
       ],
-      "python_surface_count": 25,
+      "python_surface_count": 26,
       "rest_surface_count": 0,
       "review_stages": [
         "stage_3_product_use",
@@ -7779,8 +8439,10 @@
         "tests/server/test_server_heliacal_eclipse_phase_routes.py",
         "tests/server/test_server_natal_aspect_routes.py",
         "tests/server/test_server_phase8_varshaphal_routes.py",
+        "tests/server/test_server_rest_capability_parity.py",
         "tests/server/test_server_time_scale_adapters.py",
         "tests/server/test_server_transit_routes.py",
+        "tests/server/test_server_vedic_returns.py",
         "tests/test_api_reference_validation.py",
         "tests/unit/test_adversarial_public_visibility_transits.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
@@ -8051,13 +8713,13 @@
     },
     {
       "assessment_status": "major_gap",
-      "canonical_surface_count": 22,
+      "canonical_surface_count": 30,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 3,
-        "unresolved": 19
+        "unresolved": 27
       },
       "documentation_leads": [
         "CHANGELOG.md",
@@ -8070,6 +8732,7 @@
         "wiki/02_standards/API_REFERENCE.md",
         "wiki/02_standards/D60_SOURCE_ADMISSION_STANDARD.md",
         "wiki/02_standards/NINE_PARTS_BACKEND_STANDARD.md",
+        "wiki/02_standards/SPECIAL_LAGNAS_PUSHKARA_STANDARD.md",
         "wiki/02_standards/VARGA_BACKEND_STANDARD.md",
         "wiki/02_standards/YOGA_EXTENSION_STANDARD.md",
         "wiki/03_validation/VEDIC_CHARA_D60_VALIDATION_2026-10-07.md",
@@ -8100,8 +8763,8 @@
         "rest:POST:/v1/varga/shodashvarga/batch",
         "rest:POST:/v1/varga/vimshopaka"
       ],
-      "python_surface_count": 12,
-      "rest_surface_count": 10,
+      "python_surface_count": 14,
+      "rest_surface_count": 16,
       "review_stages": [
         "stage_3_product_use",
         "stage_5_remaining_tail"
@@ -8110,9 +8773,11 @@
       "test_leads": [
         "tests/server/test_d60_cross_engine.py",
         "tests/server/test_d60_full_position.py",
+        "tests/server/test_server_special_lagnas_pushkara.py",
         "tests/server/test_server_varga_routes.py",
         "tests/server/test_server_vedic_phase2_routes.py",
         "tests/server/test_server_vedic_repair_acceptance.py",
+        "tests/server/test_server_vedic_wave2.py",
         "tests/server/test_vedic_chara_d60_admission.py",
         "tests/server/test_vedic_direct_input_hardening.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
@@ -8125,20 +8790,22 @@
         "tests/unit/test_sayanadi_admission.py",
         "tests/unit/test_varga.py",
         "tests/unit/test_varga_exact_partition.py",
+        "tests/unit/test_varga_santhanam.py",
         "tests/unit/test_vedic_chara_d60_admission.py",
         "tests/unit/test_vedic_facade.py",
+        "tests/unit/test_vedic_wave2.py",
         "tests/unit/test_yoga_extensions.py"
       ]
     },
     {
       "assessment_status": "partial",
-      "canonical_surface_count": 28,
+      "canonical_surface_count": 30,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 0,
-        "unresolved": 28
+        "unresolved": 30
       },
       "documentation_leads": [
         "docs/architecture/MOIRA_SERVER_PHASE8_LEDGER.md",
@@ -8158,7 +8825,7 @@
       "production_user_surface_count": 0,
       "production_user_surface_ids": [],
       "python_surface_count": 19,
-      "rest_surface_count": 9,
+      "rest_surface_count": 11,
       "review_stages": [
         "stage_5_remaining_tail"
       ],
@@ -8166,6 +8833,7 @@
       "test_leads": [
         "tests/server/test_server_engine_reader_context.py",
         "tests/server/test_server_phase8_varshaphal_routes.py",
+        "tests/server/test_server_vedic_returns.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
         "tests/unit/test_chart_metadata_truth.py",
         "tests/unit/test_varshaphal.py"
@@ -8216,6 +8884,7 @@
         "tests/server/test_server_vedic_dignities_routes.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
         "tests/unit/test_muhurta_lagna.py",
+        "tests/unit/test_varga_santhanam.py",
         "tests/unit/test_vedic_dignities.py"
       ]
     },
@@ -8254,6 +8923,43 @@
         "tests/server/test_server_phase9_umbrella_exclusions.py",
         "tests/server/test_server_profile_bundle_routes.py",
         "tests/server/test_vedic_rest_admission.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
+      "canonical_surface_count": 3,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 3
+      },
+      "documentation_leads": [
+        "wiki/02_standards/API_REFERENCE.md",
+        "wiki/06_roadmap/VEDIC_OPENJYOTISH_GAP_IMPLEMENTATION_PLAN_2026-11-27.md"
+      ],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "vedic-returns",
+      "family_label": "Vedic Returns",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [
+        "python:moira.facade:monthly_tajika"
+      ],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/vedic_returns.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 3,
+      "rest_surface_count": 0,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/server/test_server_vedic_returns.py"
       ]
     },
     {
@@ -8336,6 +9042,7 @@
       "review_state": "reviewed",
       "test_leads": [
         "tests/integration/test_r3d_void_of_course_truth_evidence.py",
+        "tests/server/test_server_bounded_astronomical_searches.py",
         "tests/server/test_server_dorotheus_rooted_context_routes.py",
         "tests/server/test_server_phenomena_routes.py",
         "tests/test_api_reference_validation.py",
@@ -8749,17 +9456,18 @@
     },
     {
       "assessment_status": "partial",
-      "canonical_surface_count": 1,
+      "canonical_surface_count": 2,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 0,
-        "unresolved": 1
+        "unresolved": 2
       },
       "documentation_leads": [
         "wiki/02_services/REST_API_REFERENCE.md",
-        "wiki/02_services/REST_PROFILE_BUNDLE_PLAN.md"
+        "wiki/02_services/REST_PROFILE_BUNDLE_PLAN.md",
+        "wiki/06_roadmap/WESTERN_TRACK_C_IMPLEMENTATION_PLAN_2026-11-28.md"
       ],
       "domain_group": "traditional-western",
       "family_id": "western-profile",
@@ -8773,13 +9481,49 @@
       "production_user_surface_count": 0,
       "production_user_surface_ids": [],
       "python_surface_count": 0,
-      "rest_surface_count": 1,
+      "rest_surface_count": 2,
       "review_stages": [
         "stage_5_remaining_tail"
       ],
       "review_state": "reviewed",
       "test_leads": [
+        "tests/server/test_server_annual_revolution.py",
         "tests/server/test_server_profile_bundle_routes.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
+      "canonical_surface_count": 1,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 1
+      },
+      "documentation_leads": [
+        "wiki/06_roadmap/WESTERN_TRACK_C_IMPLEMENTATION_PLAN_2026-11-28.md"
+      ],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "western-revolutions",
+      "family_label": "Western Revolutions",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/western_revolutions.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 1,
+      "rest_surface_count": 0,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/server/test_server_annual_revolution.py",
+        "tests/unit/test_western_revolutions.py"
       ]
     },
     {
@@ -8880,7 +9624,7 @@
     }
   ],
   "generated_by": "scripts/generate_lightbox_family_assessment.py",
-  "inventory_fingerprint_sha256": "55ac6bf81eb77e3f6db95afd9ebf88723f68fc9a9b1844485989f5dc428e37e9",
+  "inventory_fingerprint_sha256": "2bce094cdd30460945cd8b3da103e2429ca018ab2ef8b95ddff753f80e532c74",
   "limitations": [
     "Family status guides remediation and cannot be aggregated into an accuracy or conformance percentage.",
     "A family can be reviewed while every member remains unresolved in the per-surface manifest.",
@@ -8892,30 +9636,30 @@
   "review_date": "2026-10-12",
   "schema_version": "moira.lightbox-family-assessment/v2",
   "summary": {
-    "canonical_surface_count": 1356,
+    "canonical_surface_count": 1476,
     "families_by_review_stage": {
       "stage_2_exemplars": 11,
       "stage_3_product_use": 46,
       "stage_4_phenomena_relationships": 9,
-      "stage_5_remaining_tail": 140
+      "stage_5_remaining_tail": 156
     },
     "families_by_status": {
       "major_gap": 11,
       "mixed": 3,
-      "partial": 144,
+      "partial": 160,
       "strong_exemplar": 4,
       "unresolved": 0
     },
-    "families_with_missing_documentation": 24,
-    "families_with_missing_tests": 6,
-    "family_count": 162,
+    "families_with_missing_documentation": 29,
+    "families_with_missing_tests": 5,
+    "family_count": 178,
     "production_user_surface_count": 181,
-    "reviewed_families": 162,
+    "reviewed_families": 178,
     "surface_conformance_counts": {
       "conformant": 0,
       "not_applicable": 0,
       "partial": 219,
-      "unresolved": 1137
+      "unresolved": 1257
     }
   }
 }

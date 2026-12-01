@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [7.0.0] - 2026-12-01
+
 ### Added
 
 - Support for the official short- and long-span IMCCE INPOP19a TDB planetary

@@ -1,22 +1,22 @@
 {
   "schema_version": "moira.lightbox-release-baseline/v2",
-  "baseline_date": "2026-11-24",
-  "source_parent_revision": "59affd0a0484f51fb533829039745b051f6442b1",
-  "engine_version": "6.15.0",
-  "inventory_fingerprint_sha256": "55ac6bf81eb77e3f6db95afd9ebf88723f68fc9a9b1844485989f5dc428e37e9",
-  "canonical_entries": 1356,
+  "baseline_date": "2026-12-01",
+  "source_parent_revision": "4cfae502705596bfafff4de204d8a18558d6ed44",
+  "engine_version": "7.0.0",
+  "inventory_fingerprint_sha256": "2bce094cdd30460945cd8b3da103e2429ca018ab2ef8b95ddff753f80e532c74",
+  "canonical_entries": 1476,
   "minimum_partial": 219,
-  "maximum_unresolved": 1137,
+  "maximum_unresolved": 1257,
   "production_user_entries": 181,
   "maximum_production_user_unresolved": 0,
-  "reviewed_families": 162,
+  "reviewed_families": 178,
   "minimum_replayed_contracts": 69,
   "boundary": "This baseline prevents public-surface drift and silent regression of reviewed coverage. It is not an accuracy baseline and does not certify unresolved calculations. Updating it requires a deliberate regenerated inventory and review.",
   "review": {
-    "from_baseline_date": "2026-11-15",
-    "surface_change": "The inventory now covers 2,573 Python exports and 576 REST operations. Six Python contracts change across the version constant, eclipse calculation and path types, and the two nakshatra queries. Ten bounded or diagnostic eclipse endpoints are added to the canonical calculation set. The asteroid family resonance-network response now permits a nullable MPC number for eligible provisional targets.",
-    "product_use": "This is a reviewed rebind of the October 31 product-usage audit. Its callsites and product source revisions are retained. All 181 recorded production-used calculations remain partially admitted. The ten added endpoints have no usage attribution in this audit.",
-    "admissions": "The canonical denominator rises from 1,346 to 1,356. Each of the ten new eclipse diagnostic surfaces enters as unresolved for Light Box conformance, accounting for the entire increase from 1,127 to 1,137. All prior canonical classifications remain the same. The family assessment adds eclipse-diagnostics, with bounded evidence and documented limits.",
-    "unchanged": "The bound of 219 partial admissions, 181 production-used calculations, zero unresolved production-used calculations, and a minimum of 69 passing replay contracts carry forward."
+    "from_baseline_date": "2026-11-24",
+    "surface_change": "The inventory covers 2,691 Python exports and 670 REST operations. It adds 118 Python exports and 94 REST operations, with no removals or inventory reclassifications. The contracts of 35 Python exports and 59 REST operations change. The default planetary provider is the built-in DE441-corrected VSOP87 model. The facade also exposes the western predictive objects already public at the package root.",
+    "product_use": "This is a reviewed rebind of the October 31 product-usage audit. The recorded callsites, product source revisions, and audit date are retained. All 181 recorded production-user calculations remain partially admitted. The 120 newly inventoried calculations carry no consumer usage attribution in this audit.",
+    "admissions": "The canonical denominator rises from 1,356 to 1,476. All 120 added calculations enter as unresolved. The 219 existing partial admissions and the status of every previously inventoried canonical calculation remain unchanged. The family assessment now reviews 178 families.",
+    "unchanged": "The floor of 219 partial admissions, 181 production-user calculations, zero unresolved production-user calculations, and a minimum of 69 passing replay contracts carry forward."
   }
 }

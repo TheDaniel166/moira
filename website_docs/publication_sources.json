@@ -318,6 +318,28 @@
   ],
   "release_summaries": [
     {
+      "version": "7.0.0",
+      "date": "2026-12-01",
+      "title": "Offline Planetary Ephemeris and Optional DE441 and INPOP19a",
+      "added": [
+        "Official short- and long-span IMCCE INPOP19a TDB planetary kernels are available as opt-in providers.",
+        "The built-in offline ephemeris serves the Sun, Moon, planets, and Pluto over the DE440 interval."
+      ],
+      "changed": [
+        "Moira() defaults to the compiled DE441-corrected VSOP87 model. Use an explicit path to activate DE441 or INPOP19a.",
+        "The bundled asteroid SPK serves Ceres, Pallas, Juno, Vesta, Chiron, and Pholus from 1600 to 2500."
+      ],
+      "fixed": [
+        "Locational geometry preserves small separations across Greenwich, the date line, and the poles."
+      ],
+      "validation": [
+        "The Windows integration audit compared 2,115,482 states against DE441 with sampled position differences up to 5.114 mm.",
+        "An offline chart and all six bundled asteroid positions were verified while network access and external kernel access were blocked."
+      ],
+      "release_notes": "wiki/03_release/RELEASE_NOTES_7.0.0.md",
+      "compatibility_notes": "wiki/03_release/COMPATIBILITY_NOTES_7.0.0.md"
+    },
+    {
       "version": "6.15.0",
       "date": "2026-11-24",
       "title": "Eclipse Evidence, Planetary Moons and NAIF Type 13",
