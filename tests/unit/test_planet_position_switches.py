@@ -26,6 +26,7 @@ from moira.planets import (
     sky_position_at,
 )
 from moira.constants import Body
+from moira.spk_reader import _EphemerisKernelIdentity
 
 # J2000.0 epoch in UT — stable reference for all ephemeris tests.
 _JD_J2000 = 2451545.0
@@ -380,6 +381,7 @@ def test_native_all_planets_admitted_uses_native_planetary_evaluator_when_availa
 
     reader = object.__new__(planets_module.SpkReader)
     reader._kernel = _DummyKernel()
+    reader._kernel_identity = _EphemerisKernelIdentity("DE-0441LE-0441", "DE441", "LE441", -25.936)
     result = planets_module._native_all_planets_admitted(
         _JD_J2000,
         [Body.SUN, Body.MARS],
@@ -399,6 +401,7 @@ def test_native_all_planets_admitted_uses_native_planetary_evaluator_when_availa
 
     assert result is not None
     assert result[Body.SUN].longitude == 1.0
+    assert result[Body.SUN].ephemeris == "DE441"
     assert result[Body.MARS].speed == pytest.approx(-8.0, abs=1e-6)
     assert result[Body.MARS].retrograde is True
     assert hasattr(reader._kernel, "_planetary_evaluator")
