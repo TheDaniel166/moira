@@ -12,6 +12,7 @@ from scripts.compare_swetest import (
     _parse_armc_iterations,
     _parse_iterations,
     build_iteration_index,
+    equatorial_azimuthal_geometry,
     oracle_iteration_for_effective_system,
 )
 
@@ -38,12 +39,12 @@ def test_house_systems_match_offline_swiss_reference() -> None:
     for it in iterations:
         result = calculate_houses(it["jd_ut"], it["lat"], it["lon"], it["hsys"])
         oracle = oracle_iteration_for_effective_system(result, it, indexed)
-        if it["hsys"] == "H" and not strictly_ordered_cusp_cycle(oracle["cusps"]):
+        if it["hsys"] == "H" and it["lat"] == 0 and not strictly_ordered_cusp_cycle(oracle["cusps"]):
             # The cached secondary comparator publishes an overlapping
             # Horizontal cycle in these equatorial cases. That output cannot
             # govern Moira's admitted geometry; retain the comparison record
             # while requiring Moira's replacement cycle to be lawful.
-            assert strictly_ordered_cusp_cycle(result.cusps)
+            assert equatorial_azimuthal_geometry(result.cusps), it
             continue
         diffs = [_angular_diff(result.cusps[i], oracle["cusps"][i]) for i in range(12)]
         max_diff = max(diffs)
@@ -66,7 +67,7 @@ def test_house_systems_match_armc_direct_swiss_reference() -> None:
     rather than derived from JD + geographic longitude, while obliquity is
     computed independently from JD_UT using Moira's own pipeline.
 
-    5376 iterations across the full range of supported house systems.
+    3528 iterations across the house systems represented in this fixture slice.
     """
     fixture_text = FIXTURE_PATH.read_text(encoding="utf-8", errors="replace")
     iterations = _parse_armc_iterations(fixture_text)
@@ -78,8 +79,8 @@ def test_house_systems_match_armc_direct_swiss_reference() -> None:
         obliquity = true_obliquity(jd_tt)
         result    = houses_from_armc(it["armc"], obliquity, it["lat"], it["hsys"])
         oracle    = oracle_iteration_for_effective_system(result, it, indexed, include_armc=True)
-        if it["hsys"] == "H" and not strictly_ordered_cusp_cycle(oracle["cusps"]):
-            assert strictly_ordered_cusp_cycle(result.cusps)
+        if it["hsys"] == "H" and it["lat"] == 0 and not strictly_ordered_cusp_cycle(oracle["cusps"]):
+            assert equatorial_azimuthal_geometry(result.cusps), it
             continue
         diffs     = [_angular_diff(result.cusps[i], oracle["cusps"][i]) for i in range(12)]
         max_diff  = max(diffs)

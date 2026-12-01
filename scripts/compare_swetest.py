@@ -29,6 +29,7 @@ from typing import Any
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from moira._house_quality import strictly_ordered_cusp_cycle
 from moira.houses import HouseCusps, calculate_houses, houses_from_armc
 from moira.julian import ut_to_tt
 from moira.obliquity import true_obliquity
@@ -287,6 +288,14 @@ def _angular_diff(a: float, b: float) -> float:
     return d if d <= 180.0 else 360.0 - d
 
 
+def equatorial_azimuthal_geometry(cusps: tuple[float, ...] | list[float]) -> bool:
+    """Require a forward cusp cycle with six diametrically opposite pairs."""
+    return strictly_ordered_cusp_cycle(cusps) and all(
+        abs(_angular_diff(cusps[i], cusps[i + 6]) - 180.0) <= 1e-7
+        for i in range(6)
+    )
+
+
 def build_iteration_index(
     iterations: list[dict],
     *,
@@ -356,12 +365,17 @@ def _deg_to_zodiac(deg: float) -> str:
 # ---------------------------------------------------------------------------
 
 def validate(iterations: list[dict]) -> bool:
-    """Run Moira against all parsed iterations; return True iff all pass."""
-    # Group by house system for summary
+    """Check each row by numerical agreement or the equatorial geometry rule."""
     by_sys: dict[str, list[float]] = {}
-    fail_count = 0
-    total = 0
-    indexed = build_iteration_index(iterations, include_armc=any("armc" in it for it in iterations))
+    failures: dict[str, int] = {}
+    geometry_count = 0
+    index = {
+        has_armc: build_iteration_index(
+            [row for row in iterations if ("armc" in row) == has_armc],
+            include_armc=has_armc,
+        )
+        for has_armc in (False, True)
+    }
 
     print(f"\n{'JD':>16} {'Sys':>4} {'Lat':>7} {'Lon':>8}  "
           f"{'MaxΔ (°)':>10}  {'Pass':>5}")
@@ -373,8 +387,9 @@ def validate(iterations: list[dict]) -> bool:
         lat = it["lat"]
         lon = it["lon"]
 
+        has_armc = "armc" in it
         try:
-            if "armc" in it:
+            if has_armc:
                 jd_tt    = ut_to_tt(jd)
                 obliquity = true_obliquity(jd_tt)
                 result   = houses_from_armc(it["armc"], obliquity, lat, sys)
@@ -383,43 +398,42 @@ def validate(iterations: list[dict]) -> bool:
             oracle = oracle_iteration_for_effective_system(
                 result,
                 it,
-                indexed,
-                include_armc="armc" in it,
+                index[has_armc],
+                include_armc=has_armc,
             )
             moira_cusps = list(result.cusps)
         except Exception as exc:
             print(f"{jd:>16.4f} {sys:>4} {lat:>7.2f} {lon:>8.2f}  "
                   f"  ERROR: {exc}")
-            fail_count += 1
-            total += 1
-            by_sys.setdefault(sys, []).append(180.0)
+            failures[sys] = failures.get(sys, 0) + 1
             continue
 
         diffs = [_angular_diff(moira_cusps[i], oracle["cusps"][i]) for i in range(12)]
         max_d = max(diffs)
-        ok    = max_d <= PASS_THRESHOLD
-        total += 1
+        geometry = sys == "H" and lat == 0.0 and not strictly_ordered_cusp_cycle(oracle["cusps"])
+        if geometry:
+            geometry_count += 1
+            ok = equatorial_azimuthal_geometry(moira_cusps)
+        else:
+            ok = max_d <= PASS_THRESHOLD
+            by_sys.setdefault(sys, []).append(max_d)
         if not ok:
-            fail_count += 1
+            failures[sys] = failures.get(sys, 0) + 1
 
-        by_sys.setdefault(sys, []).append(max_d)
-        flag = "✓" if ok else "FAIL"
+        flag = "GEOMETRY" if geometry and ok else "✓" if ok else "FAIL"
         print(f"{jd:>16.4f} {sys:>4} {lat:>7.2f} {lon:>8.2f}  "
               f"{max_d:>10.6f}  {flag:>5}")
 
     # Per-system summary
     print(f"\n{'='*65}")
-    print("SUMMARY by house system")
+    print("NUMERICAL COMPARISONS by house system")
     print(f"{'System':<18} {'Count':>6} {'Max Δ':>10} {'Mean Δ':>10}  {'Pass':>5}")
     print("-"*65)
-    overall_pass = True
     for sys_letter in sorted(by_sys):
         errs = by_sys[sys_letter]
         mx   = max(errs)
         mn   = sum(errs) / len(errs)
-        ok   = mx <= PASS_THRESHOLD
-        if not ok:
-            overall_pass = False
+        ok   = sys_letter not in failures
         sys_names = {"P":"Placidus","K":"Koch","C":"Campanus","R":"Regiomontanus",
                      "O":"Porphyry","E":"Equal","W":"Whole Sign","B":"Alcabitius",
                      "M":"Morinus","T":"Topocentric","V":"Vehlow","X":"Meridian",
@@ -429,7 +443,10 @@ def validate(iterations: list[dict]) -> bool:
         flag = "YES ✓" if ok else "NO  ✗"
         print(f"  {name:<16} {len(errs):>6} {mx:>10.6f} {mn:>10.6f}  {flag:>5}")
 
-    print(f"\nTotal: {total} iterations, {fail_count} failures")
+    compared = sum(len(errs) for errs in by_sys.values())
+    overall_pass = bool(iterations) and not failures
+    print(f"\nTotal: {len(iterations)} iterations, {compared} cusp comparisons, "
+          f"{geometry_count} equatorial geometry checks, {sum(failures.values())} failures")
     print(f"Verdict: {'ALL PASS ✓' if overall_pass else 'SOME FAILURES — see above ✗'}")
     return overall_pass
 
@@ -455,4 +472,4 @@ if __name__ == "__main__":
     print(f"Found {len(iterations)} standard + {len(armc_iterations)} ARMC-direct "
           f"= {len(all_iterations)} iterations covering {sys_count} house systems")
 
-    validate(all_iterations)
+    raise SystemExit(0 if validate(all_iterations) else 1)

@@ -43,8 +43,10 @@ BASE_PRESETS = (
     Preset.CAMPANUS_MUNDANE, Preset.TOPOCENTRIC_MUNDANE,
 )
 KINDS = ("fortune", "fortune_night", "lot", "basis", "pred_sun", "pred_moon", "pred_asc", "pred_fortune")
-RAPT_PRESETS = {Preset.PLACIDIAN_MUNDANE_RAPT_PARALLEL_DIRECT,
-                Preset.PLACIDIAN_MUNDANE_RAPT_PARALLEL_CONVERSE}
+RAPT_PRESETS = (
+    Preset.PLACIDIAN_MUNDANE_RAPT_PARALLEL_DIRECT,
+    Preset.PLACIDIAN_MUNDANE_RAPT_PARALLEL_CONVERSE,
+)
 
 
 def _figure(kind="fortune"):
@@ -270,7 +272,7 @@ def test_signed_typed_points_preserve_single_motion_zero_and_antipodal_semantics
             assert arcs[0].arc == pytest.approx(10., abs=1e-10)
 
 
-@pytest.mark.parametrize("preset", list(RAPT_PRESETS))
+@pytest.mark.parametrize("preset", RAPT_PRESETS)
 @pytest.mark.parametrize("kind", ["fortune", "lot", "pred_fortune"])
 def test_rapt_timeline_retains_its_matching_bound_motion(preset, kind):
     chart, houses, target = _figure(kind)

@@ -4,7 +4,7 @@
 
 - Application: `Moira Server` `0.1.0`
 - Complete server route counts and inventory: [REST API Reference](../02_services/REST_API_REFERENCE.md). This inventory tracks only the families below.
-- Hellenistic, supporting, and explicitly adjacent operations inventoried here: 54
+- Hellenistic, supporting, and explicitly adjacent operations inventoried here: 57
 - Closed-exclusion Hermetic geometry and Decennial L3/L4 paths: 0
 
 ## Family counts
@@ -15,7 +15,7 @@
 | Hellenistic aspects | dedicated atomic | 2 |
 | Hellenistic atoms | dedicated atomic | 2 |
 | Hellenistic systems | dedicated atomic | 3 |
-| Dignities (mixed supporting surface) | mixed supporting | 6 |
+| Dignities (mixed supporting surface) | mixed supporting | 9 |
 | Lots (mixed supporting surface) | mixed supporting | 7 |
 | Triplicity | dedicated supporting | 3 |
 | Egyptian bounds | dedicated supporting | 7 |
@@ -45,6 +45,9 @@
 | Dignities (mixed supporting surface) | mixed supporting | `POST` | `/v1/dignities/chart/network` | `DignitiesChartRequest` | `ConditionNetworkProfileResponse` | dignities | `dignities_chart_network_route_v1_dignities_chart_network_post` |
 | Dignities (mixed supporting surface) | mixed supporting | `POST` | `/v1/dignities/chart/profile` | `DignitiesChartRequest` | `ChartConditionProfileResponse` | dignities | `dignities_chart_profile_route_v1_dignities_chart_profile_post` |
 | Dignities (mixed supporting surface) | mixed supporting | `POST` | `/v1/dignities/chart/receptions` | `DignitiesChartRequest` | `DignitiesReceptionsResponse` | dignities | `dignities_chart_receptions_route_v1_dignities_chart_receptions_post` |
+| Dignities (mixed supporting surface) | mixed supporting | `POST` | `/v1/dignities/dispositorship/compare` | `DispositorshipComparisonRequest` | `DispositorshipComparisonResponse` | dignities | `dispositorship_compare_route_v1_dignities_dispositorship_compare_post` |
+| Dignities (mixed supporting surface) | mixed supporting | `POST` | `/v1/dignities/dispositorship/network` | `DispositorshipProfileRequest` | `DispositorshipNetworkResponse` | dignities | `dispositorship_network_route_v1_dignities_dispositorship_network_post` |
+| Dignities (mixed supporting surface) | mixed supporting | `POST` | `/v1/dignities/dispositorship/subsystem` | `DispositorshipProfileRequest` | `DispositorshipSubsystemResponse` | dignities | `dispositorship_subsystem_route_v1_dignities_dispositorship_subsystem_post` |
 | Egyptian bounds | dedicated supporting | `POST` | `/v1/egyptian-bounds/aggregate` | `EgyptianBoundsAggregateRequest` | `EgyptianBoundsAggregateProfileResponse` | egyptian-bounds | `egyptian_bounds_aggregate_route_v1_egyptian_bounds_aggregate_post` |
 | Egyptian bounds | dedicated supporting | `POST` | `/v1/egyptian-bounds/bound` | `EgyptianBoundLookupRequest` | `EgyptianBoundTruthResponse` | egyptian-bounds | `egyptian_bound_route_v1_egyptian_bounds_bound_post` |
 | Egyptian bounds | dedicated supporting | `POST` | `/v1/egyptian-bounds/classification` | `EgyptianBoundLocalRequest` | `EgyptianBoundClassificationResponse` | egyptian-bounds | `egyptian_bound_classification_route_v1_egyptian_bounds_classification_post` |
