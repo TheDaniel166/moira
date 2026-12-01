@@ -201,6 +201,9 @@ def test_transiting_astrocartography_builds_explicit_snapshots_and_line_shifts(
 
     assert result.computation_truth.mode == "transit"
     assert result.computation_truth.epochs_jd_ut == (100.0, 101.0)
+    assert result.computation_truth.natal_jd_ut1 is None
+    assert [snapshot.computation_truth.apparent_sidereal_time_deg for snapshot in result.snapshots] == [100.0, 101.0]
+    assert all(snapshot.computation_truth.observer_latitude == 0.0 for snapshot in result.snapshots)
     assert result.computation_truth.progressed_mode == "not_admitted"
     assert result.computation_truth.directed_mode == "not_admitted"
     assert len(result.snapshots) == 2
@@ -268,3 +271,42 @@ def test_dynamic_astrocartography_rejects_implicit_policy_expansion() -> None:
             observer_longitude=0.0,
             reader=object(),
         )
+
+
+@pytest.mark.parametrize(
+    ("options", "message"),
+    [
+        ({}, "event frame requires observer"),
+        ({"natal_jd_ut1": float("nan")}, "natal_jd_ut1 must be finite"),
+        ({"natal_jd_ut1": True}, "natal_jd_ut1 must be finite"),
+        ({"natal_jd_ut1": 100.0, "observer_latitude": 0.0}, "geocentric origin"),
+        ({"natal_jd_ut1": 100.0, "observer_elevation_m": 1.0}, "geocentric origin"),
+    ],
+)
+def test_transit_frame_requires_unambiguous_origin(options, message) -> None:
+    with pytest.raises(ValueError, match=message):
+        locational.transiting_astrocartography((101.0,), (Body.SUN,), **options)
+
+
+def test_natal_transit_shifts_follow_the_sky_across_longitude_wrap(monkeypatch) -> None:
+    monkeypatch.setattr(locational, "_ut1_to_ephemeris_tt", lambda jd, reader: jd + 0.0008)
+    monkeypatch.setattr(locational, "_map_orientation", lambda jd_ut, jd_tt: (0.0, 23.4, 0.1))
+    monkeypatch.setattr(locational, "_true_equator", lambda jd_tt: ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
+    monkeypatch.setattr(
+        locational,
+        "planet_at",
+        lambda body, jd, **options: SimpleNamespace(x=1.0, y=-0.01 if jd == 100.0 else 0.01, z=0.0),
+    )
+    result = locational.transiting_astrocartography(
+        (100.0, 101.0), (Body.MOON,), natal_jd_ut1=100.0, lat_step=10.0, reader=object(),
+    )
+
+    mc = result.transitions[0]
+    assert 359.0 < mc.source_meridian_longitude < 360.0
+    assert 0.0 < mc.target_meridian_longitude < 1.0
+    assert mc.meridian_signed_delta_deg == pytest.approx(1.1458773954)
+
+    with pytest.raises(ValueError, match="both finite UT1 and TT epochs"):
+        replace(result.computation_truth, natal_jd_tt=None)
+    with pytest.raises(ValueError, match="must share series bodies, mode, and frame epoch"):
+        replace(result, computation_truth=replace(result.computation_truth, natal_jd_ut1=99.0))

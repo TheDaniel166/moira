@@ -9,6 +9,7 @@ is the body centre at 0 degrees or the declared constant -0.5667 degrees.
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 from types import SimpleNamespace
 
 import erfa
@@ -29,6 +30,23 @@ def test_exact_tangent_is_retained_without_extending_beyond_cutoff():
         for lat, lon in points:
             elevation = math.degrees(erfa.hd2ae(math.radians(lon), math.radians(20), math.radians(lat))[1])
             assert elevation == pytest.approx(0.0, abs=1e-10)
+
+
+@pytest.mark.parametrize("declination", [-20.0, 20.0])
+@pytest.mark.parametrize("horizon", [0.0, -0.5667])
+def test_fixed_horizon_distinguishes_adjacent_floats_at_the_circumpolar_limit(declination, horizon):
+    limit = 90 - abs(Fraction(declination)) + Fraction(horizon) * (1 if declination > 0 else -1)
+    latitude = float(limit)
+    samples = [math.nextafter(latitude, -math.inf), latitude, math.nextafter(latitude, math.inf)]
+    asc, dsc = _compute_acg_curve_samples(30.0, declination, 0.0, samples, horizon)
+    expected = [lat for lat in samples if Fraction(lat) <= limit]
+    for points in (asc, dsc):
+        assert [lat for lat, _ in points] == expected
+    for (lat, rising), (_, setting) in zip(asc, dsc, strict=True):
+        if Fraction(lat) == limit:
+            assert rising == setting == (210.0 if declination > 0.0 else 30.0)
+        else:
+            assert rising != setting
 
 
 @pytest.mark.parametrize("declination", [-89.9, -45.05, -23.44, -20.1, -19.5, 0.0, 19.5, 20.1, 23.44, 45.05, 89.9])

@@ -4190,7 +4190,7 @@ ASC/DSC lines are curves: `points` is set, `longitude` is `None`.
 | `fixed_star_equatorial_subject(name, jd_tt, obliquity_deg)` | `FixedStarAstrocartographySubject` | Resolve one canonical fixed-star identity and its true-of-date equatorial geometry |
 | `fixed_star_astrocartography(star_names, jd_ut, jd_tt, *, lat_step=2.0, refraction=False)` | `FixedStarAstrocartographyResult` | Compute MC/IC/ASC/DSC lines and zenith/nadir points for explicit stars |
 | `fixed_star_astrocartography_from_chart(chart, star_names, *, lat_step=2.0, refraction=False)` | `FixedStarAstrocartographyResult` | Use a chart's admitted time truth while preserving the same star receipts |
-| `transiting_astrocartography(epochs_jd_ut, bodies, *, observer_latitude, observer_longitude, observer_elevation_m=0.0, lat_step=2.0, refraction=False, reader=None)` | `DynamicAstrocartographySeries` | Compute one to 128 strictly increasing caller-supplied transit snapshots and exact adjacent line shifts |
+| `transiting_astrocartography(epochs_jd_ut, bodies, *, observer_latitude=None, observer_longitude=None, observer_elevation_m=0.0, natal_jd_ut1=None, lat_step=2.0, refraction=False, reader=None)` | `DynamicAstrocartographySeries` | Compute one to 128 strictly increasing caller-supplied transit snapshots and adjacent line shifts in the event frame or a fixed natal frame |
 
 Fixed-star vessels are `FixedStarAstrocartographySubject`,
 `FixedStarAstrocartographyTruth`, and `FixedStarAstrocartographyResult`.
@@ -4204,6 +4204,27 @@ Dynamic vessels are `DynamicAstrocartographyMode`,
 The facade supplies `Moira.fixed_star_astrocartography(...)` as the same
 kernel-free star/geometry convenience and
 `Moira.transiting_astrocartography(...)` as the reader-bound dynamic call.
+
+By default, the transit map uses each event's orientation and requires an
+observer latitude and longitude. To opt into the fixed natal frame, supply
+`natal_jd_ut1` and omit the observer options. Moira evaluates apparent
+geocentric directions at each event, then applies `B(natal TT) @ B(event TT).T`,
+where `B` maps inertial components into the true equator and equinox of date.
+The resulting RA/Dec are mapped with Greenwich apparent sidereal time at
+the natal UT1 and TT. The series and snapshots record the natal UT1 and TT
+alongside the caller's event epochs. The snapshot's orientation fields refer
+to the natal epoch in this mode. The horizon treats every body, including
+the Moon, as a fixed direction. `refraction=True` sets the horizon altitude
+to −0.5667° in the fixed natal frame. A celestial-pole direction cannot
+define a meridian branch and raises `ValueError` in the natal frame.
+See the ERFA conventions for [the bias, precession, and nutation rotation](https://raw.githubusercontent.com/liberfa/erfa/master/src/pnm06a.c)
+and [Greenwich apparent sidereal time](https://raw.githubusercontent.com/liberfa/erfa/master/src/gst06a.c).
+
+Both transit frames admit at most 500,000 candidate latitude samples summed over
+body and epoch pairs. A larger request raises `ValueError` before ephemeris
+evaluation. Adjacent snapshots report the signed shortest longitude shift.
+An exact half turn is reported as −180°.
+
 Star/place ranking, catalog sweeps, interpolation, progressed or
 directed cyclocartography, destination scores, travel advice, and
 interpretation are excluded.

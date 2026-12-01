@@ -7,6 +7,7 @@ import pytest
 
 from moira._ephemeris_time import _ut1_to_ephemeris_tt
 from moira.astrocartography import subplanetary_points, zenith_nadir_points
+from moira.constants import Body
 from moira.geodetic_curves import geodetic_birth_time_loci, geodetic_birth_time_membership
 from moira.julian import julian_day
 from moira.locational_forecasting import relocated_angle_arrivals
@@ -37,6 +38,89 @@ def test_solar_zenith_and_radial_wgs84_at_solstice(moira_engine):
     assert math.degrees(erfa.hd2ae(0.0, math.radians(dec), math.radians(legacy.latitude))[1]) == pytest.approx(
         89.85923218, abs=1e-8,
     )
+
+
+@pytest.mark.parametrize("refraction", [False, True])
+def test_natal_transit_lines_against_independent_erfa_geometry(moira_engine, refraction):
+    reader = moira_engine._reader
+    natal = julian_day(1977, 6, 21, 9)
+    epochs = (natal, julian_day(2026, 11, 30, 15))
+    bodies = ("Sun", "Moon")
+    series = moira_engine.transiting_astrocartography(
+        epochs, bodies, natal_jd_ut1=natal, lat_step=1.0, refraction=refraction,
+    )
+    natal_tt = _ut1_to_ephemeris_tt(natal, reader)
+    natal_equator = erfa.pnm06a(natal_tt, 0.0)
+    gast = math.degrees(erfa.gst06a(natal, 0.0, natal_tt, 0.0))
+    assert series.computation_truth.natal_jd_ut1 == natal
+    assert series.computation_truth.natal_jd_tt == natal_tt
+
+    for snapshot, ut1 in zip(series.snapshots, epochs, strict=True):
+        event_tt = _ut1_to_ephemeris_tt(ut1, reader)
+        truth = snapshot.computation_truth
+        assert (truth.jd_ut, truth.jd_tt) == (ut1, event_tt)
+        assert (truth.natal_jd_ut1, truth.natal_jd_tt) == (natal, natal_tt)
+        assert (truth.observer_latitude, truth.observer_longitude, truth.observer_elevation_m) == (None,) * 3
+        assert truth.apparent_sidereal_time_deg == pytest.approx(gast, abs=3e-6)
+        event_to_natal = natal_equator @ erfa.pnm06a(event_tt, 0.0).T
+
+        for position in snapshot.positions:
+            planet = planet_at(position.body, ut1, reader=reader, jd_tt=event_tt, frame="cartesian")
+            vector = (planet.x, planet.y, planet.z)
+            ra, dec = map(math.degrees, erfa.c2s(event_to_natal @ vector))
+            assert position.right_ascension == pytest.approx(ra % 360.0, abs=3e-6)
+            assert position.declination == pytest.approx(dec, abs=3e-6)
+            if ut1 == natal:
+                original_ra, original_dec = map(math.degrees, erfa.c2s(vector))
+                assert position.right_ascension == pytest.approx(original_ra % 360.0, abs=1e-12)
+                assert position.declination == pytest.approx(original_dec, abs=1e-12)
+            else:
+                original_ra = math.degrees(erfa.c2s(vector)[0])
+                assert abs(ra - original_ra) > 0.1
+
+            lines = {line.line_type: line for line in snapshot.lines if line.planet == position.body}
+            for angle, offset in (("MC", 0.0), ("IC", 180.0)):
+                assert lines[angle].longitude == pytest.approx((ra - gast + offset) % 360, abs=3e-6)
+            for angle, east_sign in (("ASC", 1), ("DSC", -1)):
+                points = dict(lines[angle].points)
+                for latitude in (-40.0, 0.0, 40.0):
+                    hour_angle = math.radians((gast + points[latitude] - ra + 180.0) % 360.0 - 180.0)
+                    azimuth, altitude = erfa.hd2ae(hour_angle, math.radians(dec), math.radians(latitude))
+                    assert math.degrees(altitude) == pytest.approx(-0.5667 if refraction else 0.0, abs=3e-6)
+                    assert math.sin(azimuth) * east_sign > 0.0
+
+
+def test_natal_transit_frame_and_horizon_survive_adjacent_ut1_epochs(moira_engine):
+    anchor = julian_day(2000, 1, 1, 12)
+    epochs = (math.nextafter(anchor, -math.inf), anchor, math.nextafter(anchor, math.inf))
+    reader = moira_engine._reader
+    result = moira_engine.transiting_astrocartography(
+        epochs, Body.ALL_PLANETS, natal_jd_ut1=anchor, lat_step=1.0,
+    )
+    tt_anchor = _ut1_to_ephemeris_tt(anchor, reader)
+    frame_anchor = erfa.pnm06a(tt_anchor, 0.0)
+    gast = erfa.gst06a(anchor, 0.0, tt_anchor, 0.0)
+    assert tuple(snapshot.jd_ut for snapshot in result.snapshots) == epochs
+    assert len(result.transitions) == (len(epochs) - 1) * len(Body.ALL_PLANETS) * 4
+    for snapshot, ut1 in zip(result.snapshots, epochs, strict=True):
+        tt = _ut1_to_ephemeris_tt(ut1, reader)
+        frame_event = erfa.pnm06a(tt, 0.0)
+        by_position = {position.body: position for position in snapshot.positions}
+        for body in Body.ALL_PLANETS:
+            planet = planet_at(body, ut1, reader=reader, jd_tt=tt, frame="cartesian")
+            reference = frame_anchor @ (frame_event.T @ (planet.x, planet.y, planet.z))
+            position = by_position[body]
+            computed = erfa.s2c(math.radians(position.right_ascension), math.radians(position.declination))
+            assert erfa.sepp(reference, computed) == pytest.approx(0.0, abs=math.radians(3e-6))
+            ra, dec = erfa.c2s(reference)
+            for line in snapshot.lines:
+                if line.planet != body or line.line_type not in ("ASC", "DSC"):
+                    continue
+                for latitude, longitude in line.points:
+                    hour = math.remainder(gast + math.radians(longitude) - ra, math.tau)
+                    azimuth, altitude = erfa.hd2ae(hour, dec, math.radians(latitude))
+                    assert math.degrees(altitude) == pytest.approx(0.0, abs=3e-6)
+                    assert (math.sin(azimuth) > 0.0) == (line.line_type == "ASC")
 
 
 @pytest.mark.parametrize("angle", ["MC", "IC", "ASC", "DSC"])

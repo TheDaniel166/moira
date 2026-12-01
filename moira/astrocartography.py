@@ -522,32 +522,36 @@ def _compute_acg_curve_samples(
     dec: float,
     gmst_deg: float,
     lats: list[float],
-    sin_h0: float,
+    horizon_altitude_deg: float,
 ) -> tuple[list[tuple[float, float]], list[tuple[float, float]]]:
     """Solve the geodetic horizon for a fixed equatorial direction.
 
     ERFA hd2ae defines latitude by the adopted zenith (normally geodetic).
-    A real hour angle exists only inside the body's horizon-crossing domain.
-    The 1e-14 cosine allowance below covers roundoff at a limiting tangent;
-    it never extends a curve into a resolved circumpolar interval.
+    The altitude limits occur at upper and lower culmination. Compare
+    the angular gaps before evaluating the hour angle, so a tangent and
+    the nearest representable circumpolar latitude remain distinct.
     """
-    dec_r = dec * DEG2RAD
-    sin_dec = math.sin(dec_r)
-    cos_dec = math.cos(dec_r)
+    if abs(dec) == 90.0:
+        return [], []
     asc_pts: list[tuple[float, float]] = []
     dsc_pts: list[tuple[float, float]] = []
+    horizon_rad = horizon_altitude_deg * DEG2RAD
 
     for phi in lats:
-        phi_r = phi * DEG2RAD
-        denom = math.cos(phi_r) * cos_dec
-        if abs(denom) < 1e-12:
+        upper_sign = 1.0 if phi >= dec else -1.0
+        lower_sign = 1.0 if phi >= -dec else -1.0
+        above = math.fsum((90.0, -upper_sign * phi, upper_sign * dec, -horizon_altitude_deg))
+        below = math.fsum((90.0, -lower_sign * phi, -lower_sign * dec, horizon_altitude_deg))
+        if above < 0.0 or below < 0.0:
             continue
 
-        cos_ha = (sin_h0 - math.sin(phi_r) * sin_dec) / denom
-        if abs(cos_ha) > 1.0 + 1e-14:
-            continue
-
-        ha_deg = math.degrees(math.acos(max(-1.0, min(1.0, cos_ha))))
+        # Differences of sines give sin²(H/2) and cos²(H/2) up to
+        # a common factor. Using the angular gaps avoids cancellation.
+        half_above = above * DEG2RAD / 2.0
+        half_below = below * DEG2RAD / 2.0
+        sin_term = math.cos(horizon_rad + half_above) * math.sin(half_above)
+        cos_term = math.cos(horizon_rad - half_below) * math.sin(half_below)
+        ha_deg = math.degrees(2.0 * math.atan2(math.sqrt(sin_term), math.sqrt(cos_term)))
         asc_pts.append((phi, (ra - gmst_deg - ha_deg) % 360.0))
         dsc_pts.append((phi, (ra - gmst_deg + ha_deg) % 360.0))
 
@@ -712,7 +716,7 @@ def acg_lines(
 
         if body != Body.MOON or jd_ut is None:
             asc_points, dsc_points = _compute_acg_curve_samples(
-                ra_geo, dec_geo, gmst_deg, lats, sin_h0
+                ra_geo, dec_geo, gmst_deg, lats, h0
             )
         else:
             asc_points, dsc_points = _compute_lunar_curve_samples(

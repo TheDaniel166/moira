@@ -15,22 +15,25 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
+from itertools import islice
 
 from ._ephemeris_time import _ut1_to_ephemeris_tt
 from ._relocated_arrivals import (
     FrozenRelocatedAxes,
     RelocatedAngleArrival,
     RelocatedAngleArrivalResult,
+    _true_equator,
     relocated_angle_arrivals,
 )
 from ._strenum import StrEnum
 from .astrocartography import ACGLine, acg_lines
 from .chart import ChartContext, create_chart, relocated_chart
 from .constants import Body, HouseSystem
+from .coordinates import Mat3, mat_mul, mat_vec_mul
 from .houses import HousePolicy
-from .julian import apparent_sidereal_time
+from .julian import _require_representable_time_jd, apparent_sidereal_time
 from .obliquity import nutation, true_obliquity
-from .planets import sky_position_at
+from .planets import planet_at, sky_position_at
 from .spk_reader import SpkReader, get_reader
 from .transits import (
     TransitComputationPolicy,
@@ -66,16 +69,37 @@ __all__ = [
 
 _ECLIPTIC_FRAME = "apparent_geocentric_true_ecliptic_of_date"
 _EQUATORIAL_FRAME = "apparent_equatorial_true_equinox_of_date"
+_NATAL_EQUATORIAL_FRAME = "apparent_geocentric_true_equator_and_equinox_of_natal_epoch"
 _TIMESCALE = "UT1_input_with_internal_TT_ephemeris"
 _MAX_DYNAMIC_EPOCHS = 128
+_MAX_DYNAMIC_LATITUDE_SAMPLES = 500_000
 
 
 def _is_finite_number(value: object) -> bool:
-    return (
-        not isinstance(value, bool)
-        and isinstance(value, (int, float))
-        and math.isfinite(value)
-    )
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def _validate_natal_frame_epochs(jd_ut1: float | None, jd_tt: float | None) -> None:
+    if (jd_ut1, jd_tt) != (None, None) and not all(
+        _is_finite_number(value) for value in (jd_ut1, jd_tt)
+    ):
+        raise ValueError("dynamic ACG natal frame requires both finite UT1 and TT epochs")
+
+
+def _validate_observer(latitude: float | None, longitude: float | None, elevation_m: float | None) -> None:
+    if latitude is None or longitude is None:
+        raise ValueError("dynamic ACG event frame requires observer latitude and longitude")
+    if not all(_is_finite_number(value) for value in (latitude, longitude, elevation_m)):
+        raise ValueError("dynamic ACG observer values must be finite")
+    if not -90.0 <= latitude <= 90.0:
+        raise ValueError("dynamic ACG observer latitude must lie in [-90, 90]")
+    if not -180.0 <= longitude <= 180.0:
+        raise ValueError("dynamic ACG observer longitude must lie in [-180, 180]")
 
 
 def _require_return_inputs(
@@ -325,14 +349,14 @@ class DynamicAstrocartographyPosition:
 
 @dataclass(frozen=True, slots=True)
 class DynamicAstrocartographySnapshotTruth:
-    """Clock, observer, and frame receipt for one transiting ACG snapshot."""
+    """Event clocks and the map orientation, evaluated at the natal epoch if supplied."""
 
     jd_ut: float
     jd_tt: float
     bodies: tuple[str, ...]
-    observer_latitude: float
-    observer_longitude: float
-    observer_elevation_m: float
+    observer_latitude: float | None
+    observer_longitude: float | None
+    observer_elevation_m: float | None
     apparent_sidereal_time_deg: float
     true_obliquity_deg: float
     nutation_longitude_deg: float
@@ -343,15 +367,15 @@ class DynamicAstrocartographySnapshotTruth:
     timescale: str = _TIMESCALE
     line_geometry_source: str = "moira.astrocartography.acg_lines"
     interpretation: str = "none_geometry_only"
+    natal_jd_ut1: float | None = None
+    natal_jd_tt: float | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "mode", DynamicAstrocartographyMode(self.mode))
+        _validate_natal_frame_epochs(self.natal_jd_ut1, self.natal_jd_tt)
         values = (
             self.jd_ut,
             self.jd_tt,
-            self.observer_latitude,
-            self.observer_longitude,
-            self.observer_elevation_m,
             self.apparent_sidereal_time_deg,
             self.true_obliquity_deg,
             self.nutation_longitude_deg,
@@ -361,10 +385,16 @@ class DynamicAstrocartographySnapshotTruth:
             raise ValueError("dynamic ACG snapshot truth values must be finite")
         if not self.bodies or len(set(self.bodies)) != len(self.bodies):
             raise ValueError("dynamic ACG snapshot bodies must be non-empty and unique")
-        if not -90.0 <= self.observer_latitude <= 90.0:
-            raise ValueError("dynamic ACG observer latitude must lie in [-90, 90]")
-        if not -180.0 <= self.observer_longitude <= 180.0:
-            raise ValueError("dynamic ACG observer longitude must lie in [-180, 180]")
+        if self.natal_jd_ut1 is None:
+            if self.coordinate_frame == _NATAL_EQUATORIAL_FRAME:
+                raise ValueError("dynamic ACG natal snapshots require natal frame epochs")
+            _validate_observer(self.observer_latitude, self.observer_longitude, self.observer_elevation_m)
+        elif self.coordinate_frame != _NATAL_EQUATORIAL_FRAME or any(
+            value is not None for value in (
+                self.observer_latitude, self.observer_longitude, self.observer_elevation_m
+            )
+        ):
+            raise ValueError("dynamic ACG natal snapshots require the natal frame and a geocentric origin")
         if self.lat_step <= 0.0 or self.lat_step > 178.0:
             raise ValueError("dynamic ACG lat_step must lie in (0, 178]")
         if not isinstance(self.refraction, bool):
@@ -401,7 +431,7 @@ class DynamicAstrocartographySnapshot:
 
 @dataclass(frozen=True, slots=True)
 class AstrocartographyCurvePointShift:
-    """Signed shortest-longitude displacement for one shared latitude sample."""
+    """Signed shortest-longitude displacement, with exact half turns at −180°."""
 
     latitude: float
     source_longitude: float
@@ -450,13 +480,15 @@ class DynamicAstrocartographyLineTransition:
             raise ValueError("dynamic ACG transition epochs must increase")
         if self.line_type in {"MC", "IC"}:
             if (
-                self.source_meridian_longitude is None
-                or self.target_meridian_longitude is None
-                or self.meridian_signed_delta_deg is None
+                not all(_is_finite_number(value) for value in (
+                    self.source_meridian_longitude,
+                    self.target_meridian_longitude,
+                    self.meridian_signed_delta_deg,
+                ))
                 or self.curve_point_shifts
             ):
                 raise ValueError(
-                    "dynamic ACG meridian transition requires longitudes and delta"
+                    "dynamic ACG meridian transition requires finite longitudes and delta"
                 )
             if self.source_only_latitudes or self.target_only_latitudes:
                 raise ValueError("dynamic ACG meridian transition cannot carry curve latitude gaps")
@@ -488,9 +520,12 @@ class DynamicAstrocartographySeriesTruth:
     progressed_mode: str = "not_admitted"
     directed_mode: str = "not_admitted"
     interpretation: str = "none_geometry_only"
+    natal_jd_ut1: float | None = None
+    natal_jd_tt: float | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "mode", DynamicAstrocartographyMode(self.mode))
+        _validate_natal_frame_epochs(self.natal_jd_ut1, self.natal_jd_tt)
         if len(self.epochs_jd_ut) < 1 or len(self.epochs_jd_ut) > _MAX_DYNAMIC_EPOCHS:
             raise ValueError("dynamic ACG series epoch count is outside the admitted bound")
         if any(not math.isfinite(value) for value in self.epochs_jd_ut):
@@ -525,9 +560,19 @@ class DynamicAstrocartographySeries:
         if any(
             snapshot.computation_truth.bodies != self.computation_truth.bodies
             or snapshot.computation_truth.mode != self.computation_truth.mode
+            or snapshot.computation_truth.natal_jd_ut1 != self.computation_truth.natal_jd_ut1
+            or snapshot.computation_truth.natal_jd_tt != self.computation_truth.natal_jd_tt
             for snapshot in self.snapshots
         ):
-            raise ValueError("dynamic ACG snapshots must share series bodies and mode")
+            raise ValueError("dynamic ACG snapshots must share series bodies, mode, and frame epoch")
+        if self.computation_truth.natal_jd_ut1 is not None:
+            map_settings = {
+                (truth.apparent_sidereal_time_deg, truth.true_obliquity_deg, truth.nutation_longitude_deg,
+                 truth.lat_step, truth.refraction)
+                for truth in (snapshot.computation_truth for snapshot in self.snapshots)
+            }
+            if len(map_settings) != 1:
+                raise ValueError("dynamic ACG natal snapshots must share map orientation and horizon settings")
         expected_transitions = tuple(
             (body, line_type, source_jd_ut, target_jd_ut)
             for source_jd_ut, target_jd_ut in zip(
@@ -798,7 +843,15 @@ def relocated_planetary_return(
 
 
 def _signed_longitude_delta(source: float, target: float) -> float:
-    return (target - source + 180.0) % 360.0 - 180.0
+    source, target = math.remainder(source, 360.0), math.remainder(target, 360.0)
+    delta = target - source
+    # At a rounded half turn, compare the original operands before choosing
+    # the short arc. An exact half turn is represented as -180 degrees.
+    if delta > 180.0 or (delta == 180.0 and math.fsum((target, -source, -180.0)) >= 0.0):
+        return math.fsum((target, -source, -360.0))
+    if delta < -180.0 or (delta == -180.0 and math.fsum((target, -source, 180.0)) < 0.0):
+        return math.fsum((target, -source, 360.0))
+    return delta
 
 
 def _line_index(snapshot: DynamicAstrocartographySnapshot) -> dict[tuple[str, str], ACGLine]:
@@ -861,73 +914,134 @@ def _line_transition(
     )
 
 
+def _map_orientation(jd_ut1: float, jd_tt: float) -> tuple[float, float, float]:
+    dpsi, _ = nutation(jd_tt)
+    obliquity = true_obliquity(jd_tt)
+    return apparent_sidereal_time(jd_ut1, dpsi, obliquity, jd_tt), obliquity, dpsi
+
+
+def _natal_transit_position(
+    body: str, jd_ut1: float, jd_tt: float, reader: SpkReader, event_to_natal: Mat3 | None,
+) -> DynamicAstrocartographyPosition:
+    apparent = planet_at(body, jd_ut1, reader=reader, jd_tt=jd_tt, frame="cartesian")
+    direction = (apparent.x, apparent.y, apparent.z)
+    scale = max(map(abs, direction))
+    if scale == 0.0 or not all(map(math.isfinite, direction)):
+        raise ValueError(f"dynamic ACG natal frame requires a finite nonzero direction for {body!r}")
+    direction = tuple(component / scale for component in direction)
+    if event_to_natal is not None:
+        direction = mat_vec_mul(event_to_natal, direction)
+    x, y, z = direction
+    dec = math.degrees(math.atan2(z, math.hypot(x, y)))
+    if abs(dec) == 90.0:
+        raise ValueError(f"dynamic ACG natal frame cannot resolve an angular line for {body!r} at the celestial pole")
+    ra = math.degrees(math.atan2(y, x))
+    return DynamicAstrocartographyPosition(
+        body, ra, dec, "moira.planets.planet_at:apparent_geocentric_in_natal_frame"
+    )
+
+
 def transiting_astrocartography(
     epochs_jd_ut: Sequence[float],
     bodies: Sequence[str],
     *,
-    observer_latitude: float,
-    observer_longitude: float,
+    observer_latitude: float | None = None,
+    observer_longitude: float | None = None,
     observer_elevation_m: float = 0.0,
+    natal_jd_ut1: float | None = None,
     lat_step: float = 2.0,
     refraction: bool = False,
     reader: SpkReader | None = None,
 ) -> DynamicAstrocartographySeries:
-    """Build a bounded transiting ACG series at explicit, increasing epochs."""
+    """Build a bounded transiting ACG series at explicit, increasing UT1 epochs.
+
+    The default event frame requires an observer and uses each event's Earth
+    orientation. With ``natal_jd_ut1``, omit observer coordinates and elevation.
+    Each event's apparent geocentric directions are expressed in the natal true
+    equator and equinox. Earth orientation is fixed at the natal epoch. The
+    horizon uses fixed directions for every body, including the Moon. A direction
+    at the celestial pole cannot define the four lines and raises ``ValueError``.
+    The series is limited to 500,000 candidate latitudes summed over body-epoch
+    pairs. Increase ``lat_step`` or reduce the request to fit that budget.
+    """
 
     if isinstance(epochs_jd_ut, (str, bytes)):
         raise ValueError("dynamic ACG epochs must be a sequence of numbers")
     if isinstance(bodies, (str, bytes)):
         raise ValueError("dynamic ACG bodies must be a sequence of names")
-    epochs = tuple(epochs_jd_ut)
-    selected_bodies = tuple(bodies)
+    epochs = tuple(islice(epochs_jd_ut, _MAX_DYNAMIC_EPOCHS + 1))
     if not 1 <= len(epochs) <= _MAX_DYNAMIC_EPOCHS:
         raise ValueError(f"dynamic ACG requires 1 to {_MAX_DYNAMIC_EPOCHS} explicit epochs")
     if any(not _is_finite_number(value) for value in epochs):
         raise ValueError("dynamic ACG epochs must be finite")
     if any(later <= earlier for earlier, later in zip(epochs, epochs[1:])):
         raise ValueError("dynamic ACG epochs must be strictly increasing")
+    planet_count = len(Body.ALL_PLANETS)
+    selected_bodies = tuple(islice(bodies, planet_count + 1))
     if not selected_bodies or any(body not in Body.ALL_PLANETS for body in selected_bodies):
         raise ValueError("dynamic ACG bodies must be admitted planets")
     if len(set(selected_bodies)) != len(selected_bodies):
         raise ValueError("dynamic ACG bodies must be unique")
-    observer_values = (observer_latitude, observer_longitude, observer_elevation_m)
-    if not all(_is_finite_number(value) for value in observer_values):
-        raise ValueError("dynamic ACG observer values must be finite")
-    if not -90.0 <= observer_latitude <= 90.0:
-        raise ValueError("dynamic ACG observer latitude must lie in [-90, 90]")
-    if not -180.0 <= observer_longitude <= 180.0:
-        raise ValueError("dynamic ACG observer longitude must lie in [-180, 180]")
+    if natal_jd_ut1 is None:
+        _validate_observer(observer_latitude, observer_longitude, observer_elevation_m)
+    else:
+        if not _is_finite_number(natal_jd_ut1):
+            raise ValueError("dynamic ACG natal_jd_ut1 must be finite")
+        if (
+            observer_latitude is not None or observer_longitude is not None
+            or not _is_finite_number(observer_elevation_m) or observer_elevation_m != 0.0
+        ):
+            raise ValueError("dynamic ACG natal frame uses a geocentric origin; omit observer options")
     if not _is_finite_number(lat_step) or not 0.0 < lat_step <= 178.0:
         raise ValueError("dynamic ACG lat_step must lie in (0, 178]")
+    samples_per_body_epoch = _MAX_DYNAMIC_LATITUDE_SAMPLES // (len(epochs) * len(selected_bodies))
+    if 178.0 / lat_step >= samples_per_body_epoch:
+        raise ValueError(
+            f"dynamic ACG lat_step exceeds the {_MAX_DYNAMIC_LATITUDE_SAMPLES:,} latitude-sample budget "
+            "for the requested epochs and bodies"
+        )
     if not isinstance(refraction, bool):
         raise ValueError("dynamic ACG refraction must be bool")
+    if natal_jd_ut1 is not None:
+        _require_representable_time_jd("natal_jd_ut1", natal_jd_ut1)
+        for jd_ut in epochs:
+            _require_representable_time_jd("event jd_ut1", jd_ut)
 
     resolved_reader = reader if reader is not None else get_reader()
+    natal_jd_tt = None
+    natal_frame = None
+    if natal_jd_ut1 is not None:
+        natal_jd_tt = _ut1_to_ephemeris_tt(natal_jd_ut1, resolved_reader)
+        natal_frame = _true_equator(natal_jd_tt), _map_orientation(natal_jd_ut1, natal_jd_tt)
+
     snapshots: list[DynamicAstrocartographySnapshot] = []
     for jd_ut in epochs:
-        jd_tt = _ut1_to_ephemeris_tt(jd_ut, resolved_reader)
-        nutation_longitude, _ = nutation(jd_tt)
-        obliquity = true_obliquity(jd_tt)
-        sidereal_time = apparent_sidereal_time(jd_ut, nutation_longitude, obliquity, jd_tt)
-        position_items: list[DynamicAstrocartographyPosition] = []
-        for body in selected_bodies:
-            sky = sky_position_at(
-                body,
-                jd_ut,
-                observer_lat=observer_latitude,
-                observer_lon=observer_longitude,
-                observer_elev_m=observer_elevation_m,
-                reader=resolved_reader,
-                refraction=refraction,
-            )
-            position_items.append(
-                DynamicAstrocartographyPosition(
-                    body=body,
-                    right_ascension=sky.right_ascension,
-                    declination=sky.declination,
+        jd_tt = natal_jd_tt if (natal_jd_tt is not None and jd_ut == natal_jd_ut1) else (
+            _ut1_to_ephemeris_tt(jd_ut, resolved_reader)
+        )
+        if natal_frame is None:
+            sidereal_time, obliquity, nutation_longitude = _map_orientation(jd_ut, jd_tt)
+            position_items: list[DynamicAstrocartographyPosition] = []
+            for body in selected_bodies:
+                sky = sky_position_at(
+                    body, jd_ut, observer_lat=observer_latitude, observer_lon=observer_longitude,
+                    observer_elev_m=observer_elevation_m, reader=resolved_reader, refraction=refraction,
                 )
+                position_items.append(
+                    DynamicAstrocartographyPosition(body, sky.right_ascension, sky.declination)
+                )
+            positions = tuple(position_items)
+        else:
+            natal_equator, (sidereal_time, obliquity, nutation_longitude) = natal_frame
+            # B maps inertial to true-of-date. Holding the physical direction fixed,
+            # its natal components are B(natal) @ B(event).T @ event_components.
+            event_to_natal = None if jd_tt == natal_jd_tt else mat_mul(
+                natal_equator, tuple(zip(*_true_equator(jd_tt)))
             )
-        positions = tuple(position_items)
+            positions = tuple(
+                _natal_transit_position(body, jd_ut, jd_tt, resolved_reader, event_to_natal)
+                for body in selected_bodies
+            )
         ra_dec = {
             position.body: (position.right_ascension, position.declination)
             for position in positions
@@ -937,7 +1051,7 @@ def transiting_astrocartography(
                 ra_dec,
                 sidereal_time,
                 lat_step=lat_step,
-                jd_ut=jd_ut,
+                jd_ut=jd_ut if natal_jd_ut1 is None else None,
                 refraction=refraction,
                 reader=resolved_reader,
             )
@@ -948,12 +1062,15 @@ def transiting_astrocartography(
             bodies=selected_bodies,
             observer_latitude=observer_latitude,
             observer_longitude=observer_longitude,
-            observer_elevation_m=observer_elevation_m,
+            observer_elevation_m=observer_elevation_m if natal_jd_ut1 is None else None,
             apparent_sidereal_time_deg=sidereal_time,
             true_obliquity_deg=obliquity,
             nutation_longitude_deg=nutation_longitude,
             lat_step=lat_step,
             refraction=refraction,
+            coordinate_frame=_EQUATORIAL_FRAME if natal_jd_ut1 is None else _NATAL_EQUATORIAL_FRAME,
+            natal_jd_ut1=natal_jd_ut1,
+            natal_jd_tt=natal_jd_tt,
         )
         snapshots.append(
             DynamicAstrocartographySnapshot(
@@ -975,6 +1092,8 @@ def transiting_astrocartography(
         bodies=selected_bodies,
         snapshot_count=len(snapshots),
         transition_count=len(transitions),
+        natal_jd_ut1=natal_jd_ut1,
+        natal_jd_tt=natal_jd_tt,
     )
     return DynamicAstrocartographySeries(
         snapshots=tuple(snapshots),

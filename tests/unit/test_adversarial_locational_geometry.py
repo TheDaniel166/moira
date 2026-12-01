@@ -2,17 +2,138 @@
 from __future__ import annotations
 
 import math
+from dataclasses import replace
+from fractions import Fraction
+from itertools import repeat
 from types import SimpleNamespace
 
 import erfa
 import pytest
 
+from moira import locational_forecasting as forecasting
 from moira._angular_search import AngularSearchEvidence
 from moira._paran_lunar import _isolate_circle_roots
 from moira.astrocartography import prime_vertical_loci, zenith_nadir_points
 from moira.geodetic_curves import GeodeticBirthTimeLoci, GeodeticLongitudeCell, geodetic_birth_time_membership
 from moira.local_space import local_space_destination_alignment
 from moira.paran_contacts import finite_distance_moon_paran_contacts, fixed_direction_paran_contacts
+
+
+@pytest.fixture
+def synthetic_natal_transits(monkeypatch):
+    monkeypatch.setattr(forecasting, "_ut1_to_ephemeris_tt", lambda jd, reader: jd + 0.001)
+    monkeypatch.setattr(forecasting, "_map_orientation", lambda jd_ut, jd_tt: (0.0, 23.4, 0.1))
+    monkeypatch.setattr(forecasting, "_true_equator", lambda jd_tt: ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
+
+    def calculate(direction, epochs=(100.0, 101.0), lat_step=1.0):
+        def planet_at(body, jd, **kwargs):
+            x, y, z = direction(jd)
+            return SimpleNamespace(x=x, y=y, z=z)
+
+        monkeypatch.setattr(forecasting, "planet_at", planet_at)
+        return forecasting.transiting_astrocartography(
+            epochs, ("Sun",), natal_jd_ut1=100.0, lat_step=lat_step, reader=object(),
+        )
+
+    return calculate
+
+
+@pytest.mark.parametrize(
+    ("epochs", "options", "message"),
+    [
+        ((100.0,), {"natal_jd_ut1": 10**401}, "natal_jd_ut1 must be finite"),
+        ((10**401,), {"natal_jd_ut1": 100.0}, "epochs must be finite"),
+        ((100.0,), {"natal_jd_ut1": 1e100}, "natal_jd_ut1 lies outside"),
+        ((1e100,), {"natal_jd_ut1": 100.0}, "event jd_ut1 lies outside"),
+        ((100.0,), {"natal_jd_ut1": 100.0, "lat_step": math.ulp(0.0)}, "latitude-sample budget"),
+        (tuple(range(128)), {"natal_jd_ut1": 100.0, "lat_step": 0.01}, "latitude-sample budget"),
+    ],
+)
+def test_natal_transit_rejects_invalid_work_before_opening_reader(monkeypatch, epochs, options, message):
+    def unopened():
+        pytest.fail("reader opened for an invalid transit request")
+
+    monkeypatch.setattr(forecasting, "get_reader", unopened)
+    with pytest.raises(ValueError, match=message):
+        forecasting.transiting_astrocartography(epochs, ("Sun",), **options)
+
+
+def test_natal_transit_caps_consumption_of_oversized_inputs():
+    def oversized(item, count):
+        yield from repeat(item, count)
+        pytest.fail("consumed beyond the sample-count sentinel")
+
+    with pytest.raises(ValueError, match="1 to 128 explicit epochs"):
+        forecasting.transiting_astrocartography(oversized(100.0, 129), ("Sun",), natal_jd_ut1=100.0)
+    with pytest.raises(ValueError, match="bodies must be unique"):
+        forecasting.transiting_astrocartography(
+            (100.0,), oversized("Sun", len(forecasting.Body.ALL_PLANETS) + 1), natal_jd_ut1=100.0,
+        )
+
+
+def test_natal_transit_accepts_inclusive_epoch_and_sampling_budget(monkeypatch, synthetic_natal_transits):
+    monkeypatch.setattr(forecasting, "_MAX_DYNAMIC_LATITUDE_SAMPLES", 256)
+    result = synthetic_natal_transits(lambda jd: (1.0, 0.0, 0.0), tuple(range(128)), lat_step=178.0)
+    assert len(result.snapshots) == 128
+    assert len(result.transitions) == 127 * 4
+
+
+@pytest.mark.parametrize("scale", [1e-300, 1.0, 1e300])
+@pytest.mark.parametrize("sign", [-1, 1])
+def test_natal_transit_near_pole_horizon_is_invariant_to_vector_scale(synthetic_natal_transits, scale, sign):
+    result = synthetic_natal_transits(lambda jd: (1e-13 * scale, 0.0, sign * scale))
+    for snapshot in result.snapshots:
+        position, = snapshot.positions
+        assert 0.0 < 90.0 - abs(position.declination) < 1e-10
+        horizon = {line.line_type: line.points for line in snapshot.lines if line.line_type in ("ASC", "DSC")}
+        assert horizon == {"ASC": [(0.0, 270.0)], "DSC": [(0.0, 90.0)]}
+
+
+@pytest.mark.parametrize(
+    ("vector", "message"),
+    [
+        ((0.0, 0.0, 0.0), "finite nonzero direction"),
+        ((1.0, 0.0, math.inf), "finite nonzero direction"),
+        ((math.nan, 1.0, 0.0), "finite nonzero direction"),
+        ((0.0, 0.0, 1.0), "at the celestial pole"),
+    ],
+)
+def test_natal_transit_rejects_unresolved_directions(synthetic_natal_transits, vector, message):
+    with pytest.raises(ValueError, match=message):
+        synthetic_natal_transits(lambda jd: vector)
+
+
+@pytest.mark.parametrize(
+    ("source", "target"),
+    [
+        (0.0, 1e-14),
+        (1e-14, 0.0),
+        (0.0, math.nextafter(180.0, 0.0)),
+        (0.0, 180.0),
+        (0.0, math.nextafter(180.0, math.inf)),
+        (1e-14, 180.0),
+        (math.nextafter(360.0, 0.0), 1e-14),
+        (360.0, 1e-14),
+    ],
+)
+def test_dynamic_longitude_transitions_match_exact_short_arcs(source, target):
+    expected = (Fraction(target) - Fraction(source) + 180) % 360 - 180
+    assert forecasting._signed_longitude_delta(source, target) == float(expected)
+
+
+def test_natal_meridian_motion_preserves_a_sub_ulp_shift(synthetic_natal_transits):
+    result = synthetic_natal_transits(lambda jd: (1.0, math.radians(1e-14) if jd > 100.0 else 0.0, 0.0))
+    assert result.transitions[0].meridian_signed_delta_deg == pytest.approx(1e-14, rel=1e-12, abs=0.0)
+
+
+def test_natal_transit_receipts_reject_moving_orientation_and_nonfinite_meridians(synthetic_natal_transits):
+    result = synthetic_natal_transits(lambda jd: (1.0, 0.0, 0.0))
+    source, target = result.snapshots
+    moving = replace(target.computation_truth, apparent_sidereal_time_deg=1.0)
+    with pytest.raises(ValueError, match="must share map orientation"):
+        replace(result, snapshots=(source, replace(target, computation_truth=moving)))
+    with pytest.raises(ValueError, match="finite longitudes and delta"):
+        replace(result.transitions[0], meridian_signed_delta_deg=math.nan)
 
 
 def test_zenith_keeps_sub_ulp_greenwich_separation_and_canonical_date_line():
@@ -131,7 +252,6 @@ def test_geodetic_near_aries_does_not_use_a_rounded_turn_as_equality(point_witne
 
 def test_seeded_zenith_turn_reduction_matches_exact_dyadic_geometry():
     import random
-    from fractions import Fraction
 
     rng = random.Random(94173)
     angles = [0.0, 1e-14, -1e-14, 180.0, -180.0, math.nextafter(180.0, 0.0),
