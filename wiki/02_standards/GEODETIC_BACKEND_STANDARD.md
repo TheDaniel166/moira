@@ -367,3 +367,12 @@ through `Moira.geodetic_transits`.
 - Admission depended on the orb-window repair in `moira._fixed_aspect_search`:
   windows narrower than the scan step were previously lost.
 - Tests: `tests/server/test_server_geodetic_timing_route.py`.
+
+The facade-backed longitude-locus routes add
+`POST /v1/geodetic/aspect-lines`, `/midpoint-lines`, and `/birth-time-loci`.
+The two fixed-epoch routes accept supplied tropical directions or resolved
+engine longitudes, with optional forward checks at specified latitudes.
+The birth-time route admits one body or pair over at most 31 days of UT1 and
+can evaluate membership for up to 32 site queries. It preserves source gaps,
+attained and outer arcs, and the exact rational degrees of derived witnesses.
+[REST contracts](../02_services/REST_API_REFERENCE.md#geodetic-routes)

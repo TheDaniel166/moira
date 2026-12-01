@@ -853,6 +853,22 @@ motion semantics.
 | `local_space(chart, latitude, longitude, bodies=None)` | `list[LocalSpacePosition]` | Horizon azimuth and altitude for each planet |
 | `gauquelin_sectors(chart, latitude, longitude, bodies=None)` | `list[GauquelinPosition]` | Gauquelin sector placements for chart bodies at a location |
 
+The locational geometry methods below are available on `Moira` with the
+owning engine functions' inputs and results. Dated methods bind the instance's
+reader. Explicit-direction operations and composite mapping can run without
+an ephemeris. [REST contracts](../02_services/REST_API_REFERENCE.md#astrocartography-routes)
+
+| Geometry | Facade methods |
+|---|---|
+| Birth-moment parans | `fixed_direction_paran_contacts`, `finite_distance_moon_paran_contacts` |
+| Surface points and crossings | `zenith_nadir_points`, `prime_vertical_loci`, `nearest_angular_line_point`, `local_space_destination_alignment`, `local_space_angular_crossings` |
+| Frozen relocated angles | `relocated_angle_arrivals` |
+| Zodiacal and Placidian aspects | `zodiacal_aspect_to_angle_lines`, `placidian_aspect_to_angle_lines`, `aspect_to_angle_lines_at`, `aspect_angle_point_at`, `sample_aspect_angle_locus` |
+| Zodiacal midpoints | `zodiacal_midpoint_to_angle_lines`, `zodiacal_midpoint_to_angle_lines_at`, `midpoint_angle_point_at`, `sample_midpoint_angle_locus` |
+| Fixed-epoch Geodetic loci | `geodetic_snapshot_from_positions`, `geodetic_snapshot_at`, `geodetic_aspect_to_angle_lines`, `geodetic_midpoint_to_angle_lines`, `geodetic_angle_point_at` |
+| Geodetic birth-time bounds | `geodetic_birth_time_loci`, `geodetic_aspect_birth_time_loci`, `geodetic_midpoint_birth_time_loci` and the three corresponding `*_membership` methods |
+| Transits and relationships | `transiting_astrocartography` with optional `natal_jd_ut1`, `synastry_astrocartography`, `davison_astrocartography`, `composite_astrocartography` |
+
 ### Relationship astrocartography
 
 The functions in `moira.relationship_astrocartography` return MC, IC, ASC,

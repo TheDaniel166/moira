@@ -15,6 +15,7 @@ from .cache import (
     ResponseLRUCache,
 )
 from .config import ServerConfig
+from .routers.locational_geometry import router as locational_geometry_router
 from .routers.natal_discovery import router as natal_discovery_router
 from .routers.prashna import router as prashna_router
 from .routers.varshaphal import tithi_pravesha_router
@@ -233,6 +234,7 @@ def create_app(config: ServerConfig | None = None) -> FastAPI:
     app.include_router(varga_router)  # Phase-9 Varga divisional chart surface
     app.include_router(decanates_router)  # Phase-9 decanate doctrine surface
     app.include_router(astrocartography_router)  # Phase-10 bounded spatial line/point surface
+    app.include_router(locational_geometry_router)
     app.include_router(coordinates_router)
     app.include_router(local_space_router)  # Phase-10 observer-local horizon surface
     app.include_router(geodetic_router)  # Phase-10 geodetic zodiac mapping surface

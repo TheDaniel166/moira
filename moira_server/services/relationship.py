@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from moira import Moira
+from moira import Chart, Moira
 from moira.aspects import (
     AspectGraph,
     AspectHarmonicProfile,
@@ -117,8 +117,8 @@ def _pair_charts(engine: Moira, request: SynastryPairRequest):
     return _build_party_chart(engine, request.first), _build_party_chart(engine, request.second)
 
 
-def _pair_artifacts(engine: Moira, request: SynastryPairRequest):
-    chart_a, chart_b = _pair_charts(engine, request)
+def _pair_artifacts(engine: Moira, request: SynastryPairRequest, *, source_charts: tuple[Chart, Chart] | None = None):
+    chart_a, chart_b = _pair_charts(engine, request) if source_charts is None else source_charts
     houses_a = _build_party_houses(engine, request.first, request.first_label)
     houses_b = _build_party_houses(engine, request.second, request.second_label)
     return chart_a, houses_a, chart_b, houses_b
@@ -327,8 +327,11 @@ def compute_synastry_directional_overlay(engine: Moira, request: SynastryDirecti
     raise ValueError("direction must be 'first_in_second' or 'second_in_first'")
 
 
-def compute_composite_chart(engine: Moira, request: CompositeChartRequest):
-    chart_a, houses_a, chart_b, houses_b = _pair_artifacts(engine, request)
+def compute_composite_chart(
+    engine: Moira, request: CompositeChartRequest, *, source_charts: tuple[Chart, Chart] | None = None,
+):
+    """Build a reference-place composite, reusing any already captured natal charts."""
+    chart_a, houses_a, chart_b, houses_b = _pair_artifacts(engine, request, source_charts=source_charts)
     if request.method == "midpoint":
         raise ValueError("midpoint method deprecated")
     if request.method == "reference_place":

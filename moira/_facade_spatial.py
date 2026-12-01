@@ -12,6 +12,34 @@ import sys
 from datetime import datetime
 from typing import Any
 
+from .angular_line_queries import local_space_angular_crossings, nearest_angular_line_point
+from .aspect_angle_lines import (
+    aspect_angle_point_at,
+    placidian_aspect_to_angle_lines,
+    sample_aspect_angle_locus,
+    zodiacal_aspect_to_angle_lines,
+)
+from .astrocartography import prime_vertical_loci, zenith_nadir_points
+from .geodetic_angle_lines import (
+    geodetic_angle_point_at,
+    geodetic_aspect_to_angle_lines,
+    geodetic_midpoint_to_angle_lines,
+)
+from .geodetic_curves import (
+    geodetic_aspect_birth_time_membership,
+    geodetic_birth_time_membership,
+    geodetic_midpoint_birth_time_membership,
+)
+from .geodetic_inputs import geodetic_snapshot_from_positions
+from .local_space import local_space_destination_alignment
+from .midpoint_angle_lines import (
+    midpoint_angle_point_at,
+    sample_midpoint_angle_locus,
+    zodiacal_midpoint_to_angle_lines,
+)
+from .paran_contacts import fixed_direction_paran_contacts
+from .relationship_astrocartography import composite_astrocartography
+
 
 def _facade_module() -> Any:
     """Return the loaded public facade module for compatibility globals."""
@@ -45,7 +73,7 @@ LAW OF OPERATION:
     Dependencies:
         - moira.facade (resolved at runtime via sys.modules)
     Structural invariants:
-        - All methods delegate to facade-module callables.
+        - Methods delegate to the owning engine modules or facade compatibility callables.
 
 Canon: Moira Sovereign Facade Architecture; moira.astrocartography,
        moira.parans, moira.galactic_houses spatial engine modules.
@@ -132,6 +160,94 @@ Canon: Moira Sovereign Facade Architecture; moira.astrocartography,
             reader=self._reader,
             **kwargs,
         )
+
+    fixed_direction_paran_contacts = staticmethod(fixed_direction_paran_contacts)
+    local_space_destination_alignment = staticmethod(local_space_destination_alignment)
+    zenith_nadir_points = staticmethod(zenith_nadir_points)
+    prime_vertical_loci = staticmethod(prime_vertical_loci)
+    nearest_angular_line_point = staticmethod(nearest_angular_line_point)
+    local_space_angular_crossings = staticmethod(local_space_angular_crossings)
+    zodiacal_aspect_to_angle_lines = staticmethod(zodiacal_aspect_to_angle_lines)
+    placidian_aspect_to_angle_lines = staticmethod(placidian_aspect_to_angle_lines)
+    aspect_angle_point_at = staticmethod(aspect_angle_point_at)
+    sample_aspect_angle_locus = staticmethod(sample_aspect_angle_locus)
+    zodiacal_midpoint_to_angle_lines = staticmethod(zodiacal_midpoint_to_angle_lines)
+    midpoint_angle_point_at = staticmethod(midpoint_angle_point_at)
+    sample_midpoint_angle_locus = staticmethod(sample_midpoint_angle_locus)
+    geodetic_snapshot_from_positions = staticmethod(geodetic_snapshot_from_positions)
+    geodetic_aspect_to_angle_lines = staticmethod(geodetic_aspect_to_angle_lines)
+    geodetic_midpoint_to_angle_lines = staticmethod(geodetic_midpoint_to_angle_lines)
+    geodetic_angle_point_at = staticmethod(geodetic_angle_point_at)
+    geodetic_birth_time_membership = staticmethod(geodetic_birth_time_membership)
+    geodetic_aspect_birth_time_membership = staticmethod(geodetic_aspect_birth_time_membership)
+    geodetic_midpoint_birth_time_membership = staticmethod(geodetic_midpoint_birth_time_membership)
+    composite_astrocartography = staticmethod(composite_astrocartography)
+
+    def finite_distance_moon_paran_contacts(self, planet_ra_dec, *, jd_ut1, gast_deg, **kwargs):
+        """Compute birth-moment paran contacts with finite-distance lunar geometry."""
+        from .paran_contacts import finite_distance_moon_paran_contacts
+
+        return finite_distance_moon_paran_contacts(
+            planet_ra_dec, jd_ut1=jd_ut1, gast_deg=gast_deg, reader=self._reader, **kwargs,
+        )
+
+    def relocated_angle_arrivals(self, body, anchor_jd_ut1, latitude_deg, longitude_deg,
+                                 start_jd_ut1, end_jd_ut1, **kwargs):
+        """Search arrivals to the fixed axes of a relocated chart."""
+        from .locational_forecasting import relocated_angle_arrivals
+
+        return relocated_angle_arrivals(
+            body, anchor_jd_ut1, latitude_deg, longitude_deg, start_jd_ut1, end_jd_ut1,
+            reader=self._reader, **kwargs,
+        )
+
+    def aspect_to_angle_lines_at(self, body, jd_ut1, *, geometry, **kwargs):
+        """Construct reader-bound zodiacal or Placidian aspect-to-angle loci."""
+        from .aspect_angle_lines import aspect_to_angle_lines_at
+
+        return aspect_to_angle_lines_at(body, jd_ut1, geometry=geometry, reader=self._reader, **kwargs)
+
+    def zodiacal_midpoint_to_angle_lines_at(self, pairs, jd_ut1, **kwargs):
+        """Construct zodiacal midpoint axes for the reader-bound instant."""
+        from .midpoint_angle_lines import zodiacal_midpoint_to_angle_lines_at
+
+        return zodiacal_midpoint_to_angle_lines_at(pairs, jd_ut1, reader=self._reader, **kwargs)
+
+    def geodetic_snapshot_at(self, jd_ut1, bodies, **kwargs):
+        """Resolve a dated snapshot for Geodetic longitude geometry."""
+        from .geodetic_inputs import geodetic_snapshot_at
+
+        return geodetic_snapshot_at(jd_ut1, bodies, reader=self._reader, **kwargs)
+
+    def geodetic_birth_time_loci(self, body, start_jd_ut1, end_jd_ut1, **kwargs):
+        """Enclose one body's Geodetic longitude over a birth-time window."""
+        from .geodetic_curves import geodetic_birth_time_loci
+
+        return geodetic_birth_time_loci(body, start_jd_ut1, end_jd_ut1, reader=self._reader, **kwargs)
+
+    def geodetic_aspect_birth_time_loci(self, body, start_jd_ut1, end_jd_ut1, **kwargs):
+        """Enclose the signed Geodetic aspect loci of one body."""
+        from .geodetic_curves import geodetic_aspect_birth_time_loci
+
+        return geodetic_aspect_birth_time_loci(body, start_jd_ut1, end_jd_ut1, reader=self._reader, **kwargs)
+
+    def geodetic_midpoint_birth_time_loci(self, pair, start_jd_ut1, end_jd_ut1, **kwargs):
+        """Enclose both Geodetic midpoint rays over the common time window."""
+        from .geodetic_curves import geodetic_midpoint_birth_time_loci
+
+        return geodetic_midpoint_birth_time_loci(pair, start_jd_ut1, end_jd_ut1, reader=self._reader, **kwargs)
+
+    def synastry_astrocartography(self, chart_a, chart_b, **kwargs):
+        """Map two independently identified physical relationship layers."""
+        from .relationship_astrocartography import synastry_astrocartography
+
+        return synastry_astrocartography(chart_a, chart_b, reader=self._reader, **kwargs)
+
+    def davison_astrocartography(self, source, **kwargs):
+        """Map an existing Davison chart with its selected time and place."""
+        from .relationship_astrocartography import davison_astrocartography
+
+        return davison_astrocartography(source, reader=self._reader, **kwargs)
 
     def subplanetary_points(
         self,

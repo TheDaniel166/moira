@@ -169,3 +169,9 @@ REST design must still decide:
 
 Do not admit map-rendering, compass-image, projection, or relocation synthesis
 routes as part of first P10-02 transport.
+
+The facade also exposes great-circle destination alignment and analytic
+crossings with fixed-direction angular lines. The two REST routes use caller
+supplied azimuths and coordinates. They retain undefined bearings,
+coincidences, and limiting boundary contacts as geometry outcomes.
+[REST contracts](../02_services/REST_API_REFERENCE.md#local-space-routes)

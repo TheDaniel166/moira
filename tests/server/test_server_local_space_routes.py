@@ -128,6 +128,8 @@ def test_local_space_routes_are_registered(client_with_engine: TestClient) -> No
     assert paths == {
         "/v1/local-space/positions",
         "/v1/local-space/chart/positions",
+        "/v1/local-space/destination-alignment",
+        "/v1/local-space/angular-crossings",
     }
 
 

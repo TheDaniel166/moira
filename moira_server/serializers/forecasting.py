@@ -256,6 +256,8 @@ def serialize_dynamic_astrocartography(
                     timescale=truth.timescale,
                     line_geometry_source=truth.line_geometry_source,
                     interpretation=truth.interpretation,
+                    natal_jd_ut1=truth.natal_jd_ut1,
+                    natal_jd_tt=truth.natal_jd_tt,
                 ),
                 jd_ut=snapshot.jd_ut,
             )
@@ -299,6 +301,8 @@ def serialize_dynamic_astrocartography(
             progressed_mode=truth.progressed_mode,
             directed_mode=truth.directed_mode,
             interpretation=truth.interpretation,
+            natal_jd_ut1=truth.natal_jd_ut1,
+            natal_jd_tt=truth.natal_jd_tt,
         ),
     )
 

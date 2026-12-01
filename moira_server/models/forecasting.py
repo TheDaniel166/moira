@@ -310,9 +310,10 @@ class FixedStarAstrocartographyResponse(_StrictModel):
 class DynamicAstrocartographyRequest(_StrictModel):
     epochs_jd_ut: list[float] = Field(min_length=1, max_length=32)
     bodies: list[str] = Field(min_length=1, max_length=4)
-    observer_latitude: float = Field(ge=-90.0, le=90.0)
-    observer_longitude: float = Field(ge=-180.0, le=180.0)
+    observer_latitude: float | None = Field(default=None, ge=-90.0, le=90.0, description="Required in the event frame.")
+    observer_longitude: float | None = Field(default=None, ge=-180.0, le=180.0, description="Required in the event frame.")
     observer_elevation_m: float = 0.0
+    natal_jd_ut1: float | None = Field(default=None, description="Selects the fixed natal frame with a geocentric origin.")
     lat_step: float = Field(default=2.0, ge=0.5, le=178.0)
     refraction: bool = False
 
@@ -321,20 +322,24 @@ class DynamicAstrocartographyRequest(_StrictModel):
         "observer_latitude",
         "observer_longitude",
         "observer_elevation_m",
+        "natal_jd_ut1",
         "lat_step",
         mode="before",
     )
     @classmethod
     def _finite_dynamic_values(cls, value: Any) -> Any:
+        if value is None:
+            return None
         values = value if isinstance(value, list) else [value]
-        if any(
-            isinstance(item, bool)
-            or not isinstance(item, (int, float))
-            or not math.isfinite(float(item))
-            for item in values
-        ):
+        try:
+            parsed = [
+                float(item) for item in values
+                if isinstance(item, (int, float)) and not isinstance(item, bool)
+            ]
+        except OverflowError as exc:
+            raise ValueError("dynamic ACG values must be finite numbers") from exc
+        if len(parsed) != len(values) or not all(math.isfinite(item) for item in parsed):
             raise ValueError("dynamic ACG values must be finite numbers")
-        parsed = [float(item) for item in values]
         return parsed if isinstance(value, list) else parsed[0]
 
     @field_validator("bodies")
@@ -360,6 +365,11 @@ class DynamicAstrocartographyRequest(_StrictModel):
             for earlier, later in zip(self.epochs_jd_ut, self.epochs_jd_ut[1:])
         ):
             raise ValueError("dynamic ACG epochs must be strictly increasing")
+        if self.natal_jd_ut1 is None:
+            if self.observer_latitude is None or self.observer_longitude is None:
+                raise ValueError("event frame requires observer_latitude and observer_longitude")
+        elif self.observer_latitude is not None or self.observer_longitude is not None or self.observer_elevation_m != 0.0:
+            raise ValueError("natal frame uses a geocentric origin; omit observer options")
         return self
 
 
@@ -374,9 +384,9 @@ class DynamicAstrocartographySnapshotTruthResponse(_StrictModel):
     jd_ut: float
     jd_tt: float
     bodies: list[str]
-    observer_latitude: float
-    observer_longitude: float
-    observer_elevation_m: float
+    observer_latitude: float | None
+    observer_longitude: float | None
+    observer_elevation_m: float | None
     apparent_sidereal_time_deg: float
     true_obliquity_deg: float
     nutation_longitude_deg: float
@@ -387,6 +397,8 @@ class DynamicAstrocartographySnapshotTruthResponse(_StrictModel):
     timescale: str
     line_geometry_source: str
     interpretation: str
+    natal_jd_ut1: float | None = None
+    natal_jd_tt: float | None = None
 
 
 class DynamicAstrocartographySnapshotResponse(_StrictModel):
@@ -427,6 +439,8 @@ class DynamicAstrocartographySeriesTruthResponse(_StrictModel):
     progressed_mode: str
     directed_mode: str
     interpretation: str
+    natal_jd_ut1: float | None = None
+    natal_jd_tt: float | None = None
 
 
 class DynamicAstrocartographyResponse(_StrictModel):

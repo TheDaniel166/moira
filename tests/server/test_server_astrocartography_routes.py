@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
 import pytest
 from fastapi.testclient import TestClient
 
 from moira import Moira
 from moira.astrocartography import acg_lines, subplanetary_points
+from moira.chart import ChartContext
+from moira.julian import utc_to_tt, utc_to_ut1
 from moira_server.app import create_app
 from moira_server.config import ServerConfig
 from moira_server.models.astrocartography import (
@@ -17,6 +21,7 @@ from moira_server.models.astrocartography import (
     AstrocartographySubjectRequest,
 )
 from moira_server.serializers.astrocartography import (
+    serialize_astrocartography_line,
     serialize_astrocartography_lines,
     serialize_astrocartography_subplanetary,
 )
@@ -78,6 +83,27 @@ def client_with_small_body_engine(
 
 
 _DT_ISO = "2000-01-01T12:00:00Z"
+
+
+@pytest.mark.requires_ephemeris
+def test_synastry_map_small_body_lines_match_facade(client_with_small_body_engine, borrowed_small_body_moira_engine):
+    first = {"dt": "2000-01-01T13:00:00+01:00", "latitude": 51.5, "longitude": -0.1, "bodies": ["Ceres"]}
+    second = {"dt": _DT_ISO, "latitude": 40.7, "longitude": -74.0, "bodies": ["Sun"]}
+    engine = borrowed_small_body_moira_engine
+    chart = engine.chart(datetime.fromisoformat(_DT_ISO), bodies=["Ceres"], include_nodes=False)
+    context = ChartContext(jd_ut=utc_to_ut1(chart.jd_ut), jd_tt=utc_to_tt(chart.jd_ut),
+                           latitude=first["latitude"], longitude=first["longitude"], planets=chart.planets)
+    expected, _ = engine.synastry_astrocartography(context, context, lat_step=30.0).layers
+    response = client_with_small_body_engine.post("/v1/astrocartography/relationships/synastry", json={
+        "first": first, "second": second, "lat_step": 30.0,
+    })
+    assert response.status_code == 200, response.text
+    layer = response.json()["layers"][0]
+    assert layer["jd_ut1"] == context.jd_ut
+    assert len(layer["lines"]) == 4
+    assert layer["lines"] == [serialize_astrocartography_line(line).model_dump() for line in expected.lines]
+
+
 _DIRECT_POSITIONS = {
     "Sun": {"right_ascension": 100.0, "declination": 10.0},
 }
@@ -609,6 +635,16 @@ def test_astrocartography_routes_are_registered(client_with_engine: TestClient) 
         "/v1/astrocartography/chart/subjects/subplanetary",
         "/v1/astrocartography/fixed-stars",
         "/v1/astrocartography/dynamic/transits",
+        "/v1/astrocartography/parans/birth-moment",
+        "/v1/astrocartography/zenith-nadir",
+        "/v1/astrocartography/prime-vertical",
+        "/v1/astrocartography/nearest-point",
+        "/v1/astrocartography/relocated-angle-arrivals",
+        "/v1/astrocartography/aspect-lines",
+        "/v1/astrocartography/midpoint-lines",
+        "/v1/astrocartography/relationships/synastry",
+        "/v1/astrocartography/relationships/davison",
+        "/v1/astrocartography/relationships/composite",
     }
 
 

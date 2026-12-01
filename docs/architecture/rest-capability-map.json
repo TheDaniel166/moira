@@ -1,5 +1,5 @@
 {
-  "unmapped_baseline_sha256": "55739ff8354ad24080c2a544dbde012a6fe89f5376ba9e21acc728f2b6fcec1e",
+  "unmapped_baseline_sha256": "7876a7a69983099f5ae5590f1c7d8817aa9377eccc963d6e55f7b1e771cfde1a",
   "direct_modules": [
     {"module":"moira.planetary_moons","classes":["PlanetaryMoons"]},
     {"module":"moira.planetary_moon_events"},
@@ -7,6 +7,92 @@
     {"module":"moira.cycles"}
   ],
   "capabilities": [
+    {
+      "capability": "birth_moment_paran_contacts",
+      "engine": ["moira.paran_contacts:fixed_direction_paran_contacts","moira._facade_spatial:SpatialFacadeMixin.finite_distance_moon_paran_contacts"],
+      "witness": "tests/server/test_server_locational_geometry_routes.py::test_dated_angular_products_use_the_engine_reader",
+      "routes": [
+        {"operation":"POST /v1/astrocartography/parans/birth-moment","request":["directions","jd_ut1","gast_deg","lunar_model","fixed_direction","finite_distance"],"response":["contacts","diagnostics","coverage_complete","direction_model"]}
+      ]
+    },
+    {
+      "capability": "locational_zenith_nadir_and_prime_vertical",
+      "engine": ["moira.astrocartography:zenith_nadir_points","moira.astrocartography:prime_vertical_loci"],
+      "witness": "tests/server/test_server_locational_geometry_routes.py::test_fixed_direction_and_local_space_queries_without_a_kernel",
+      "routes": [
+        {"operation":"POST /v1/astrocartography/zenith-nadir","request":["directions","gast_deg"],"response":["latitude","longitude","point_type"]},
+        {"operation":"POST /v1/astrocartography/prime-vertical","request":["directions","gast_deg","sample_step_deg"],"response":["runs","indeterminate_poles"]}
+      ]
+    },
+    {
+      "capability": "fixed_direction_nearest_and_local_space_crossings",
+      "engine": ["moira.angular_line_queries:nearest_angular_line_point","moira.angular_line_queries:local_space_angular_crossings","moira.local_space:local_space_destination_alignment"],
+      "witness": "tests/server/test_server_locational_geometry_routes.py::test_fixed_direction_and_local_space_queries_without_a_kernel",
+      "routes": [
+        {"operation":"POST /v1/astrocartography/nearest-point","request":["line","site","sphere_radius_km"],"response":["closest_point","limiting_points","angular_distance_deg"]},
+        {"operation":"POST /v1/local-space/destination-alignment","request":["origin","destination","planetary_azimuth_deg","polar_reference_meridian_deg"],"response":["status","alignment_error_deg","cross_track_angle_deg"]},
+        {"operation":"POST /v1/local-space/angular-crossings","request":["line","origin","planetary_azimuth_deg","path"],"response":["crossings","boundary_contacts","has_overlap"]}
+      ]
+    },
+    {
+      "capability": "frozen_relocated_angle_arrivals",
+      "engine": ["moira._facade_spatial:SpatialFacadeMixin.relocated_angle_arrivals"],
+      "witness": "tests/server/test_server_locational_geometry_routes.py::test_dated_angular_products_use_the_engine_reader",
+      "routes": [
+        {"operation":"POST /v1/astrocartography/relocated-angle-arrivals","request":["anchor_jd_ut1","start_jd_ut1","end_jd_ut1","projection","angles"],"response":["axes","arrivals","meridian_gaps","horizon_gaps","evidence","complete"]}
+      ]
+    },
+    {
+      "capability": "zodiacal_and_placidian_aspect_loci",
+      "engine": ["moira.aspect_angle_lines:zodiacal_aspect_to_angle_lines","moira.aspect_angle_lines:placidian_aspect_to_angle_lines","moira._facade_spatial:SpatialFacadeMixin.aspect_to_angle_lines_at","moira.aspect_angle_lines:aspect_angle_point_at","moira.aspect_angle_lines:sample_aspect_angle_locus"],
+      "witness": "tests/server/test_server_locational_geometry_routes.py::test_direct_aspect_routes_evaluate_and_sample_analytic_loci",
+      "routes": [
+        {"operation":"POST /v1/astrocartography/aspect-lines","request":["source","zodiacal","placidian_mundane","epoch","aspects","angles","latitudes","sampling"],"response":["figure","epoch","loci","evaluations","samples","runs","gaps"]}
+      ]
+    },
+    {
+      "capability": "zodiacal_midpoint_loci",
+      "engine": ["moira.midpoint_angle_lines:zodiacal_midpoint_to_angle_lines","moira._facade_spatial:SpatialFacadeMixin.zodiacal_midpoint_to_angle_lines_at","moira.midpoint_angle_lines:midpoint_angle_point_at","moira.midpoint_angle_lines:sample_midpoint_angle_locus"],
+      "witness": "tests/server/test_server_locational_geometry_routes.py::test_direct_midpoint_and_geodetic_routes_preserve_exact_opposition",
+      "routes": [
+        {"operation":"POST /v1/astrocartography/midpoint-lines","request":["source","positions","epoch","pairs","angles","latitudes","sampling"],"response":["axes","exact_opposition","epoch","evaluations","samples","runs","gaps"]}
+      ]
+    },
+    {
+      "capability": "fixed_epoch_geodetic_aspect_and_midpoint_loci",
+      "engine": ["moira.geodetic_inputs:geodetic_snapshot_from_positions","moira._facade_spatial:SpatialFacadeMixin.geodetic_snapshot_at","moira.geodetic_angle_lines:geodetic_aspect_to_angle_lines","moira.geodetic_angle_lines:geodetic_midpoint_to_angle_lines","moira.geodetic_angle_lines:geodetic_angle_point_at"],
+      "witness": "tests/server/test_server_locational_geometry_routes.py::test_direct_midpoint_and_geodetic_routes_preserve_exact_opposition",
+      "routes": [
+        {"operation":"POST /v1/geodetic/aspect-lines","request":["source","obliquity","aspects","latitudes"],"response":["snapshot","loci","evaluations","latitude_intervals_deg","points"]},
+        {"operation":"POST /v1/geodetic/midpoint-lines","request":["source","obliquity","pairs","latitudes"],"response":["snapshot","axes","exact_opposition","latitude_intervals_deg","points"]}
+      ]
+    },
+    {
+      "capability": "geodetic_birth_time_loci_and_membership",
+      "engine": ["moira._facade_spatial:SpatialFacadeMixin.geodetic_birth_time_loci","moira._facade_spatial:SpatialFacadeMixin.geodetic_aspect_birth_time_loci","moira._facade_spatial:SpatialFacadeMixin.geodetic_midpoint_birth_time_loci","moira.geodetic_curves:geodetic_birth_time_membership","moira.geodetic_curves:geodetic_aspect_birth_time_membership","moira.geodetic_curves:geodetic_midpoint_birth_time_membership"],
+      "witness": "tests/server/test_server_locational_geometry_routes.py::test_geodetic_birth_time_queries_and_exact_witness_serialization",
+      "routes": [
+        {"operation":"POST /v1/geodetic/birth-time-loci","request":["kind","body","aspect","midpoint","queries","signed_aspect_deg","endpoint"],"response":["loci","membership","complete","point_witnesses","attained_arc_deg","outer_arc_deg","gaps"]}
+      ]
+    },
+    {
+      "capability": "event_and_natal_frame_astrocartography_transits",
+      "engine": ["moira._facade_spatial:SpatialFacadeMixin.transiting_astrocartography","moira.locational_forecasting:transiting_astrocartography"],
+      "witness": "tests/server/test_server_locational_geometry_routes.py::test_natal_frame_transits_publish_both_clock_pairs",
+      "routes": [
+        {"operation":"POST /v1/astrocartography/dynamic/transits","request":["epochs_jd_ut","observer_latitude","observer_longitude","natal_jd_ut1"],"response":["snapshots","transitions","jd_ut","jd_tt","natal_jd_ut1","natal_jd_tt","coordinate_frame"]}
+      ]
+    },
+    {
+      "capability": "relationship_astrocartography_maps",
+      "engine": ["moira._facade_spatial:SpatialFacadeMixin.synastry_astrocartography","moira._facade_spatial:SpatialFacadeMixin.davison_astrocartography","moira.relationship_astrocartography:composite_astrocartography"],
+      "witness": "tests/server/test_server_locational_geometry_routes.py::test_relationship_maps_publish_their_distinct_frames",
+      "routes": [
+        {"operation":"POST /v1/astrocartography/relationships/synastry","request":["first","second","layer_ids"],"response":["layers","layer_id","jd_ut1","jd_tt","lines"]},
+        {"operation":"POST /v1/astrocartography/relationships/davison","request":["chart","method","bodies"],"response":["layer","source_jd_utc","construction_truth","used_jd"]},
+        {"operation":"POST /v1/astrocartography/relationships/composite","request":["chart","supplied","frame","greenwich_sidereal_deg","obliquity_deg"],"response":["frame","tropical_longitudes","construction_truth","natal_sources","body_origins","lines"]}
+      ]
+    },
     {
       "capability": "panchanga_observance_catalogue",
       "engine": ["moira._facade_vedic:VedicFacadeMixin.observance_catalogue","moira.observances:observance_catalogue"],

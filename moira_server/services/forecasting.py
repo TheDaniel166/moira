@@ -13,7 +13,6 @@ from moira.locational_forecasting import (
     relocated_lunar_return,
     relocated_planetary_return,
     relocated_solar_return,
-    transiting_astrocartography,
 )
 from moira.relationship_forecasting import (
     find_composite_transits,
@@ -259,15 +258,16 @@ def compute_dynamic_astrocartography(
     request: DynamicAstrocartographyRequest,
 ):
     _require_planets(request.bodies)
-    return transiting_astrocartography(
+    require_engine_reader(engine)
+    return engine.transiting_astrocartography(
         request.epochs_jd_ut,
         request.bodies,
         observer_latitude=request.observer_latitude,
         observer_longitude=request.observer_longitude,
         observer_elevation_m=request.observer_elevation_m,
+        natal_jd_ut1=request.natal_jd_ut1,
         lat_step=request.lat_step,
         refraction=request.refraction,
-        reader=_reader(engine),
     )
 
 

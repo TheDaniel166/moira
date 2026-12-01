@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from types import SimpleNamespace
+from types import MethodType, SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
+
+from moira import Moira
 
 from moira.chart import create_chart, relocated_chart
 from moira.constants import Body, Aspect, HouseSystem
@@ -80,12 +82,8 @@ def test_forecasting_routes_are_present_in_openapi() -> None:
     fixed_schema = schema["components"]["schemas"]["FixedStarAstrocartographyRequest"]
     assert {"star_names", "jd_ut", "jd_tt"} <= set(fixed_schema["required"])
     dynamic_schema = schema["components"]["schemas"]["DynamicAstrocartographyRequest"]
-    assert {
-        "epochs_jd_ut",
-        "bodies",
-        "observer_latitude",
-        "observer_longitude",
-    } <= set(dynamic_schema["required"])
+    assert {"epochs_jd_ut", "bodies"} <= set(dynamic_schema["required"])
+    assert {"observer_latitude", "observer_longitude", "natal_jd_ut1"} <= set(dynamic_schema["properties"])
     natal = schema["components"]["schemas"]["NatalRelocationRequest"]
     assert set(natal["required"]) == {
         "dt", "source_latitude", "source_longitude", "relocated_latitude", "relocated_longitude",
@@ -329,11 +327,10 @@ def test_dynamic_service_forwards_explicit_epochs_without_ranking(
         captured.update(epochs=epochs, bodies=bodies, **kwargs)
         return expected
 
-    monkeypatch.setattr(service, "transiting_astrocartography", fake_dynamic)
-    result = service.compute_dynamic_astrocartography(
-        SimpleNamespace(_reader=reader),
-        request,
-    )
+    monkeypatch.setattr("moira.facade.transiting_astrocartography", fake_dynamic)
+    engine = SimpleNamespace(_reader=reader)
+    engine.transiting_astrocartography = MethodType(Moira.transiting_astrocartography, engine)
+    result = service.compute_dynamic_astrocartography(engine, request)
 
     assert result is expected
     assert captured["epochs"] == request.epochs_jd_ut

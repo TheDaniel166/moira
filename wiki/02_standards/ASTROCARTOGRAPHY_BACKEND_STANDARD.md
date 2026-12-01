@@ -207,6 +207,13 @@ REST design must still decide:
 Do not admit dense grid or map-rendering routes as part of first P10-01
 transport.
 
+The facade-backed locational routes admit birth-moment paran contacts,
+surface-normal zenith and nadir, prime vertical, analytic line queries,
+relocated arrivals, and aspect and midpoint loci. Dynamic transits admit a
+fixed natal frame. Relationship maps preserve the independently identified
+natal layers, the resolved Davison frame, or the supplied composite frame.
+[REST contracts](../02_services/REST_API_REFERENCE.md#astrocartography-routes)
+
 ## 8. Physical Horizon Authorities
 
 - ERFA `hd2ae`: the latitude is defined by the adopted zenith; published

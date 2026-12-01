@@ -21,10 +21,10 @@ have no registered route.
 
 <!-- BEGIN GENERATED REST SURFACE SUMMARY -->
 - Application: `Moira Server` `0.1.0`
-- Registered OpenAPI paths: 653
-- Registered OpenAPI operations: 653 (GET 62, POST 591)
+- Registered OpenAPI paths: 668
+- Registered OpenAPI operations: 668 (GET 62, POST 606)
 - Operational/meta paths: 4
-- Versioned `/v1` paths: 649
+- Versioned `/v1` paths: 664
 - OpenAPI path, when enabled by server configuration: `/openapi.json`
 - Interactive docs, when enabled by server configuration: `/docs` and `/redoc`
 - Generation source: `moira_server.app.create_app().openapi()` via `scripts/sync_rest_api_reference.py`
@@ -2715,6 +2715,16 @@ limits the source claim to the inspected published witness.
 | POST | `/v1/astrocartography/chart/subjects/subplanetary` | `astrocartography_subject_chart_subplanetary_route` |
 | POST | `/v1/astrocartography/fixed-stars` | `fixed_star_astrocartography_route` |
 | POST | `/v1/astrocartography/dynamic/transits` | `dynamic_astrocartography_route` |
+| POST | `/v1/astrocartography/parans/birth-moment` | `birth_moment_parans` |
+| POST | `/v1/astrocartography/zenith-nadir` | `zenith_nadir` |
+| POST | `/v1/astrocartography/prime-vertical` | `prime_vertical` |
+| POST | `/v1/astrocartography/nearest-point` | `nearest_point` |
+| POST | `/v1/astrocartography/relocated-angle-arrivals` | `relocated_arrivals` |
+| POST | `/v1/astrocartography/aspect-lines` | `aspect_lines` |
+| POST | `/v1/astrocartography/midpoint-lines` | `midpoint_lines` |
+| POST | `/v1/astrocartography/relationships/synastry` | `synastry_map` |
+| POST | `/v1/astrocartography/relationships/davison` | `davison_map` |
+| POST | `/v1/astrocartography/relationships/composite` | `composite_map` |
 
 Body-class truth:
 
@@ -2772,13 +2782,65 @@ Track A adds two bounded routes:
   source/frame receipts. Star positions are the apparent place (as the
   planets' lines are), read from the server engine's own kernel; without one
   the route returns `503 kernel_not_ready`.
-- `/v1/astrocartography/dynamic/transits` accepts only strictly increasing,
-  explicit transit epochs and returns exact snapshots plus adjacent meridian
-  or matched-latitude curve displacement receipts.
+- `/v1/astrocartography/dynamic/transits` accepts 1–32 strictly increasing
+  transit epochs in `epochs_jd_ut` (JD UT1) for 1–4 bodies. Supply
+  `observer_latitude` and `observer_longitude` for the event frame. To fix
+  the frame at a natal instant, supply `natal_jd_ut1` and omit observer
+  options. The natal response includes both the event clocks and the fixed
+  natal clocks, plus the same adjacent line-displacement receipts.
 
 Neither route ranks stars or places. Catalog sweeps, interpolation,
 progressed/directed cyclocartography, destination scores, travel advice, and
 interpretation remain excluded.
+
+Birth-moment parans, zenith/nadir, and prime vertical accept a map of
+`directions` keyed by body name. Each direction has `right_ascension_deg`
+and `declination_deg` in the equatorial frame matching `gast_deg`. The
+paran request also carries `jd_ut1` and optionally `horizon_altitude_deg`.
+`lunar_model` is `fixed_direction` by default. The `finite_distance` model
+requires a `Moon` direction and uses the server's ephemeris for the lunar
+horizon. The response carries contacts, diagnostics and `coverage_complete`.
+
+Nearest-point queries take a `line` with `body`, `angle`, RA, declination
+and GAST, and a `site` given as `[latitude, east_longitude]` in degrees.
+An optional `sphere_radius_km` scales the angular distance. Relocated arrivals
+take a body, a fixed `anchor_jd_ut1`, a geographic site, and a UT1 interval.
+The response includes the frozen axes, events, coverage gaps, and source evidence.
+
+Aspect and midpoint requests use a discriminated `source.kind`. Aspect
+sources are `zodiacal` with ecliptic longitude and obliquity,
+`placidian_mundane` with RA and declination, or `epoch` with `body`,
+`jd_ut1`, and `geometry`. Direct sources also supply `gast_deg`.
+Midpoint sources are `positions` with tropical longitudes, GAST, and
+obliquity, or `epoch` with `jd_ut1`. Pass `pairs` to select midpoint axes.
+Each route can evaluate up to 32 `latitudes` per locus and can return sampled
+runs and gaps using `sampling`. Sampling admits up to 65,536 requested
+latitude evaluations across the returned loci.
+
+Relationship maps return MC, IC, ASC, and DSC. Synastry accepts `first` and
+`second` with timezone-aware `dt`, birthplace `latitude` and `longitude`,
+and optional `bodies`. Each selection may include planets or supported,
+loaded small bodies. Each physical identity may appear once per layer.
+The response keeps each layer's UT1, TT, and site. All chart-backed
+relationship maps require birth times that can be converted to UTC.
+
+Davison accepts a nested `chart` with both births, a construction method,
+and optional house settings. `reference_place` requires both reference
+coordinates. Select map bodies at the request root. The mapped observer
+is the method's resolved site.
+
+Composite accepts a nested `chart` with the `midpoint` or `reference_place`
+method, or a `supplied` object with tropical `planets`, optional `nodes`,
+and reference `jd_mean`. House settings apply to `reference_place`.
+For calculated inputs, set `include_nodes` on each birth as needed. A
+topocentric input requires both `observer_lat` and `observer_lon`, with
+optional `observer_elev_m`. Both composite sources require a `frame` with
+`greenwich_sidereal_deg` and `obliquity_deg`. The response includes the
+frame, available construction truth, selected tropical longitudes, and
+lines. Calculated composites also return `natal_sources` in input order,
+with UTC epochs, observer settings, and each selected body's actual
+`body_origins` (`geocentric` or `topocentric`). The supplied source can run
+without an ephemeris and returns `null` for `natal_sources`.
 
 ## Local Space Routes
 
@@ -2786,6 +2848,14 @@ interpretation remain excluded.
 |---|---|---|
 | POST | `/v1/local-space/positions` | `local_space_positions_route` |
 | POST | `/v1/local-space/chart/positions` | `local_space_chart_positions_route` |
+| POST | `/v1/local-space/destination-alignment` | `destination_alignment` |
+| POST | `/v1/local-space/angular-crossings` | `angular_crossings` |
+
+Alignment takes `origin`, `destination`, and `planetary_azimuth_deg`.
+Crossings take `origin`, `planetary_azimuth_deg`, the same fixed-direction
+`line` as nearest-point, and optionally `path` (`forward`, `reverse`, or
+`both`). Coordinates are `[latitude, east_longitude]` in degrees. Both
+routes accept an optional polar reference meridian and sphere radius.
 
 ## Geodetic Routes
 
@@ -2807,11 +2877,31 @@ interpretation remain excluded.
 | POST | `/v1/geodetic/loci` | `geodetic_loci_route` |
 | POST | `/v1/geodetic/chart/loci` | `geodetic_chart_loci_route` |
 | POST | `/v1/geodetic/chart/transits` | `geodetic_chart_transits_route` |
+| POST | `/v1/geodetic/aspect-lines` | `geodetic_aspect_lines` |
+| POST | `/v1/geodetic/midpoint-lines` | `geodetic_midpoint_lines` |
+| POST | `/v1/geodetic/birth-time-loci` | `geodetic_birth_time` |
 
 Comparison isolates per-place failures. Loci return analytic geographic
 curves with forward-angle residuals and exclusion reasons. Transit timing
 uses bounded chart-backed searches with authoritative UT1 epochs and UTC
 renderings.
+
+The fixed-epoch aspect and midpoint routes take either a `positions` source
+with supplied tropical longitudes and a declared `source_frame`, or an
+`epoch` source with `jd_ut1` and selected `bodies`. Both also take fixed
+`obliquity` and optional `latitudes` for point evaluation. Midpoint `pairs`
+accept the snapshot's input names or canonical body IDs, such as `Ceres`
+or `asteroid:Ceres`. Returned axes use canonical identities. Each pair
+must contain two distinct bodies, and each unordered pair can appear once.
+
+Birth-time loci accept `kind` equal to `body`, `aspect`, or `midpoint`,
+a closed UT1 interval of at most 31 days, and fixed `obliquity`. Select
+`body` for the first two kinds or `pair` for midpoint axes. Optional
+`queries` return site membership in order. Aspect queries name a
+`signed_aspect_deg`. Midpoint queries may name the `axis`, `near`, `far`,
+or `unoriented` endpoint. The response distinguishes attained ranges, outer
+enclosures, and gaps. The exact derived witness degrees are rational strings,
+such as `"3/2"`. [Engine bounds and evidence](../02_standards/API_REFERENCE.md#geodetic-aspect-and-midpoint-birth-time-bounds)
 
 ## Galactic Coordinates Routes
 
@@ -4535,6 +4625,7 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `GET` | `/v1/asteroids/subsets` | asteroids (fast small-body) | `asteroid_subsets_v1_asteroids_subsets_get` |
 | `GET` | `/v1/asteroids/subsets/{subset}/list` | asteroids (fast small-body) | `asteroid_subset_list_v1_asteroids_subsets__subset__list_get` |
 | `POST` | `/v1/asteroids/subsets/{subset}/positions` | asteroids (fast small-body) | `asteroid_subset_positions_v1_asteroids_subsets__subset__positions_post` |
+| `POST` | `/v1/astrocartography/aspect-lines` | astrocartography | `aspect_lines_v1_astrocartography_aspect_lines_post` |
 | `POST` | `/v1/astrocartography/chart/lines` | astrocartography | `astrocartography_chart_lines_route_v1_astrocartography_chart_lines_post` |
 | `POST` | `/v1/astrocartography/chart/subjects/lines` | astrocartography | `astrocartography_subject_chart_lines_route_v1_astrocartography_chart_subjects_lines_post` |
 | `POST` | `/v1/astrocartography/chart/subjects/subplanetary` | astrocartography | `astrocartography_subject_chart_subplanetary_route_v1_astrocartography_chart_subjects_subplanetary_post` |
@@ -4542,7 +4633,16 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `POST` | `/v1/astrocartography/dynamic/transits` | astrocartography | `dynamic_astrocartography_route_v1_astrocartography_dynamic_transits_post` |
 | `POST` | `/v1/astrocartography/fixed-stars` | astrocartography | `fixed_star_astrocartography_route_v1_astrocartography_fixed_stars_post` |
 | `POST` | `/v1/astrocartography/lines` | astrocartography | `astrocartography_lines_route_v1_astrocartography_lines_post` |
+| `POST` | `/v1/astrocartography/midpoint-lines` | astrocartography | `midpoint_lines_v1_astrocartography_midpoint_lines_post` |
+| `POST` | `/v1/astrocartography/nearest-point` | astrocartography | `nearest_point_v1_astrocartography_nearest_point_post` |
+| `POST` | `/v1/astrocartography/parans/birth-moment` | astrocartography | `birth_moment_parans_v1_astrocartography_parans_birth_moment_post` |
+| `POST` | `/v1/astrocartography/prime-vertical` | astrocartography | `prime_vertical_v1_astrocartography_prime_vertical_post` |
+| `POST` | `/v1/astrocartography/relationships/composite` | astrocartography | `composite_map_v1_astrocartography_relationships_composite_post` |
+| `POST` | `/v1/astrocartography/relationships/davison` | astrocartography | `davison_map_v1_astrocartography_relationships_davison_post` |
+| `POST` | `/v1/astrocartography/relationships/synastry` | astrocartography | `synastry_map_v1_astrocartography_relationships_synastry_post` |
+| `POST` | `/v1/astrocartography/relocated-angle-arrivals` | astrocartography | `relocated_arrivals_v1_astrocartography_relocated_angle_arrivals_post` |
 | `POST` | `/v1/astrocartography/subplanetary` | astrocartography | `astrocartography_subplanetary_route_v1_astrocartography_subplanetary_post` |
+| `POST` | `/v1/astrocartography/zenith-nadir` | astrocartography | `zenith_nadir_v1_astrocartography_zenith_nadir_post` |
 | `POST` | `/v1/astrodynes/chart` | astrodynes | `astrodynes_chart_route_v1_astrodynes_chart_post` |
 | `GET` | `/v1/astrodynes/doctrine` | astrodynes | `astrodynes_doctrine_route_v1_astrodynes_doctrine_get` |
 | `POST` | `/v1/astrodynes/geometry` | astrodynes | `astrodynes_geometry_route_v1_astrodynes_geometry_post` |
@@ -4691,6 +4791,8 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `POST` | `/v1/gauquelin/chart/sectors` | gauquelin | `gauquelin_chart_sectors_route_v1_gauquelin_chart_sectors_post` |
 | `POST` | `/v1/gauquelin/sector` | gauquelin | `gauquelin_sector_route_v1_gauquelin_sector_post` |
 | `POST` | `/v1/gauquelin/sectors` | gauquelin | `gauquelin_sectors_route_v1_gauquelin_sectors_post` |
+| `POST` | `/v1/geodetic/aspect-lines` | geodetic | `geodetic_aspect_lines_v1_geodetic_aspect_lines_post` |
+| `POST` | `/v1/geodetic/birth-time-loci` | geodetic | `geodetic_birth_time_v1_geodetic_birth_time_loci_post` |
 | `POST` | `/v1/geodetic/chart/compare` | geodetic | `geodetic_chart_compare_route_v1_geodetic_chart_compare_post` |
 | `POST` | `/v1/geodetic/chart/equivalents` | geodetic | `geodetic_chart_equivalents_route_v1_geodetic_chart_equivalents_post` |
 | `POST` | `/v1/geodetic/chart/houses` | geodetic | `geodetic_chart_houses_route_v1_geodetic_chart_houses_post` |
@@ -4704,6 +4806,7 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `POST` | `/v1/geodetic/houses` | geodetic | `geodetic_houses_route_v1_geodetic_houses_post` |
 | `POST` | `/v1/geodetic/location-chart` | geodetic | `geodetic_location_chart_route_v1_geodetic_location_chart_post` |
 | `POST` | `/v1/geodetic/loci` | geodetic | `geodetic_loci_route_v1_geodetic_loci_post` |
+| `POST` | `/v1/geodetic/midpoint-lines` | geodetic | `geodetic_midpoint_lines_v1_geodetic_midpoint_lines_post` |
 | `POST` | `/v1/geodetic/overlay` | geodetic | `geodetic_overlay_route_v1_geodetic_overlay_post` |
 | `POST` | `/v1/geodetic/sensitivity` | geodetic | `geodetic_sensitivity_route_v1_geodetic_sensitivity_post` |
 | `POST` | `/v1/geodetic/uncertainty` | geodetic | `geodetic_uncertainty_route_v1_geodetic_uncertainty_post` |
@@ -4799,7 +4902,9 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `POST` | `/v1/kp/significators` | kp | `kp_significators_route_v1_kp_significators_post` |
 | `POST` | `/v1/kuta/match` | kuta | `kuta_match_route_v1_kuta_match_post` |
 | `GET` | `/v1/kuta/profiles` | kuta | `kuta_profiles_route_v1_kuta_profiles_get` |
+| `POST` | `/v1/local-space/angular-crossings` | local-space | `angular_crossings_v1_local_space_angular_crossings_post` |
 | `POST` | `/v1/local-space/chart/positions` | local-space | `local_space_chart_positions_route_v1_local_space_chart_positions_post` |
+| `POST` | `/v1/local-space/destination-alignment` | local-space | `destination_alignment_v1_local_space_destination_alignment_post` |
 | `POST` | `/v1/local-space/positions` | local-space | `local_space_positions_route_v1_local_space_positions_post` |
 | `GET` | `/v1/locations/search` | website-locations | `location_search_route_v1_locations_search_get` |
 | `POST` | `/v1/locations/timezone/validate` | website-locations | `timezone_validate_route_v1_locations_timezone_validate_post` |
