@@ -1380,22 +1380,20 @@ from .aspect_events import (
     MoonConnectionFlow,
     moon_connection_flow_at,
 )
-from .rectification import (  # noqa: E402
+from .facade import (
     RectificationCandidate,
     RectificationEvidence,
     RectificationEvidenceRow,
     RectificationObservation,
     RectificationTransition,
     rectification_evidence,
-)
-from .transits import solar_return_at_ordinal  # noqa: E402
-from .western_revolutions import (  # noqa: E402
     AbuMasharAnnualRevolution,
     AnnualRevolutionChart,
     AnnualRevolutionPlacement,
     AnnualRevolutionProfection,
     ReturnAscendantOverlay,
     abu_mashar_annual_revolution,
+    solar_return_at_ordinal,
 )
 from .western_electional import (
     LunarEclipticHemisphere,
