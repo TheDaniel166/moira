@@ -27,14 +27,14 @@
     }
   ],
   "doctrine_text_changed": false,
-  "engine_version": "6.15.0",
-  "evidence_source_revision": "8a4f1a774abec7891f522f6bd38ab12f684b38d9",
+  "engine_version": "7.0.0",
+  "evidence_source_revision": "71ba49457f81825f2d1deacb0f37e566e68b7db8",
   "generated_by": "scripts/generate_lightbox_public_status.py",
-  "inventory_fingerprint_sha256": "55ac6bf81eb77e3f6db95afd9ebf88723f68fc9a9b1844485989f5dc428e37e9",
+  "inventory_fingerprint_sha256": "2bce094cdd30460945cd8b3da103e2429ca018ab2ef8b95ddff753f80e532c74",
   "limitations": [
     "This source-tree status is not a production deployment receipt.",
     "Bounded replay contracts cover 219 calculations and do not generalize to their entire families.",
-    "All 1356 residual dispositions remain unresolved until the appropriate numeric, invariant, doctrine/source, regression/parity, or not-applicable receipt is admitted."
+    "All 1476 residual dispositions remain unresolved until the appropriate numeric, invariant, doctrine/source, regression/parity, or not-applicable receipt is admitted."
   ],
   "links": {
     "assurance_matrix": "wiki/03_validation/LIGHT_BOX_ASSURANCE_MATRIX.generated.json",
@@ -46,12 +46,12 @@
   "publication_disposition": "exact_release_status",
   "schema_version": "moira.lightbox-current-status/v2",
   "summary": {
-    "canonical_calculations": 1356,
+    "canonical_calculations": 1476,
     "conformant": 0,
     "family_dispositions": {
       "major_gap": 11,
       "mixed": 3,
-      "partial": 144,
+      "partial": 160,
       "strong_exemplar": 4,
       "unresolved": 0
     },
@@ -67,10 +67,10 @@
     "replayed_contracts": 69,
     "replayed_contracts_passed_exact_source": 69,
     "replayed_contracts_passed_local": 0,
-    "reviewed_families": 162,
+    "reviewed_families": 178,
     "surfaces_with_replay_contracts": 219,
-    "surfaces_without_replay_contracts": 1137,
-    "unresolved": 1137
+    "surfaces_without_replay_contracts": 1257,
+    "unresolved": 1257
   },
   "universal_current_conformance_supported": false
 }
