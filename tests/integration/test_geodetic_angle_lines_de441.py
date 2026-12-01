@@ -11,10 +11,85 @@ from moira.geodetic_angle_lines import (
     geodetic_aspect_to_angle_lines,
     geodetic_midpoint_to_angle_lines,
 )
+from moira._ephemeris_time import _ut1_to_ephemeris_tt
+from moira.geodetic_curves import (
+    geodetic_aspect_birth_time_loci,
+    geodetic_aspect_birth_time_membership,
+    geodetic_midpoint_birth_time_loci,
+    geodetic_midpoint_birth_time_membership,
+)
 from moira.geodetic_inputs import geodetic_snapshot_at
 from moira.julian import julian_day
 from moira.obliquity import true_obliquity
 from moira.planets import planet_at
+
+
+def _erfa_tropical_longitudes(ut1, reader):
+    tt = _ut1_to_ephemeris_tt(ut1, reader)
+    eps = erfa.obl06(tt, 0.0) + erfa.nut06a(tt, 0.0)[1]
+    rotate = erfa.rx(eps, erfa.ir())
+    values = []
+    for body in ("Moon", "Sun"):
+        vector = planet_at(body, ut1, reader=reader, jd_tt=tt, frame="cartesian")
+        longitude, _ = erfa.c2s(rotate @ (vector.x, vector.y, vector.z))
+        values.append(longitude)
+    return values
+
+
+def _covered_at(rays, ut1, target_deg):
+    for ray in rays:
+        if ray.lower_jd_ut1 <= ut1 <= ray.upper_jd_ut1:
+            low, high = ray.outer_arc_deg
+            center = (low + high) / 2
+            lifted = center + math.remainder(target_deg - center, 360.0)
+            if low <= lifted <= high:
+                return True
+    return False
+
+
+def _independent_geodetic_asc_site(target, latitude, obliquity):
+    eps = math.radians(obliquity)
+    vector = erfa.rx(-eps, erfa.ir()) @ erfa.s2c(target, 0.0)
+    ra, dec = erfa.c2s(vector)
+    rising_hour = -math.acos(-math.tan(math.radians(latitude)) * math.tan(dec))
+    armc = ra + rising_hour
+    return math.degrees(math.atan2(math.sin(armc), math.cos(armc) * math.cos(eps)))
+
+
+def test_de441_geodetic_birth_time_arcs_cross_a_real_lunar_opposition(moira_engine):
+    reader = moira_engine._reader
+    start = julian_day(2026, 6, 29, 22)
+    end = start + 4 / 24
+    obliquity, latitude = 23.44, 32.0
+    aspects = geodetic_aspect_birth_time_loci("Moon", start, end, obliquity=obliquity,
+                                             aspects=(60, 90), reader=reader)
+    midpoints = geodetic_midpoint_birth_time_loci(("Sun", "Moon"), start, end,
+                                                 obliquity=obliquity, reader=reader)
+    assert aspects.complete and midpoints.complete
+    assert aspects.source.evidence.spk_source_sha256 == midpoints.evidence.spk_source_sha256
+    assert midpoints.evidence.spk_source_sha256
+    assert any(cell.first_ray_role == "indeterminate" for cell in midpoints.cells)
+
+    phases = []
+    for i in range(9):
+        ut1 = start + (end - start) * i / 8
+        moon, sun = _erfa_tropical_longitudes(ut1, reader)
+        phases.append(math.sin(moon - sun))
+        left, right = erfa.s2c(moon, 0.0), erfa.s2c(sun, 0.0)
+        near, _ = erfa.c2s(left + right)
+        for branch in aspects.branches:
+            expected = math.degrees(moon) + branch.signed_aspect_deg
+            assert _covered_at(branch.cells, ut1, expected)
+        rays = [ray for cell in midpoints.cells for ray in cell.rays]
+        assert all(_covered_at(rays, ut1, math.degrees(near) + offset) for offset in (0.0, 180.0))
+        if i in (1, 7):
+            for endpoint, angle in (("near", near), ("far", near + math.pi)):
+                longitude = _independent_geodetic_asc_site(angle, latitude, obliquity)
+                result = geodetic_midpoint_birth_time_membership(midpoints, latitude, longitude, "ASC", endpoint=endpoint)
+                assert result.status == "possible"
+            longitude = _independent_geodetic_asc_site(moon + math.pi / 3, latitude, obliquity)
+            assert geodetic_aspect_birth_time_membership(aspects, latitude, longitude, "ASC", signed_aspect_deg=60).status == "possible"
+    assert phases[0] * phases[-1] < 0.0
 
 
 def test_de441_snapshot_geodetic_aspects_and_midpoint_horizons(moira_engine):

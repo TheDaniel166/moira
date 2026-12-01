@@ -18,6 +18,16 @@ from ._geodetic_birth_time import (
     geodetic_birth_time_loci,
     geodetic_birth_time_membership,
 )
+from ._geodetic_derived_birth_time import (
+    GeodeticAspectBirthTimeBranch,
+    GeodeticAspectBirthTimeLoci,
+    GeodeticMidpointAxisCell,
+    GeodeticMidpointBirthTimeLoci,
+    geodetic_aspect_birth_time_loci,
+    geodetic_aspect_birth_time_membership,
+    geodetic_midpoint_birth_time_loci,
+    geodetic_midpoint_birth_time_membership,
+)
 from .geodetic import _circular_delta, _normalize_angle, geodetic_geometry, geodetic_mc
 from .geodetic_inputs import GeodeticBodySnapshot
 
@@ -26,6 +36,10 @@ __all__ = [
     "GeodeticAngularLocus", "GeodeticLociResult", "geodetic_angular_loci",
     "GeodeticBirthTimeLoci", "GeodeticBirthTimeMembership", "GeodeticLongitudeCell",
     "geodetic_birth_time_loci", "geodetic_birth_time_membership",
+    "GeodeticAspectBirthTimeBranch", "GeodeticAspectBirthTimeLoci",
+    "GeodeticMidpointAxisCell", "GeodeticMidpointBirthTimeLoci",
+    "geodetic_aspect_birth_time_loci", "geodetic_aspect_birth_time_membership",
+    "geodetic_midpoint_birth_time_loci", "geodetic_midpoint_birth_time_membership",
 ]
 
 

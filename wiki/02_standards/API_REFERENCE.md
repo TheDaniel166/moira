@@ -300,7 +300,7 @@ They are not `moira.predictive` exports.
 | `moira.astrocartography` | `FixedStarAstrocartographySubject`, `FixedStarAstrocartographyTruth`, `FixedStarAstrocartographyResult`, `fixed_star_equatorial_subject`, `fixed_star_astrocartography`, `fixed_star_astrocartography_from_chart`, `ZenithNadirPoint`, `PrimeVerticalRun`, `PrimeVerticalLocus`, `zenith_nadir_points`, `prime_vertical_loci` |
 | `moira.locational_forecasting` | `ReturnKind`, `ReturnSearchPolicyTruth`, `ReturnMomentTruth`, `ReturnRelocationTruth`, `RelocatedReturnChart`, `DynamicAstrocartographyMode`, `DynamicAstrocartographyPosition`, `DynamicAstrocartographySnapshotTruth`, `DynamicAstrocartographySnapshot`, `AstrocartographyCurvePointShift`, `DynamicAstrocartographyLineTransition`, `DynamicAstrocartographySeriesTruth`, `DynamicAstrocartographySeries`, `relocated_solar_return`, `relocated_lunar_return`, `relocated_planetary_return`, `transiting_astrocartography`, `FrozenRelocatedAxes`, `RelocatedAngleArrival`, `RelocatedAngleArrivalResult`, `relocated_angle_arrivals` |
 | `moira.aspect_angle_lines` | `AspectAngleLineSet`, `AspectAngleLocus`, `AspectAngleReading`, `AspectAngleBoundary`, `AspectAngleEpoch`, `AspectAnglePoint`, `AspectAngleSamples`, `zodiacal_aspect_to_angle_lines`, `placidian_aspect_to_angle_lines`, `aspect_to_angle_lines_at`, `aspect_angle_point_at`, `sample_aspect_angle_locus` |
-| `moira.geodetic_curves` | `GeodeticLongitudeCell`, `GeodeticBirthTimeLoci`, `GeodeticBirthTimeMembership`, `geodetic_birth_time_loci`, `geodetic_birth_time_membership` |
+| `moira.geodetic_curves` | `GeodeticLongitudeCell`, `GeodeticBirthTimeLoci`, `GeodeticBirthTimeMembership`, `geodetic_birth_time_loci`, `geodetic_birth_time_membership`, `GeodeticAspectBirthTimeBranch`, `GeodeticAspectBirthTimeLoci`, `GeodeticMidpointAxisCell`, `GeodeticMidpointBirthTimeLoci`, `geodetic_aspect_birth_time_loci`, `geodetic_aspect_birth_time_membership`, `geodetic_midpoint_birth_time_loci`, `geodetic_midpoint_birth_time_membership` |
 
 Track B admits a deliberately smaller root/facade surface. Concrete input,
 search, clock, consideration, and event receipts remain available from their
@@ -1173,6 +1173,38 @@ result = geodetic_aspect_to_angle_lines(snapshot, obliquity=23.44, aspects=(60,)
 locus = next(line for line in result.loci if line.readings[0].signed_aspect_deg == 60)
 assert geodetic_angle_point_at(locus, 40.0).longitude_deg == 59.0
 ```
+
+### Geodetic aspect and midpoint birth-time bounds
+
+These functions live in `moira.geodetic_curves` and use the same tropical
+Geodetic grid as the fixed-epoch functions above. Supply a resolved closed JD
+UT1 window up to 31 days in 1900–2100, fixed obliquity in 22°–25°, and an
+ephemeris reader or active reader context. The apparent body positions use
+their own true ecliptic of date. Fixed obliquity governs the geographic grid.
+
+| Engine API | Result |
+|---|---|
+| `geodetic_aspect_birth_time_loci(body, start_jd_ut1, end_jd_ut1, *, obliquity, aspects=(60, 90, 120), range_margin_deg=0.001, reader=None)` | Both signed branches for each selected aspect. Each branch shifts the source longitude, and `source` retains the common coverage, gaps and SPK receipt. |
+| `geodetic_aspect_birth_time_membership(loci, latitude_deg, longitude_deg, angle, *, signed_aspect_deg)` | Forward signed tropical angle and membership of one aspect branch over the window. |
+| `geodetic_midpoint_birth_time_loci(pair, start_jd_ut1, end_jd_ut1, *, obliquity, range_margin_deg=0.001, reader=None)` | Joint bounds for two distinct admitted bodies. Each cell carries two antipodal ray bounds and the first ray's whole-cell and timed witness roles. |
+| `geodetic_midpoint_birth_time_membership(loci, latitude_deg, longitude_deg, angle, *, endpoint="axis")` | Forward signed tropical angle and membership of the full axis or one of `near`, `far`, or `unoriented`. |
+
+An outer arc encloses every target value in its cell. An attained arc or
+an exact match to a timed witness can establish `possible`. Derived cell
+witnesses store signed tropical degrees as `Fraction` values. This keeps
+offset and half-turn arithmetic exact when a degree falls between binary64
+values. The displayed membership longitude is rounded for presentation.
+An exclusion requires complete outer coverage. Missing coverage and overlaps with an
+outer bound alone yield `indeterminate`. The refinement margin can be
+exceeded when a cell reaches the one-minute subdivision floor.
+
+For a pair, both source positions share one TT interval and derivative
+variable. Their locally lifted sum is twice the midpoint longitude. Its two
+half-angle rays remain valid across opposition, while a separate bound on the
+relative phase establishes which ray is nearer. Timed witnesses determine
+opposition from the projected ecliptic directions. Exact opposition marks
+both rays `unoriented`. A cell that cannot establish a role can still
+provide full axis coverage. The order of the two rays is local to the cell.
 
 ### Phenomena & occultations
 

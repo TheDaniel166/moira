@@ -170,6 +170,22 @@ def _projected_midpoint(
     return (axis if use_axis else axis + 180), False
 
 
+def _exact_ecliptic_projection(xyz, eps):
+    projection, status = _ecliptic_ray_projection(xyz, eps)
+    if status == "indeterminate_geometry":
+        return None, status
+    # Preserve antiparallelism in the supplied components and the
+    # rotation coefficients even when the bodies have different ranges.
+    _, cosine, sine = map(Fraction, rot_x_axis(math.radians(eps))[1])
+    x, y, z = map(Fraction, xyz)
+    direction = (x, cosine * y + sine * z)
+    if direction == (0, 0):
+        return None, "ecliptic_pole"
+    if projection is None:
+        return None, "indeterminate_geometry"
+    return direction, "regular"
+
+
 def _midpoint_from_longitudes(left: Fraction, right: Fraction) -> tuple[Fraction, bool]:
     return _midpoint(left, right), abs(left - right) == 180
 
@@ -264,26 +280,14 @@ def zodiacal_midpoint_to_angle_lines_at(
 
     selected, angles = _selection(pairs, angles)
     reader, epoch, gast, eps = _angle_epoch(jd_ut1, reader)
-    _, cosine, sine = map(Fraction, rot_x_axis(math.radians(eps))[1])
     projections = {}
     issues = []
     for body in sorted({body for pair in selected for body in pair}):
         position = planet_at(body, jd_ut1, reader=reader, jd_tt=epoch.jd_tt, frame="cartesian")
         xyz = (position.x, position.y, position.z)
-        projection, status = _ecliptic_ray_projection(xyz, eps)
-        if status == "indeterminate_geometry":
+        direction, status = _exact_ecliptic_projection(xyz, eps)
+        if direction is None:
             issues.append((body, status))
-            continue
-
-        # Keep the linear projection exact in the supplied components and
-        # rotation coefficients. Rounding each result separately can destroy
-        # antiparallelism merely because the two body distances differ.
-        x, y, z = map(Fraction, xyz)
-        direction = (x, cosine * y + sine * z)
-        if direction == (0, 0):
-            issues.append((body, "ecliptic_pole"))
-        elif projection is None:
-            issues.append((body, "indeterminate_geometry"))
         else:
             projections[body] = direction
     axes = []
