@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
+
 from moira.constants import Aspect
 from moira.aspect_registry import ASPECT_ALIASES
 from moira.optional_aspects import OPTIONAL_ASPECT_SETS, OPTIONAL_ASPECT_FRACTIONS
@@ -88,6 +90,7 @@ from ..models.relationship import (
     DeclinationAspectResponse,
     DeclinationAspectsFromDeclinationsResponse,
     AspectPatternResponse,
+    HuberFigureTruthResponse,
     ChartShapeComputationTruthResponse,
     ChartShapeDetectorTruthResponse,
     ChartShapeGapTruthResponse,
@@ -966,6 +969,7 @@ def serialize_aspect_pattern(
         bodies=list(pattern.bodies),
         aspects=[serialize_aspect(aspect) for aspect in pattern.aspects],
         apex=pattern.apex,
+        huber=HuberFigureTruthResponse.model_validate(asdict(pattern.huber)) if pattern.huber is not None else None,
         geometry=(
             PatternGeometryResponse(
                 template_name=pattern.geometry.template.name,

@@ -352,6 +352,46 @@ named and explicit-template search returns one result per name/body set.
 membership without silently enabling a set. Geometry responses preserve this
 property alongside their fractions, vertex assignment, source and orientation.
 
+#### Huber aspect figures
+
+Use `find_huber_patterns(longitudes)` for the ten figures in the Hubers'
+variants chapter, or select any of them by name with
+`find_all_patterns(longitudes, include=["Pandora's Box"])`. The shared
+Python facade and the REST pattern searches accept the same `include` list.
+For a supplied chart, use `POST /v1/patterns/from-longitudes`. These figures
+are opt-in in the general pattern search.
+
+The reference is Bruno and Louise Huber and Michael Alexander Huber,
+*Astrología de la figura de aspectos*, API Ediciones España, 2003.
+The [orb table and one-way aspect rules](https://www.astrologiaespecial.com/wp-content/uploads/2016/10/Astrologia_de_la_figura_de_aspectos-Huber.pdf#page=57)
+are on printed pp. 58–61. The diagrams for Pandora’s Box, Bathtub,
+Butterfly, Trawler, Trampoline, Runner, Tele-Microscope, Buffer, Shield,
+and Diamond are on printed pp. 349–366. The Pandora’s Box diagram draws
+four blue links, including the lid trine. The text lists three. The
+detector follows all ten links in the diagram.
+
+Every drawn link is evaluated against the allowed orb at each endpoint.
+Both endpoints in range draw a full line. One endpoint in range draws a
+one-way line from that endpoint. An aspect to the North Node takes the
+planet's orb and draws a full line when it qualifies. When more than one
+North Node position is supplied, precedence is True Node, North Node,
+then Mean Node. The candidates are the ten planets and one North Node.
+General orb controls apply to general detectors. The Huber figures use the
+published table and reject a figure-specific scalar override.
+
+The `huber` result records the source pages, vertex assignment, ideal
+phases, orientation, figure status, and all relevant links with their measured orb,
+both limits, and one-way direction. For Huber figures this ledger supplies
+the applied limits in place of the scalar `detection_truth.applied_orbs` table.
+All drawn links must be admitted. The sole missing-link exception is the
+Shield with one missing semisextile described on printed p. 363. Its status
+is `incomplete`. The sparse Butterfly, Runner, and Buffer require the
+drawn edges, and extra chart aspects can coexist with them. Diamond
+requires every pair among eight or more distinct vertices on the 30°
+lattice and reports maximal sets. Tele-Microscope preserves one common
+longitude figure. The house-relative choice between telescope and
+microscope requires orientation information beyond the supplied longitudes.
+
 #### 4.2 Orb doctrine
 
 Pattern orb doctrine is embodied by:

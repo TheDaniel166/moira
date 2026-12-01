@@ -1300,6 +1300,28 @@ class PatternDefaultOrbsResponse(_StrictModel):
     patterns: dict[str, dict[str, float]]
 
 
+class HuberAspectLinkResponse(_StrictModel):
+    body1: str
+    body2: str
+    angle_deg: int
+    separation_deg: float
+    orb_deg: float
+    body1_limit_deg: float | None
+    body2_limit_deg: float | None
+    state: Literal["full", "one_way", "absent"]
+    one_way_from: str | None = None
+
+
+class HuberFigureTruthResponse(_StrictModel):
+    source: str
+    orb_source: str
+    phases_deg: list[int]
+    vertex_bodies: list[str]
+    orientation: Literal["forward", "reflected"]
+    status: Literal["full", "one_way", "incomplete"]
+    links: list[HuberAspectLinkResponse]
+
+
 class AspectPatternResponse(_StrictModel):
     name: str
     bodies: list[str]
@@ -1312,6 +1334,7 @@ class AspectPatternResponse(_StrictModel):
     condition_profile: PatternConditionProfileResponse | None = None
     coherence: PatternCoherenceResponse | None = None
     geometry: PatternGeometryResponse | None = None
+    huber: HuberFigureTruthResponse | None = None
 
 
 class PatternSearchComputationTruthResponse(_StrictModel):

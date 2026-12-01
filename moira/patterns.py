@@ -91,6 +91,7 @@ from .aspect_registry import ASPECT_DEFINITIONS, resolve_aspect
 from .aspects import AspectData, find_aspects
 from .coordinates import angular_distance
 from .constants import Aspect
+from .huber_patterns import HUBER_FIGURE_NAMES, HuberAspectLink, HuberFigureTruth, _find_figures
 from .optional_aspects import _normalized_optional_sets, _optional_definitions
 from .pattern_templates import (
     GeometricPatternTemplate, PatternGeometryTruth, HARMONIC_PATTERN_PRESETS,
@@ -156,6 +157,7 @@ __all__ = [
     "find_quintile_triangles",
     "find_septile_triangles",
     "find_all_patterns",
+    "HUBER_FIGURE_NAMES", "HuberAspectLink", "HuberFigureTruth", "find_huber_patterns",
     "find_small_learning_triangles", "find_medium_learning_triangles",
     "find_large_learning_triangles", "find_search_triangles",
     "find_irritation_rectangles", "find_sextile_chains",
@@ -631,12 +633,22 @@ class AspectPattern:
     contributions: tuple[PatternAspectContribution, ...] = ()
     condition_profile: PatternConditionProfile | None = None
     geometry: PatternGeometryTruth | None = None
+    huber: HuberFigureTruth | None = None
 
     def __post_init__(self) -> None:
         if not self.bodies:
             raise ValueError("AspectPattern invariant failed: bodies must not be empty")
         if self.apex is not None and self.apex not in self.bodies:
             raise ValueError("AspectPattern invariant failed: apex must be one of bodies")
+        if self.huber is not None:
+            if self.name not in HUBER_FIGURE_NAMES or set(self.huber.vertex_bodies) != set(self.bodies):
+                raise ValueError("AspectPattern Huber figure must match the registered name and bodies")
+            drawn = {
+                (frozenset((link.body1, link.body2)), link.angle_deg)
+                for link in self.huber.links if link.state != "absent"
+            }
+            if drawn != {(frozenset((aspect.body1, aspect.body2)), aspect.angle) for aspect in self.aspects}:
+                raise ValueError("AspectPattern aspects must match the drawn Huber links")
         if self.geometry is not None:
             if not isinstance(self.geometry, PatternGeometryTruth):
                 raise ValueError("AspectPattern geometry must preserve template truth")
@@ -1245,6 +1257,7 @@ def _make_pattern(
     geometry: PatternGeometryTruth | None = None,
     orbs: PatternOrbs = None,
     pattern_orb: float | None = None,
+    huber: HuberFigureTruth | None = None,
 ) -> AspectPattern:
     """Construct an AspectPattern with preserved detector-path truth."""
 
@@ -1257,7 +1270,7 @@ def _make_pattern(
         centroid_longitude=centroid_longitude,
         max_body_distance=max_body_distance,
         orb_limit=orb_limit,
-        applied_orbs=_applied_orbs(name, aspects, orb_factor, orbs, pattern_orb),
+        applied_orbs=() if huber is not None else _applied_orbs(name, aspects, orb_factor, orbs, pattern_orb),
     )
     classification = _classify_pattern_truth(name=name, bodies=bodies, apex=apex, detection_truth=detection_truth)
     contributions = _build_pattern_contributions(
@@ -1283,6 +1296,7 @@ def _make_pattern(
         contributions=contributions,
         condition_profile=condition_profile,
         geometry=geometry,
+        huber=huber,
     )
 
 
@@ -2563,6 +2577,8 @@ PATTERN_ALIASES: Mapping[str, str] = MappingProxyType({
     "Righteousness Rectangle": "Mystic Rectangle", "Righteous Rectangle": "Mystic Rectangle",
     "Huber Trapeze": "Trapeze", "Legacy Trapeze": "Sextile Chain",
     "Trapeze (legacy)": "Sextile Chain",
+    "Pandora’s Box": "Pandora's Box",
+    "Jumper": "Runner", "Dancing Figure": "Runner",
 })
 
 
@@ -2577,9 +2593,9 @@ def _pattern_name_key(name: str) -> str:
 
 
 _PATTERN_NAMES = {
-    _pattern_name_key(name): canonical
-    for name, canonical in {**{name: name for name in _PATTERN_REGISTRY}, **PATTERN_ALIASES}.items()
+    _pattern_name_key(name): name for name in (*_PATTERN_REGISTRY, *HUBER_FIGURE_NAMES)
 }
+_PATTERN_NAMES.update({_pattern_name_key(alias): name for alias, name in PATTERN_ALIASES.items()})
 
 
 def resolve_pattern(name: str) -> str:
@@ -2588,6 +2604,47 @@ def resolve_pattern(name: str) -> str:
         return _PATTERN_NAMES[_pattern_name_key(name)]
     except KeyError:
         raise ValueError(f"Unsupported pattern name: {name!r}") from None
+
+
+def find_huber_patterns(
+    positions: dict[str, float],
+    *,
+    include: list[str] | None = None,
+) -> list[AspectPattern]:
+    """Find the ten figures in the Hubers' variants chapter.
+
+    Inputs are zodiacal longitudes in one common frame. Endpoints use the
+    authors' fixed orb table. A line admitted by both planets is full, and a
+    one-way line identifies its admitting planet. An absent link disqualifies a
+    figure except for the single missing semisextile documented for Shield.
+    The result's `huber` field carries the diagram and each limit.
+    """
+    positions = _validate_positions(positions)
+    names = HUBER_FIGURE_NAMES if include is None else tuple(resolve_pattern(name) for name in include)
+    if set(names) - set(HUBER_FIGURE_NAMES) or len(set(names)) != len(names):
+        raise ValueError("Select distinct Huber aspect figure names or aliases")
+    definitions = {definition.angle: definition for definition in Aspect.ALL}
+    found = []
+    for name, truth in _find_figures(positions, names):
+        aspects = []
+        for edge in truth.links:
+            if edge.state == "absent":
+                continue
+            definition = definitions[edge.angle_deg]
+            ceiling = max(limit for limit in (edge.body1_limit_deg, edge.body2_limit_deg) if limit is not None)
+            aspects.append(AspectData(
+                edge.body1, edge.body2, definition.name, definition.symbol, float(edge.angle_deg),
+                edge.separation_deg, edge.orb_deg, ceiling,
+            ))
+        found.append(_make_pattern(
+            name=name,
+            bodies=tuple(sorted(truth.vertex_bodies)),
+            aspects=tuple(aspects),
+            detector="find_huber_patterns",
+            orb_factor=1.0,
+            huber=truth,
+        ))
+    return sorted(found, key=lambda pattern: (pattern.name, pattern.bodies))
 
 
 def _selected_geometric_templates(policy):
@@ -2680,9 +2737,12 @@ def find_all_patterns(
                   sets a Stellium's spread. The most specific setting wins:
                   pattern_orbs, then orbs, then orb_factor. The aspect search is
                   widened to match, but supplied ``aspects`` are used as given.
-    include     : list of pattern names to detect (all available patterns if None).
+    include     : list of pattern names to detect (standard catalogue if None).
                   Accepts registered names and PATTERN_ALIASES. This selector
                   filters named detectors, independently of requested geometry.
+                  Explicitly select Huber figures to apply the authors' fixed
+                  planet-specific orbs directly to the supplied longitudes.
+                  Generic orbs and precomputed aspects do not govern them.
     policy      : optional explicit backend policy. When supplied it takes
                   precedence over `orb_factor` and `include`.
     dominant_only : when true, retain only aspect patterns that are not strict
@@ -2734,8 +2794,10 @@ def find_all_patterns(
     }
 
     all_found: list[AspectPattern] = []
-
-    for name in sorted(wanted):
+    huber_names = wanted.intersection(HUBER_FIGURE_NAMES)
+    if huber_names:
+        all_found.extend(find_huber_patterns(positions, include=sorted(huber_names)))
+    for name in sorted(wanted - huber_names):
         detector = _PATTERN_REGISTRY[name]
         if name == "Stellium":
             all_found.extend(find_stelliums(
@@ -2970,8 +3032,9 @@ def _default_orb_table() -> dict[str, dict[str, float]]:
 def pattern_default_orbs() -> dict[str, dict[str, float]]:
     """Return the default detection limit of every aspect in every pattern.
 
-    Covers registered patterns and generated harmonic layouts, by the name each
-    reports under. A Stellium has one ``spread`` value instead of aspect limits.
+    Covers patterns with scalar orbs and generated harmonic layouts, by the name
+    each reports under. A Stellium has one ``spread`` value instead of aspect
+    limits. Huber figures report individual endpoint limits in their link ledger.
     These are the limits before ``orb_factor``, ``orbs`` or ``pattern_orbs``.
     """
     return {name: dict(limits) for name, limits in _default_orb_table().items()}
@@ -3056,6 +3119,8 @@ def _validate_policy(policy: PatternComputationPolicy | None) -> PatternComputat
     ))
     if len({name for name, _ in normalized_pattern_orbs}) != len(normalized_pattern_orbs):
         raise ValueError("pattern_orbs must name each pattern once")
+    if any(name in HUBER_FIGURE_NAMES for name, _ in normalized_pattern_orbs):
+        raise ValueError("Huber figures use the authors' endpoint orbs and cannot override pattern_orbs")
     policy = replace(
         policy, optional_sets=optional, harmonic_presets=keys,
         orbs=normalized_orbs, pattern_orbs=normalized_pattern_orbs,

@@ -7,7 +7,7 @@ import pytest
 
 from moira.aspects import AspectData
 from moira.patterns import find_grand_trines
-from moira_server.models.relationship import PatternRequest, RelationshipPartyRequest
+from moira_server.models.relationship import PatternRequest, RelationshipPartyRequest, SuppliedPatternRequest
 from moira_server.routers import relationship as relationship_router_module
 from moira_server.services import relationship as relationship_service
 
@@ -48,6 +48,23 @@ def test_pattern_request_openapi_exposes_opt_in_dominance() -> None:
     }
     assert schema["properties"]["orb_factor"]["exclusiveMinimum"] == 0.0
     assert schema["properties"]["orb_factor"]["maximum"] == 10.0
+
+
+def test_supplied_pattern_route_returns_huber_endpoint_evidence() -> None:
+    positions = {"Neptune": 0, "Uranus": 60, "Mars": 152.5, "Venus": 210, "Pluto": 300}
+    request = SuppliedPatternRequest(longitudes=positions, include=["Pandora's Box"])
+    result = relationship_router_module.supplied_patterns_route(request).model_dump(mode="json")
+    event, = result["events"]
+    huber = event["huber"]
+    assert huber["status"] == "one_way"
+    assert len(huber["links"]) == 10
+    link, = [row for row in huber["links"] if {row["body1"], row["body2"]} == {"Mars", "Neptune"}]
+    assert link["one_way_from"] == "Mars"
+    limits = dict(zip((link["body1"], link["body2"]), (link["body1_limit_deg"], link["body2_limit_deg"])))
+    assert limits == {"Mars": 3, "Neptune": 2}
+    positions["Pluto"] = 302.01
+    request = SuppliedPatternRequest(longitudes=positions, include=["Pandora's Box"])
+    assert relationship_router_module.supplied_patterns_route(request).events == []
 
 
 @pytest.mark.parametrize(

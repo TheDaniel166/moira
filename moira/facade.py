@@ -1426,6 +1426,7 @@ from .patterns import (
     harmonic_pattern_templates, triangle_template, find_geometric_patterns,
     PATTERN_ALIASES, resolve_pattern,
     MATHEMATICAL_PATTERN_TEMPLATES, find_mathematical_patterns,
+    HUBER_FIGURE_NAMES, HuberAspectLink, HuberFigureTruth, find_huber_patterns,
     pattern_default_orbs, evaluate_pattern_coherence, FROZEN_REFERENCE_ORBS, PATTERN_COHERENCE_POLICY_ID,
     PatternCoherenceBand, PatternCoherenceResult, PatternMotionQualifier, PatternRequiredAspectLedger,
 )
@@ -3280,6 +3281,7 @@ __all__ = [
     "harmonic_pattern_templates", "triangle_template", "find_geometric_patterns",
     "PATTERN_ALIASES", "resolve_pattern",
     "MATHEMATICAL_PATTERN_TEMPLATES", "find_mathematical_patterns",
+    "HUBER_FIGURE_NAMES", "HuberAspectLink", "HuberFigureTruth", "find_huber_patterns",
     "pattern_default_orbs", "evaluate_pattern_coherence", "FROZEN_REFERENCE_ORBS", "PATTERN_COHERENCE_POLICY_ID",
     "PatternCoherenceBand", "PatternCoherenceResult", "PatternMotionQualifier", "PatternRequiredAspectLedger",
     "find_t_squares", "find_grand_trines", "find_grand_crosses", "find_yods",
