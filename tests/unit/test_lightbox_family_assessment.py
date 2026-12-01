@@ -82,13 +82,13 @@ def test_major_gap_and_mixed_families_remain_explicit(assessment) -> None:
     assert by_id["phenomena"]["assessment_status"] == "major_gap"
     relationship = by_id["relationship"]
     assert relationship["assessment_status"] == "mixed"
-    assert relationship["canonical_surface_count"] == 42
+    assert relationship["canonical_surface_count"] == 45
     assert relationship["production_user_surface_count"] == 14
     assert relationship["conformance_counts"] == {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 14,
-        "unresolved": 28,
+        "unresolved": 31,
     }
     assert by_id["ashtakavarga"]["assessment_status"] == "major_gap"
     assert by_id["positions-frame"]["assessment_status"] == "strong_exemplar"
