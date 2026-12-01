@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
+from moira.varga import VargaPlacementProfile
 from moira_server.app import create_app
 from moira_server.config import ServerConfig
 
@@ -82,7 +83,7 @@ def test_vimshopaka_route_rejects_unknown_group(client: TestClient) -> None:
     ("group", "total", "method"),
     [("shadvarga", 16.8, None), ("shodashavarga", 16.525, "bphs_santhanam_sign")],
 )
-def test_vimshopaka_route_accepts_santhanam_placement(client, group, total, method) -> None:
+def test_vimshopaka_route_accepts_santhanam_placement(client, moira_engine, group, total, method) -> None:
     # BPHS I pp. 98–99. Use the D1 sign for the planets other than Venus.
     longitudes = {
         "Sun": 315, "Moon": 135, "Mars": 195, "Mercury": 285,
@@ -97,6 +98,15 @@ def test_vimshopaka_route_accepts_santhanam_placement(client, group, total, meth
     assert body["placement_profile"] == "bphs_santhanam"
     assert set(body["planets"]) == longitudes.keys()
     venus = body["planets"]["Venus"]
+    facade_scores = moira_engine.vimshopaka_all(
+        longitudes, group, placement_profile=VargaPlacementProfile.BPHS_SANTHANAM,
+    )
+    assert moira_engine.vimshopaka_bala(
+        "Venus", longitudes, group, placement_profile=VargaPlacementProfile.BPHS_SANTHANAM,
+    ) == facade_scores["Venus"]
+    assert {name: row["total"] for name, row in body["planets"].items()} == {
+        name: row.total for name, row in facade_scores.items()
+    }
     assert venus["total"] == pytest.approx(total, abs=1e-12)
     assert venus["d60_method"] == method
     assert venus["scoring_source_references"] == [

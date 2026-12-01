@@ -4,15 +4,16 @@ from __future__ import annotations
 
 import math
 from datetime import date, datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, field_validator, model_validator
 
 from moira.constants import HouseSystem
+from moira._house_quality import strictly_ordered_cusp_cycle
 from moira.shadbala_context import RAMAN_PROFILE
 
 from .common import _StrictModel
-from ._vedic_inputs import CivilDateTime, FiniteNumber, KnownAyanamsa, KnownHouseSystem
+from ._vedic_inputs import CivilDateTime, ClassicalPlanet, FiniteNumber, KnownAyanamsa, KnownHouseSystem
 
 
 _SEVEN_PLANETS = frozenset(
@@ -77,6 +78,55 @@ class ShadbalaChartRequest(_StrictModel):
             supported = ", ".join(sorted(_SEVEN_PLANETS))
             raise ValueError(f"hora_lord must be one of: {supported}")
         return value
+
+
+_Longitude = Annotated[FiniteNumber, Field(ge=0, lt=360)]
+_Kranti = Annotated[FiniteNumber, Field(ge=-24, le=24)]
+_RamanMotionPlanet = Literal["Mars", "Mercury", "Jupiter", "Venus", "Saturn"]
+
+
+class RamanStrengthInputsRequest(_StrictModel):
+    """Raw calendar and motion operands for Raman's worked calculation."""
+
+    ahargana: int = Field(strict=True, gt=0)
+    sun_tropical_longitude: _Longitude
+    motion: tuple[tuple[_RamanMotionPlanet, _Longitude, _Longitude, _Longitude], ...] = Field(
+        min_length=5, max_length=5,
+        description="Five rows in planet, mean longitude, true longitude, śīghrocca order.",
+    )
+
+    @field_validator("motion")
+    @classmethod
+    def _unique_planets(cls, motion):
+        if len({row[0] for row in motion}) != 5:
+            raise ValueError("motion must include each of the five non-luminaries once")
+        return motion
+
+
+class RamanShadbalaFromInputsRequest(_StrictModel):
+    """Supplied positions, Śrīpati centers, and historical clock evidence."""
+
+    jd_ut1: FiniteNumber
+    ayanamsa_system: KnownAyanamsa = "Raman"
+    sidereal_longitudes: dict[ClassicalPlanet, _Longitude] = Field(min_length=7, max_length=7)
+    kranti_declinations: dict[ClassicalPlanet, _Kranti] = Field(min_length=7, max_length=7)
+    tropical_house_centers: tuple[_Longitude, ...] = Field(min_length=12, max_length=12)
+    local_apparent_day_fraction: FiniteNumber = Field(ge=0, lt=1)
+    sunrise_jd_ut1: FiniteNumber
+    sunset_jd_ut1: FiniteNumber
+    next_sunrise_jd_ut1: FiniteNumber
+    hora_lord: ClassicalPlanet | None = None
+    hora_timezone: str | None = Field(default=None, min_length=1)
+    observer_longitude: FiniteNumber | None = Field(default=None, ge=-180, le=180)
+    mercury_nature: Literal["benefic", "malefic", "same_sign_malefic_association"]
+    raman_inputs: RamanStrengthInputsRequest
+
+    @field_validator("tropical_house_centers")
+    @classmethod
+    def _ordered_centers(cls, centers):
+        if not strictly_ordered_cusp_cycle(centers):
+            raise ValueError("tropical_house_centers must follow house order from the Ascendant")
+        return centers
 
 
 class ShadbalaConditionChartRequest(ShadbalaChartRequest):
@@ -343,6 +393,8 @@ __all__ = [
     "GrahaYuddhaResponse",
     "KalaBalaResponse",
     "PlanetShadbalaResponse",
+    "RamanShadbalaFromInputsRequest",
+    "RamanStrengthInputsRequest",
     "ShadbalaChartProfileResponse",
     "ShadbalaChartRequest",
     "ShadbalaConditionChartRequest",

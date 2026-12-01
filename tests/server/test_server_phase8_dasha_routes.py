@@ -21,7 +21,7 @@ from moira.dasha import (
     dasha_sequence_profile,
     vimshottari,
 )
-from moira.julian import TAI_TT_OFFSET, datetime_from_jd, jd_from_datetime, tt_to_ut, utc_to_ut1
+from moira.julian import TAI_TT_OFFSET, datetime_from_jd, jd_from_datetime, julian_day, tt_to_ut, utc_to_ut1
 from moira_server.app import create_app
 from moira_server.config import ServerConfig
 from moira_server.serializers.dasha import serialize_dasha_sequence
@@ -46,6 +46,7 @@ _CURRENT_ISO = "2025-06-15T00:00:00Z"
 _NATAL_PAYLOAD = {"dt": _NATAL_ISO}
 _SEQ_PAYLOAD = {"natal": _NATAL_PAYLOAD}
 _CURRENT_PAYLOAD = {"natal": _NATAL_PAYLOAD, "current_dt": _CURRENT_ISO}
+_ELAPSED_PATH = "/v1/dasha/vimshottari/sequence/by-nakshatra-time"
 
 
 def _moon_lon(moira_engine) -> float:
@@ -56,6 +57,39 @@ def _moon_lon(moira_engine) -> float:
 # ---------------------------------------------------------------------------
 # Sequence parity witness
 # ---------------------------------------------------------------------------
+
+@pytest.mark.requires_ephemeris
+def test_nakshatra_time_sequence_http_and_facade(client_with_engine, moira_engine):
+    birth = datetime(1984, 2, 17, 17, 5, tzinfo=timezone.utc)
+    request = {"natal": {"dt": birth.isoformat(), "ayanamsa": "Lahiri"}, "levels": 3}
+    response = client_with_engine.post(_ELAPSED_PATH, json=request)
+    assert response.status_code == 200, response.text
+    data = response.json()
+    actual = moira_engine.vimshottari_dasha_by_nakshatra_time(birth, levels=3)
+    assert data["birth_balance_method"] == "elapsed_nakshatra_time"
+    assert data["ayanamsa_system"] == actual.ayanamsa_system == "Lahiri"
+    assert data["ingress_jd_ut1"] == actual.ingress_jd_ut1
+    assert data["egress_jd_ut1"] == actual.egress_jd_ut1
+    assert data["sequence"] == serialize_dasha_sequence(actual.periods, 3).model_dump(mode="json")
+    first, second, *_ = data["sequence"]["mahadashas"]
+    assert first["full_start_jd"] < first["start_jd"] == utc_to_ut1(jd_from_datetime(birth))
+    assert first["sub"][0]["start_utc"] == first["start_utc"]
+    assert second["start_utc"].startswith("2002-07-12")
+
+    arc = client_with_engine.post("/v1/dasha/vimshottari/sequence", json=request)
+    assert arc.status_code == 200, arc.text
+    assert arc.json()["mahadashas"][1]["start_utc"].startswith("2002-07-10")
+
+    savana = client_with_engine.post(_ELAPSED_PATH, json={
+        "natal": {**request["natal"], "year_basis": "savana_360"}, "levels": 1,
+    })
+    assert savana.status_code == 200, savana.text
+    payload = savana.json()
+    assert payload["ingress_jd_ut1"] == data["ingress_jd_ut1"]
+    assert payload["egress_jd_ut1"] == data["egress_jd_ut1"]
+    assert payload["sequence"]["mahadashas"][0]["year_basis"] == "savana_360"
+    assert payload["sequence"]["mahadashas"][0]["nakshatra_fraction"] == first["nakshatra_fraction"]
+
 
 @pytest.mark.requires_ephemeris
 def test_dasha_sequence_route_matches_engine(
@@ -140,6 +174,16 @@ def test_dasha_period_start_inside_leap_second_has_no_chart_datetime() -> None:
     assert result.start_jd == start_ut1
     assert result.start_date == period.start_dt.isoformat()
     assert result.start_utc is None
+
+
+@pytest.mark.parametrize("year", [-44, 10000])
+def test_dasha_serializes_astronomical_periods_outside_chart_datetime(year):
+    start = julian_day(year, 6, 1)
+    period = DashaPeriod(level=1, planet="Moon", start_jd=start, end_jd=start + 1)
+    result = serialize_dasha_sequence([period], levels_generated=1).mahadashas[0]
+    assert result.start_utc is None
+    assert result.start_date == period.start_calendar.isoformat()
+    assert result.end_date == period.end_calendar.isoformat()
 
 
 # ---------------------------------------------------------------------------

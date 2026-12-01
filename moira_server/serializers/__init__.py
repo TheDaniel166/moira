@@ -97,6 +97,7 @@ from .dasha import (
     serialize_dasha_balance,
     serialize_dasha_lord_pair,
     serialize_dasha_sequence,
+    serialize_dasha_nakshatra_time_sequence,
     serialize_dasha_sequence_profile,
 )
 from .hellenistic_profile import serialize_hellenistic_chart_profile
@@ -481,6 +482,7 @@ __all__ = [
     "serialize_dasha_balance",
     "serialize_dasha_lord_pair",
     "serialize_dasha_sequence",
+    "serialize_dasha_nakshatra_time_sequence",
     "serialize_dasha_sequence_profile",
     "serialize_decanate_chart_position",
     "serialize_decanate_chart_set",

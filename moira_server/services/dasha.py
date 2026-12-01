@@ -8,6 +8,7 @@ from moira.dasha import (
     DashaLordPair,
     DashaPeriod,
     DashaSequenceProfile,
+    VimshottariNakshatraTimeResult,
     current_dasha,
     dasha_active_line,
     dasha_balance,
@@ -45,6 +46,17 @@ def compute_dasha_sequence(
         levels=request.levels,
         ayanamsa_system=request.natal.ayanamsa,
         year_basis=request.natal.year_basis,
+    )
+
+
+def compute_dasha_nakshatra_time_sequence(
+    engine: Moira,
+    request: DashaSequenceRequest,
+) -> VimshottariNakshatraTimeResult:
+    """Use the serving reader and the elapsed-transit birth balance."""
+    return engine.vimshottari_dasha_by_nakshatra_time(
+        request.natal.dt, levels=request.levels,
+        ayanamsa_system=request.natal.ayanamsa, year_basis=request.natal.year_basis,
     )
 
 
@@ -99,6 +111,7 @@ __all__ = [
     "compute_dasha_active_line",
     "compute_dasha_balance",
     "compute_dasha_lord_pair_service",
+    "compute_dasha_nakshatra_time_sequence",
     "compute_dasha_sequence",
     "compute_dasha_sequence_profile_service",
 ]

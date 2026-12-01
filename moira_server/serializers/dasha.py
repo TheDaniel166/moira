@@ -2,24 +2,36 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from moira.dasha import (
     DashaActiveLine,
     DashaConditionProfile,
     DashaLordPair,
     DashaPeriod,
     DashaSequenceProfile,
+    VimshottariNakshatraTimeResult,
 )
-from moira.julian import utc_calendar_from_ut1
+from moira.julian import calendar_datetime_from_jd, safe_datetime_from_jd, utc_calendar_from_ut1
 
 from ..models.dasha import (
     DashaActiveLineResponse,
     DashaBalanceResponse,
     DashaConditionProfileResponse,
     DashaLordPairResponse,
+    DashaNakshatraTimeSequenceResponse,
     DashaPeriodResponse,
     DashaSequenceProfileResponse,
     DashaSequenceResponse,
 )
+
+
+def _ut1_period_date(jd: float) -> str:
+    civil = safe_datetime_from_jd(jd)
+    return (
+        civil.isoformat() if civil is not None
+        else calendar_datetime_from_jd(jd).isoformat()
+    )
 
 
 def _serialize_dasha_period(period: DashaPeriod) -> DashaPeriodResponse:
@@ -34,8 +46,8 @@ def _serialize_dasha_period(period: DashaPeriod) -> DashaPeriodResponse:
         full_end_jd=period.full_end_jd,
         years=period.years,
         days=period.days,
-        start_date=period.start_dt.isoformat(),
-        end_date=period.end_dt.isoformat(),
+        start_date=_ut1_period_date(period.start_jd),
+        end_date=_ut1_period_date(period.end_jd),
         start_utc=start.isoformat() if 1 <= start.year <= 9999 and not start.is_leap_second else None,
         year_basis=period.year_basis,
         lord_type=period.lord_type,
@@ -64,13 +76,24 @@ def _serialize_condition_profile(profile: DashaConditionProfile) -> DashaConditi
 
 
 def serialize_dasha_sequence(
-    mahadashas: list[DashaPeriod],
+    mahadashas: Sequence[DashaPeriod],
     levels_generated: int,
 ) -> DashaSequenceResponse:
     return DashaSequenceResponse(
         mahadashas=[_serialize_dasha_period(p) for p in mahadashas],
         mahadasha_count=len(mahadashas),
         levels_generated=levels_generated,
+    )
+
+
+def serialize_dasha_nakshatra_time_sequence(
+    result: VimshottariNakshatraTimeResult, levels_generated: int,
+) -> DashaNakshatraTimeSequenceResponse:
+    return DashaNakshatraTimeSequenceResponse(
+        ayanamsa_system=result.ayanamsa_system,
+        ingress_jd_ut1=result.ingress_jd_ut1,
+        egress_jd_ut1=result.egress_jd_ut1,
+        sequence=serialize_dasha_sequence(result.periods, levels_generated),
     )
 
 
@@ -122,6 +145,7 @@ __all__ = [
     "serialize_dasha_active_line",
     "serialize_dasha_balance",
     "serialize_dasha_lord_pair",
+    "serialize_dasha_nakshatra_time_sequence",
     "serialize_dasha_sequence",
     "serialize_dasha_sequence_profile",
 ]

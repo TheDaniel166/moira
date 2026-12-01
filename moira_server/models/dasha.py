@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import Field, model_validator
 
 from .common import _StrictModel
@@ -97,6 +99,16 @@ class DashaSequenceResponse(_StrictModel):
     levels_generated: int
 
 
+class DashaNakshatraTimeSequenceResponse(_StrictModel):
+    """Sequence and the actual lunar crossings used for its birth balance."""
+
+    birth_balance_method: Literal["elapsed_nakshatra_time"] = "elapsed_nakshatra_time"
+    ayanamsa_system: str
+    ingress_jd_ut1: float
+    egress_jd_ut1: float
+    sequence: DashaSequenceResponse
+
+
 # ---------------------------------------------------------------------------
 # Balance response
 # ---------------------------------------------------------------------------
@@ -168,6 +180,7 @@ __all__ = [
     "DashaConditionProfileResponse",
     "DashaCurrentRequest",
     "DashaNatalRequest",
+    "DashaNakshatraTimeSequenceResponse",
     "DashaPeriodResponse",
     "DashaSequenceProfileResponse",
     "DashaSequenceRequest",

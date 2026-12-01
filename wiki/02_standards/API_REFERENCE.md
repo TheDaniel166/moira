@@ -3162,6 +3162,7 @@ period now carries the typed Fortune-angularity receipt.
 ```python
 from moira.facade import (
     vimshottari, current_dasha, dasha_balance,
+    vimshottari_by_nakshatra_time, VimshottariNakshatraTimeResult,
     dasha_active_line, dasha_condition_profile, dasha_sequence_profile,
     dasha_lord_pair, validate_vimshottari_output,
     DashaPeriod, DashaActiveLine, DashaConditionProfile,
@@ -3175,6 +3176,8 @@ from moira.facade import (
 | Function | Returns | Description |
 |---|---|---|
 | `vimshottari(moon_tropical_lon, natal_jd, levels=2, ayanamsa_system=None, *, year_basis=None, policy=None)` | `list[DashaPeriod]` | Full Vimshottari sequence |
+| `vimshottari_by_nakshatra_time(natal_jd_ut1, levels=2, ayanamsa_system=None, *, year_basis=None, policy=None, reader=None)` | `VimshottariNakshatraTimeResult` | Elapsed lunar transit birth balance, periods, and UT1 ingress and egress |
+| `Moira.vimshottari_dasha_by_nakshatra_time(natal_dt, levels=2, ayanamsa_system=None, *, year_basis=None)` | `VimshottariNakshatraTimeResult` | Same calculation from an aware datetime using the instance's reader |
 | `current_dasha(moon_tropical_lon, natal_jd, current_jd, ayanamsa_system=None, *, year_basis=None, levels=5, policy=None)` | `list[DashaPeriod]` | One active period per generated level |
 | `dasha_balance(moon_tropical_lon, natal_jd, ayanamsa_system=None, *, year_basis=None, policy=None)` | `tuple[str, float]` | Natal Mahadasha lord and remaining balance in Vimshottari years |
 | `dasha_active_line(active_periods)` | `DashaActiveLine` | Named active chain from the list returned by `current_dasha` |
@@ -3460,6 +3463,9 @@ solar target, solved moment, crossing details when available, and chart.
 [Rao's rule and worked example](../06_roadmap/VEDIC_REMAINING_WORK_REGISTER.md#tājika-below-the-month)
 
 ### KP 249 horary cusp
+
+`Moira.kp_profiles()` and `Moira.kuta_profiles()` list the source profiles
+served by the corresponding REST catalogues.
 
 `kp_horary_cusp(number)` is available from `moira`, `moira.vedic`, and
 `moira.kp`. `Moira.kp_horary_cusp` returns the same `KPHoraryCusp` without
@@ -6985,7 +6991,8 @@ assert [placement.division for placement in bundle.placements][:4] == [1, 2, 3, 
 
 [Source rules and worked examples](VARGA_BACKEND_STANDARD.md#14-santhanam-bphs-sign-placement)
 
-`vimshopaka_bala` and `vimshopaka_all` accept
+`vimshopaka_bala` and `vimshopaka_all`, including the same-named methods on
+`Moira`, accept
 `placement_profile=VargaPlacementProfile.BPHS_SANTHANAM` for all four groups.
 Pass all seven classical sidereal longitudes and omit `d60_method`. The
 result gives the applied profile, the scoring source references, and the

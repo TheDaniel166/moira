@@ -828,6 +828,7 @@ from .pancha_pakshi import (
     pancha_pakshi_solar_proportional_materialization_at,
     pancha_pakshi_uromarisi_constitution_status,
 )
+from .dasha import VimshottariNakshatraTimeResult, vimshottari_by_nakshatra_time
 from .dasha_systems import (
     ASHTOTTARI_YEARS,
     ASHTOTTARI_SEQUENCE,
@@ -2491,6 +2492,8 @@ __all__ = [
     "dhana_yogas",
     "evaluate_yogas",
     # Dasha systems
+    "VimshottariNakshatraTimeResult",
+    "vimshottari_by_nakshatra_time",
     "ASHTOTTARI_YEARS",
     "ASHTOTTARI_SEQUENCE",
     "ASHTOTTARI_NAKSHATRA_LORD",

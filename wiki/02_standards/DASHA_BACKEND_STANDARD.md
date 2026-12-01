@@ -68,6 +68,12 @@ birth datetime, or `moira.dasha.vimshottari_by_nakshatra_time(natal_jd_ut1)` for
 the JD UT1 entry point. Both accept an ayanāṃśa and a year basis. The module
 function can borrow an explicit planetary reader.
 
+REST exposes the same method at
+`POST /v1/dasha/vimshottari/sequence/by-nakshatra-time`. It accepts the
+ordinary `DashaSequenceRequest` and returns the ingress and egress in JD
+UT1 alongside the sequence. The existing sequence and active-period
+operations use the lunar-arc balance. [REST dasha reference](../02_services/REST_API_REFERENCE.md#vimshottari-period-starts)
+
 BPHS 46.16, in G. S. Kapoor’s translation and worked example (Ranjan, vol. II,
 printed p. 508), applies the ratio of elapsed time to the full duration of the
 Moon’s passage to the birth lord’s term. For the printed Mṛgaśiras example,

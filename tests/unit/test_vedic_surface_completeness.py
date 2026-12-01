@@ -36,3 +36,15 @@ def test_vedic_star_import_is_unique_and_includes_admitted_sayanadi():
     assert namespace["sayanadi_avastha"] is moira.sayanadi_avastha
     assert namespace["avasthas_for_datetime"] is moira.avasthas_for_datetime
     assert "FiniteNumber" not in namespace
+
+
+@pytest.mark.parametrize(("owner", "symbols"), [
+    ("moira.dasha", ("VimshottariNakshatraTimeResult", "vimshottari_by_nakshatra_time")),
+    ("moira.shadbala", ("RamanStrengthInputs",)),
+])
+def test_recent_vedic_witnesses_are_curated_on_all_public_surfaces(owner, symbols):
+    module = importlib.import_module(owner)
+    for name in symbols:
+        for public in (moira, facade, vedic):
+            assert name in public.__all__
+            assert getattr(public, name) is getattr(module, name)

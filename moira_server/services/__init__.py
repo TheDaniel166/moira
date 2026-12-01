@@ -114,6 +114,7 @@ from .dasha import (
     compute_dasha_balance,
     compute_dasha_lord_pair_service,
     compute_dasha_sequence,
+    compute_dasha_nakshatra_time_sequence,
     compute_dasha_sequence_profile_service,
 )
 from .decans import (
@@ -439,6 +440,7 @@ __all__ = [
     "compute_dasha_balance",
     "compute_dasha_lord_pair_service",
     "compute_dasha_sequence",
+    "compute_dasha_nakshatra_time_sequence",
     "compute_dasha_sequence_profile_service",
     "DecanateChartPositionResult",
     "DecanateChartSetResult",

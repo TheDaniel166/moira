@@ -870,6 +870,7 @@ Canon: Moira Sovereign Facade Architecture; Hellenistic and medieval
             levels=levels,
             ayanamsa_system=ayanamsa_system,
             year_basis=year_basis,
+            reader=self._reader,
         )
 
     def almuten_of_degree(self, longitude: float, is_day: bool) -> str:

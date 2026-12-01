@@ -8,6 +8,7 @@ from moira import Moira
 
 from ..dependencies import get_engine
 from ..models.shadbala import (
+    RamanShadbalaFromInputsRequest,
     BhavaBalaResultResponse,
     ShadbalaChartProfileResponse,
     ShadbalaChartRequest,
@@ -18,6 +19,7 @@ from ..models.shadbala import (
     ShadbalaResultResponse,
 )
 from ..services.shadbala import (
+    build_raman_shadbala_from_inputs,
     build_shadbala_bhava_response,
     build_shadbala_chart_response,
     build_shadbala_condition_response,
@@ -28,6 +30,12 @@ from ..services.shadbala import (
 
 
 router = APIRouter(prefix="/v1/shadbala", tags=["shadbala"])
+
+
+@router.post("/raman/from-inputs", response_model=ShadbalaFullResponse)
+def raman_shadbala_from_inputs_route(request: RamanShadbalaFromInputsRequest) -> ShadbalaFullResponse:
+    """Replay Raman's Shadbala and Bhava Bala from caller-supplied operands."""
+    return build_raman_shadbala_from_inputs(request)
 
 
 @router.post("/chart", response_model=ShadbalaResultResponse)

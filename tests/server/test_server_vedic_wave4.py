@@ -20,6 +20,9 @@ def test_kuta_and_kp_direct_http(kp_client, moira_engine):
     discovery = kp_client.get("/v1/kuta/profiles")
     assert discovery.status_code == 200
     assert {row["profile_id"] for row in discovery.json()} == {"charak_ashtakoota", "iyer_porutham_1917"}
+    assert [row["profile_id"] for row in discovery.json()] == [
+        row.profile_id for row in moira_engine.kuta_profiles()
+    ]
     for profile in ("charak_ashtakoota", "iyer_porutham_1917"):
         request = {"profile_id": profile, "bride_moon": 335.55, "groom_moon": 247.9}
         response = kp_client.post("/v1/kuta/match", json=request)
@@ -31,7 +34,11 @@ def test_kuta_and_kp_direct_http(kp_client, moira_engine):
     assert kp_client.post("/v1/kuta/match", json={**request, "bride_moon": "335.55"}).status_code == 422
     assert kp_client.post("/v1/kuta/match", json={**request, "profile_id": "generic"}).status_code == 422
 
-    assert kp_client.get("/v1/kp/profiles").json()[0]["profile_id"] == "krishnamurti_moira_placidus"
+    kp_discovery = kp_client.get("/v1/kp/profiles")
+    assert kp_discovery.status_code == 200
+    assert [row["profile_id"] for row in kp_discovery.json()] == [
+        row.profile_id for row in moira_engine.kp_profiles()
+    ] == ["krishnamurti_moira_placidus"]
     result = kp_client.post("/v1/kp/longitude", json={"sidereal_longitude": 60})
     assert result.status_code == 200
     direct = kp_longitude(60)

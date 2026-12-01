@@ -428,6 +428,7 @@ from .dasha import (
     DashaSequenceProfileResponse,
     DashaSequenceRequest,
     DashaSequenceResponse,
+    DashaNakshatraTimeSequenceResponse,
 )
 from .decans import (
     DecanateChartBodyRequest,
@@ -857,6 +858,8 @@ from .shadbala import (
     ShadbalaNetworkProfileResponse,
     ShadbalaPolicyRequest,
     ShadbalaResultResponse,
+    RamanShadbalaFromInputsRequest,
+    RamanStrengthInputsRequest,
     SthanaBalaResponse,
 )
 from .sidereal_context import (
@@ -1219,6 +1222,7 @@ __all__ = [
     "DashaSequenceProfileResponse",
     "DashaSequenceRequest",
     "DashaSequenceResponse",
+    "DashaNakshatraTimeSequenceResponse",
     "DecanateChartBodyRequest",
     "DecanateChartPositionResponse",
     "DecanateChartSetResponse",
@@ -1557,6 +1561,8 @@ __all__ = [
     "ShadbalaNetworkProfileResponse",
     "ShadbalaPolicyRequest",
     "ShadbalaResultResponse",
+    "RamanShadbalaFromInputsRequest",
+    "RamanStrengthInputsRequest",
     "ShadbalaFullResponse",
     "BhavaBalaResponse",
     "BhavaBalaResultResponse",

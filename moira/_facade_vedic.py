@@ -85,6 +85,7 @@ Canon: Moira Sovereign Facade Architecture; moira.panchanga,
         "frozen": [
             "panchanga", "panchanga_profile", "daily_panchanga", "lunar_month_at",
             "observance_catalogue", "evaluate_observance",
+            "kuta_profiles", "kp_profiles", "vimshopaka_bala", "vimshopaka_all",
             "special_lagnas", "special_lagnas_for_datetime", "pushkara", "pushkara_for_chart",
             "pancha_pakshi_profiles", "pancha_pakshi_profile_info",
             "pancha_pakshi_uromarisi_constitution_status",
@@ -198,9 +199,17 @@ Canon: Moira Sovereign Facade Architecture; moira.panchanga,
         from .chara_profiles import evaluate_chara_profile
         return evaluate_chara_profile(chart, profile_id=profile_id, projection=projection)
 
+    def kuta_profiles(self):
+        """List the admitted Kuta matching profiles."""
+        return _facade_module().kuta_profiles()
+
     def kuta_match(self, *, profile_id, bride_moon: float, groom_moon: float):
         """Evaluate a named matching tradition from two sidereal Moon longitudes."""
         return _facade_module().kuta_match(profile_id=profile_id, bride_moon=bride_moon, groom_moon=groom_moon)
+
+    def kp_profiles(self):
+        """List the admitted KP chart profiles."""
+        return _facade_module().kp_profiles()
 
     def kp_longitude(self, sidereal_longitude: float, *, profile_id="krishnamurti_moira_placidus"):
         """Classify one sidereal longitude in the KP partition."""
@@ -1431,6 +1440,27 @@ Canon: Moira Sovereign Facade Architecture; moira.panchanga,
     ) -> _varga.ClassicalShodashavarga:
         """Calculate the ordered classical sixteen sign placements."""
         return _varga.classical_shodashavarga(sidereal_longitude, profile=profile)
+
+    def vimshopaka_bala(
+        self, planet: str, sidereal_longitudes: dict[str, float], group: str = "shodashavarga",
+        *, d60_method: _varga.D60Method | None = None,
+        placement_profile: _varga.VargaPlacementProfile | None = None,
+    ) -> _varga.VimshopakaBala:
+        """Score one planet using the selected dignity and varga placement rules."""
+        return _varga.vimshopaka_bala(
+            planet, sidereal_longitudes, group,
+            d60_method=d60_method, placement_profile=placement_profile,
+        )
+
+    def vimshopaka_all(
+        self, sidereal_longitudes: dict[str, float], group: str = "shodashavarga",
+        *, d60_method: _varga.D60Method | None = None,
+        placement_profile: _varga.VargaPlacementProfile | None = None,
+    ) -> dict[str, _varga.VimshopakaBala]:
+        """Score all supplied planets using the selected varga placement rules."""
+        return _varga.vimshopaka_all(
+            sidereal_longitudes, group, d60_method=d60_method, placement_profile=placement_profile,
+        )
 
     def varga_for_chart(
         self,

@@ -2,6 +2,7 @@
 
 Routes:
     POST /v1/dasha/vimshottari/sequence   — full Mahadasha sequence (with subs)
+    POST /v1/dasha/vimshottari/sequence/by-nakshatra-time — elapsed lunar transit balance
     POST /v1/dasha/vimshottari/balance    — birth Mahadasha lord and remaining years
     POST /v1/dasha/vimshottari/current    — active dasha chain at a query date
     POST /v1/dasha/vimshottari/profile    — aggregate sequence profile
@@ -21,6 +22,7 @@ from ..models.dasha import (
     DashaCurrentRequest,
     DashaNatalRequest,
     DashaLordPairResponse,
+    DashaNakshatraTimeSequenceResponse,
     DashaSequenceProfileResponse,
     DashaSequenceRequest,
     DashaSequenceResponse,
@@ -29,6 +31,7 @@ from ..serializers.dasha import (
     serialize_dasha_active_line,
     serialize_dasha_balance,
     serialize_dasha_lord_pair,
+    serialize_dasha_nakshatra_time_sequence,
     serialize_dasha_sequence,
     serialize_dasha_sequence_profile,
 )
@@ -36,6 +39,7 @@ from ..services.dasha import (
     compute_dasha_active_line,
     compute_dasha_balance,
     compute_dasha_lord_pair_service,
+    compute_dasha_nakshatra_time_sequence,
     compute_dasha_sequence,
     compute_dasha_sequence_profile_service,
 )
@@ -51,6 +55,19 @@ def dasha_sequence_route(
 ) -> DashaSequenceResponse:
     periods = compute_dasha_sequence(engine, request)
     return serialize_dasha_sequence(periods, levels_generated=request.levels)
+
+
+@router.post(
+    "/dasha/vimshottari/sequence/by-nakshatra-time",
+    response_model=DashaNakshatraTimeSequenceResponse,
+)
+def dasha_nakshatra_time_sequence_route(
+    request: DashaSequenceRequest,
+    engine: Moira = Depends(get_engine),
+) -> DashaNakshatraTimeSequenceResponse:
+    """Initialize Vimshottari using actual lunar transit time in the nakshatra."""
+    result = compute_dasha_nakshatra_time_sequence(engine, request)
+    return serialize_dasha_nakshatra_time_sequence(result, request.levels)
 
 
 @router.post("/dasha/vimshottari/balance", response_model=DashaBalanceResponse)

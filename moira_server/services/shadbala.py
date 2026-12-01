@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from types import SimpleNamespace
 
 from moira import Moira
 from moira.constants import HouseSystem
-from moira.shadbala_context import RAMAN_PROFILE
+from moira.shadbala_context import RAMAN_PROFILE, RamanStrengthInputs, ShadbalaContext
 from moira.shadbala import (
     BhavaBalaResult,
     GrahaYuddha,
@@ -16,6 +17,7 @@ from moira.shadbala import (
     ShadbalaResult,
     ShadbalaPolicy,
     bhava_bala,
+    shadbala,
     shadbala_chart_profile,
     shadbala_condition_profile,
     shadbala_network_profile,
@@ -24,6 +26,7 @@ from moira.shadbala import (
 from moira.spk_reader import use_reader_override
 
 from ..models.shadbala import (
+    RamanShadbalaFromInputsRequest,
     ShadbalaAppliedPolicyResponse, ShadbalaChartRequest, ShadbalaConditionChartRequest,
     ShadbalaResultResponse, ShadbalaChartProfileResponse, ShadbalaNetworkProfileResponse,
     ShadbalaConditionProfileResponse, BhavaBalaResultResponse, ShadbalaFullResponse,
@@ -62,6 +65,40 @@ def _ayanamsa_from_request(request: ShadbalaChartRequest) -> str:
     if request.policy is not None:
         return request.policy.ayanamsa_system
     return request.ayanamsa_system
+
+
+def _policy_receipt(
+    result: ShadbalaResult, *,
+    requested_ayanamsa: str, policy_ayanamsa: str | None,
+    requested_house: str, resolved_house: str, effective_house: str,
+) -> ShadbalaAppliedPolicyResponse:
+    context = result.context
+    raman_inputs = context.raman_inputs
+    return ShadbalaAppliedPolicyResponse(
+        requested_ayanamsa_system=requested_ayanamsa,
+        policy_ayanamsa_system=policy_ayanamsa,
+        applied_ayanamsa_system=result.ayanamsa_system,
+        ayanamsa_precedence="policy" if policy_ayanamsa is not None else "request",
+        requested_house_system=requested_house,
+        resolved_house_system=resolved_house,
+        effective_house_system=effective_house,
+        polar_fallback_applied=effective_house != resolved_house,
+        hora_lord=context.hora_lord,
+        hora_status=context.hora_status,
+        hora=serialize_shadbala_hora(context),
+        hora_sunrise_jd=context.sunrise_jd if context.hora else None,
+        saptavargaja_profile=result.saptavargaja_profile,
+        calculation_profile=result.calculation_profile,
+        raman_input_basis=raman_inputs.basis if raman_inputs else None,
+        kala_components=(
+            'raman_1996_apparent_time_kranti' if raman_inputs
+            else 'raman_1996_apparent_time_actual_declination'
+        ),
+        amvh_convention=(
+            'raman_ahargana_sunrise_hora' if raman_inputs
+            else 'moira_ingress_year_month_jd_weekday_optional_hora'
+        ),
+    )
 
 
 def _derive_shadbala_support_truth(
@@ -111,33 +148,15 @@ def _derive_shadbala_support_truth(
             wars=wars,
             sidereal_longitudes=dict(result.context.sidereal_longitudes),
             houses=houses,
-            policy_receipt=ShadbalaAppliedPolicyResponse(
-                requested_ayanamsa_system=request.ayanamsa_system,
-                policy_ayanamsa_system=(request.policy.ayanamsa_system if request.policy else None),
-                applied_ayanamsa_system=ayanamsa_system,
-                ayanamsa_precedence="policy" if request.policy else "request",
-                requested_house_system=(
+            policy_receipt=_policy_receipt(
+                result,
+                requested_ayanamsa=request.ayanamsa_system,
+                policy_ayanamsa=request.policy.ayanamsa_system if request.policy else None,
+                requested_house=(
                     house_system if "house_system" not in request.model_fields_set
                     else request.house_system
                 ),
-                resolved_house_system=house_system,
-                effective_house_system=houses.effective_system,
-                polar_fallback_applied=houses.effective_system != house_system,
-                hora_lord=result.context.hora_lord,
-                hora_status=result.context.hora_status,
-                hora=serialize_shadbala_hora(result.context),
-                hora_sunrise_jd=result.context.sunrise_jd if result.context.hora else None,
-                saptavargaja_profile=profile,
-                calculation_profile=policy.calculation_profile,
-                raman_input_basis=result.context.raman_inputs.basis if raman else None,
-                kala_components=(
-                    'raman_1996_apparent_time_kranti' if raman
-                    else 'raman_1996_apparent_time_actual_declination'
-                ),
-                amvh_convention=(
-                    'raman_ahargana_sunrise_hora' if raman
-                    else 'moira_ingress_year_month_jd_weekday_optional_hora'
-                ),
+                resolved_house=house_system, effective_house=houses.effective_system,
             ),
         )
 
@@ -249,18 +268,64 @@ def build_shadbala_bhava_response(engine: Moira, request: ShadbalaChartRequest) 
         )
 
 
+def _serialize_full(support: _ShadbalaSupportTruth) -> ShadbalaFullResponse:
+    return serialize_shadbala_full(
+        support.result, shadbala_chart_profile(support.result),
+        shadbala_network_profile(support.result, support.wars),
+        bhava_bala(support.result, support.sidereal_longitudes, support.houses),
+        policy_receipt=support.policy_receipt,
+    )
+
+
 def build_shadbala_full_response(engine: Moira, request: ShadbalaChartRequest) -> ShadbalaFullResponse:
     with use_reader_override(engine._reader_obj):
-        support = _derive_shadbala_support_truth(engine, request)
-        return serialize_shadbala_full(
-            support.result, shadbala_chart_profile(support.result),
-            shadbala_network_profile(support.result, support.wars),
-            bhava_bala(support.result, support.sidereal_longitudes, support.houses),
-            policy_receipt=support.policy_receipt,
-        )
+        return _serialize_full(_derive_shadbala_support_truth(engine, request))
+
+
+def build_raman_shadbala_from_inputs(request: RamanShadbalaFromInputsRequest) -> ShadbalaFullResponse:
+    """Transport the supplied Raman operands through canonical Shadbala."""
+    inputs = RamanStrengthInputs(**request.raman_inputs.model_dump())
+    abda, masa, vara = inputs.calendar_lords
+    positions = {p: request.sidereal_longitudes[p] for p in _SEVEN_PLANETS}
+    context = ShadbalaContext(
+        jd=request.jd_ut1, ayanamsa_system=request.ayanamsa_system,
+        sidereal_longitudes=tuple(positions.items()),
+        declinations=tuple((p, request.kranti_declinations[p]) for p in _SEVEN_PLANETS),
+        # The Raman profile calculates Chesta from raman_inputs during context selection.
+        chesta_values=tuple((p, 0.0) for p in _SEVEN_PLANETS),
+        local_apparent_day_fraction=request.local_apparent_day_fraction,
+        sunrise_jd=request.sunrise_jd_ut1, sunset_jd=request.sunset_jd_ut1,
+        next_sunrise_jd=request.next_sunrise_jd_ut1,
+        abda_lord=abda, masa_lord=masa, vara_lord=vara, hora_lord=request.hora_lord,
+        observer_longitude=request.observer_longitude,
+        declination_frame="raman_kranti", mercury_nature=request.mercury_nature,
+        vara_basis="raman_ahargana", raman_inputs=inputs,
+    )
+    houses = SimpleNamespace(
+        asc=request.tropical_house_centers[0], house_centers=request.tropical_house_centers,
+    )
+    tithi = 1 + int(((positions["Moon"] - positions["Sun"]) % 360) // 12)
+    result = shadbala(
+        positions, dict.fromkeys(_SEVEN_PLANETS, 0.0), houses,
+        request.jd_ut1, tithi, vara, context.is_day,
+        ayanamsa_system=request.ayanamsa_system, hora_lord=request.hora_lord, context=context,
+        policy=ShadbalaPolicy(
+            request.ayanamsa_system, calculation_profile=RAMAN_PROFILE, hora_timezone=request.hora_timezone,
+        ),
+    )
+    house_system = HouseSystem.SRIPATI
+    receipt = _policy_receipt(
+        result, requested_ayanamsa=request.ayanamsa_system, policy_ayanamsa=None,
+        requested_house=house_system, resolved_house=house_system, effective_house=house_system,
+    )
+    return _serialize_full(_ShadbalaSupportTruth(
+        result=result, wars=result.war_resolution.pairs, sidereal_longitudes=positions,
+        houses=houses, policy_receipt=receipt,
+    ))
 
 
 __all__ = [
+    "build_raman_shadbala_from_inputs",
     "build_shadbala_chart_response", "build_shadbala_profile_response",
     "build_shadbala_network_response", "build_shadbala_condition_response",
     "build_shadbala_bhava_response", "build_shadbala_full_response",

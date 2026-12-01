@@ -1,5 +1,5 @@
 {
-  "unmapped_baseline_sha256": "7876a7a69983099f5ae5590f1c7d8817aa9377eccc963d6e55f7b1e771cfde1a",
+  "unmapped_baseline_sha256": "de0b6f7104eba87391471e0f44cf09715b7e979fbb8c3fe9bdbf59d69c12d14e",
   "direct_modules": [
     {"module":"moira.planetary_moons","classes":["PlanetaryMoons"]},
     {"module":"moira.planetary_moon_events"},
@@ -755,7 +755,7 @@
     },
     {
       "capability": "kuta_profile_discovery",
-      "engine": ["moira.kuta:kuta_profiles"],
+      "engine": ["moira.kuta:kuta_profiles","moira.facade:Moira.kuta_profiles"],
       "witness": "tests/server/test_server_vedic_wave4.py::test_kuta_and_kp_direct_http",
       "routes": [
         {"operation":"GET /v1/kuta/profiles","request":[],"response":["charak_ashtakoota","iyer_porutham_1917","source_reference","maximum_points","minimum_agreements"]}
@@ -771,7 +771,7 @@
     },
     {
       "capability": "kp_profile_discovery",
-      "engine": ["moira.kp:kp_profiles"],
+      "engine": ["moira.kp:kp_profiles","moira.facade:Moira.kp_profiles"],
       "witness": "tests/server/test_server_vedic_wave4.py::test_kuta_and_kp_direct_http",
       "routes": [
         {"operation":"GET /v1/kp/profiles","request":[],"response":["krishnamurti_moira_placidus","source_reference","ayanamsa_mode","house_system"]}
@@ -847,6 +847,100 @@
       "witness": "tests/server/test_server_kp_period.py::test_active_period_interpretation_and_clock",
       "routes": [
         {"operation":"POST /v1/kp/chart/period-interpretation","request":["natal_dt","current_dt","node_mode","subject","levels","year_basis"],"response":["active_periods","start_jd_ut1","full_start_jd_ut1","end_jd_ut1","interpretation","cusp_unavailable_reason"]}
+      ]
+    },
+    {
+      "capability": "lunar_month_named_intercalation",
+      "engine": ["moira.lunar_month:lunar_month_at","moira.facade:Moira.lunar_month_at"],
+      "witness": "tests/server/test_server_lunar_month.py::test_http_preserves_opt_in_profiles",
+      "routes": [
+        {"operation":"POST /v1/panchanga/lunar-month","request":["jd_ut1","naming_profile","sewell_dikshit_gauna","leow_eastern","dharmasindhu_dual"],"response":["status","regional_lunations","paired_month_name","label","reader_binding"]}
+      ]
+    },
+    {
+      "capability": "sarasvati_mahal_sookshma_timing",
+      "engine": ["moira.pancha_pakshi:pancha_pakshi_sookshma_temporal_selection","moira.facade:Moira.pancha_pakshi_sookshma_temporal_selection"],
+      "witness": "tests/server/test_server_pancha_pakshi_sookshma.py::test_sarasvati_night_route_matches_printed_transition",
+      "routes": [
+        {"operation":"POST /v1/pancha-pakshi/sookshma/select","request":["profile_id","policy_id","sarasvati_mahal_2014_waxing_night_sookshma_v1","parent_activity","elapsed_nazhigai"],"response":["intervals","selected_interval","selected_ordinal","source_locators"]}
+      ]
+    },
+    {
+      "capability": "sarasvati_mahal_adhikara",
+      "engine": ["moira.pancha_pakshi:pancha_pakshi_adhikara_bird_mapping","moira.facade:Moira.pancha_pakshi_adhikara_bird_mapping"],
+      "witness": "tests/server/test_server_pancha_pakshi_routes.py::test_adhikara_route_requires_explicit_inputs_and_preserves_the_source",
+      "routes": [
+        {"operation":"POST /v1/pancha-pakshi/roles/adhikara","request":["profile_id","profile_paksha","weekday","half"],"response":["bird","source_locators","provenance"]}
+      ]
+    },
+    {
+      "capability": "sarasvati_mahal_sookshma_bird",
+      "engine": ["moira.pancha_pakshi:pancha_pakshi_sookshma_bird_selection","moira.facade:Moira.pancha_pakshi_sookshma_bird_selection"],
+      "witness": "tests/server/test_server_pancha_pakshi_routes.py::test_sookshma_bird_selection_matches_printed_boundary",
+      "routes": [
+        {"operation":"POST /v1/pancha-pakshi/sookshma/bird-select","request":["profile_id","policy_id","subject_bird","elapsed_nazhigai"],"response":["birds_by_ordinal","selected_bird","timing","source_locators"]}
+      ]
+    },
+    {
+      "capability": "sarasvati_mahal_nominal_schedule",
+      "engine": ["moira.pancha_pakshi:pancha_pakshi_sarasvati_nominal_schedule","moira.facade:Moira.pancha_pakshi_sarasvati_nominal_schedule"],
+      "witness": "tests/server/test_server_pancha_pakshi_routes.py::test_sarasvati_nominal_schedule_keeps_the_corrected_cock_labels",
+      "routes": [
+        {"operation":"POST /v1/pancha-pakshi/schedule/sarasvati-nominal","request":["profile_id","profile_paksha","weekday","half"],"response":["samams","activities_by_bird","adhikara_bird","source_locators"]}
+      ]
+    },
+    {
+      "capability": "sarasvati_mahal_schedule_sookshma",
+      "engine": ["moira.pancha_pakshi:pancha_pakshi_sarasvati_schedule_sookshma_selection","moira.facade:Moira.pancha_pakshi_sarasvati_schedule_sookshma_selection"],
+      "witness": "tests/server/test_server_pancha_pakshi_routes.py::test_sarasvati_schedule_sookshma_uses_the_corrected_parent",
+      "routes": [
+        {"operation":"POST /v1/pancha-pakshi/sookshma/sarasvati-schedule-select","request":["schedule_profile_id","selector_profile_id","samam_index","subject_bird","elapsed_nazhigai"],"response":["schedule","sookshma_selection","composition_policy_id","sarasvati_mahal_2014_schedule_samam_to_sookshma_v1"]}
+      ]
+    },
+    {
+      "capability": "source_profile_vimshopaka",
+      "engine": ["moira.varga:vimshopaka_all","moira.varga:vimshopaka_bala","moira.facade:Moira.vimshopaka_all","moira.facade:Moira.vimshopaka_bala"],
+      "witness": "tests/server/test_server_vedic_phase2_routes.py::test_vimshopaka_route_accepts_santhanam_placement",
+      "routes": [
+        {"operation":"POST /v1/varga/vimshopaka","request":["sidereal_longitudes","placement_profile","bphs_santhanam","group"],"response":["entries","d1_lord_relationship","placement_source_reference","commentary_grade","scoring_source_references"]}
+      ]
+    },
+    {
+      "capability": "vimshottari_period_sequence",
+      "engine": ["moira.dasha:vimshottari","moira.facade:Moira.vimshottari_dasha"],
+      "witness": "tests/server/test_server_phase8_dasha_routes.py::test_dasha_period_start_utc_replays_in_chart",
+      "routes": [
+        {"operation":"POST /v1/dasha/vimshottari/sequence","request":["natal","dt","levels","year_basis"],"response":["mahadashas","start_utc","start_jd","end_jd","full_start_jd","full_end_jd"]},
+        {"operation":"POST /v1/dasha/vimshottari/current","request":["natal","current_dt","levels"],"response":["mahadasha","antardasha","start_utc","start_jd","full_start_jd"]}
+      ]
+    },
+    {
+      "capability": "vimshottari_elapsed_nakshatra_time",
+      "engine": ["moira.dasha:vimshottari_by_nakshatra_time","moira.facade:Moira.vimshottari_dasha_by_nakshatra_time"],
+      "witness": "tests/server/test_server_phase8_dasha_routes.py::test_nakshatra_time_sequence_http_and_facade",
+      "routes": [
+        {"operation":"POST /v1/dasha/vimshottari/sequence/by-nakshatra-time","request":["natal","dt","ayanamsa","year_basis","levels"],"response":["elapsed_nakshatra_time","ingress_jd_ut1","egress_jd_ut1","sequence","nakshatra_fraction","start_utc","full_start_jd"]}
+      ]
+    },
+    {
+      "capability": "dated_shadbala_hora_and_raman_projection",
+      "engine": ["moira.facade:Moira.shadbala_context","moira.facade:Moira.shadbala_for_chart","moira.facade:Moira.bhava_bala_for_chart","moira.facade:Moira.shadbala_profile","moira.facade:Moira.shadbala_network","moira.facade:Moira.shadbala_condition"],
+      "witness": "tests/server/test_server_shadbala_routes.py::test_raman_standard_chart_strength_policies_with_de441",
+      "routes": [
+        {"operation":"POST /v1/shadbala/chart/full","request":["hora_mode","hora_timezone","raman_graha_bhava_balas_1996","house_system"],"response":["hora_status","hora_sunrise_jd","raman_input_basis","phala_chesta_bala","madhya_sidereal_lon","reader_osculating_projection"]},
+        {"operation":"POST /v1/shadbala/chart","request":["calculation_profile"],"response":["planets","raman_inputs","war_resolution"]},
+        {"operation":"POST /v1/shadbala/chart/profile","request":["calculation_profile"],"response":["planet_tiers","hora_status"]},
+        {"operation":"POST /v1/shadbala/chart/network","request":["calculation_profile"],"response":["strength_ranking","hora_status"]},
+        {"operation":"POST /v1/shadbala/chart/condition","request":["planet","calculation_profile"],"response":["is_sufficient","hora_status"]},
+        {"operation":"POST /v1/shadbala/chart/bhava","request":["calculation_profile"],"response":["houses","madhya_sidereal_lon","lord","rank"]}
+      ]
+    },
+    {
+      "capability": "raman_shadbala_from_supplied_operands",
+      "engine": ["moira.shadbala:shadbala","moira.shadbala:bhava_bala","moira.facade:Moira.shadbala","moira.facade:Moira.bhava_bala"],
+      "witness": "tests/server/test_server_shadbala_routes.py::test_raman_supplied_inputs_http_roundtrip_without_ephemeris",
+      "routes": [
+        {"operation":"POST /v1/shadbala/raman/from-inputs","request":["jd_ut1","sidereal_longitudes","kranti_declinations","tropical_house_centers","raman_inputs","ahargana","motion","sunrise_jd_ut1","mercury_nature"],"response":["raman_input_basis","hora_status","planets","phala_chesta_bala","houses","madhya_sidereal_lon","provenance"]}
       ]
     },
     {

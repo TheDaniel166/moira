@@ -21,10 +21,10 @@ have no registered route.
 
 <!-- BEGIN GENERATED REST SURFACE SUMMARY -->
 - Application: `Moira Server` `0.1.0`
-- Registered OpenAPI paths: 668
-- Registered OpenAPI operations: 668 (GET 62, POST 606)
+- Registered OpenAPI paths: 670
+- Registered OpenAPI operations: 670 (GET 62, POST 608)
 - Operational/meta paths: 4
-- Versioned `/v1` paths: 664
+- Versioned `/v1` paths: 666
 - OpenAPI path, when enabled by server configuration: `/openapi.json`
 - Interactive docs, when enabled by server configuration: `/docs` and `/redoc`
 - Generation source: `moira_server.app.create_app().openapi()` via `scripts/sync_rest_api_reference.py`
@@ -2115,8 +2115,9 @@ admission. The separate Ramesey v1 route is a different product.
 | POST | `/v1/shadbala/chart/condition` | `shadbala_chart_condition_route` |
 | POST | `/v1/shadbala/chart/bhava` | `bhava_bala_chart_route` |
 | POST | `/v1/shadbala/chart/full` | `shadbala_full_route` |
+| POST | `/v1/shadbala/raman/from-inputs` | `raman_shadbala_from_inputs_route` |
 
-All six routes include the applied ayanamsa, resolved and effective house
+The six chart-backed routes include the applied ayanamsa, resolved and effective house
 system, calculation profile, and Hora status in `policy_receipt`.
 Use `policy.hora_mode="sunrise"` for automatic Hora in the default
 calculation, with an optional `policy.hora_timezone` specifying the IANA
@@ -2127,6 +2128,15 @@ reader-backed Raman projection. It defaults to Śrīpati houses and derives
 Hora when omitted. The chart result carries the Ahargaṇa, local date,
 motion inputs, and input basis. Its two luminaries carry
 `phala_chesta_bala` separately from the contribution to the total.
+
+For the worked-input replay, POST to `/v1/shadbala/raman/from-inputs` with
+the seven sidereal longitudes and Kranti declinations, twelve tropical
+Śrīpati centers in house order, UT1 solar anchors, apparent day fraction,
+Mercury nature, and the raw Ahargaṇa and five motion rows in `raman_inputs`.
+Supply a Hora lord or a local sunrise date basis through `hora_timezone` or
+`observer_longitude`. The endpoint returns the full chart, profile,
+network, and twelve house strengths, with `raman_input_basis="supplied"`.
+It evaluates the supplied values directly without an ephemeris reader.
 [Shadbala standard](../02_standards/SHADBALA_BACKEND_STANDARD.md) ·
 [Vedic REST admission](../02_standards/VEDIC_REST_ADMISSION_STANDARD.md)
 
@@ -2971,6 +2981,13 @@ handoff. For leap seconds or dates outside years 1–9999, `start_utc` is
 `null` because the chart request uses a civil `datetime`. The existing
 `start_date` and `end_date` are calendar renderings of the UT1 boundaries.
 
+`POST /v1/dasha/vimshottari/sequence/by-nakshatra-time` accepts the same
+`natal` and `levels` request as `sequence`. It uses the elapsed time between
+the Moon's sidereal nakshatra ingress and egress to compute the birth
+balance. The response includes both crossings in JD UT1 and nests the
+standard sequence, including `start_utc` on its periods. The other
+Vimshottari operations retain their lunar-arc balance.
+
 ### Exact primary-direction time keys (6.11.0)
 
 `POST /v1/primary-directions/time-keys` converts already solved arcs without
@@ -3118,6 +3135,7 @@ is omitted its raw status is `not_evaluable` and raw peak truth is `null`,
 while the legacy `is_peak_period` compatibility field remains `false`.
 
 | POST | `/v1/dasha/vimshottari/sequence` | `dasha_sequence_route` |
+| POST | `/v1/dasha/vimshottari/sequence/by-nakshatra-time` | `dasha_nakshatra_time_sequence_route` |
 | POST | `/v1/dasha/vimshottari/balance` | `dasha_balance_route` |
 | POST | `/v1/dasha/vimshottari/current` | `dasha_current_route` |
 | POST | `/v1/dasha/vimshottari/profile` | `dasha_profile_route` |
@@ -4700,6 +4718,7 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `POST` | `/v1/dasha/vimshottari/lord-pair` | dasha | `dasha_lord_pair_route_v1_dasha_vimshottari_lord_pair_post` |
 | `POST` | `/v1/dasha/vimshottari/profile` | dasha | `dasha_profile_route_v1_dasha_vimshottari_profile_post` |
 | `POST` | `/v1/dasha/vimshottari/sequence` | dasha | `dasha_sequence_route_v1_dasha_vimshottari_sequence_post` |
+| `POST` | `/v1/dasha/vimshottari/sequence/by-nakshatra-time` | dasha | `dasha_nakshatra_time_sequence_route_v1_dasha_vimshottari_sequence_by_nakshatra_time_post` |
 | `POST` | `/v1/davison/chart` | relationship | `davison_chart_route_v1_davison_chart_post` |
 | `POST` | `/v1/davison/transits` | relationship | `davison_transits_route_v1_davison_transits_post` |
 | `POST` | `/v1/decanates/chaldean-face` | decanates | `chaldean_face_route_v1_decanates_chaldean_face_post` |
@@ -5130,6 +5149,7 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `POST` | `/v1/shadbala/chart/full` | shadbala | `shadbala_full_route_v1_shadbala_chart_full_post` |
 | `POST` | `/v1/shadbala/chart/network` | shadbala | `shadbala_chart_network_route_v1_shadbala_chart_network_post` |
 | `POST` | `/v1/shadbala/chart/profile` | shadbala | `shadbala_chart_profile_route_v1_shadbala_chart_profile_post` |
+| `POST` | `/v1/shadbala/raman/from-inputs` | shadbala | `raman_shadbala_from_inputs_route_v1_shadbala_raman_from_inputs_post` |
 | `POST` | `/v1/sidereal/ayanamsa` | sidereal | `sidereal_ayanamsa_route_v1_sidereal_ayanamsa_post` |
 | `GET` | `/v1/sidereal/ayanamsa-systems` | sidereal | `sidereal_ayanamsa_systems_route_v1_sidereal_ayanamsa_systems_get` |
 | `POST` | `/v1/sidereal/convert` | sidereal | `sidereal_convert_route_v1_sidereal_convert_post` |

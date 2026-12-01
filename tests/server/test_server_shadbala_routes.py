@@ -314,6 +314,62 @@ def test_raman_standard_chart_strength_policies_with_de441(client_with_engine, m
         assert full["bhava"]["houses"][str(i)]["rank"] == py_houses.houses[i].rank
 
 
+def test_raman_supplied_inputs_http_roundtrip_without_ephemeris():
+    from tests.unit.test_shadbala_source_repairs import _raman_chart, _shadbala_raman
+    from moira.shadbala import bhava_bala
+    from moira_server.dependencies import get_engine
+
+    context, houses = _raman_chart()
+    direct = _shadbala_raman(context, houses)
+    positions = dict(context.sidereal_longitudes)
+    bhava = bhava_bala(direct, positions, houses)
+    request = {
+        "jd_ut1": context.jd, "ayanamsa_system": context.ayanamsa_system,
+        "sidereal_longitudes": positions, "kranti_declinations": dict(context.declinations),
+        "tropical_house_centers": list(houses.house_centers),
+        "local_apparent_day_fraction": context.local_apparent_day_fraction,
+        "sunrise_jd_ut1": context.sunrise_jd, "sunset_jd_ut1": context.sunset_jd,
+        "next_sunrise_jd_ut1": context.next_sunrise_jd, "hora_lord": context.hora_lord,
+        "observer_longitude": context.observer_longitude, "mercury_nature": context.mercury_nature,
+        "raman_inputs": {
+            "ahargana": context.raman_inputs.ahargana,
+            "sun_tropical_longitude": context.raman_inputs.sun_tropical_longitude,
+            "motion": [list(row) for row in context.raman_inputs.motion],
+        },
+    }
+
+    def no_engine():
+        pytest.fail("supplied Raman operands must not access a chart engine or reader")
+
+    app = create_app(ServerConfig(prewarm_enabled=False))
+    app.dependency_overrides[get_engine] = no_engine
+    client = TestClient(app)
+    endpoint = "/v1/shadbala/raman/from-inputs"
+    response = client.post(endpoint, json=request)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["policy_receipt"]["raman_input_basis"] == "supplied"
+    assert body["policy_receipt"]["calculation_profile"] == RAMAN_PROFILE
+    assert body["policy_receipt"]["hora_status"] == "supplied"
+    assert body["chart"]["context"]["provenance"] == "supplied"
+    assert body["chart"]["context"]["raman_inputs"]["motion"] == request["raman_inputs"]["motion"]
+    for planet, row in direct.planets.items():
+        assert body["chart"]["planets"][planet]["total_shashtiamsas"] == row.total_shashtiamsas
+        assert body["chart"]["planets"][planet]["phala_chesta_bala"] == row.phala_chesta_bala
+    for house, row in bhava.houses.items():
+        assert body["bhava"]["houses"][str(house)]["lord"] == row.lord
+        assert body["bhava"]["houses"][str(house)]["total_shashtiamsas"] == row.total_shashtiamsas
+    assert body["bhava"]["strongest_house"] == 8
+
+    for update in (
+        {"jd_ut1": True},
+        {"kranti_declinations": {"Sun": 0}},
+        {"tropical_house_centers": [request["tropical_house_centers"][0]] * 12},
+        {"raman_inputs": {**request["raman_inputs"], "motion": request["raman_inputs"]["motion"][:1] * 5}},
+    ):
+        assert client.post(endpoint, json={**request, **update}).status_code == 422
+
+
 def test_shadbala_full_route_rejects_naive_datetime(
     client_with_engine: TestClient,
 ) -> None:
