@@ -151,6 +151,74 @@ def test_workflow_verdict_uses_the_latest_run_of_the_named_workflow_for_the_comm
     assert verdict({"workflow_runs": [run(3, "completed", "cancelled")]}, workflow, "abc")[0] == "failure"
 
 
+@pytest.mark.parametrize("changes", [
+    {"head_sha": "different"},
+    {"head_branch": "main"},
+    {"event": "pull_request"},
+    {"path": release.PUBLISH_WORKFLOW},
+    {"repository": {"full_name": "elsewhere/moira"}},
+    {"head_repository": {"full_name": "fork/moira"}},
+    {"head_repository": None},
+    {"status": "in_progress", "conclusion": None},
+    {"conclusion": "failure"},
+    {"conclusion": "cancelled"},
+])
+def test_candidate_proof_rejects_nonmatching_or_unsuccessful_runs(monkeypatch, changes):
+    run = {
+        "id": 1, "run_number": 1, "run_attempt": 1,
+        "path": release.CANDIDATE_WORKFLOW, "head_sha": "abc",
+        "head_branch": release.CANDIDATE_BRANCH, "event": "push",
+        "repository": {"full_name": "Owner/moira"}, "head_repository": {"full_name": "Owner/moira"},
+        "status": "completed", "conclusion": "success",
+    }
+    monkeypatch.setattr(release, "github", lambda *_: {"workflow_runs": [run | changes]})
+    with pytest.raises(release.ReleaseError, match="Release candidate for abc"):
+        release.require_passing_candidate("Owner/moira", "abc")
+
+
+def test_candidate_proof_uses_the_latest_matching_run(monkeypatch):
+    run = {
+        "id": 1, "run_number": 1, "run_attempt": 1,
+        "path": release.CANDIDATE_WORKFLOW, "head_sha": "abc",
+        "head_branch": release.CANDIDATE_BRANCH, "event": "workflow_dispatch",
+        "repository": {"full_name": "Owner/moira"}, "head_repository": {"full_name": "Owner/moira"},
+        "status": "completed", "conclusion": "success",
+    }
+    latest = run | {"id": 2, "run_number": 2, "conclusion": "failure"}
+
+    def mock_github(slug, resource):
+        assert slug == "Owner/moira"
+        assert resource.startswith("actions/workflows/release-candidate.yml/runs?")
+        assert "branch=release-candidate&head_sha=abc" in resource
+        return {"workflow_runs": [run, latest]}
+
+    monkeypatch.setattr(release, "github", mock_github)
+    with pytest.raises(release.ReleaseError, match="is failure"):
+        release.require_passing_candidate("Owner/moira", "abc")
+    latest["conclusion"] = "success"
+    assert release.require_passing_candidate("Owner/moira", "abc")["id"] == 2
+
+
+@pytest.mark.parametrize("tagged_sha", ["", "existing_tag_sha"])
+def test_publish_checks_the_source_before_creating_or_pushing_a_tag(monkeypatch, tagged_sha):
+    def git(*args, **kwargs):
+        if args[:3] == ("rev-parse", "-q", "--verify"):
+            return tagged_sha
+        if args == ("rev-parse", "HEAD"):
+            return "head_sha"
+        pytest.fail(f"Unexpected git operation: {args}")
+
+    def proof(slug, sha):
+        assert slug == "Owner/moira"
+        assert sha == (tagged_sha or "head_sha")
+        raise release.ReleaseError("candidate not approved")
+
+    monkeypatch.setattr(release, "git", git)
+    monkeypatch.setattr(release, "require_passing_candidate", proof)
+    with pytest.raises(release.ReleaseError, match="candidate not approved"):
+        release.publish("7.0.0", "Owner/moira", minutes=1)
+
+
 def test_release_workflow_paths_name_real_workflows():
     for path in (release.CANDIDATE_WORKFLOW, release.PUBLISH_WORKFLOW):
         assert (release.ROOT / path).is_file()

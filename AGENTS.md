@@ -151,8 +151,10 @@ belong to release preparation or an explicitly requested audit. Use
 review its diff. It must not refresh scientific receipts, reviewed admissions,
 product-use snapshots, or release baselines to absorb a failure.
 
-The acceptance and hardening workflows are manual/reusable release checks.
-Tag-triggered PyPI publication requires both before building distributions.
+The release candidate runs the reusable acceptance and hardening checks.
+Before building distributions, PyPI publication verifies a successful
+candidate run from this repository's `release-candidate` branch for the
+exact tagged commit and uses that result for both checks.
 Website exports and consumer-application checks are excluded from engine
 hardening, distribution builds, and PyPI publication.
 Kernel-dependent scientific validation still runs locally with its actual
@@ -173,11 +175,14 @@ It bumps every version statement, regenerates release metadata, makes the
 `Prepare <kind> release X.Y.Z` commit, replays the Light Box contracts on that
 exact commit, publishes the wiki mirror, makes the
 `Attest exact-source X.Y.Z release verification` commit, runs
-`scripts/check_ci.py`, pushes `main`, and runs the tag's hardening and
+`scripts/check_ci.py`, pushes `main`, and runs the hosted hardening and
 acceptance gates against the untagged commit through
 `.github/workflows/release-candidate.yml` (a push to the temporary
-`release-candidate` branch). Nothing is tagged or published until `--publish`
-is given after a green candidate, so a failing gate never leaves a dead tag.
+`release-candidate` branch). After a green candidate, `--publish` tags the
+commit. The PyPI workflow verifies that candidate and builds from the
+validated commit, including smoke tests of the built wheels. To resume a
+cancelled publication with an existing tag, dispatch **PyPI Publish** on
+`main` and supply the tag. The same candidate proof is required.
 Use `--dry-run` to see the next phase and `--reattest` after a fix committed
 on top of an attestation.
 

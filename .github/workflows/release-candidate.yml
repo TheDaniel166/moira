@@ -1,9 +1,8 @@
 name: Release Candidate
 
-# Runs the tag's gates on a release commit before the tag exists, so a tag can
-# never be the first place a gate fails. Started by scripts/release.py, which
-# pushes the candidate commit to the release-candidate branch, or by hand.
-# Routine pushes to main do not invoke this workflow, and it publishes nothing.
+# Run the reusable release gates on the exact commit before it is tagged.
+# scripts/release.py pushes that commit to release-candidate. A manual run on
+# the same branch can also provide the result that PyPI publication verifies.
 
 on:
   workflow_dispatch:

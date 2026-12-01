@@ -460,13 +460,13 @@ Scientific receipt replay, reviewed admissions, product-use audits and release
 baselines retain their separate evidence requirements; they are never silently
 rewritten by this command. See the [conformance program](wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md).
 
+The [Release Candidate](.github/workflows/release-candidate.yml) workflow runs
 [Release Hardening](.github/workflows/release-hardening.yml) and
-[Release Acceptance](.github/workflows/release-acceptance.yml) run on manual
-request and as required prerequisites of tag-triggered PyPI builds. Routine
-main pushes and optional PRs do not trigger these broad suites. Release work
-also requires the relevant local kernel-backed validation; hosted checks do not
-substitute for those resources. Wiki and website publication remain explicit,
-separate actions.
+[Release Acceptance](.github/workflows/release-acceptance.yml) for the candidate
+commit. [PyPI Publish](.github/workflows/pypi-publish.yml) checks the matching
+successful run, then builds from that commit and smoke-tests the wheels.
+Release work also requires the relevant local kernel-backed validation.
+Wiki and website publication have their own workflows.
 
 | Document | Contents |
 | :--- | :--- |

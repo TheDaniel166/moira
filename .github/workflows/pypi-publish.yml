@@ -4,35 +4,85 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to publish
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 jobs:
   validate-release:
-    name: Validate release identity
+    name: Verify release identity and passing candidate
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sha: ${{ steps.candidate.outputs.sha }}
     steps:
+      - name: Resolve release tag
+        id: release-ref
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "Run manual publication from main." >&2
+            exit 1
+          fi
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]; then
+            echo "A stable vX.Y.Z release tag is required." >&2
+            exit 1
+          fi
+          echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            echo "ref=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=refs/tags/$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.release-ref.outputs.ref }}
+          persist-credentials: false
+
+      # A cancelled legacy tag can use the current proof check from main.
+      - uses: actions/checkout@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          ref: ${{ github.sha }}
+          path: workflow-source
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
 
-      - name: Match tag, package, changelog, and release documents
-        run: python scripts/check_release_identity.py --tag "$GITHUB_REF_NAME"
+      - name: Require a successful candidate for the exact commit
+        id: candidate
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          checker=scripts/check_release_candidate.py
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            checker=workflow-source/$checker
+          fi
+          python "$checker" "$GITHUB_REPOSITORY" "$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
-  release-hardening:
-    needs: validate-release
-    uses: ./.github/workflows/release-hardening.yml
-
-  release-acceptance:
-    needs: validate-release
-    uses: ./.github/workflows/release-acceptance.yml
+      - name: Match tag to package, changelog, and release documents
+        env:
+          RELEASE_TAG: ${{ steps.release-ref.outputs.tag }}
+        run: python scripts/check_release_identity.py --tag "$RELEASE_TAG"
 
   build-wheels:
     name: Build wheels on ${{ matrix.os }}
-    needs: [validate-release, release-hardening, release-acceptance]
+    needs: validate-release
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -41,6 +91,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.validate-release.outputs.sha }}
+          persist-credentials: false
 
       - name: Build wheels
         uses: pypa/cibuildwheel@v4.3.5
@@ -64,10 +117,13 @@ jobs:
 
   build-sdist:
     name: Build source distribution
-    needs: [validate-release, release-hardening, release-acceptance]
+    needs: validate-release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.validate-release.outputs.sha }}
+          persist-credentials: false
 
       - name: Install build dependencies
         run: pip install build
@@ -82,7 +138,7 @@ jobs:
 
   publish:
     name: Publish to PyPI
-    needs: [release-hardening, release-acceptance, build-wheels, build-sdist]
+    needs: [build-wheels, build-sdist]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

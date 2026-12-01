@@ -327,13 +327,47 @@ def github(slug: str, resource: str) -> dict[str, Any]:
         return json.load(response)
 
 
+def candidate_verdict(slug: str, sha: str) -> tuple[str, Mapping[str, Any] | None]:
+    """Read the latest candidate for this exact commit from the release branch."""
+    workflow = CANDIDATE_WORKFLOW.rsplit("/", 1)[1]
+    response = github(
+        slug,
+        f"actions/workflows/{workflow}/runs?branch={CANDIDATE_BRANCH}&head_sha={sha}&per_page=50",
+    )
+    runs = [
+        run for run in response.get("workflow_runs", [])
+        if run.get("head_branch") == CANDIDATE_BRANCH
+        and run.get("event") in {"push", "workflow_dispatch"}
+        and (run.get("repository") or {}).get("full_name", "").casefold() == slug.casefold()
+        and (run.get("head_repository") or {}).get("full_name", "").casefold() == slug.casefold()
+    ]
+    return workflow_verdict({"workflow_runs": runs}, CANDIDATE_WORKFLOW, sha)
+
+
+def require_passing_candidate(slug: str, sha: str) -> Mapping[str, Any]:
+    """Fail publication when the exact candidate is missing, unverified, or failed."""
+    try:
+        verdict, run = candidate_verdict(slug, sha)
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+        raise ReleaseError(f"Could not verify the release candidate for {sha}: {exc}") from exc
+    if verdict != "success" or run is None:
+        detail = run.get("html_url") if run else "no matching candidate run"
+        raise ReleaseError(f"Release candidate for {sha} is {verdict} ({detail}).")
+    return run
+
+
 def wait_for_workflow(slug: str, workflow_path: str, sha: str, *, minutes: int, interval: int = 90) -> None:
     """Follow one workflow run for a commit until it passes; raise when it fails."""
     deadline = time.monotonic() + minutes * 60
     last = ""
     while True:
         try:
-            verdict, run = workflow_verdict(github(slug, f"actions/runs?head_sha={sha}&per_page=50"), workflow_path, sha)
+            if workflow_path == CANDIDATE_WORKFLOW:
+                verdict, run = candidate_verdict(slug, sha)
+            else:
+                verdict, run = workflow_verdict(
+                    github(slug, f"actions/runs?head_sha={sha}&per_page=50"), workflow_path, sha,
+                )
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
             verdict, run = "pending", None
             print(f"  GitHub not readable yet ({exc}); retrying", flush=True)
@@ -462,7 +496,7 @@ def candidate(version: str, slug: str, *, skip_local_ci: bool, minutes: int) -> 
         raise ReleaseError("The candidate needs a clean worktree:\n" + git("status", "--short"))
     sha = git("rev-parse", "HEAD")
     try:
-        verdict, _ = workflow_verdict(github(slug, f"actions/runs?head_sha={sha}&per_page=50"), CANDIDATE_WORKFLOW, sha)
+        verdict, _ = candidate_verdict(slug, sha)
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
         verdict = "pending"
     if verdict == "success":
@@ -483,9 +517,11 @@ def candidate(version: str, slug: str, *, skip_local_ci: bool, minutes: int) -> 
 def publish(version: str, slug: str, *, minutes: int) -> None:
     """Tag the verified commit and follow the publication to PyPI."""
     tag = f"v{version}"
-    if not git("rev-parse", "-q", "--verify", f"refs/tags/{tag}", check=False):
-        git("tag", "-a", tag, "-m", f"Moira {version}")
-    sha = git("rev-parse", f"{tag}^{{commit}}")
+    tagged_sha = git("rev-parse", "-q", "--verify", f"refs/tags/{tag}^{{commit}}", check=False)
+    sha = tagged_sha or git("rev-parse", "HEAD")
+    require_passing_candidate(slug, sha)
+    if not tagged_sha:
+        git("tag", "-a", tag, sha, "-m", f"Moira {version}")
     git("push", "origin", tag)
     print(f"\n== PyPI publication for {tag} ({sha[:9]})", flush=True)
     wait_for_workflow(slug, PUBLISH_WORKFLOW, sha, minutes=minutes)

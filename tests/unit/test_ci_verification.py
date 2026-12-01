@@ -13,16 +13,33 @@ import yaml
 from scripts import check_ci
 
 
-def test_pypi_keeps_engine_gates_and_excludes_website_publication():
+def test_pypi_requires_the_exact_candidate_and_builds_before_uploading():
     root = check_ci.ROOT / '.github/workflows'
     release = yaml.safe_load((root / 'pypi-publish.yml').read_text(encoding='utf-8'))
     jobs = release['jobs']
-    assert set(jobs['publish']['needs']) == {
-        'release-hardening', 'release-acceptance', 'build-wheels', 'build-sdist',
-    }
-    assert set(jobs['build-wheels']['needs']) >= {
-        'validate-release', 'release-hardening', 'release-acceptance',
-    }
+    assert set(jobs) == {'validate-release', 'build-wheels', 'build-sdist', 'publish'}
+    assert set(jobs['publish']['needs']) == {'build-wheels', 'build-sdist'}
+    triggers = release[True]
+    assert triggers['push'] == {'tags': ['v*']}
+    assert triggers['workflow_dispatch']['inputs']['tag']['required'] is True
+
+    gate = jobs['validate-release']
+    assert gate['permissions'] == {'contents': 'read', 'actions': 'read'}
+    assert gate['outputs']['sha'] == '${{ steps.candidate.outputs.sha }}'
+    steps = {step.get('id'): step for step in gate['steps']}
+    assert 'refs/heads/main' in steps['release-ref']['run']
+    assert 'ref=$GITHUB_SHA' in steps['release-ref']['run']
+    assert 'ref=refs/tags/$RELEASE_TAG' in steps['release-ref']['run']
+    proof = steps['candidate']['run']
+    assert 'sha=$(git rev-parse HEAD)' in proof
+    assert 'scripts/check_release_candidate.py' in proof
+    assert 'python "$checker" "$GITHUB_REPOSITORY" "$sha"' in proof
+
+    for package_job in ('build-wheels', 'build-sdist'):
+        assert jobs[package_job]['needs'] == 'validate-release'
+        checkout = next(step for step in jobs[package_job]['steps']
+                        if step.get('uses', '').startswith('actions/checkout@'))
+        assert checkout['with']['ref'] == '${{ needs.validate-release.outputs.sha }}'
     assert set(jobs['build-wheels']['strategy']['matrix']['os']) >= {
         'ubuntu-latest', 'windows-latest', 'macos-26-intel', 'macos-26',
     }
@@ -30,7 +47,8 @@ def test_pypi_keeps_engine_gates_and_excludes_website_publication():
                       if step.get('uses', '').startswith('pypa/cibuildwheel@'))
     assert 'check_transit_native_wheel.py' in wheel_step['env']['CIBW_TEST_COMMAND']
 
-    pending = [('pypi-publish.yml', release)]
+    candidate = yaml.safe_load((root / 'release-candidate.yml').read_text(encoding='utf-8'))
+    pending = [('pypi-publish.yml', release), ('release-candidate.yml', candidate)]
     visited = set()
     while pending:
         filename, workflow = pending.pop()
@@ -48,18 +66,20 @@ def test_pypi_keeps_engine_gates_and_excludes_website_publication():
     assert {'release-hardening.yml', 'release-acceptance.yml'} <= visited
 
 
-def test_release_candidate_runs_the_tag_gates_before_a_tag_exists():
+def test_release_candidate_runs_the_reusable_engine_gates():
     root = check_ci.ROOT / '.github/workflows'
-    release = yaml.safe_load((root / 'pypi-publish.yml').read_text(encoding='utf-8'))
     candidate = yaml.safe_load((root / 'release-candidate.yml').read_text(encoding='utf-8'))
     # PyYAML reads the bare key "on" as boolean True.
     triggers = candidate[True]
     assert triggers['push'] == {'branches': ['release-candidate']}
     assert 'tags' not in triggers['push'] and 'workflow_dispatch' in triggers
     assert candidate['permissions'] == {'contents': 'read'}
-    gates = {job_id: job['uses'] for job_id, job in release['jobs'].items() if 'uses' in job}
-    assert gates and gates == {
+    gates = {
         job_id: job['uses'] for job_id, job in candidate['jobs'].items() if 'uses' in job
+    }
+    assert gates == {
+        'release-hardening': './.github/workflows/release-hardening.yml',
+        'release-acceptance': './.github/workflows/release-acceptance.yml',
     }
     assert all(candidate['jobs'][job_id]['needs'] == 'validate-release' for job_id in gates)
     identity = [step['run'] for step in candidate['jobs']['validate-release']['steps'] if 'run' in step]
