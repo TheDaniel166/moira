@@ -532,4 +532,4 @@ class TestCyclesPublicApi:
 
     def test_all_count(self):
         import moira.cycles as _mod
-        assert len(_mod.__all__) == 29
+        assert len(_mod.__all__) == 32
