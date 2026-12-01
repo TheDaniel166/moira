@@ -50,7 +50,7 @@ def test_kapoor_mrigashira_transit_balance(supplied_moon):
 
     reader = supplied_moon(longitude)
     result = dasha.vimshottari_by_nakshatra_time(
-        BIRTH_JD, year_basis="savana_360", reader=reader,
+        BIRTH_JD, levels=6, year_basis="savana_360", reader=reader,
     )
     first = result.periods[0]
     assert first.planet == "Mars"
@@ -62,6 +62,11 @@ def test_kapoor_mrigashira_transit_balance(supplied_moon):
     rounded_palas = round(first.days * 3600)
     assert rounded_palas == (30 + 23) * 3600 + 37 * 60 + 55
     assert first.sub[0].planet == "Moon"  # The full-parent schedule was clipped at birth.
+    period_at_birth = first
+    for _ in range(5):
+        period_at_birth = period_at_birth.sub[0]
+    assert period_at_birth.level_name == "Deha"
+    assert period_at_birth.start_jd == BIRTH_JD
     dasha.validate_vimshottari_output(list(result.periods))
 
 

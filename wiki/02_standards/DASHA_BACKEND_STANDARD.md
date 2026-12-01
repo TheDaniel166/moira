@@ -50,12 +50,24 @@ The sequence repeats cyclically. Total = 120 years.
 | 3 | Pratyantardasha (sub-sub) |
 | 4 | Sookshma |
 | 5 | Prana |
+| 6 | Deha |
 
 Sub-period durations at each level are proportional to the lord's share of the
 parent period. Level 1 periods sum to the lord's full `VIMSHOTTARI_YEARS` allocation
 (adjusted for the birth nakshatra fraction in the first Mahadasha). At each deeper
 level, the sub-lord's proportion of the parent is its `VIMSHOTTARI_YEARS` divided by
-120, applied to the parent's duration.
+120, applied to the full parent duration before intersecting with visible time.
+Deha follows P. V. R. Narasimha Rao, [*Vedic Astrology: An Integrated Approach*](https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf#page=221)
+(2000), §16.1 for the name and §16.3 for the recurring subdivision. The first
+Deha belongs to the Prana lord, and the others follow the usual lord order.
+
+Pass `levels=6` to either Python sequence function to materialize all visible
+Deha periods. For a point-in-time query, `current_dasha(..., levels=6)` expands
+only the immediate children of each active parent. The active Prana's `.sub`
+contains its visible Deha periods, with the birth period clipped if applicable.
+The REST current route accepts the same opt-in depth and reports the active
+period as `deha`. REST whole-sequence requests are bounded at level 5. The
+sequence defaults to level 2 and the current query defaults to level 5.
 
 **Year basis:** Two year-basis doctrines exist for converting Julian Day durations
 to calendar years. The `year_basis` field on `DashaPeriod` identifies which was used.
@@ -210,6 +222,7 @@ used loosely.
 | **Pratyantardasha** | A `DashaPeriod` with `level=3` |
 | **Sookshma** | A `DashaPeriod` with `level=4` |
 | **Prana** | A `DashaPeriod` with `level=5` |
+| **Deha** | A `DashaPeriod` with `level=6`, one subdivision of a Prana period |
 | **level** | The 1-based integer depth of a `DashaPeriod`; 1 is the outermost |
 | **lord** | The planet assigned to a `DashaPeriod`; drawn from the nine Vimshottari lords |
 | **lord type** | The `DashaLordType` classification of a lord: LUMINARY, INNER, OUTER, or NODE |
@@ -250,7 +263,8 @@ specific period's lord is a node. One is a chain-level property; the other is a
 period-level property.
 
 **`DashaActiveLine` and `DashaLordPair`**
-A `DashaActiveLine` is the full active period chain up to five levels deep. A
+A `DashaActiveLine` is the active period chain up to six levels deep. Its
+`is_complete` flag indicates that the five levels through Prana are present. A
 `DashaLordPair` is the network projection of that chain down to only the Mahadasha
 and Antardasha lords. One is the full structural record; the other is a two-node
 network edge.
@@ -289,7 +303,7 @@ a duration and must not be used in arithmetic. Duration in years is stored in
 - Each subsequent level field is `None` unless the preceding level is also non-`None`
   (no gaps: `pratyantardasha` cannot be set if `antardasha` is `None`)
 - All present periods are in strict level order: Mahadasha contains Antardasha
-  contains Pratyantardasha contains Sookshma contains Prana (±1e-6 tolerance)
+  contains Pratyantardasha contains Sookshma contains Prana contains Deha (±1e-6 tolerance)
 - Temporal containment is enforced in `__post_init__`: each child's `start_jd` ≥
   parent's `start_jd` − 1e-6, and child's `end_jd` ≤ parent's `end_jd` + 1e-6
 

@@ -31,7 +31,8 @@ class DashaSequenceRequest(_StrictModel):
     """Request for the full Vimshottari Dasha sequence.
 
     levels: number of sub-period levels to generate (1=Mahadasha only,
-            2=+Antardasha, ..., 5=+Prana). Defaults to 2 for transport economy.
+            2=+Antardasha, ..., 5=+Prana). This full-sequence request is
+            bounded at Prana. Request Deha with DashaCurrentRequest instead.
     """
 
     natal: DashaNatalRequest
@@ -43,7 +44,10 @@ class DashaCurrentRequest(_StrictModel):
 
     natal: DashaNatalRequest
     current_dt: CivilDateTime
-    levels: int = Field(default=5, strict=True, ge=1, le=5)
+    levels: int = Field(
+        default=5, strict=True, ge=1, le=6,
+        description="Defaults to Prana (5). Use 6 for the active Deha branch.",
+    )
 
     @model_validator(mode="after")
     def _current_not_before_birth(self) -> "DashaCurrentRequest":
@@ -123,12 +127,15 @@ class DashaBalanceResponse(_StrictModel):
 # ---------------------------------------------------------------------------
 
 class DashaActiveLineResponse(_StrictModel):
+    """The active Vimshottari chain, with an optional sixth-level Deha."""
+
     mahadasha: DashaPeriodResponse
     antardasha: DashaPeriodResponse | None
     pratyantardasha: DashaPeriodResponse | None
     sookshma: DashaPeriodResponse | None
     prana: DashaPeriodResponse | None
     depth: int
+    deha: DashaPeriodResponse | None = None
 
 
 # ---------------------------------------------------------------------------

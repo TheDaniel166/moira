@@ -173,7 +173,10 @@ VIMSHOTTARI_LEVEL_NAMES: dict[int, str] = {
     3: "Pratyantardasha",
     4: "Sookshma",
     5: "Prana",
+    6: "Deha",
 }
+
+_MAX_VIMSHOTTARI_LEVEL = 6
 
 
 # ---------------------------------------------------------------------------
@@ -316,7 +319,7 @@ class DashaPeriod:
     }
     [/MACHINE_CONTRACT]
     """
-    level:     int       # 1=Mahadasha, 2=Antardasha, 3=Pratyantardasha, 4=Sookshma, 5=Prana
+    level:     int       # Mahadasha (1) through Deha (6)
     planet:    str
     start_jd:  float
     end_jd:    float
@@ -340,8 +343,8 @@ class DashaPeriod:
         if (self.year_basis is not None
                 and VIMSHOTTARI_YEAR_BASIS.get(self.year_basis) != self.year_days):
             raise ValueError('Dasha year_days must match the declared year_basis')
-        if self.level not in (1, 2, 3, 4, 5):
-            raise ValueError(f"DashaPeriod.level must be 1–5, got {self.level}")
+        if self.level not in range(1, _MAX_VIMSHOTTARI_LEVEL + 1):
+            raise ValueError(f"DashaPeriod.level must be 1–{_MAX_VIMSHOTTARI_LEVEL}, got {self.level}")
         if not math.isfinite(self.start_jd) or not math.isfinite(self.end_jd):
             raise ValueError("DashaPeriod start_jd and end_jd must be finite")
         if self.end_jd <= self.start_jd:
@@ -438,12 +441,14 @@ class DashaActiveLine:
     pratyantardasha — the active Level 3 (Pratyantardasha) period, or None
     sookshma        — the active Level 4 (Sookshma) period, or None
     prana           — the active Level 5 (Prana) period, or None
+    deha            — the active Level 6 (Deha) period, or None
     """
     mahadasha:       DashaPeriod
     antardasha:      DashaPeriod | None = None
     pratyantardasha: DashaPeriod | None = None
     sookshma:        DashaPeriod | None = None
     prana:           DashaPeriod | None = None
+    deha:            DashaPeriod | None = None
 
     def __post_init__(self) -> None:
         if self.mahadasha.level != 1:
@@ -455,6 +460,7 @@ class DashaActiveLine:
             (self.pratyantardasha, 3, "pratyantardasha"),
             (self.sookshma,        4, "sookshma"),
             (self.prana,           5, "prana"),
+            (self.deha,            6, "deha"),
         ]
         for period, expected_level, name in _level_checks:
             if period is not None and period.level != expected_level:
@@ -462,12 +468,15 @@ class DashaActiveLine:
                     f"DashaActiveLine.{name} must be level {expected_level}, "
                     f"got {period.level}"
                 )
+        if self.deha is not None and self.depth != _MAX_VIMSHOTTARI_LEVEL:
+            raise ValueError("DashaActiveLine.deha requires all five parent periods")
         # Phase 6 hardening — temporal containment of each level within its parent
         _containment_pairs = [
             (self.mahadasha,  self.antardasha,      "antardasha"),
             (self.antardasha, self.pratyantardasha,  "pratyantardasha"),
             (self.pratyantardasha, self.sookshma,    "sookshma"),
             (self.sookshma,   self.prana,            "prana"),
+            (self.prana,      self.deha,             "deha"),
         ]
         for parent, child, name in _containment_pairs:
             if parent is not None and child is not None:
@@ -483,20 +492,14 @@ class DashaActiveLine:
     @property
     def depth(self) -> int:
         """Number of non-None levels in this active chain."""
-        return sum(
-            1 for p in (
-                self.mahadasha, self.antardasha, self.pratyantardasha,
-                self.sookshma, self.prana,
-            )
-            if p is not None
-        )
+        return len(self.as_list())
 
     def as_list(self) -> list[DashaPeriod]:
         """Return active periods in order from Mahadasha to the deepest level."""
         return [
             p for p in (
                 self.mahadasha, self.antardasha, self.pratyantardasha,
-                self.sookshma, self.prana,
+                self.sookshma, self.prana, self.deha,
             )
             if p is not None
         ]
@@ -517,8 +520,8 @@ class DashaActiveLine:
 
     @property
     def is_complete(self) -> bool:
-        """True when all five Vimshottari dasha levels are active (depth == 5)."""
-        return self.depth == 5
+        """True when the five levels through Prana are present."""
+        return self.depth >= 5
 
 
 def dasha_active_line(active_periods: list[DashaPeriod]) -> "DashaActiveLine":
@@ -551,6 +554,7 @@ def dasha_active_line(active_periods: list[DashaPeriod]) -> "DashaActiveLine":
         pratyantardasha = by_level.get(3),
         sookshma        = by_level.get(4),
         prana           = by_level.get(5),
+        deha            = by_level.get(6),
     )
 
 
@@ -571,8 +575,8 @@ class DashaConditionProfile:
     Fields
     ------
     planet              — the ruling planet of this dasha period
-    level               — 1 (Mahadasha) through 5 (Prana)
-    level_name          — canonical Jyotish name: "Mahadasha" through "Prana"
+    level               — 1 (Mahadasha) through 6 (Deha)
+    level_name          — canonical Jyotish name: "Mahadasha" through "Deha"
     lord_type           — DashaLordType constant, or None if unclassified
     years               — duration in dasha years (computed from year_days)
     days                — duration in Julian days
@@ -947,8 +951,10 @@ def _build_sub_periods(
     Each child is an Antardasha (or deeper level) within *period*.
     Sub-period durations follow:
         sub_years = (VIMSHOTTARI_YEARS[sub_planet] / VIMSHOTTARI_TOTAL)
-                    × period.years
+                    × the full parent duration in dasha years
     The sequence of sub-planets starts from the period's own lord.
+    P. V. R. Narasimha Rao, Vedic Astrology: An Integrated Approach (2000),
+    §§16.1 and 16.3, names Deha-antardasha and gives the recursive procedure.
 
     Parameters
     ----------
@@ -1071,8 +1077,8 @@ def vimshottari_by_nakshatra_time(
 
     if isinstance(natal_jd_ut1, bool) or not math.isfinite(natal_jd_ut1):
         raise ValueError("natal_jd_ut1 must be finite")
-    if type(levels) is not int or not 1 <= levels <= 5:
-        raise ValueError("levels must be an integer in the range 1–5")
+    if type(levels) is not int or not 1 <= levels <= _MAX_VIMSHOTTARI_LEVEL:
+        raise ValueError(f"levels must be an integer in the range 1–{_MAX_VIMSHOTTARI_LEVEL}")
     pol = _resolve_vimshottari_policy(policy)
     basis = pol.year.year_basis if year_basis is None else year_basis
     system = pol.ayanamsa.ayanamsa_system if ayanamsa_system is None else ayanamsa_system
@@ -1114,7 +1120,7 @@ def vimshottari(
     natal_jd          : Julian Day of birth (UT)
     levels            : number of levels to generate (1=Mahadasha only,
                         2=+Antardasha, 3=+Pratyantardasha, 4=+Sookshma,
-                        5=+Prana)
+                        5=+Prana, 6=+Deha)
     ayanamsa_system   : ayanamsa for Moon's nakshatra; None uses policy default
     year_basis        : year-length doctrine key; None uses policy default
     policy            : VimshottariComputationPolicy governing doctrinal defaults
@@ -1127,7 +1133,7 @@ def vimshottari(
     ------
     ValueError
         If moon_tropical_lon or natal_jd is not finite.
-        If levels is not in the range 1–5.
+        If levels is not an integer in the range 1–6.
         If year_basis is not a recognised Vimshottari doctrine key.
     """
     pol = _resolve_vimshottari_policy(policy)
@@ -1140,9 +1146,10 @@ def vimshottari(
         raise ValueError("natal_jd must be finite")
 
     year_days = _resolve_vimshottari_year_days(year_basis)
-    if not (1 <= levels <= 5):
+    if type(levels) is not int or not 1 <= levels <= _MAX_VIMSHOTTARI_LEVEL:
         raise ValueError(
-            f"vimshottari: levels must be 1–5, got {levels!r}"
+            f"vimshottari: levels must be an integer in the range 1–{_MAX_VIMSHOTTARI_LEVEL}, "
+            f"got {levels!r}"
         )
 
     # 1. Convert Moon's longitude to sidereal
@@ -1228,7 +1235,9 @@ def current_dasha(
     Return the active dasha periods at current_jd.
 
     Returns a list of active periods from Mahadasha down to the deepest
-    requested generated level, up to Prana.
+    requested level, up to Deha. A six-level query expands each active
+    parent's immediate children only. The active Prana period therefore
+    carries its visible Deha children without computing the full sequence.
 
     Parameters
     ----------
@@ -1237,7 +1246,7 @@ def current_dasha(
     current_jd        : Julian Day of the query moment
     ayanamsa_system   : ayanamsa for Moon's nakshatra; None uses policy default
     year_basis        : year-length doctrine key; None uses policy default
-    levels            : number of dasha levels to generate (1–5; default 5)
+    levels            : number of dasha levels to generate (1–6; default 5)
     policy            : VimshottariComputationPolicy governing doctrinal defaults
 
     Returns
@@ -1263,10 +1272,11 @@ def current_dasha(
     if current_jd > natal_jd + VIMSHOTTARI_TOTAL * year_days:
         raise ValueError("current_jd is beyond the Vimshottari cycle cap")
 
+    expand_active_branch = type(levels) is int and levels == _MAX_VIMSHOTTARI_LEVEL
     all_periods = vimshottari(
         moon_tropical_lon,
         natal_jd,
-        levels=levels,
+        levels=1 if expand_active_branch else levels,
         ayanamsa_system=ayanamsa_system,
         year_basis=year_basis,
         policy=policy,
@@ -1285,6 +1295,8 @@ def current_dasha(
         if found is None:
             break
         active.append(found)
+        if expand_active_branch and found.level < levels:
+            _build_sub_periods(found, 1, year_days, year_basis)
         candidates = found.sub
 
     if not active:

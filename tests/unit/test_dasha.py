@@ -22,10 +22,11 @@ def test_vimshottari_can_use_julian_year_variant_explicitly() -> None:
     assert (julian.end_jd - julian.start_jd) == pytest.approx(julian.years * 365.25, abs=1e-9)
 
 
-def test_vimshottari_supports_prana_level() -> None:
+@pytest.mark.parametrize("levels", [5, 6])
+def test_vimshottari_materializes_requested_depth(levels: int) -> None:
     from moira.dasha import vimshottari
 
-    periods = vimshottari(0.0, 2451545.0, levels=5)
+    periods = vimshottari(0.0, 2451545.0, levels=levels)
 
     def _max_level(items):
         max_level = 0
@@ -36,7 +37,7 @@ def test_vimshottari_supports_prana_level() -> None:
             stack.extend(period.sub)
         return max_level
 
-    assert _max_level(periods) == 5
+    assert _max_level(periods) == levels
 
 
 def test_current_dasha_rejects_before_birth_and_beyond_cycle() -> None:
@@ -230,14 +231,14 @@ def test_dasha_lord_type_covers_all_nine_planets() -> None:
 # ---------------------------------------------------------------------------
 
 def test_dasha_period_rejects_invalid_level() -> None:
-    """DashaPeriod.__post_init__ rejects levels outside {1, 2, 3, 4, 5}."""
+    """DashaPeriod.__post_init__ rejects levels outside 1–6."""
     from moira.dasha import DashaPeriod
 
     with pytest.raises(ValueError, match="level must be 1"):
         DashaPeriod(level=0, planet="Sun", start_jd=2451545.0, end_jd=2451546.0)
 
     with pytest.raises(ValueError, match="level must be 1"):
-        DashaPeriod(level=6, planet="Sun", start_jd=2451545.0, end_jd=2451546.0)
+        DashaPeriod(level=7, planet="Sun", start_jd=2451545.0, end_jd=2451546.0)
 
 
 def test_dasha_period_rejects_inverted_jd() -> None:
@@ -538,7 +539,7 @@ def test_dasha_active_line_is_not_node_chain_for_outer_planet_mahadasha() -> Non
 
 
 def test_dasha_active_line_is_complete_at_level5() -> None:
-    """DashaActiveLine.is_complete is True exactly when depth == 5."""
+    """The original five levels through Prana suffice for is_complete."""
     from moira.dasha import vimshottari, dasha_active_line
     for levels in range(1, 6):
         periods = vimshottari(_P5_MOON_LON, _P5_JD_BIRTH, levels=levels)

@@ -109,6 +109,7 @@ def serialize_dasha_active_line(line: DashaActiveLine) -> DashaActiveLineRespons
         sookshma=_serialize_dasha_period(line.sookshma) if line.sookshma else None,
         prana=_serialize_dasha_period(line.prana) if line.prana else None,
         depth=line.depth,
+        deha=_serialize_dasha_period(line.deha) if line.deha else None,
     )
 
 

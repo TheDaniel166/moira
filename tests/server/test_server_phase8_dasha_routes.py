@@ -217,8 +217,8 @@ def test_dasha_current_route_matches_engine(
     moira_engine,
 ) -> None:
     moon_lon = _moon_lon(moira_engine)
-    natal_jd = jd_from_datetime(_NATAL_DT)
-    current_jd = jd_from_datetime(_CURRENT_DT)
+    natal_jd = utc_to_ut1(jd_from_datetime(_NATAL_DT))
+    current_jd = utc_to_ut1(jd_from_datetime(_CURRENT_DT))
     direct_active = current_dasha(moon_lon, natal_jd, current_jd, levels=5)
     direct_line = dasha_active_line(direct_active)
 
@@ -229,10 +229,29 @@ def test_dasha_current_route_matches_engine(
     assert body["mahadasha"]["planet"] == direct_line.mahadasha.planet
     assert body["mahadasha"]["level"] == 1
     assert body["depth"] == direct_line.depth
+    assert body["deha"] is None
     if direct_line.antardasha is not None:
         assert body["antardasha"]["planet"] == direct_line.antardasha.planet
     else:
         assert body["antardasha"] is None
+
+    deha_response = client_with_engine.post(
+        "/v1/dasha/vimshottari/current", json={**_CURRENT_PAYLOAD, "levels": 6},
+    )
+    assert deha_response.status_code == 200, deha_response.text
+    deha_body = deha_response.json()
+    assert deha_body["depth"] == 6
+    for key in ("mahadasha", "antardasha", "pratyantardasha", "sookshma", "prana"):
+        assert {k: v for k, v in deha_body[key].items() if k != "sub"} == {
+            k: v for k, v in body[key].items() if k != "sub"
+        }
+    assert len(deha_body["prana"]["sub"]) == 9
+    expected = current_dasha(moon_lon, natal_jd, current_jd, levels=6)[-1]
+    assert deha_body["deha"]["level_name"] == "Deha"
+    assert deha_body["deha"]["planet"] == expected.planet
+    assert deha_body["deha"]["start_jd"] == expected.start_jd
+    assert deha_body["deha"]["end_jd"] == expected.end_jd
+    assert deha_body["deha"] in deha_body["prana"]["sub"]
 
 
 # ---------------------------------------------------------------------------

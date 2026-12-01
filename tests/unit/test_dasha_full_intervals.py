@@ -1,9 +1,11 @@
 """VA-01: BPHS 46 balance / 51 proportional children on the full parent axis."""
 
-import pytest
 import math
+from fractions import Fraction
 
-from moira.dasha import vimshottari, current_dasha, validate_vimshottari_output
+import pytest
+
+from moira.dasha import current_dasha, dasha_active_line, validate_vimshottari_output, vimshottari
 from moira.dasha_systems import yogini_dasha, YoginiPolicy
 from moira.sidereal import ayanamsa
 
@@ -40,6 +42,43 @@ def test_half_ashwini_keeps_elapsed_ketu_subperiods(year_days, year_basis):
 
     for p in periods:
         check(p)
+
+
+@pytest.mark.parametrize(
+    "year_days,year_basis", [(360.0, "savana_360"), (365.25, "julian_365.25")]
+)
+def test_deha_at_birth_partitions_the_full_prana_interval(year_days, year_basis):
+    """Rao §§16.1–16.3 and Table 38, with exact offsets from half of Ashwini."""
+    birth = 2451545.0
+    moon_longitude = ayanamsa(birth) + 20 / 3
+    active = current_dasha(moon_longitude, birth, birth, levels=6, year_basis=year_basis)
+    line = dasha_active_line(active)
+    assert line.depth == 6 and line.is_complete
+    assert [period.planet for period in active] == [
+        "Ketu", "Rahu", "Mercury", "Jupiter", "Moon", "Mars",
+    ]
+    deha = line.deha
+    assert deha.level_name == "Deha"
+    assert deha.start_jd == birth
+    assert deha.full_start_jd == pytest.approx(
+        birth - year_days * Fraction(7, 216000), rel=0, abs=2e-9,
+    )
+    assert deha.end_jd == deha.full_end_jd == pytest.approx(
+        birth + year_days * Fraction(553, 8640000), rel=0, abs=2e-9,
+    )
+    children = line.prana.sub
+    assert [child.planet for child in children] == [
+        "Mars", "Rahu", "Jupiter", "Saturn", "Mercury", "Ketu", "Venus", "Sun",
+    ]
+    assert children[0] is deha
+    assert children[-1].end_jd == line.prana.end_jd
+    assert all(left.end_jd == right.start_jd for left, right in zip(children, children[1:]))
+    next_active = current_dasha(
+        moon_longitude, birth, deha.end_jd, levels=6, year_basis=year_basis,
+    )
+    assert next_active[-1] == children[1]
+    for parent, active_child in zip(active, active[1:]):
+        assert all(not child.sub for child in parent.sub if child is not active_child)
 
 
 def test_yogini_birth_and_horizon_clip_full_axis():
