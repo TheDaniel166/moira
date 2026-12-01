@@ -53,7 +53,7 @@ import threading
 import warnings
 from dataclasses import dataclass, field
 from collections import OrderedDict
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from enum import Enum
 
 try:
@@ -76,6 +76,7 @@ from ._ephemeris_time import _bind_ephemeris_time, _ut1_to_ephemeris_tt
 from .spk_reader import (
     get_active_reader, get_reader, KernelPool, KernelReader, SpkReader,
     MissingKernelError, OutOfRangeError,
+    _INPOP19A_EARTH_ROUTE, _INPOP19A_MOON_ROUTE, _reader_uses_inpop19a,
 )
 from .small_body_identity import SmallBodyFamily, resolve_small_body_identity
 from .corrections import (
@@ -175,7 +176,7 @@ class PlanetData:
       "risk": "high",
       "api": {
         "frozen": ["longitude", "latitude", "distance", "speed", "retrograde",
-                   "is_topocentric", "sign", "sign_symbol", "sign_degree",
+                   "is_topocentric", "ephemeris", "frame", "sign", "sign_symbol", "sign_degree",
                    "longitude_dms", "distance_au"],
         "internal": []
       },
@@ -196,6 +197,8 @@ class PlanetData:
     speed:          float          # daily motion in longitude, degrees/day (always geocentric rate)
     retrograde:     bool           # True when speed < 0
     is_topocentric: bool = False   # True when topocentric parallax has been applied
+    ephemeris: str | None = field(default=None, compare=False, kw_only=True)
+    frame: str = field(default="ecliptic", compare=False, kw_only=True)
     sign:           str  = field(init=False)
     sign_symbol:    str  = field(init=False)
     sign_degree:    float= field(init=False)
@@ -483,7 +486,7 @@ class CartesianPosition:
       "scope": "class",
       "id": "moira.planets.CartesianPosition",
       "risk": "low",
-      "api": {"frozen": ["name", "x", "y", "z", "center"], "internal": []},
+      "api": {"frozen": ["name", "x", "y", "z", "center", "ephemeris"], "internal": []},
       "state": {"mutable": false, "owners": []},
       "effects": {"signals_emitted": [], "io": []},
       "concurrency": {"thread": "pure_computation", "cross_thread_calls": "safe_read_only"},
@@ -499,6 +502,7 @@ class CartesianPosition:
     y:      float   # km
     z:      float   # km
     center: str     # 'geocentric' or 'barycentric'
+    ephemeris: str | None = field(default=None, compare=False, kw_only=True)
 
     def __repr__(self) -> str:
         return (
@@ -899,6 +903,8 @@ def _resolve_primary_spk_reader(reader: KernelReader, snapshot=None) -> SpkReade
             with reader._read_lease() as snapshot:
                 return _resolve_primary_spk_reader(reader, snapshot)
         primary = reader._primary_planetary_reader(snapshot)
+        if isinstance(primary, SpkReader) and _reader_uses_inpop19a(primary):
+            return primary
         if isinstance(primary, SpkReader) and all(
             len(sources) == 1 and sources[0][1] is primary
             for sources in (snapshot.pair_readers.get(pair, ()) for pair in _NPE_PUBLIC_ROUTE_PAIRS)
@@ -941,6 +947,8 @@ def _npe_all_planets_mode_decision(
     spk_reader = _resolve_primary_spk_reader(reader)
     if spk_reader is None:
         return _native_python_plan(_NativeAdmissionReason.UNSUPPORTED_READER_TYPE)
+    if _reader_uses_inpop19a(spk_reader):
+        return _native_python_plan(_NativeAdmissionReason.PUBLIC_ROUTE_UNAVAILABLE)
     kernel = getattr(spk_reader, "_kernel", None)
     handle = getattr(kernel, "_handle", None)
     if handle is None or not hasattr(handle, "batch_segment_position_and_velocity"):
@@ -1330,6 +1338,8 @@ def _native_all_planets_admitted(
     specs = plan.public_specs
     body_segment_specs = plan.body_specs
     epoch_tdb = plan.epoch_tdb
+    target_reader = plan.spk_reader or reader
+    ephemeris = _position_ephemeris(target_reader)
 
     mean_eps = mean_obliquity(jd_tt)
     dpsi_deg = deps_deg = 0.0
@@ -1407,6 +1417,7 @@ def _native_all_planets_admitted(
                     speed=float(row[4]),
                     retrograde=bool(row[5]),
                     is_topocentric=False,
+                    ephemeris=ephemeris,
                 )
                 for row in payloads
             }
@@ -1457,10 +1468,10 @@ def _native_all_planets_admitted(
                 speed=float(speed),
                 retrograde=(speed < 0.0),
                 is_topocentric=False,
+                ephemeris=ephemeris,
             )
         return results
 
-    target_reader = plan.spk_reader or reader
     kernel = getattr(target_reader, "_kernel", None)
     handle = getattr(kernel, "_handle", None)
     if handle is None or not hasattr(handle, "batch_segment_position_and_velocity"):
@@ -1571,6 +1582,7 @@ def _native_all_planets_admitted(
             speed=speed,
             retrograde=(speed < 0.0),
             is_topocentric=False,
+            ephemeris=ephemeris,
         )
     return results
 
@@ -1642,6 +1654,25 @@ def _deflectors_for_body(
 
     return deflectors
 
+
+def _position_ephemeris(reader: KernelReader) -> str | None:
+    """Return a serving model name when the planetary reader is unambiguous."""
+    primary = _resolve_primary_spk_reader(reader)
+    return getattr(primary, "ephemeris", None)
+
+
+def _body_barycentric_route(body: str, reader: KernelReader) -> Iterable[tuple[int, int]]:
+    """Select the directed SPK legs from the SSB to a planetary target."""
+    if _reader_uses_inpop19a(reader):
+        if body == Body.MOON:
+            return (*_INPOP19A_EARTH_ROUTE, *_INPOP19A_MOON_ROUTE)
+        if body in (Body.MERCURY, Body.VENUS):
+            return (NAIF_ROUTES[body][0],)
+    if body == Body.MOON:
+        return ((0, 3), (3, 301))
+    return NAIF_ROUTES[body]
+
+
 def _barycentric_at_tt_offset(
     body: str,
     jd_tt: float,
@@ -1658,7 +1689,7 @@ def _barycentric_at_tt_offset(
     if not callable(position):
         raise TypeError("reader does not support split-epoch TDB positions")
     tdb, tdb2 = _tt_to_tdb_split(jd_tt, offset_days)
-    route = ((0, 3), (3, 301)) if body == Body.MOON else NAIF_ROUTES[body]
+    route = _body_barycentric_route(body, reader)
     x = y = z = 0.0
     for center, target in route:
         px, py, pz = position(center, target, tdb, tdb2)
@@ -1678,6 +1709,8 @@ def _earth_barycentric_at_tt_offset(
     if not callable(position):
         raise TypeError("reader does not support split-epoch TDB positions")
     tdb, tdb2 = _tt_to_tdb_split(jd_tt, offset_days)
+    if _reader_uses_inpop19a(reader):
+        return position(*_INPOP19A_EARTH_ROUTE[0], tdb, tdb2)
     return vec_add(position(0, 3, tdb, tdb2), position(3, 399, tdb, tdb2))
 
 
@@ -1691,6 +1724,8 @@ def _earth_barycentric_state_at_tt_offset(
     if not callable(state):
         raise TypeError("reader does not support split-epoch TDB states")
     tdb, tdb2 = _tt_to_tdb_split(jd_tt, offset_days)
+    if _reader_uses_inpop19a(reader):
+        return state(*_INPOP19A_EARTH_ROUTE[0], tdb, tdb2)
     emb_position, emb_velocity = state(0, 3, tdb, tdb2)
     earth_position, earth_velocity = state(3, 399, tdb, tdb2)
     return vec_add(emb_position, earth_position), vec_add(emb_velocity, earth_velocity)
@@ -1708,10 +1743,15 @@ def _geocentric_at_tt_offset(
         raise TypeError("reader does not support split-epoch TDB positions")
     tdb, tdb2 = _tt_to_tdb_split(jd_tt, offset_days)
     if body == Body.MOON:
+        if _reader_uses_inpop19a(reader):
+            return position(*_INPOP19A_MOON_ROUTE[0], tdb, tdb2)
         return vec_sub(position(3, 301, tdb, tdb2), position(3, 399, tdb, tdb2))
-    earth = vec_add(position(0, 3, tdb, tdb2), position(3, 399, tdb, tdb2))
+    if _reader_uses_inpop19a(reader):
+        earth = position(*_INPOP19A_EARTH_ROUTE[0], tdb, tdb2)
+    else:
+        earth = vec_add(position(0, 3, tdb, tdb2), position(3, 399, tdb, tdb2))
     result = (0.0, 0.0, 0.0)
-    for center, target in NAIF_ROUTES[body]:
+    for center, target in _body_barycentric_route(body, reader):
         result = vec_add(result, position(center, target, tdb, tdb2))
     return vec_sub(result, earth)
 
@@ -1729,17 +1769,7 @@ def _barycentric(
     if _vector_cache is not None and cache_key in _vector_cache:
         return _vector_cache[cache_key]  # type: ignore[return-value]
 
-    if body == Body.MOON:
-        # Moon relative to EMB + EMB relative to SSB
-        emb_moon = reader.position(3, 301, jd_tt)
-        ssb_emb  = reader.position(0, 3, jd_tt)
-        result = vec_add(ssb_emb, emb_moon)
-        if _vector_cache is not None:
-            _vector_cache[cache_key] = result
-        return result
-
-    # All other bodies: chain from SSB
-    route = NAIF_ROUTES[body]
+    route = _body_barycentric_route(body, reader)
     x = y = z = 0.0
     for center, target in route:
         px, py, pz = reader.position(center, target, jd_tt)
@@ -1763,19 +1793,7 @@ def _barycentric_state(
     if _vector_cache is not None and cache_key in _vector_cache:
         return _vector_cache[cache_key]  # type: ignore[return-value]
 
-    route = NAIF_ROUTES[body]
-
-    if body == Body.MOON:
-        ssb_emb_pos, ssb_emb_vel = reader.position_and_velocity(0, 3, jd_tt)
-        emb_moon_pos, emb_moon_vel = reader.position_and_velocity(3, 301, jd_tt)
-        result = (
-            vec_add(ssb_emb_pos, emb_moon_pos),
-            vec_add(ssb_emb_vel, emb_moon_vel),
-        )
-        if _vector_cache is not None:
-            _vector_cache[cache_key] = result
-        return result
-
+    route = _body_barycentric_route(body, reader)
     x = y = z = 0.0
     vx = vy = vz = 0.0
     for center, target in route:
@@ -1797,9 +1815,12 @@ def _earth_barycentric(
     cache_key = ("earth_bary_pos", Body.EARTH, jd_tt)
     if _vector_cache is not None and cache_key in _vector_cache:
         return _vector_cache[cache_key]  # type: ignore[return-value]
-    ssb_emb = reader.position(0, 3, jd_tt)
-    emb_earth = reader.position(3, 399, jd_tt)
-    result = vec_add(ssb_emb, emb_earth)
+    if _reader_uses_inpop19a(reader):
+        result = reader.position(*_INPOP19A_EARTH_ROUTE[0], jd_tt)
+    else:
+        ssb_emb = reader.position(0, 3, jd_tt)
+        emb_earth = reader.position(3, 399, jd_tt)
+        result = vec_add(ssb_emb, emb_earth)
     if _vector_cache is not None:
         _vector_cache[cache_key] = result
     return result
@@ -1814,12 +1835,15 @@ def _earth_barycentric_state(
     cache_key = ("earth_bary_state", Body.EARTH, jd_tt)
     if _vector_cache is not None and cache_key in _vector_cache:
         return _vector_cache[cache_key]  # type: ignore[return-value]
-    ssb_emb_pos, ssb_emb_vel = reader.position_and_velocity(0, 3, jd_tt)
-    emb_earth_pos, emb_earth_vel = reader.position_and_velocity(3, 399, jd_tt)
-    result = (
-        vec_add(ssb_emb_pos, emb_earth_pos),
-        vec_add(ssb_emb_vel, emb_earth_vel),
-    )
+    if _reader_uses_inpop19a(reader):
+        result = reader.position_and_velocity(*_INPOP19A_EARTH_ROUTE[0], jd_tt)
+    else:
+        ssb_emb_pos, ssb_emb_vel = reader.position_and_velocity(0, 3, jd_tt)
+        emb_earth_pos, emb_earth_vel = reader.position_and_velocity(3, 399, jd_tt)
+        result = (
+            vec_add(ssb_emb_pos, emb_earth_pos),
+            vec_add(ssb_emb_vel, emb_earth_vel),
+        )
     if _vector_cache is not None:
         _vector_cache[cache_key] = result
     return result
@@ -1841,11 +1865,12 @@ def _geocentric(
     earth = _earth_barycentric(jd_tt, reader, _vector_cache)
 
     if body == Body.MOON:
-        # Moon position from EMB; Earth position from EMB
-        emb_moon  = reader.position(3, 301, jd_tt)
-        emb_earth = reader.position(3, 399, jd_tt)
-        # Geocentric Moon = EMB→Moon − EMB→Earth
-        result = vec_sub(emb_moon, emb_earth)
+        if _reader_uses_inpop19a(reader):
+            result = reader.position(*_INPOP19A_MOON_ROUTE[0], jd_tt)
+        else:
+            emb_moon = reader.position(3, 301, jd_tt)
+            emb_earth = reader.position(3, 399, jd_tt)
+            result = vec_sub(emb_moon, emb_earth)
         if _vector_cache is not None:
             _vector_cache[cache_key] = result
         return result
@@ -1881,12 +1906,15 @@ def _geocentric_state(
     earth_pos, earth_vel = _earth_barycentric_state(jd_tt, reader, _vector_cache)
 
     if body == Body.MOON:
-        emb_moon_pos, emb_moon_vel = reader.position_and_velocity(3, 301, jd_tt)
-        emb_earth_pos, emb_earth_vel = reader.position_and_velocity(3, 399, jd_tt)
-        result = (
-            vec_sub(emb_moon_pos, emb_earth_pos),
-            vec_sub(emb_moon_vel, emb_earth_vel),
-        )
+        if _reader_uses_inpop19a(reader):
+            result = reader.position_and_velocity(*_INPOP19A_MOON_ROUTE[0], jd_tt)
+        else:
+            emb_moon_pos, emb_moon_vel = reader.position_and_velocity(3, 301, jd_tt)
+            emb_earth_pos, emb_earth_vel = reader.position_and_velocity(3, 399, jd_tt)
+            result = (
+                vec_sub(emb_moon_pos, emb_earth_pos),
+                vec_sub(emb_moon_vel, emb_earth_vel),
+            )
         if _vector_cache is not None:
             _vector_cache[cache_key] = result
         return result
@@ -2207,16 +2235,16 @@ def _apply_planetary_light_time(
     Sun and Moon use the finite norm guard needed by phase-search enclosures.
     The TDB-at-reception policy differs from the split-TT eclipse route.
     """
-    pairs = _NPE_BODY_ROUTE_PAIRS.get(body)
-    if pairs is None:
+    if body not in _NPE_BODY_ROUTE_PAIRS:
         return apply_light_time(body, jd_tt, reader, earth_ssb, barycentric_fn)
 
     def solve(spk: SpkReader) -> tuple[Vec3, float]:
         epoch_tdb = tt_to_tdb(jd_tt)
+        route = _body_barycentric_route(body, spk)
 
         def emission_position(delay: float) -> Vec3:
             result = (0.0, 0.0, 0.0)
-            for center, target in pairs:
+            for center, target in route:
                 result = vec_add(result, spk._position_tdb_offset(center, target, epoch_tdb, -delay))
             return result
 
@@ -2307,7 +2335,7 @@ def _geocentric_ecliptic_longitude_for_rate(
     grav_deflection: bool,
     nutation: bool,
     context: _ApparentContext | None = None,
-    projection_obliquity: float | None = None,
+    projection_obliquity: float | Callable[[float], float] | None = None,
 ) -> float:
     """Return the canonical geocentric longitude whose derivative is speed."""
     if context is None:
@@ -2347,10 +2375,11 @@ def _geocentric_ecliptic_longitude_for_rate(
             raise RuntimeError("geometric longitude-rate context is incomplete")
         xyz = _apply_rotation_matrix(context.rot_mat, xyz)
 
-    longitude, _latitude, _distance = icrf_to_ecliptic(
-        xyz,
-        context.obliquity if projection_obliquity is None else projection_obliquity,
-    )
+    if callable(projection_obliquity):
+        obliquity = projection_obliquity(jd_tt)
+    else:
+        obliquity = context.obliquity if projection_obliquity is None else projection_obliquity
+    longitude, _latitude, _distance = icrf_to_ecliptic(xyz, obliquity)
     return longitude
 
 
@@ -2371,7 +2400,7 @@ def _geocentric_longitude_rate(
     central_longitude: float | None = None,
     central_context: _ApparentContext | None = None,
     rate_contexts: tuple[_ApparentContext | None, _ApparentContext | None] | None = None,
-    projection_obliquity: float | None = None,
+    projection_obliquity: float | Callable[[float], float] | None = None,
 ) -> float:
     """Differentiate the declared geocentric longitude product in TT days."""
     if central_longitude is None:
@@ -2530,6 +2559,7 @@ def _planet_at_default_apparent_geocentric_ecliptic(
         speed=speed,
         retrograde=(speed < 0.0),
         is_topocentric=False,
+        ephemeris=_position_ephemeris(reader),
     )
 
 
@@ -2627,7 +2657,7 @@ def _planet_at_core(
 ) -> 'PlanetData | CartesianPosition':
     """Canonical internal planetary pipeline shared by single- and multi-body routes."""
     context = _context
-    projection_obliquity = obliquity
+    projection_obliquity = mean_obliquity if frame == "miriade_ecliptic" else obliquity
     if context is not None:
         _vector_cache = context.vector_cache
 
@@ -2640,7 +2670,9 @@ def _planet_at_core(
         else:
             dpsi_deg, deps_deg = _nutation(jd_tt)
 
-    if obliquity is None:
+    if callable(projection_obliquity):
+        obliquity = projection_obliquity(jd_tt)
+    elif obliquity is None:
         obliquity = context.obliquity if context is not None else (
             mean_obliquity(jd_tt) + (deps_deg if nutation else 0.0)
         )
@@ -2730,7 +2762,10 @@ def _planet_at_core(
         )
 
     if frame == 'cartesian':
-        return CartesianPosition(name=body, x=xyz0[0], y=xyz0[1], z=xyz0[2], center=center)
+        return CartesianPosition(
+            name=body, x=xyz0[0], y=xyz0[1], z=xyz0[2], center=center,
+            ephemeris=_position_ephemeris(reader),
+        )
 
     lon, lat, dist = icrf_to_ecliptic(xyz0, obliquity)
     central_longitude = (
@@ -2764,6 +2799,8 @@ def _planet_at_core(
         speed=speed,
         retrograde=(speed < 0.0),
         is_topocentric=_topocentric,
+        ephemeris=_position_ephemeris(reader),
+        frame=frame,
     )
 
 
@@ -3097,6 +3134,27 @@ def planet_reduction_breakdown_at(
 # Public API: single body
 # ---------------------------------------------------------------------------
 
+def _validate_miriade_projection(
+    bodies: Iterable[str],
+    *,
+    apparent: bool,
+    nutation: bool,
+    center: str,
+    observer_lat: float | None,
+    obliquity: float | None = None,
+) -> None:
+    """Require the supported apparent true-equator and mean-obliquity product."""
+    if (
+        not apparent or not nutation or center != "geocentric"
+        or observer_lat is not None or obliquity is not None
+        or any(body not in Body.ALL_PLANETS for body in bodies)
+    ):
+        raise ValueError(
+            "miriade_ecliptic requires an apparent geocentric major-body position "
+            "with nutation and automatic mean obliquity"
+        )
+
+
 def _planet_at_impl(
     body: str,
     jd_ut: float,
@@ -3162,10 +3220,10 @@ def _planet_at_impl(
             (they are observer-centric corrections), but frame rotations
             (frame bias, precession, nutation) still apply when
             ``apparent=True``.
-        frame: Output coordinate frame. ``'ecliptic'`` (default) returns a
-            ``PlanetData`` with ecliptic longitude/latitude/distance.
-            ``'cartesian'`` returns a ``CartesianPosition`` with rectangular
-            equatorial-of-date coordinates (km) in both physical modes.
+        frame: Standard ``'ecliptic'``, equatorial-of-date ``'cartesian'``,
+            or ``'miriade_ecliptic'`` for apparent geocentric major-body
+            positions. The Miriade convention retains the true equator of
+            date and uses mean obliquity for ecliptic projection.
         observer_lat: Geographic latitude of the observer in degrees. Required
             together with ``observer_lon`` and ``lst_deg`` to apply
             topocentric parallax correction. Has no effect when
@@ -3208,9 +3266,14 @@ def _planet_at_impl(
     """
     if center not in ('geocentric', 'barycentric'):
         raise ValueError(f"center must be 'geocentric' or 'barycentric', got {center!r}")
-    if frame not in ('ecliptic', 'cartesian'):
-        raise ValueError(f"frame must be 'ecliptic' or 'cartesian', got {frame!r}")
+    if frame not in ("ecliptic", "cartesian", "miriade_ecliptic"):
+        raise ValueError(f"frame must be 'ecliptic', 'cartesian' or 'miriade_ecliptic', got {frame!r}")
     _validate_observer_arguments("planet_at", observer_lat, observer_lon, lst_deg)
+    if frame == "miriade_ecliptic":
+        _validate_miriade_projection(
+            (body,), apparent=apparent, nutation=nutation, center=center,
+            observer_lat=observer_lat, obliquity=obliquity,
+        )
     small_body = _resolve_small_body_name(body)
 
     if reader is None:
@@ -3226,6 +3289,8 @@ def _planet_at_impl(
         reader._ensure_open()
 
     if small_body is not None:
+        if _reader_uses_inpop19a(reader):
+            raise ValueError("INPOP19a planetary positions require the Sun, Moon, a planet or Pluto")
         family, canonical_name = small_body
         # Topocentric asteroid pipeline: delegate to sky_position_at() which
         # already handles the full topocentric correction chain for asteroids,
@@ -3885,6 +3950,9 @@ def all_planets_at(
     observer_elev_m: float = 0.0,
     lst_deg: float | None = None,
     delta_t_policy: 'DeltaTPolicy | None' = None,
+    *,
+    jd_tt: float | None = None,
+    frame: str = "ecliptic",
 ) -> dict[str, PlanetData]:
     """
     Compute geocentric, topocentric, or barycentric ecliptic positions for
@@ -3896,8 +3964,8 @@ def all_planets_at(
 
     All position-switch kwargs (``apparent``, ``aberration``, ``grav_deflection``,
     ``nutation``, ``center``) are forwarded to each ``planet_at()`` call and
-    have the same semantics as documented there. ``frame='ecliptic'`` is always
-    used; call ``planet_at()`` directly for ``frame='cartesian'`` output.
+    have the same semantics as documented there. Bulk results use the selected
+    ecliptic projection. Use ``planet_at()`` for Cartesian output.
 
     Args:
         jd_ut: Julian Day Number in Universal Time (UT1).
@@ -3920,6 +3988,9 @@ def all_planets_at(
         observer_elev_m: Observer elevation in metres. Defaults to 0.0.
         lst_deg: Local Sidereal Time in degrees for topocentric correction.
 
+        jd_tt: Explicit shared TT epoch for major-body positions.
+        frame: ``'ecliptic'`` or ``'miriade_ecliptic'``, as in ``planet_at()``.
+
     Returns:
         A ``dict`` mapping each body name (``str``) to its ``PlanetData``
         vessel. Keys match the entries in ``bodies``.
@@ -3940,6 +4011,12 @@ def all_planets_at(
     _validate_observer_arguments("all_planets_at", observer_lat, observer_lon, lst_deg)
     if bodies is None:
         bodies = Body.ALL_PLANETS
+    if frame == "miriade_ecliptic":
+        _validate_miriade_projection(
+            bodies, apparent=apparent, nutation=nutation, center=center, observer_lat=observer_lat,
+        )
+    elif frame != "ecliptic":
+        raise ValueError(f"all_planets_at frame must be 'ecliptic' or 'miriade_ecliptic', got {frame!r}")
     small_body_resolutions = {
         body: _resolve_small_body_name(body)
         for body in bodies
@@ -3952,11 +4029,13 @@ def all_planets_at(
                 "Pass a reader explicitly or use the Moira facade."
             )
 
-    jd_tt = _ut1_to_ephemeris_tt(
-        jd_ut,
-        reader,
-        delta_t_policy=delta_t_policy,
-    )
+    has_small_bodies = any(item is not None for item in small_body_resolutions.values())
+    if has_small_bodies and jd_tt is not None:
+        raise ValueError("all_planets_at with explicit TT requires major bodies")
+    if has_small_bodies and _reader_uses_inpop19a(reader):
+        raise ValueError("INPOP19a planetary positions require the Sun, Moon, a planet or Pluto")
+    if jd_tt is None:
+        jd_tt = _ut1_to_ephemeris_tt(jd_ut, reader, delta_t_policy=delta_t_policy)
 
     native_results = _native_all_planets_admitted(
         jd_ut,
@@ -3973,7 +4052,7 @@ def all_planets_at(
         observer_elev_m=observer_elev_m,
         lst_deg=lst_deg,
         delta_t_policy=delta_t_policy,
-    )
+    ) if frame == "ecliptic" else None
     if native_results is not None:
         return native_results
 
@@ -4027,7 +4106,7 @@ def all_planets_at(
             grav_deflection=grav_deflection,
             nutation=nutation,
             center=center,
-            frame='ecliptic',
+            frame=frame,
             observer_lat=observer_lat,
             observer_lon=observer_lon,
             observer_elev_m=observer_elev_m,

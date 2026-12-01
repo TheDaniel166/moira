@@ -1,4 +1,4 @@
-"""Shared, scale-explicit result vessels for global eclipse products.
+"""Shared result vessels and ephemeris admission for eclipse products.
 
 This module owns only semantics that are identical for solar and lunar
 eclipses.  Product-specific shadow, contact, surface, and cartography doctrine
@@ -10,10 +10,28 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from ._ephemeris_time import _reader_identity_at
+from .julian import tt_to_tdb
+from .spk_reader import KernelReader, _EphemerisKernelIdentity, _INPOP19A
+
 __all__ = [
     "EclipseEpoch",
     "EclipseGeocentricBodyState",
 ]
+
+
+def _require_eclipse_ephemeris(
+    reader: KernelReader, jd_tt: float, product: str,
+) -> _EphemerisKernelIdentity:
+    """Return the supported, content-identified Sun and Moon ephemeris at TT."""
+    identity = _reader_identity_at(reader, tt_to_tdb(jd_tt))
+    if identity is None or (identity.planetary_ephemeris, identity.lunar_ephemeris) not in (
+        ("DE441", "LE441"), (_INPOP19A, _INPOP19A),
+    ):
+        raise RuntimeError(
+            f"{product} is admitted only for a content-identified DE441/LE441 or INPOP19a reader"
+        )
+    return identity
 
 
 def _require_nonempty_text(name: str, value: str) -> None:

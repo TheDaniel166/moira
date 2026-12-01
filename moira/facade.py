@@ -25,6 +25,7 @@ Delegates:
 Data source
 -----------
 JPL Development Ephemerides (DE441/DE440) via SPK binary kernels.
+The planetary position API also admits the official INPOP19a TDB SPKs.
 
 Coverage: 13200 BC → 17191 AD (JPL DE441)
 
@@ -34,7 +35,7 @@ None. Registers pillar modules in sys.modules; no file I/O or threading.
 
 External dependency assumptions
 --------------------------------
-- A compatible JPL SPK planetary kernel must be locatable before position queries.
+- An admitted planetary SPK kernel must be locatable before position queries.
 - No Qt or DB required.
 
 Public surface
@@ -3855,6 +3856,9 @@ class Moira(
     SpecialTopicsFacadeMixin,
 ):
     """Primary engine facade with deferred planetary kernel readiness."""
+
+    planet_at = staticmethod(planet_at)
+    all_planets_at = staticmethod(all_planets_at)
 
 # VED-014 source-owned Kalachakra public surface.
 from .kalachakra import (

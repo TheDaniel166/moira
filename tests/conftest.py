@@ -1752,6 +1752,29 @@ def eclipse_calculator(reader):
     return EclipseCalculator(reader=reader)
 
 
+@pytest.fixture(scope="session", params=(
+    pytest.param(None, id="de441", marks=pytest.mark.requires_ephemeris(content_identity="DE441")),
+    pytest.param("MOIRA_INPOP19A_SHORT_BSP", id="inpop19a-short"),
+    pytest.param("MOIRA_INPOP19A_LONG_BSP", id="inpop19a-long"),
+))
+def reference_eclipse_calculator(request):
+    """Supply each supported reader and its expected public provenance label."""
+    variable = request.param
+    if variable is None:
+        yield request.getfixturevalue("eclipse_calculator"), "DE-0441LE-0441"
+        return
+
+    path = os.environ.get(variable)
+    if not path:
+        pytest.skip(f"Set {variable} to verify the official IMCCE kernel")
+
+    from moira.eclipse import EclipseCalculator
+    from moira.spk_reader import SpkReader
+
+    with SpkReader(path) as reader:
+        yield EclipseCalculator(reader=reader), "INPOP19a"
+
+
 @pytest.fixture(scope="session")
 def jd_j2000() -> float:
     """Julian Day of J2000.0 epoch (2000-Jan-1.5 TT ≈ 2000-Jan-1 12:00 UTC)."""

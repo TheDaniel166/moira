@@ -7,11 +7,15 @@ from dataclasses import dataclass
 from typing import Sequence
 
 from ._ephemeris_time import _reader_identity_at, _ut1_to_ephemeris_tt
+from .constants import Body
 from .corrections import _observer_position_icrf, apply_aberration
 from .julian import local_sidereal_time, tt_to_tdb
 from .obliquity import nutation, true_obliquity
-from .planets import _apply_rotation_matrix, _compose_rotation_matrix
-from .spk_reader import KernelReader
+from .planets import (
+    _apply_rotation_matrix, _barycentric, _barycentric_state,
+    _compose_rotation_matrix, _earth_barycentric,
+)
+from .spk_reader import KernelReader, _INPOP19A
 
 
 _LIGHT_SPEED_KM_S = 299_792.458
@@ -110,8 +114,9 @@ def lunar_apparent_context(
     observer: tuple[float, float, float] | None,
     reader: KernelReader,
     include_solar: bool = True,
+    jd_tt: float | None = None,
 ) -> LunarApparentContext:
-    """Solve a DE441/LE441 reception light cone and lunar illumination ray.
+    """Solve a reader-bound reception light cone and lunar illumination ray.
 
     The observer-to-Moon down-leg is evaluated at the retarded lunar emission
     epoch as a geometric physical ray. The Moon-to-Sun up-leg is evaluated
@@ -121,17 +126,15 @@ def lunar_apparent_context(
     """
 
     epoch = _finite("jd_ut1", jd_ut1)
-    jd_tt = _ut1_to_ephemeris_tt(epoch, reader)
+    jd_tt = _ut1_to_ephemeris_tt(epoch, reader) if jd_tt is None else _finite("jd_tt", jd_tt)
     jd_tdb = tt_to_tdb(jd_tt)
     identity = _reader_identity_at(reader, jd_tdb)
-    if (
-        identity is None
-        or identity.planetary_ephemeris != "DE441"
-        or identity.lunar_ephemeris != "LE441"
+    if identity is None or (identity.planetary_ephemeris, identity.lunar_ephemeris) not in (
+        ("DE441", "LE441"), (_INPOP19A, _INPOP19A),
     ):
         label = None if identity is None else identity.summary_label
         raise LunarApparentGeometryError(
-            "lunar orientation requires a content-identified DE441/LE441 "
+            "lunar orientation requires a content-identified DE441/LE441 or INPOP19a "
             f"reader; received {label!r}"
         )
 
@@ -144,12 +147,7 @@ def lunar_apparent_context(
         return (float(rotated[0]), float(rotated[1]), float(rotated[2]))
 
     full_rotation = _matrix_columns_from_transform(icrf_to_true_of_date)
-    ssb_emb_reception = reader.position(0, 3, jd_tt)
-    emb_earth_reception = reader.position(3, 399, jd_tt)
-    earth_ssb = tuple(
-        float(ssb_emb_reception[index]) + float(emb_earth_reception[index])
-        for index in range(3)
-    )
+    earth_ssb = _earth_barycentric(jd_tt, reader)
 
     if observer is None:
         observer_icrf = (0.0, 0.0, 0.0)
@@ -180,19 +178,14 @@ def lunar_apparent_context(
     emission_jd_tt = jd_tt - light_time_days
     for _iteration in range(16):
         emission_jd_tt = jd_tt - light_time_days
-        ssb_emb_emission = reader.position(0, 3, emission_jd_tt)
-        emb_moon_emission = reader.position(3, 301, emission_jd_tt)
-        moon_ssb = tuple(
-            float(ssb_emb_emission[index]) + float(emb_moon_emission[index])
-            for index in range(3)
-        )
+        moon_ssb = _barycentric(Body.MOON, emission_jd_tt, reader)
         moon_to_observer = tuple(
             observer_ssb[index] - moon_ssb[index] for index in range(3)
         )
         distance_km = math.sqrt(sum(value * value for value in moon_to_observer))
         if not math.isfinite(distance_km) or distance_km <= 0.0:
             raise LunarApparentGeometryError(
-                "DE441 lunar light-cone distance must be finite and positive"
+                "lunar light-cone distance must be finite and positive"
             )
         next_light_time_days = distance_km / (_LIGHT_SPEED_KM_S * _SECONDS_PER_DAY)
         if abs(next_light_time_days - light_time_days) <= 1.0e-12:
@@ -201,18 +194,13 @@ def lunar_apparent_context(
         light_time_days = next_light_time_days
     else:
         raise LunarApparentGeometryError(
-            "DE441 lunar light-cone iteration did not converge"
+            "lunar light-cone iteration did not converge"
         )
 
     sun_emission_jd_tt = emission_jd_tt
     apparent_moon_to_sun = None
     if include_solar:
-        _, ssb_emb_velocity = reader.position_and_velocity(0, 3, emission_jd_tt)
-        _, emb_moon_velocity = reader.position_and_velocity(3, 301, emission_jd_tt)
-        moon_velocity_ssb = tuple(
-            float(ssb_emb_velocity[index]) + float(emb_moon_velocity[index])
-            for index in range(3)
-        )
+        _, moon_velocity_ssb = _barycentric_state(Body.MOON, emission_jd_tt, reader)
         sun_light_time_days = 499.0 / _SECONDS_PER_DAY
         sun_emission_jd_tt = emission_jd_tt - sun_light_time_days
         moon_to_sun = (0.0, 0.0, 0.0)
@@ -225,7 +213,7 @@ def lunar_apparent_context(
             distance_sun_km = math.sqrt(sum(value * value for value in moon_to_sun))
             if not math.isfinite(distance_sun_km) or distance_sun_km <= 0.0:
                 raise LunarApparentGeometryError(
-                    "DE441 lunar-to-solar light-cone distance must be finite and positive"
+                    "lunar-to-solar light-cone distance must be finite and positive"
                 )
             next_light_time_days = distance_sun_km / (
                 _LIGHT_SPEED_KM_S * _SECONDS_PER_DAY
@@ -236,7 +224,7 @@ def lunar_apparent_context(
             sun_light_time_days = next_light_time_days
         else:
             raise LunarApparentGeometryError(
-                "DE441 lunar-to-solar light-cone iteration did not converge"
+                "lunar-to-solar light-cone iteration did not converge"
             )
         apparent_moon_to_sun = _norm(
             apply_aberration(moon_to_sun, moon_velocity_ssb)

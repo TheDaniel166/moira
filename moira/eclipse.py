@@ -8,8 +8,8 @@ Archetype: Engine (Eclipse Engine)
 Purpose:
     Provides the authoritative Moira eclipse surface: eclipse geometry snapshots,
     event search (next/previous solar and lunar eclipses), contact-time solving,
-    and observer-specific local circumstances. All results are derived from
-    Moira's DE441-backed ephemeris under the native TT-based event model.
+    and observer-specific local circumstances. The native TT-based event model
+    uses the selected planetary reader.
 
 Boundary:
     Owns: eclipse geometry computation, instantaneous solar Besselian-element
@@ -79,9 +79,10 @@ from .julian import (
 )
 from ._ephemeris_time import (
     _ephemeris_tt_to_ut1,
-    _reader_identity_at,
+    _reader_identity_at as _reader_identity_at,
     _ut1_to_ephemeris_tt,
 )
+from .eclipse_global import _require_eclipse_ephemeris
 from . import moira_native as _moira_native
 from .eclipse_besselian import (
     SolarBesselianElements,
@@ -374,7 +375,7 @@ class SolarEclipsePath:
     Current implementation state
     ----------------------------
     Moira now provides a first numerical path slice:
-        - central-eclipse geography from the DE441 lunar-shadow axis
+        - central-eclipse geography from the reader-bound lunar-shadow axis
           intersecting the WGS-84 reference ellipsoid
         - sampled central-track geometry between the first and last lawful
           shadow-axis intersections with that ellipsoid
@@ -1595,7 +1596,7 @@ class EclipseCalculator:
     RITE: The Eclipse Engine
 
     THEOREM: Governs high-precision eclipse prediction, classification, and
-    contact solving backed by Moira's DE441 ephemeris.
+    contact solving backed by the selected planetary ephemeris.
 
     RITE OF PURPOSE:
         EclipseCalculator is the primary public entry point for all eclipse
@@ -1604,7 +1605,7 @@ class EclipseCalculator:
         seed to a fully resolved EclipseEvent with contact times and observer
         circumstances. Without it, no higher-level pillar could obtain eclipse
         predictions or local circumstances without re-implementing the entire
-        DE441-backed geometry and search machinery.
+        reader-bound geometry and search machinery.
 
     LAW OF OPERATION:
         Responsibilities:
@@ -2104,7 +2105,7 @@ class EclipseCalculator:
 
         This method does not search for an eclipse.  It converts the supplied
         UT1 Julian Day to the TT coordinate bound to this calculator's
-        content-identified ephemeris, requires that identity to be DE441/LE441,
+        content-identified DE441/LE441 or INPOP19a ephemeris,
         constructs the same reception-time shadow axis used by native
         solar-eclipse search, and expresses that line on the conventional
         geocentric fundamental plane.
@@ -2116,9 +2117,8 @@ class EclipseCalculator:
 
         NASA/GSFC governs the Besselian field meanings, orientation, units,
         dynamical-time hour angle, and signed ``l2`` convention.  Moira retains
-        its DE441/LE441 positions and spherical mean-limb radii; this is not a
-        request for NASA's VSOP87/ELP2000 or ``k1``/``k2`` model.  Readers with
-        any other or indeterminate DE/LE identity fail closed.
+        the selected planetary positions and its spherical mean-limb radii.
+        Readers require an admitted, content-identified ephemeris.
         """
 
         if isinstance(jd_ut1, bool) or not isinstance(jd_ut1, Real):
@@ -2128,16 +2128,7 @@ class EclipseCalculator:
             raise ValueError("jd_ut1 must be finite")
 
         jd_tt = _ut1_to_ephemeris_tt(jd_ut1, self._reader)
-        identity = _reader_identity_at(self._reader, jd_tt)
-        if (
-            identity is None
-            or identity.planetary_ephemeris != "DE441"
-            or identity.lunar_ephemeris != "LE441"
-        ):
-            raise RuntimeError(
-                "solar Besselian elements are admitted only for a "
-                "content-identified DE441/LE441 reader"
-            )
+        identity = _require_eclipse_ephemeris(self._reader, jd_tt, "solar Besselian elements")
         state = self._native_solar_shadow_axis_state_tt(jd_tt)
         return _besselian_elements_from_native_shadow_state(
             jd_ut1=jd_ut1,
@@ -2550,19 +2541,11 @@ class EclipseCalculator:
             backward=backward,
             mode=mode,
         )
-        identity = _reader_identity_at(
+        identity = _require_eclipse_ephemeris(
             self._reader,
             _ut1_to_ephemeris_tt(analysis.event.jd_ut, self._reader),
+            "lunar eclipse visibility mapping",
         )
-        if (
-            identity is None
-            or identity.planetary_ephemeris != "DE441"
-            or identity.lunar_ephemeris != "LE441"
-        ):
-            raise RuntimeError(
-                "lunar eclipse visibility maps are admitted only for a "
-                "content-identified DE441/LE441 reader"
-            )
 
         contacts = analysis.contacts
         suffix = "_ut" if mode == "nasa_compat" else ""
@@ -2683,7 +2666,7 @@ class EclipseCalculator:
             4. Scan a ±4-hour window around the global shadow-axis maximum in
                12-minute steps, computing the full topocentric Sun–Moon
                separation via ``sky_position_at`` (8-step IAU/SOFA
-               apparent-position pipeline backed by DE441).
+               apparent-position pipeline backed by the selected reader).
             5. Refine the local minimum with adaptive ternary/grid search
                (``eclipse_search.refine_minimum``).
 
@@ -3124,16 +3107,7 @@ class EclipseCalculator:
             backward=backward,
         )
         jd_tt = _ut1_to_ephemeris_tt(event.jd_ut, self._reader)
-        identity = _reader_identity_at(self._reader, jd_tt)
-        if (
-            identity is None
-            or identity.planetary_ephemeris != "DE441"
-            or identity.lunar_ephemeris != "LE441"
-        ):
-            raise RuntimeError(
-                "solar eclipse footprints are admitted only for a "
-                "content-identified DE441/LE441 reader"
-            )
+        identity = _require_eclipse_ephemeris(self._reader, jd_tt, "solar eclipse footprint generation")
 
         contacts, topology = _solve_solar_penumbral_contacts(self, event.jd_ut)
         axis_point = _solar_axis_surface_point(self, event.jd_ut)

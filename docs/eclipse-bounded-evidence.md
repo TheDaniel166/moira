@@ -34,6 +34,13 @@ allow a TT interval of at most 34 days. The represented binary64 anchor is
 part of the model input. Offsets, bounds and algebraic isolators retain exact
 rational endpoint strings; numeric display endpoints enclose those strings.
 
+The two official INPOP19a SPKs use their direct Earth-from-SSB and
+Moon-from-Earth records. Bounded lunar products operate on explicit TT.
+Bounded solar products that convert UT1 require a supported clock source
+throughout the requested window. Direct Earth-orientation coverage was
+verified for the April 2024 reference event. Historical clock translation
+requires a documented INPOP19a lunar tidal basis.
+
 | Product | Domain and meaning |
 | --- | --- |
 | Solar occurrence | Requested UT1 interval × complete zero-elevation WGS84 surface. Partial-disc occurrence requires a common visible geometric ray; a strict witness establishes presence without excluding the complement. |

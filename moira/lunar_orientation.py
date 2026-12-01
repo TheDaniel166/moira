@@ -12,10 +12,13 @@ from ._lunar_orientation_resources import (
     LunarOrientationResourceError,
     LunarOrientationResourceIdentityError,
     LunarOrientationResourceMissingError,
+    inpop19a_lunar_orientation_resources,
     lunar_me_rotation,
+    lunar_orientation_rotation,
     lunar_orientation_resources,
 )
-from .spk_reader import KernelReader, SpkReader, get_reader
+from .planets import _resolve_primary_spk_reader
+from .spk_reader import KernelReader, SpkReader, _INPOP19A, get_reader
 
 
 def _finite(name: str, value: object) -> float:
@@ -147,12 +150,14 @@ def lunar_orientation_at(
     *,
     observer: LunarObserver | None = None,
     reader: SpkReader | KernelReader | None = None,
+    jd_tt: float | None = None,
 ) -> LunarOrientation:
     """Return total apparent lunar libration and disc orientation.
 
     Longitudes are east-positive in ``[-180, 180)``. Position angles are
     eastward/counter-clockwise from true-of-date celestial north in a
-    north-up view. ``observer=None`` selects the geocentre.
+    north-up view. ``observer=None`` selects the geocentre. ``jd_tt`` pins the
+    reception epoch when an external historical UT1/TT pair is available.
     """
 
     epoch = _finite("jd_ut1", jd_ut1)
@@ -167,10 +172,22 @@ def lunar_orientation_at(
             observer.elevation_m,
         )
     apparent = lunar_apparent_context(
-        epoch, observer=observer_tuple, reader=active_reader
+        epoch, observer=observer_tuple, reader=active_reader, jd_tt=jd_tt,
     )
-    resources = lunar_orientation_resources()
-    j2000_to_me = lunar_me_rotation(apparent.jd_tdb_lunar_emission)
+    if apparent.translation_label == _INPOP19A:
+        primary = _resolve_primary_spk_reader(active_reader)
+        companions = None if primary is None else primary._inpop19a_companion_location()
+        if companions is None:
+            raise LunarOrientationResourceIdentityError(
+                "lunar orientation requires a pinned INPOP19a planetary SPK"
+            )
+        resources = inpop19a_lunar_orientation_resources(*companions)
+        j2000_to_fixed = lunar_orientation_rotation(apparent.jd_tdb_lunar_emission, resources)
+        translation = _INPOP19A
+    else:
+        resources = lunar_orientation_resources()
+        j2000_to_fixed = lunar_me_rotation(apparent.jd_tdb_lunar_emission)
+        translation = "DE441/LE441"
     if apparent.moon_to_sun_icrf is None:
         raise LunarApparentGeometryError(
             "lunar orientation requires an apparent Moon-to-Sun direction"
@@ -179,12 +196,12 @@ def lunar_orientation_at(
     moon_to_observer_icrf = tuple(
         -value for value in apparent.observer_to_moon_icrf
     )
-    moon_to_observer_me = _apply(j2000_to_me, moon_to_observer_icrf)
-    moon_to_sun_me = _apply(j2000_to_me, apparent.moon_to_sun_icrf)
-    subobserver_lon, subobserver_lat = _lon_lat(moon_to_observer_me)
-    subsolar_lon, subsolar_lat = _lon_lat(moon_to_sun_me)
+    moon_to_observer_fixed = _apply(j2000_to_fixed, moon_to_observer_icrf)
+    moon_to_sun_fixed = _apply(j2000_to_fixed, apparent.moon_to_sun_icrf)
+    subobserver_lon, subobserver_lat = _lon_lat(moon_to_observer_fixed)
+    subsolar_lon, subsolar_lat = _lon_lat(moon_to_sun_fixed)
 
-    lunar_north_icrf = _transpose_apply(j2000_to_me, (0.0, 0.0, 1.0))
+    lunar_north_icrf = _transpose_apply(j2000_to_fixed, (0.0, 0.0, 1.0))
     axis_pa = _position_angle(
         lunar_north_icrf,
         apparent.sky_north_icrf,
@@ -207,10 +224,10 @@ def lunar_orientation_at(
         coverage_start_jd_tdb=resources.coverage_start_jd_tdb,
         coverage_end_jd_tdb=resources.coverage_end_jd_tdb,
         light_time_model=(
-            "DE441/LE441 physical down-leg observer reception; retarded "
+            f"{translation} physical down-leg observer reception; retarded "
             "Sun-to-Moon up-leg with lunar-velocity stellar aberration"
         ),
-        input_time_scale="UT1",
+        input_time_scale="UT1" if jd_tt is None else "UT1 and explicit TT",
         orientation_time_scale="TDB at retarded lunar emission",
     )
     return LunarOrientation(

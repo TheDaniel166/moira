@@ -53,16 +53,17 @@ def test_fixture_declares_cross_model_semantics() -> None:
 @pytest.mark.slow
 @pytest.mark.parametrize("mode", ["native", "nasa_compat"])
 def test_lunar_global_circumstances_are_mode_pure_and_internally_consistent(
-    eclipse_calculator,
+    reference_eclipse_calculator,
     mode: str,
 ) -> None:
+    eclipse_calculator, ephemeris = reference_eclipse_calculator
     result = eclipse_calculator.lunar_global_circumstances(
         julian_day(2026, 8, 20),
         kind="partial",
         mode=mode,
     )
     assert result.mode == mode == result.analysis.mode
-    assert result.ephemeris == "DE-0441LE-0441"
+    assert result.ephemeris == ephemeris
     assert result.sun.frame == result.moon.frame
     assert result.sun.correction_policy == result.moon.correction_policy
     assert result.shadow.penumbral_magnitude >= result.shadow.umbral_magnitude
@@ -156,18 +157,19 @@ def test_nasa_compat_lunar_global_fields_correlate_with_declared_eclipsewise_row
     ids=lambda row: f"{row['label']} global vessel",
 )
 def test_lunar_global_vessel_tracks_nasa_contact_corpus_across_event_classes(
-    eclipse_calculator,
+    reference_eclipse_calculator,
     row: dict[str, object],
 ) -> None:
     """Bind the first-class global result to the hashed NASA figure corpus."""
 
+    eclipse_calculator, ephemeris = reference_eclipse_calculator
     result = eclipse_calculator.lunar_global_circumstances(
         _calendar_jd(str(row["greatest_ut"])) - 10.0,
         kind=str(row["kind"]),
         mode="nasa_compat",
     )
     assert result.mode == "nasa_compat"
-    assert result.ephemeris == "DE-0441LE-0441"
+    assert result.ephemeris == ephemeris
     eclipse_type = result.analysis.event.data.eclipse_type
     if row["kind"] == "penumbral":
         assert not any(

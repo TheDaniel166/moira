@@ -5,12 +5,13 @@ from fractions import Fraction as F
 import pytest
 
 from moira._eclipse_interval import RationalInterval as I
+from moira._eclipse_piecewise_vector_values import bound_piecewise_vector_values
 from moira._eclipse_piecewise_vectors import freeze_eclipse_records, enclose_piecewise_eclipse_vectors
 from moira.constants import C_KM_PER_DAY
 from moira import julian
 
 
-def decimal_piecewise_vectors(model, offset, retarded_moon=False):
+def decimal_piecewise_vectors(model, offset, retarded_moon=False, *, inpop19a=False):
     """Independent forward Chebyshev recurrence and 120-digit iterations."""
     with localcontext() as context:
         context.prec = 120
@@ -66,8 +67,19 @@ def decimal_piecewise_vectors(model, offset, retarded_moon=False):
             return tuple(x-y for x,y in zip(a,b))
 
         t = D.from_float(model.tt_anchor_jd)+dec(offset)
-        emb,leg,ml = (route(pair,t) for pair in ((0,3),(3,399),(3,301)))
-        earth = add(emb,leg)
+        if inpop19a:
+            earth = route((0,399),t)
+            lunar_geo = route((399,301),t)
+
+            def lunar_barycentric(epoch):
+                return add(route((0,399),epoch),route((399,301),epoch))
+        else:
+            emb,leg,ml = (route(pair,t) for pair in ((0,3),(3,399),(3,301)))
+            earth = add(emb,leg)
+            lunar_geo = sub(ml,leg)
+
+            def lunar_barycentric(epoch):
+                return add(route((0,3),epoch),route((3,301),epoch))
         speed = D.from_float(C_KM_PER_DAY)
 
         def retard(initial,body):
@@ -75,12 +87,33 @@ def decimal_piecewise_vectors(model, offset, retarded_moon=False):
             for _ in range(10):
                 delay = sum(x*x for x in vector).sqrt()/speed
                 emitted = (route((0,10),t-delay) if body=='sun' else
-                    add(route((0,3),t-delay),route((3,301),t-delay)))
+                    lunar_barycentric(t-delay))
                 vector = sub(emitted,earth)
             return vector
 
         return (retard(route((0,10),t),'sun'),
-                retard(add(emb,ml),'moon') if retarded_moon else sub(ml,leg))
+                retard(lunar_barycentric(t),'moon') if retarded_moon else lunar_geo)
+
+
+@pytest.mark.parametrize('retarded_moon', [False, True])
+def test_solar_and_lunar_vector_bounds_follow_the_serving_pair_layout(
+    reference_eclipse_calculator, retarded_moon,
+):
+    calculator, ephemeris = reference_eclipse_calculator
+    anchor = julian.julian_day(2024,4,8,18.3)
+    domain = I(F(-2,86400),F(2,86400))
+    model = freeze_eclipse_records(calculator._reader,anchor,domain)
+    inpop19a = ephemeris == 'INPOP19a'
+    expected_pairs = {(0,399),(399,301),(0,10)} if inpop19a else {(0,3),(3,399),(3,301),(0,10)}
+    assert {record.pair for record in model.records} == expected_pairs
+    values = bound_piecewise_vector_values(model,domain,retarded_moon=retarded_moon)
+    jets = enclose_piecewise_eclipse_vectors(model,domain,retarded_moon=retarded_moon)
+    for offset in (domain.lo,F(0),domain.hi):
+        expected = decimal_piecewise_vectors(model,offset,retarded_moon,inpop19a=inpop19a)
+        for value_axes,jet_axes,points in zip(values,(jets.sun,jets.moon),expected):
+            for value,axis,point in zip(value_axes,jet_axes,points):
+                assert value.contains(F(point))
+                assert axis[0].contains(F(point))
 
 
 @pytest.mark.requires_ephemeris

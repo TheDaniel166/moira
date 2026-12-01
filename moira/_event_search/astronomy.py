@@ -11,8 +11,10 @@ from .intervals import Interval as I, PI, EnclosureUnavailable, ServingRecordEnc
 from .frames import Differential as D, FrameEnclosures, true_equator, rotate_x, rotate_z, _differential_key
 from .._bounded_memo import binary64_key, bounded_memo
 from .clocks import MarriageClockEnclosures, tdb_interval,tdb_reference,tdb_error
-from ..constants import NAIF_ROUTES, EARTH_ROUTE, C_KM_PER_DAY
+from ..constants import EARTH_ROUTE, C_KM_PER_DAY
 from ..corrections import SCHWARZSCHILD_RADII
+from ..planets import _body_barycentric_route
+from ..spk_reader import _INPOP19A_EARTH_ROUTE, _INPOP19A_MOON_ROUTE, _reader_uses_inpop19a
 from .. import julian as J
 
 
@@ -281,7 +283,10 @@ class AstronomyEnclosures:
 
     def barycentric(self,body,tt):
         tdb=self._tdb(tt)
-        routes=EARTH_ROUTE if body=='Earth' else ((0,3),(3,301)) if body=='Moon' else NAIF_ROUTES[body]
+        if body=='Earth':
+            routes = _INPOP19A_EARTH_ROUTE if _reader_uses_inpop19a(self.reader) else EARTH_ROUTE
+        else:
+            routes = _body_barycentric_route(body,self.reader)
         position=velocity=(D.point(0.),)*3
         for center,target in routes:
             p,v=self.pair(center,target,tdb)
@@ -353,9 +358,13 @@ class AstronomyEnclosures:
         angles=self.frames.angles(tt,coarse=coarse)
         if body in ('Rahu','Ketu'):
             tdb=self._tdb(tt)
-            moon,mv=self.pair(3,301,tdb)
-            earth,ev=self.pair(3,399,tdb)
-            normal=true_equator(cross(sub(moon,earth),sub(mv,ev)),angles,sincos=self.frames.sincos)
+            if _reader_uses_inpop19a(self.reader):
+                moon, mv = self.pair(*_INPOP19A_MOON_ROUTE[0],tdb)
+            else:
+                moon,mv=self.pair(3,301,tdb)
+                earth,ev=self.pair(3,399,tdb)
+                moon,mv=sub(moon,earth),sub(mv,ev)
+            normal=true_equator(cross(moon,mv),angles,sincos=self.frames.sincos)
             eps=angles[3]
             pole=(D.point(0.),-eps.sin(),eps.cos())
             equatorial=cross(pole,normal)

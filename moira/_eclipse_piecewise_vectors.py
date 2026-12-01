@@ -20,7 +20,16 @@ from ._eclipse_reference_clock import bound_continuous_reference_tdb
 from ._eclipse_spk_bounds import _raw_seconds, _select_descriptor, bound_serving_type2_polynomial
 from .constants import C_KM_PER_DAY
 from .julian import _NAIF_DELTET_K_SECONDS, _NAIF_DELTET_M1_RADIANS_PER_SECOND, _NAIF_DELTET_EB
-from .spk_reader import SpkReader
+from .spk_reader import SpkReader, _INPOP19A_EARTH_ROUTE, _INPOP19A_MOON_ROUTE, _reader_uses_inpop19a
+
+
+_JPL_ECLIPSE_PAIRS = ((0, 3), (3, 399), (3, 301), (0, 10))
+_INPOP19A_ECLIPSE_PAIRS = (*_INPOP19A_EARTH_ROUTE, *_INPOP19A_MOON_ROUTE, (0, 10))
+
+
+def _eclipse_source_pairs(reader):
+    """Return the direct pairs needed by the selected frozen-vector model."""
+    return _INPOP19A_ECLIPSE_PAIRS if _reader_uses_inpop19a(reader) else _JPL_ECLIPSE_PAIRS
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,6 +55,7 @@ class FrozenEclipseRecordSet:
     kernel_sha256_at_reader_open: str
     raw_record_words_verified: bool = True
     live_kernel_or_build_attested: bool = False
+    source_pairs: tuple[tuple[int, int], ...] = _JPL_ECLIPSE_PAIRS
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,8 +101,9 @@ def freeze_eclipse_records(reader, anchor: float, domain: I, *,
     clock = bound_continuous_reference_tdb(anchor,I(domain.lo-horizon_days,domain.hi))
     seconds = _raw_seconds(anchor,clock.tdb_offset_days)
     copied = []
-    with open(reader.path,'rb') as disk:
-        for pair in ((0,3),(3,399),(3,301),(0,10)):
+    source_pairs = _eclipse_source_pairs(reader)
+    with reader._source_path.open('rb') as disk:
+        for pair in source_pairs:
             source = bound_serving_type2_polynomial(reader,*pair,anchor,clock.tdb_offset_days,
                                                     max_records=max_records)
             if source.frame_id!=1:
@@ -119,7 +130,8 @@ def freeze_eclipse_records(reader, anchor: float, domain: I, *,
                     raise EnclosureUnavailable('disk and loaded coefficient words disagree')
                 coefficients = tuple(tuple(F.from_float(x) for x in values[2+k*n:2+(k+1)*n]) for k in range(3))
                 copied.append(FrozenEclipseRecord(pair,index,mid,radius,coefficients,hashlib.sha256(raw).hexdigest()))
-    return FrozenEclipseRecordSet(float(anchor),domain,horizon_days,tuple(copied),reader._source_identity.sha256)
+    return FrozenEclipseRecordSet(float(anchor),domain,horizon_days,tuple(copied),
+                                  reader._source_identity.sha256,source_pairs=source_pairs)
 
 
 def enclose_piecewise_eclipse_vectors(
@@ -140,7 +152,7 @@ def enclose_piecewise_eclipse_vectors(
         raise TypeError('retarded_moon must be bool')
     switches = []
     records = {pair:tuple(record for record in model.records if record.pair==pair)
-               for pair in ((0,3),(3,399),(3,301),(0,10))}
+               for pair in model.source_pairs}
     k,m1,eb = map(lambda x:abs(F.from_float(x)),
                   (_NAIF_DELTET_K_SECONDS,_NAIF_DELTET_M1_RADIANS_PER_SECOND,_NAIF_DELTET_EB))
 
@@ -184,11 +196,16 @@ def enclose_piecewise_eclipse_vectors(
                      for axis in range(3))
 
     reception = j.variable(domain)
-    emb = route((0,3),reception,'earth_emb')
-    earth_leg = route((3,399),reception,'earth_leg')
-    moon_leg = route((3,301),reception,'moon_reception')
-    earth = j.vector_add(emb,earth_leg)
-    moon = j.vector_sub(moon_leg,earth_leg)
+    inpop = model.source_pairs == _INPOP19A_ECLIPSE_PAIRS
+    if inpop:
+        earth = route(_INPOP19A_EARTH_ROUTE[0],reception,'earth_reception')
+        moon = route(_INPOP19A_MOON_ROUTE[0],reception,'moon_reception')
+    else:
+        emb = route((0,3),reception,'earth_emb')
+        earth_leg = route((3,399),reception,'earth_leg')
+        moon_leg = route((3,301),reception,'moon_reception')
+        earth = j.vector_add(emb,earth_leg)
+        moon = j.vector_sub(moon_leg,earth_leg)
     speed = F.from_float(C_KM_PER_DAY)
 
     def delayed(body):
@@ -203,6 +220,11 @@ def enclose_piecewise_eclipse_vectors(
             emission = j.sub(reception,delay)
             if body=='sun':
                 emitted = route((0,10),emission,f'sun_emission_{iteration}')
+            elif inpop:
+                emitted = j.vector_add(
+                    route(_INPOP19A_EARTH_ROUTE[0],emission,f'moon_earth_{iteration}'),
+                    route(_INPOP19A_MOON_ROUTE[0],emission,f'moon_leg_{iteration}'),
+                )
             else:
                 emitted = j.vector_add(route((0,3),emission,f'moon_emb_{iteration}'),
                                        route((3,301),emission,f'moon_leg_{iteration}'))

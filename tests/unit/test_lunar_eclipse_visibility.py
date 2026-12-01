@@ -55,8 +55,9 @@ def test_lunar_visibility_point_and_limit_reject_invalid_geometry() -> None:
 
 @pytest.mark.slow
 def test_total_lunar_visibility_map_has_ordered_contact_rings_and_tangent_geometry(
-    eclipse_calculator,
+    reference_eclipse_calculator,
 ) -> None:
+    eclipse_calculator, ephemeris = reference_eclipse_calculator
     visibility_map = eclipse_calculator.lunar_eclipse_visibility_map(
         2_451_560.0,
         kind="total",
@@ -67,7 +68,7 @@ def test_total_lunar_visibility_map_has_ordered_contact_rings_and_tangent_geomet
     assert [limit.contact for limit in visibility_map.limits] == list(
         LunarEclipseVisibilityContactKind
     )
-    assert visibility_map.ephemeris == "DE-0441LE-0441"
+    assert visibility_map.ephemeris == ephemeris
     assert visibility_map.surface_model == "WGS84_ZERO_ELEVATION"
     assert visibility_map.horizon_model == "RETARDED_GEOMETRIC_MOON_CENTER"
     assert visibility_map.atmospheric_refraction is False
@@ -140,15 +141,17 @@ def test_total_lunar_visibility_map_has_ordered_contact_rings_and_tangent_geomet
     ),
 )
 def test_lunar_visibility_map_emits_only_contacts_that_occur(
-    eclipse_calculator,
+    reference_eclipse_calculator,
     kind: str,
     expected_contacts: tuple[str, ...],
 ) -> None:
+    eclipse_calculator, ephemeris = reference_eclipse_calculator
     visibility_map = eclipse_calculator.lunar_eclipse_visibility_map(
         2_451_545.0,
         kind=kind,
         sample_count=9,
     )
+    assert visibility_map.ephemeris == ephemeris
     assert tuple(limit.contact.value for limit in visibility_map.limits) == expected_contacts
 
 

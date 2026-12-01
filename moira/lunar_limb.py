@@ -75,7 +75,7 @@ except ImportError as exc:
 
 from .constants import MOON_RADIUS_KM
 from .julian import J2000
-from .spk_reader import KernelReader
+from .spk_reader import KernelReader, _INPOP19A, _reader_uses_inpop19a
 try:
     from . import moira_native
 except ImportError:
@@ -1387,7 +1387,7 @@ def _reader_bound_observer_limb_context(
     observer_elev_m: float,
     reader: KernelReader,
 ) -> tuple[_ObserverLimbContext, str, float]:
-    """Rotate the physical DE441 light cone and its tangent basis into lunar ME."""
+    """Rotate the reader's physical light cone and tangent basis into lunar ME."""
 
     light_cone = _reader_bound_moon_light_cone(
         jd_ut1,
@@ -1421,11 +1421,27 @@ def _reader_bound_observer_limb_context(
         _transpose_matrix_vector(light_cone.icrf_to_true_of_date, east_of_date)
     )
 
-    from ._lunar_orientation_resources import lunar_me_rotation
-
-    j2000_to_moon = lunar_me_rotation(
-        J2000 + light_cone.et_emission / 86_400.0
+    from ._lunar_orientation_resources import (
+        LunarOrientationResourceError, inpop19a_de421_me_rotation,
+        inpop19a_lunar_orientation_resources, lunar_me_rotation,
     )
+
+    jd_tdb = J2000 + light_cone.et_emission / 86_400.0
+    if light_cone.translation_label == _INPOP19A:
+        from .planets import _resolve_primary_spk_reader
+
+        primary = _resolve_primary_spk_reader(reader)
+        companions = None if primary is None else primary._inpop19a_companion_location()
+        if companions is None:
+            raise LunarLimbResourceError("LOLA terrain requires a pinned INPOP19a orientation release")
+        try:
+            j2000_to_moon = inpop19a_de421_me_rotation(
+                jd_tdb, inpop19a_lunar_orientation_resources(*companions),
+            )
+        except LunarOrientationResourceError as exc:
+            raise LunarLimbResourceError(str(exc)) from exc
+    else:
+        j2000_to_moon = lunar_me_rotation(jd_tdb)
 
     def rotate_to_moon(vector: Sequence[float]) -> tuple[float, float, float]:
         raw = tuple(
@@ -2766,6 +2782,8 @@ def build_lola_rdr_lunar_limb_event_profile(
 
     if reader is None:
         raise TypeError("reader must be an explicit content-identified DE441 reader")
+    if _reader_uses_inpop19a(reader):
+        raise LunarLimbResourceError("INPOP19a is not admitted for LOLA event profiles")
     cache_root = _default_cache_root()
     orientation_paths = _ensure_contact_orientation_kernels_loaded(cache_root)
     contexts: list[_ObserverLimbContext] = []
@@ -3059,10 +3077,11 @@ def official_lunar_limb_profile_adjustment(
     Return an official-source lunar-limb correction in angular degrees.
 
     The current implementation uses:
-    - the content-identified DE441/LE441 reader for the observer-to-Moon light
-      cone, on the engine's Earth clock (the same reader-bound TT as every other
-      event path)
-    - NAIF lunar orientation kernels for body-frame geometry
+    - content-identified DE441/LE441 or INPOP19a for the observer-to-Moon light
+      cone, using the engine's reader-bound TT
+    - the reader's lunar orientation at emission, in DE421 ME terrain axes.
+      INPOP19a uses its pinned principal-axis PCK and the Rambaux et al. (2026)
+      reflector-fit rotation into DE421 ME
     - official USGS/LOLA COPC tiles for limb topography
 
     ``jd_ut`` is UT1.  ``reader`` defaults to the active reader (or the default
@@ -3088,11 +3107,12 @@ def official_lunar_limb_profile_adjustment(
         )
 
     cache_root = _default_cache_root()
-    _ensure_contact_orientation_kernels_loaded(cache_root)
     if reader is None:
         from .spk_reader import get_reader
 
         reader = get_reader()
+    if not _reader_uses_inpop19a(reader):
+        _ensure_contact_orientation_kernels_loaded(cache_root)
 
     observer_context, _translation_label, _orientation_et = (
         _reader_bound_observer_limb_context(

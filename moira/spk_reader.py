@@ -16,7 +16,7 @@ Import-time side effects: None (kernel is opened lazily on first
     SpkReader instantiation, not at import time).
 
 External dependency assumptions:
-    - A compatible JPL SPK planetary kernel must be provided to the
+    - An admitted planetary SPK kernel must be provided to the
       SpkReader at construction. No default kernel is assumed.
     - The planetary reader is native-only at runtime. jplephem is NOT a runtime
       dependency; it appears solely as an optional dev-time parity oracle in the
@@ -866,12 +866,59 @@ def _validated_planetary_summaries(catalog: dict) -> tuple[dict, ...]:
     return tuple(validated)
 
 
+# IMCCE INPOP19a TDB SPKs, from the m100/p100 and m1000/p1000 archives.
+# https://ftp.imcce.fr/pub/ephem/planets/inpop19a/
+_INPOP19A = "INPOP19a"
+_INPOP19A_RELEASE_BY_SHA256 = {
+    "01f095b148ef1e5aad6f95213c188ca5b0d8a58901d19a95b0c11082b1d3a0c6": "m100_p100",
+    "3fcacc1624c7f65de6e356bf9bf6123fdd6533681a9bb389371419f33b0cc21c": "m1000_p1000",
+}
+_INPOP19A_SEGMENT_PAIRS = frozenset(
+    [(0, target) for target in range(1, 11)] + [(0, 399), (399, 301)]
+)
+_INPOP19A_EARTH_ROUTE = ((0, 399),)
+_INPOP19A_MOON_ROUTE = ((399, 301),)
+_INPOP19A_CLOCK_ROUTES = ((0, 10), (0, 3), *_INPOP19A_EARTH_ROUTE, *_INPOP19A_MOON_ROUTE)
+
+
+def _reader_uses_inpop19a(reader: object) -> bool:
+    """Return whether the reader owns the admitted INPOP19a route profile."""
+    identity = getattr(reader, "_kernel_identity", None)
+    return isinstance(identity, _EphemerisKernelIdentity) and identity.planetary_ephemeris == _INPOP19A
+
+
+def _planetary_clock_routes(identity: _EphemerisKernelIdentity) -> tuple[tuple[int, int], ...]:
+    """Return the model's Sun, Earth and Moon coverage requirements."""
+    if identity.planetary_ephemeris == _INPOP19A:
+        return _INPOP19A_CLOCK_ROUTES
+    return _PLANETARY_CLOCK_ROUTES
+
+
+def _validate_planetary_pool(readers: tuple[object, ...]) -> None:
+    """Require an exclusive reader for an INPOP19a calculation."""
+    if len(readers) > 1 and any(_reader_uses_inpop19a(reader) for reader in readers):
+        raise ValueError("INPOP19a requires a separate planetary reader or a single-reader KernelPool")
+
+
 def _ephemeris_kernel_identity_from_catalog(
-    catalog: dict,
+    catalog: dict, *, source_sha256: str | None = None,
 ) -> _EphemerisKernelIdentity:
-    """Derive one coherent DE/LE identity from native SPK summary labels."""
+    """Identify an admitted INPOP19a file or derive a coherent DE/LE identity."""
 
     summaries = _validated_planetary_summaries(catalog)
+    if source_sha256 in _INPOP19A_RELEASE_BY_SHA256:
+        descriptors = [item["descriptor"] for item in summaries]
+        pairs = {(item[3], item[2]) for item in descriptors}
+        if (
+            pairs != _INPOP19A_SEGMENT_PAIRS
+            or len(descriptors) != len(pairs)
+            or any(item[4:6] != (1, 2) for item in map(tuple, descriptors))
+        ):
+            raise ValueError("INPOP19a requires the documented ICRF Type 2 segment layout")
+        # The orbital solution identifies its lunar translation. Moira has no
+        # admitted historical Delta-T tidal acceleration for this solution.
+        return _EphemerisKernelIdentity(_INPOP19A, _INPOP19A, _INPOP19A, None)
+
     labels = {_summary_label_text(item["name"]) for item in summaries}
     if len(labels) != 1:
         raise ValueError(
@@ -982,7 +1029,7 @@ class SpkReader:
 
     RITE OF PURPOSE:
         SpkReader is the single authorised gateway between Moira's pure-Python
-        astronomy layer and a binary JPL SPK ephemeris file. Without it, no
+        astronomy layer and a binary SPK ephemeris file. Without it, no
         planetary position can be computed. It exists to keep one reader-owned
         kernel handle for each live SpkReader instance and to ensure that all
         segment-selection logic (including split multi-epoch layouts) is
@@ -1063,7 +1110,7 @@ class SpkReader:
       "risk": "high",
       "api": {
         "frozen": ["position", "position_and_velocity", "has_segment",
-                   "has_segment_at", "close", "path", "__enter__", "__exit__"],
+                   "has_segment_at", "close", "path", "ephemeris", "__enter__", "__exit__"],
         "internal": ["_segment_for", "_kernel", "_path"]
       },
       "state": {"mutable": true, "owners": ["SpkReader"]},
@@ -1088,15 +1135,21 @@ class SpkReader:
 
     def __init__(self, kernel_path: str | Path) -> None:
         path = Path(kernel_path)
-        if not path.exists():
+        # Native segment evaluators can reopen the DAF after reader creation.
+        source_path = path.absolute()
+        if not source_path.exists():
             raise FileNotFoundError(
                 f"Planetary kernel not found at {path}. "
-                "Ensure a compatible JPL SPK file is accessible."
+                "Ensure an admitted planetary SPK file is accessible."
             )
         self._path = path
-        kernel = _open_kernel(path)
+        self._source_path = source_path
+        kernel = _open_kernel(source_path)
         try:
-            kernel_identity = _ephemeris_kernel_identity_from_catalog(kernel.catalog)
+            source_hash, source_bytes = _source_sha256(source_path)
+            kernel_identity = _ephemeris_kernel_identity_from_catalog(
+                kernel.catalog, source_sha256=source_hash,
+            )
         except Exception:
             try:
                 kernel.close()
@@ -1104,12 +1157,15 @@ class SpkReader:
                 raise
         self._kernel = kernel
         self._kernel_identity = kernel_identity
-        source_hash, source_bytes = _source_sha256(path)
         self._source_identity = _KernelSourceIdentity(
             label=kernel_identity.summary_label,
             sha256=source_hash,
             byte_length=source_bytes,
             planetary_ephemeris=kernel_identity.planetary_ephemeris,
+        )
+        inpop_release = _INPOP19A_RELEASE_BY_SHA256.get(source_hash)
+        self._inpop19a_companions = (
+            (source_path.parent, inpop_release) if inpop_release is not None else None
         )
         self._closed = False
         self._segments_by_pair: dict[tuple[int, int], tuple[object, ...]] = {}
@@ -1120,6 +1176,15 @@ class SpkReader:
             key: tuple(reversed(segments))
             for key, segments in self._segments_by_pair.items()
         }
+
+    @property
+    def ephemeris(self) -> str | None:
+        """Return the planetary model identified from this SPK's content."""
+        return self._kernel_identity.planetary_ephemeris
+
+    def _inpop19a_companion_location(self) -> tuple[Path, str] | None:
+        """Return the directory and matching IMCCE companion span for this SPK."""
+        return self._inpop19a_companions
 
     # ------------------------------------------------------------------
     # Context manager support
@@ -1494,7 +1559,7 @@ class SpkReader:
 
         if all(
             self.has_segment_at_tdb(center, target, epoch_tdb)
-            for center, target in _PLANETARY_CLOCK_ROUTES
+            for center, target in _planetary_clock_routes(self._kernel_identity)
         ):
             return self._kernel_identity
         return None
@@ -1706,6 +1771,7 @@ class KernelPool:
 
     def __init__(self, readers=()) -> None:
         self._readers: tuple[object, ...] = tuple(readers)
+        _validate_planetary_pool(self._readers)
         self._condition = threading.Condition(threading.RLock())
         self._generation = 0
         self._active_leases = 0
@@ -1793,7 +1859,9 @@ class KernelPool:
         with self._condition:
             if self._closing or self._closed:
                 raise RuntimeError("KernelPool is closing or closed")
-            self._readers = (*self._readers, reader)
+            readers = (*self._readers, reader)
+            _validate_planetary_pool(readers)
+            self._readers = readers
             self._generation += 1
             self._rebuild_indices_locked()
             with self._route_cache_lock:
@@ -1888,7 +1956,7 @@ class KernelPool:
                         try:
                             owns_clock_routes = all(
                                 checker(center, target, epoch_tdb)
-                                for center, target in _PLANETARY_CLOCK_ROUTES
+                                for center, target in _planetary_clock_routes(identity)
                             )
                         except (KeyError, ValueError, OutOfRangeError):
                             owns_clock_routes = False
@@ -1903,7 +1971,7 @@ class KernelPool:
                         try:
                             owns_clock_routes = all(
                                 checker(center, target, epoch_tdb)
-                                for center, target in _PLANETARY_CLOCK_ROUTES
+                                for center, target in _planetary_clock_routes(identity)
                             )
                         except (KeyError, ValueError, OutOfRangeError):
                             owns_clock_routes = False
@@ -1970,7 +2038,7 @@ class KernelPool:
                 try:
                     owns_clock_routes = all(
                         reader.has_segment_at(center, target, jd_tt)
-                        for center, target in _PLANETARY_CLOCK_ROUTES
+                        for center, target in _planetary_clock_routes(identity)
                     )
                 except (AttributeError, KeyError, ValueError, OutOfRangeError):
                     owns_clock_routes = False
@@ -2995,7 +3063,7 @@ def set_kernel_path(path: str | Path) -> None:
         as the ultimate fallback for get_active_reader().
 
     Args:
-        path: Absolute path to a compatible JPL SPK kernel file.
+        path: Absolute path to an admitted planetary SPK kernel file.
     """
     global _reader, _reader_path
     with _reader_lock:
@@ -3012,7 +3080,7 @@ def set_kernel_path(path: str | Path) -> None:
         # Discover and add supplemental asteroid/comet kernels 
         # (mirrors Moira facade auto-discovery for the legacy global context)
         found_supplemental = []
-        if type(primary_reader) is _OriginalSpkReader:
+        if type(primary_reader) is _OriginalSpkReader and not _reader_uses_inpop19a(primary_reader):
             try:
                 from ._kernel_paths import find_all_small_body_manifests
                 from ._spk_body_kernel import small_body_readers_from_manifest
@@ -3047,18 +3115,22 @@ def add_to_global_pool(path: str | Path) -> None:
         KernelPool if necessary.
 
     Args:
-        path: Absolute path to a compatible JPL SPK kernel file.
+        path: Absolute path to an admitted planetary SPK kernel file.
     """
     global _reader, _reader_path
     with _reader_lock:
         new_reader = SpkReader(path)
-        if _reader is None:
-            _reader = KernelPool([new_reader])
-        elif isinstance(_reader, KernelPool):
-            _reader.add(new_reader)
-        else:
-            # Upgrade SpkReader to KernelPool
-            _reader = KernelPool([_reader, new_reader])
+        try:
+            if _reader is None:
+                _reader = KernelPool([new_reader])
+            elif isinstance(_reader, KernelPool):
+                _reader.add(new_reader)
+            else:
+                # Upgrade SpkReader to KernelPool.
+                _reader = KernelPool([_reader, new_reader])
+        except Exception:
+            new_reader.close()
+            raise
         
         # Note: _reader_path for a pool is less meaningful, 
         # but we preserve it as the 'primary' or latest added path.

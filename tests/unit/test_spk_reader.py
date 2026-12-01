@@ -464,20 +464,16 @@ def test_native_chebyshev_payload_matches_live_jplephem_segment_data() -> None:
                 True,
                 int(jpl_segment.data_type),
             )
-            assert payload["init"] == jpl_segment._data[0]
-            assert payload["intlen"] == jpl_segment._data[1]
-            # Manual transpose of the small coefficient structure to match jplephem layout
-            coeffs = payload["coefficients"]
-            # coeffs is list-of-lists-of-lists; we want shape matching jpl_segment._data[2]
-            native_coeffs_jpl_shape = [[row[0] for row in comp] for comp in coeffs]  # simplistic 2D projection for comparison
-            # For the actual 3D case we compare component-wise
-            _assert_allclose(
-                [v for comp in native_coeffs_jpl_shape for row in comp for v in (row if isinstance(row, list) else [row])],
-                [v for comp in jpl_segment._data[2] for row in comp for v in (row if isinstance(row, list) else [row])],
-                rtol=0.0,
-                atol=1e-12,
-                err_msg="Coefficient payload mismatch: "
+            init, intlen, jpl_coefficients = jpl_segment._data
+            assert payload["init"] == init
+            assert payload["intlen"] == intlen
+            # jplephem indexes coefficient, component, record. The native
+            # payload indexes record, component, coefficient.
+            expected = jpl_coefficients.transpose(2, 1, 0)
+            assert expected.shape == (
+                payload["record_count"], payload["component_count"], payload["coefficient_count"],
             )
+            assert (expected == payload["coefficients"]).all(), "Coefficient payload mismatch"
             assert type(native_segment).__name__ == "_NativeChebyshevSegment"
         finally:
             kernel.close()

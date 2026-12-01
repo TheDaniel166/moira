@@ -13,6 +13,7 @@ from struct import pack,unpack
 from .intervals import Interval, EnclosureUnavailable
 from .. import julian as J
 from ..delta_t_physical import TIDAL_COEFF,GIA_COEFF,REFERENCE_LOD
+from ..spk_reader import _INPOP19A
 from .roundoff import gamma
 
 
@@ -107,7 +108,8 @@ class MarriageClockEnclosures:
         self.ndot=identity.lunar_tidal_acceleration_arcsec_per_cy2
         if default_clock:
             self.ndot=-25.85  # preserve the unretargeted HPIERS source product
-        if self.ndot is None:
+        self.direct_eop_only = self.ndot is None and identity.planetary_ephemeris == _INPOP19A
+        if self.ndot is None and not self.direct_eop_only:
             raise EnclosureUnavailable('clock_target_tidal_basis_unavailable')
         self.hpiers=tuple(J._DELTA_T_HPIERS_2016)
         self.annual=tuple(J._DELTA_T_ANNUAL)
@@ -138,17 +140,25 @@ class MarriageClockEnclosures:
         two. No sampled clock difference is used to establish this guard.
         """
         I=Interval  # noqa: E741 -- mathematical interval notation, local alias
+        if any(not self.minimum<=x<self.maximum for s in self.segments for x in (s[0],s[2])):
+            raise EnclosureUnavailable('clock_EOP_boundary_outside_source_bound_domain')
+        eop=max((abs(x) for s in self.segments for x in (s[1],s[3])),default=0.)
+        subnormal=I.point(2.**-1074)*2.**800
+        if self.direct_eop_only:
+            # Only source-covered linear interpolation is reachable here.
+            # Its absolute expression norm is bounded by |d0| + |d1-d0|.
+            if (not self.segments or eop > 2.**32
+                    or any(not 0.98 <= end - start <= 1.02 for start, _, end, _ in self.segments)):
+                raise EnclosureUnavailable('clock_direct_eop_source_unavailable')
+            return (gamma(256)*5*I.point(eop)+subnormal).hi
         tables=(self.hpiers,self.annual,self.bridge)
         if any(not table or any(b[0]<=a[0] for a,b in zip(table,table[1:])) for table in tables):
             raise EnclosureUnavailable('clock_requires_ordered_source_tables')
-        if any(not self.minimum<=x<self.maximum for s in self.segments for x in (s[0],s[2])):
-            raise EnclosureUnavailable('clock_EOP_boundary_outside_source_bound_domain')
         values=tuple(v for table in tables for _,v in table)+(self.observed.total,)
         raw=max(abs(v) for v in values)
         h=max(abs(y-self.observed.year) for y in (1900.,2101.))/100
         curvature=I.point(abs(TIDAL_COEFF))+abs(GIA_COEFF)
         base=max(3*raw,(I.point(abs(self.observed.total))+2*abs(REFERENCE_LOD)+curvature*h*h).hi)
-        eop=max((abs(x) for s in self.segments for x in (s[1],s[3])),default=0.)
         tidal=I.point(abs(J._TIDAL_CONVERSION))*abs(self.ndot+25.85)
         distance=max(abs(y-J._TIDAL_REF_EPOCH) for y in (1900.,2101.))/100
         correction=tidal*distance*distance
@@ -165,7 +175,6 @@ class MarriageClockEnclosures:
         min_span=min(b[0]-a[0] for table in tables for a,b in zip(table,table[1:]))
         if max(base,eop,correction.hi,1/min_span)>2.**32:
             raise EnclosureUnavailable('clock_arithmetic_magnitude_contract_exceeded')
-        subnormal=I.point(2.**-1074)*2.**800
         return (gamma(256)*norm+6*(I.point(max(slopes))+tidal_slope)*year_error+subnormal).hi
 
     @staticmethod
@@ -208,6 +217,8 @@ class MarriageClockEnclosures:
             a,da,b,db=self.segments[index]
             if mid<b:
                 return da+(u-a)*(Interval.point(db)-da)/(Interval.point(b)-a)
+        if self.direct_eop_only:
+            raise EnclosureUnavailable('clock_target_tidal_basis_unavailable_outside_direct_eop')
         base=self._base(u)
         first,last=self.segments[0],self.segments[-1]
         if mid<first[0] or mid>=last[2]:
@@ -229,6 +240,10 @@ class MarriageClockEnclosures:
         from .frames import Differential as D
         if not self.minimum<=a<=b<self.maximum:
             raise EnclosureUnavailable('clock_certificate_outside_1900_2100')
+        if self.direct_eop_only:
+            last = bisect_right(self.starts, b) - 1
+            if last < 0 or b >= self.segments[last][2]:
+                raise EnclosureUnavailable('clock_target_tidal_basis_unavailable_outside_direct_eop')
         inner=self.knots[bisect_right(self.knots,a):bisect_left(self.knots,b)]
         points=(a,*inner,b)
         boxes=[]

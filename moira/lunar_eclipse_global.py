@@ -34,8 +34,8 @@ from .eclipse_geometry import (
     lunar_parallax,
     solar_parallax,
 )
-from .eclipse_global import EclipseEpoch, EclipseGeocentricBodyState
-from ._ephemeris_time import _reader_identity_at, _ut1_to_ephemeris_tt
+from .eclipse_global import EclipseEpoch, EclipseGeocentricBodyState, _require_eclipse_ephemeris
+from ._ephemeris_time import _ut1_to_ephemeris_tt
 
 if TYPE_CHECKING:
     from .eclipse import EclipseCalculator, LunarEclipseAnalysis
@@ -305,16 +305,9 @@ def _build_lunar_global_circumstances(
             f"Unsupported lunar eclipse analysis mode: {analysis.mode!r}"
         )
 
-    identity = _reader_identity_at(calculator._reader, jd_tt)
-    if (
-        identity is None
-        or identity.planetary_ephemeris != "DE441"
-        or identity.lunar_ephemeris != "LE441"
-    ):
-        raise RuntimeError(
-            "lunar global circumstances are admitted only for a "
-            "content-identified DE441/LE441 reader"
-        )
+    identity = _require_eclipse_ephemeris(
+        calculator._reader, jd_tt, "lunar global circumstances",
+    )
 
     sun_xyz, moon_xyz = _lunar_canon_vectors_tt(
         calculator,

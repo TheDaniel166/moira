@@ -8,8 +8,9 @@ from moira.julian import julian_day
 
 @pytest.mark.slow
 def test_scalar_site_solver_reproduces_global_site_product(
-    eclipse_calculator,
+    reference_eclipse_calculator,
 ) -> None:
+    eclipse_calculator, _ = reference_eclipse_calculator
     global_result = eclipse_calculator.solar_global_circumstances(
         julian_day(2027, 7, 20),
         kind="total",
@@ -37,8 +38,9 @@ def test_scalar_site_solver_reproduces_global_site_product(
 
 @pytest.mark.slow
 def test_cartography_emits_separate_magnitude_and_obscuration_components(
-    eclipse_calculator,
+    reference_eclipse_calculator,
 ) -> None:
+    eclipse_calculator, ephemeris = reference_eclipse_calculator
     result = eclipse_calculator.solar_eclipse_cartography(
         julian_day(2027, 7, 20),
         kind="total",
@@ -47,6 +49,7 @@ def test_cartography_emits_separate_magnitude_and_obscuration_components(
         mesh_depth=0,
         time_samples=9,
     )
+    assert result.global_circumstances.ephemeris == ephemeris
     assert len(result.samples) == 12
     assert 0 < sum(sample.visible for sample in result.samples) < len(result.samples)
     assert [level.threshold for level in result.magnitude_levels] == [0.2, 0.8]

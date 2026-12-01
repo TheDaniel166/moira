@@ -25,9 +25,9 @@ from .eclipse_geometry import (
     lunar_parallax,
     solar_parallax,
 )
-from .eclipse_global import EclipseEpoch, EclipseGeocentricBodyState
+from .eclipse_global import EclipseEpoch, EclipseGeocentricBodyState, _require_eclipse_ephemeris
 from .planets import planet_at
-from ._ephemeris_time import _reader_identity_at, _ut1_to_ephemeris_tt
+from ._ephemeris_time import _ut1_to_ephemeris_tt
 from ._eclipse_solar_geometry import _topocentric_solar_disc_geometry
 
 if TYPE_CHECKING:
@@ -515,16 +515,9 @@ def _build_solar_global_circumstances(
         epoch=solve_conjunction("ecliptic"),
     )
     greatest_epoch = _epoch(calculator, event.jd_ut)
-    identity = _reader_identity_at(calculator._reader, greatest_epoch.jd_tt)
-    if (
-        identity is None
-        or identity.planetary_ephemeris != "DE441"
-        or identity.lunar_ephemeris != "LE441"
-    ):
-        raise RuntimeError(
-            "solar global circumstances are admitted only for a "
-            "content-identified DE441/LE441 reader"
-        )
+    identity = _require_eclipse_ephemeris(
+        calculator._reader, greatest_epoch.jd_tt, "solar global circumstances",
+    )
 
     footprint = calculator.solar_eclipse_footprint(
         jd_start,

@@ -16,6 +16,17 @@ from . import moira_native
 from ._kernel_paths import find_kernel
 
 
+# Official IMCCE INPOP19a TDB SPICE archives. The FK is identical in both.
+# https://ftp.imcce.fr/pub/ephem/planets/inpop19a/
+_INPOP19A_FRAME = "MOON_PA_INPOP"
+_INPOP19A_FRAME_ID = 1900301
+_INPOP19A_FK_SHA256 = "0be01f2e875d1d2880fd93ef6d06ffbc19a60c4f0bfe0e47162bcff63a976422"
+_INPOP19A_PCK = {
+    "m100_p100": (2400256, "0c5189e2d99c4b5a340cf2c5a77d5681118e6f3defdf6af82430a499c35085cd"),
+    "m1000_p1000": (24000512, "7a776e8f0aeeba1017fe3c58bc3332e99d4199ce8fe8efc4ac36158e6ec022eb"),
+}
+
+
 class LunarOrientationResourceError(RuntimeError):
     """Base error for absent, drifted, or unsupported orientation assets."""
 
@@ -46,7 +57,7 @@ class LunarOrientationResources:
     pa_frame_id: int
     target_frame_name: str
     target_frame_id: int
-    pa_to_me_matrix: tuple[tuple[float, float, float], ...]
+    pa_to_target_matrix: tuple[tuple[float, float, float], ...]
     coverage_start_jd_tdb: float
     coverage_end_jd_tdb: float
 
@@ -155,6 +166,54 @@ def _matrix(value: object) -> tuple[tuple[float, float, float], ...]:
     return rows
 
 
+def _open_lunar_pck(path: Path, frame_id: int):
+    """Open a pinned ICRF Type 2 orientation kernel and check its descriptors."""
+    handle = None
+    try:
+        handle = moira_native.open_pck_kernel(str(path))
+        summaries = handle.catalog().get("summaries", [])
+        if not summaries or any(
+            tuple(item.get("descriptor", ()))[2:5] != (frame_id, 1, 2)
+            for item in summaries
+        ):
+            raise ValueError("unexpected frame class, inertial frame, or data type")
+        coverage = tuple(float(value) for value in handle.coverage(frame_id))
+    except Exception as exc:
+        if handle is not None:
+            handle.close()
+        raise LunarOrientationResourceIdentityError(
+            f"admitted lunar binary PCK could not be validated: {path.name}"
+        ) from exc
+    return handle, coverage
+
+
+@lru_cache(maxsize=8)
+def inpop19a_lunar_orientation_resources(directory: Path, release: str) -> LunarOrientationResources:
+    """Load the matching IMCCE principal-axis PCK and FK beside an INPOP19a SPK."""
+    stem = f"inpop19a_TDB_{release}_spice"
+    pck_path = directory / f"{stem}.bpc"
+    frame_path = directory / f"{stem}.tf"
+    pck_bytes, expected_pck_sha256 = _INPOP19A_PCK[release]
+    pck_sha256 = _verified_identity(str(pck_path), pck_bytes, expected_pck_sha256)
+    fk_sha256 = _verified_identity(str(frame_path), 541, _INPOP19A_FK_SHA256)
+    handle, coverage = _open_lunar_pck(pck_path, _INPOP19A_FRAME_ID)
+    return LunarOrientationResources(
+        handle=handle,
+        pck_path=pck_path,
+        frame_kernel_path=frame_path,
+        pck_sha256=pck_sha256,
+        frame_kernel_sha256=fk_sha256,
+        orientation_model="IMCCE INPOP19a lunar principal-axis orientation",
+        pa_frame_name=_INPOP19A_FRAME,
+        pa_frame_id=_INPOP19A_FRAME_ID,
+        target_frame_name=_INPOP19A_FRAME,
+        target_frame_id=_INPOP19A_FRAME_ID,
+        pa_to_target_matrix=((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
+        coverage_start_jd_tdb=coverage[0],
+        coverage_end_jd_tdb=coverage[1],
+    )
+
+
 @lru_cache(maxsize=1)
 def lunar_orientation_resources() -> LunarOrientationResources:
     manifest = _manifest()
@@ -189,23 +248,7 @@ def lunar_orientation_resources() -> LunarOrientationResources:
         int(frame_kernel["byte_length"]),
         str(frame_kernel["sha256"]),
     )
-    try:
-        handle = moira_native.open_pck_kernel(str(pck_path))
-        catalog = handle.catalog()
-        coverage = tuple(float(value) for value in handle.coverage(31008))
-    except Exception as exc:
-        raise LunarOrientationResourceIdentityError(
-            "admitted lunar binary PCK could not be opened"
-        ) from exc
-    summaries = catalog.get("summaries", [])
-    if not summaries or any(
-        tuple(item.get("descriptor", ()))[2:5] != (31008, 1, 2)
-        for item in summaries
-    ):
-        handle.close()
-        raise LunarOrientationResourceIdentityError(
-            "admitted lunar binary PCK descriptor contract is not satisfied"
-        )
+    handle, coverage = _open_lunar_pck(pck_path, 31008)
     return LunarOrientationResources(
         handle=handle,
         pck_path=pck_path,
@@ -217,7 +260,7 @@ def lunar_orientation_resources() -> LunarOrientationResources:
         pa_frame_id=int(pck["frame_class_id"]),
         target_frame_name=str(target["frame_name"]),
         target_frame_id=int(target["frame_id"]),
-        pa_to_me_matrix=_matrix(target["matrix"]),
+        pa_to_target_matrix=_matrix(target["matrix"]),
         coverage_start_jd_tdb=coverage[0],
         coverage_end_jd_tdb=coverage[1],
     )
@@ -234,11 +277,34 @@ def _multiply(
 
 
 def lunar_me_rotation(jd_tdb: float) -> tuple[tuple[float, float, float], ...]:
+    """Rotate J2000 into the admitted DE440 mean-Earth frame."""
+    return lunar_orientation_rotation(jd_tdb, lunar_orientation_resources())
+
+
+def inpop19a_de421_me_rotation(
+    jd_tdb: float, resources: LunarOrientationResources,
+) -> tuple[tuple[float, float, float], ...]:
+    """Rotate J2000 into the DE421 ME terrain axes using the INPOP19a PCK."""
+    from .coordinates import rot_x_axis, rot_y_axis, rot_z_axis
+
+    if resources.target_frame_name != _INPOP19A_FRAME:
+        raise LunarOrientationResourceIdentityError("INPOP19a principal-axis assets required")
+    # Rambaux et al. (2026), section 3.2, equation 10 and Appendix A.
+    # The reflector fit is a passive PA-to-DE421-ME rotation in arcseconds.
+    # https://doi.org/10.1051/0004-6361/202555962
+    x, y, z = (math.radians(angle / 3600.0) for angle in (-0.2769, -78.6358, -67.7316))
+    pa_to_me = _multiply(_multiply(rot_x_axis(x), rot_y_axis(y)), rot_z_axis(z))
+    return _multiply(pa_to_me, lunar_orientation_rotation(jd_tdb, resources))
+
+
+def lunar_orientation_rotation(
+    jd_tdb: float, resources: LunarOrientationResources,
+) -> tuple[tuple[float, float, float], ...]:
+    """Rotate J2000 into the body-fixed frame declared by the selected assets."""
     epoch = _finite_number("jd_tdb", jd_tdb)
-    resources = lunar_orientation_resources()
     if not resources.coverage_start_jd_tdb <= epoch <= resources.coverage_end_jd_tdb:
         raise LunarOrientationCoverageError(
-            "lunar orientation epoch is outside moon_pa_de440_200625.bpc coverage"
+            f"lunar orientation epoch is outside {resources.pck_path.name} coverage"
         )
     try:
         j2000_to_pa = resources.handle.rotation_matrix(epoch, resources.pa_frame_id)
@@ -246,7 +312,7 @@ def lunar_me_rotation(jd_tdb: float) -> tuple[tuple[float, float, float], ...]:
         raise LunarOrientationCoverageError(
             "lunar orientation epoch is outside binary PCK coverage"
         ) from exc
-    return _multiply(resources.pa_to_me_matrix, j2000_to_pa)
+    return _multiply(resources.pa_to_target_matrix, j2000_to_pa)
 
 
 __all__ = [

@@ -1,9 +1,9 @@
-"""Value-only raw-record bounds with correlated Earth/EMB cancellation.
+"""Value-only raw-record bounds with correlated barycentric cancellation.
 
     |T_n'(x)| <= n*n for -1<=x<=1
 
 bounds each represented Chebyshev polynomial by its centre and a whole-record
-derivative bound. The EMB difference uses its finite source jumps plus a
+derivative bound. The shared barycentric leg uses its finite source jumps plus a
 mean-value bound on the actual reception/emission separation. Ten finite
 light-time updates remain ten updates; they are not replaced by convergence.
 """
@@ -11,6 +11,7 @@ from fractions import Fraction as F
 
 from ._eclipse_interval import RationalInterval as I
 from ._eclipse_interval_roots import EnclosureUnavailable
+from ._eclipse_piecewise_vectors import _INPOP19A_ECLIPSE_PAIRS
 from ._eclipse_reference_clock import bound_continuous_reference_tdb
 from ._eclipse_spk_bounds import _raw_seconds
 from .constants import C_KM_PER_DAY
@@ -28,7 +29,7 @@ def bound_piecewise_vector_values(model, domain, *, retarded_moon=True):
     if domain.lo < model.domain.lo or domain.hi > model.domain.hi:
         raise ValueError('request outside frozen TT domain')
     records = {pair:tuple(r for r in model.records if r.pair==pair)
-               for pair in ((0,3),(3,399),(3,301),(0,10))}
+               for pair in model.source_pairs}
 
     def clock(tt):
         if tt.lo < model.domain.lo-model.horizon_days or tt.hi > model.domain.hi:
@@ -61,17 +62,24 @@ def bound_piecewise_vector_values(model, domain, *, retarded_moon=True):
             axes.append(I(min(b.lo for b in boxes),max(b.hi for b in boxes)))
         return tuple(axes)
 
-    emb, earth_leg = route((0,3),domain),route((3,399),domain)
-    moon_initial = tuple(m-e for m,e in zip(route((3,301),domain),earth_leg))
-    earth = tuple(e+leg for e,leg in zip(emb,earth_leg))
+    if model.source_pairs == _INPOP19A_ECLIPSE_PAIRS:
+        barycentric_pair, lunar_pair, _ = _INPOP19A_ECLIPSE_PAIRS
+        earth_leg = (I.point(0),)*3
+    else:
+        barycentric_pair, lunar_pair = (0,3), (3,301)
+        earth_leg = route((3,399),domain)
+    barycentric = route(barycentric_pair,domain)
+    moon_initial = tuple(m-e for m,e in zip(route(lunar_pair,domain),earth_leg))
+    earth = tuple(e+leg for e,leg in zip(barycentric,earth_leg))
     # All records and jumps on the frozen horizon are sufficient. Bounds are
     # deliberately allowed to overcount jumps outside an individual delay.
-    emb_rates, jumps = [],[]
+    rates, jumps = [],[]
+    barycentric_records = records[barycentric_pair]
     for axis in range(3):
-        emb_rates.append(max(sum(n*n*abs(c) for n,c in enumerate(r.coefficients[axis]))*
-                             86400/r.radius_seconds for r in records[(0,3)]))
+        rates.append(max(sum(n*n*abs(c) for n,c in enumerate(r.coefficients[axis]))*
+                         86400/r.radius_seconds for r in barycentric_records))
         jumps.append(sum(abs(_value(a.coefficients[axis],1)-_value(b.coefficients[axis],-1))
-                         for a,b in zip(records[(0,3)],records[(0,3)][1:])))
+                         for a,b in zip(barycentric_records,barycentric_records[1:])))
     clock_rate = clock(domain).derivative_tdb_per_tt.hi
     speed = F.from_float(C_KM_PER_DAY)
 
@@ -86,13 +94,13 @@ def bound_piecewise_vector_values(model, domain, *, retarded_moon=True):
             if body=='sun':
                 vector = tuple(s-e for s,e in zip(route((0,10),emitted),earth))
             else:
-                new_emb, leg = route((0,3),emitted),route((3,301),emitted)
+                emitted_barycentric, leg = route(barycentric_pair,emitted),route(lunar_pair,emitted)
                 values = []
                 for k in range(3):
-                    error = emb_rates[k]*clock_rate*delay.hi+jumps[k]
-                    difference = (new_emb[k]-emb[k]).intersect(I(-error,error))
+                    error = rates[k]*clock_rate*delay.hi+jumps[k]
+                    difference = (emitted_barycentric[k]-barycentric[k]).intersect(I(-error,error))
                     if difference is None:
-                        raise ArithmeticError('independent EMB bounds disagree')
+                        raise ArithmeticError('independent barycentric bounds disagree')
                     values.append((difference+leg[k]-earth_leg[k]).quantize_outward(128))
                 vector = tuple(values)
         return vector

@@ -7,6 +7,7 @@ from .eclipse_evidence import (RationalBound as B,EvidenceTimeDomain,EvidenceSou
     EvidenceBudget,EvidenceQuantity,EvidenceSurfaceRegion,EvidenceCell,EclipseProductEvidence)
 from ._eclipse_interval import IntervalBudgetError
 from ._eclipse_interval_roots import EnclosureUnavailable
+from ._eclipse_piecewise_vectors import _eclipse_source_pairs
 from .spk_reader import OutOfRangeError,SpkReader,KernelPool
 
 
@@ -23,8 +24,6 @@ def borrow_evidence_reader(reader):
     if type(reader) is not KernelPool:
         yield reader,None
         return
-    required = ((0,3),(3,399),(3,301),(0,10))
-    targets = {target for _,target in required}
     with ExitStack() as leases:
         try:
             snapshot = leases.enter_context(reader._read_lease())
@@ -45,10 +44,12 @@ def borrow_evidence_reader(reader):
                     raise EnclosureUnavailable('kernel_pool_pair_inventory_invalid')
                 inventories.append((item,pairs))
             candidates = [item for item,pairs in inventories
-                          if type(item) is SpkReader and all(pair in pairs for pair in required)]
+                          if type(item) is SpkReader and all(pair in pairs for pair in _eclipse_source_pairs(item))]
             if len(candidates) != 1:
                 raise EnclosureUnavailable('kernel_pool_requires_one_unambiguous_planetary_spine')
             candidate = candidates[0]
+            required = _eclipse_source_pairs(candidate)
+            targets = {target for _,target in required}
             for item,pairs in inventories:
                 if item is candidate:
                     continue

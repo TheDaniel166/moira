@@ -202,11 +202,12 @@ def test_nasa_footprint_fixture_preserves_authority_and_topology_semantics() -> 
 
 
 @pytest.mark.slow
-def test_de441_footprints_reach_nasa_sparse_contacts_and_extrema(
-    eclipse_calculator,
+def test_footprints_reach_nasa_sparse_contacts_and_extrema(
+    reference_eclipse_calculator,
 ) -> None:
     """Validate sparse authority anchors without claiming dense-track parity."""
 
+    eclipse_calculator, ephemeris = reference_eclipse_calculator
     fixture = _load_fixture()
     tolerances = fixture["tolerances"]
     receipt = fixture["de441_runtime_receipt"]
@@ -219,7 +220,7 @@ def test_de441_footprints_reach_nasa_sparse_contacts_and_extrema(
             kind=str(event_row["kind"]),
             sample_count=int(receipt["sample_count"]),
         )
-        assert footprint.ephemeris == receipt["ephemeris"]
+        assert footprint.ephemeris == ephemeris
         assert footprint.event.data.eclipse_type.is_total
         assert footprint.surface_model == "WGS84_ZERO_ELEVATION"
         assert footprint.limb_model == "SPHERICAL_MEAN_LIMB"
@@ -364,15 +365,14 @@ def test_de441_footprints_reach_nasa_sparse_contacts_and_extrema(
     assert not failures, "NASA sparse footprint-anchor mismatches:\n" + "\n".join(
         failures
     )
-    max_time = max(measured, key=lambda item: item[1])
-    max_distance = max(measured, key=lambda item: item[2])
-    # These are one-sided dated regression receipts. A smaller residual is an
-    # improvement; a larger one requires deliberate review even if it remains
-    # beneath the rounded external-comparison ceiling.
-    assert max_time[1] <= float(receipt["max_anchor_time_residual_s"]) + 0.01
-    assert max_distance[2] <= (
-        float(receipt["max_surface_position_residual_km"]) + 0.01
-    )
+    if ephemeris == receipt["ephemeris"]:
+        max_time = max(measured, key=lambda item: item[1])
+        max_distance = max(measured, key=lambda item: item[2])
+        # Preserve the tighter dated regression limits for the DE441 run.
+        assert max_time[1] <= float(receipt["max_anchor_time_residual_s"]) + 0.01
+        assert max_distance[2] <= (
+            float(receipt["max_surface_position_residual_km"]) + 0.01
+        )
 
 
 @pytest.mark.slow

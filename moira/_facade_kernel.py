@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from .spk_reader import MissingKernelError, KernelPool, SpkReader
+from .spk_reader import MissingKernelError, KernelPool, SpkReader, _reader_uses_inpop19a
 from ._spk_body_kernel import small_body_readers_from_manifest
 
 
@@ -113,7 +113,12 @@ Canon: Moira Sovereign Facade Architecture; moira.facade kernel policy.
                 )
             
             primary_reader = SpkReader(Path(path))
-            
+            if _reader_uses_inpop19a(primary_reader):
+                self._reader_obj = primary_reader
+                self._kernel_init_error = None
+                self._supplemental_kernel_init_error = None
+                return
+
             found_supplemental = []
             self._supplemental_kernel_init_error = None
             try:
@@ -253,9 +258,11 @@ Canon: Moira Sovereign Facade Architecture; moira.facade kernel policy.
         if not manifest_path.exists():
             raise FileNotFoundError(f"Small body manifest not found: {manifest_path}")
 
+        current_reader = self._reader_obj
+        if _reader_uses_inpop19a(current_reader):
+            raise ValueError("INPOP19a requires a separate reader for small-body kernels")
         new_kernels = small_body_readers_from_manifest(manifest_path)
 
-        current_reader = self._reader_obj
         if current_reader is None:
             # No planetary yet — just use the small body ones (unusual but allowed)
             if len(new_kernels) == 1:

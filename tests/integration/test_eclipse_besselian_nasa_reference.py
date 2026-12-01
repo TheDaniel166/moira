@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from pathlib import Path
 
 import pytest
 
 from moira._ephemeris_time import _ephemeris_tt_to_ut1
+from moira.eclipse import EclipseCalculator
+from moira.spk_reader import SpkReader
 
 
 FIXTURE_PATH = (
@@ -109,6 +112,19 @@ def test_de441_native_besselian_fields_track_nasa_published_polynomials(
     from the reader-bound DE441 Earth-reception shadow geometry.
     """
 
+    _assert_besselian_fields(eclipse_calculator, "DE-0441LE-0441")
+
+
+@pytest.mark.parametrize("variable", ["MOIRA_INPOP19A_SHORT_BSP", "MOIRA_INPOP19A_LONG_BSP"])
+def test_inpop19a_besselian_fields_track_nasa_published_polynomials(variable: str) -> None:
+    configured = os.environ.get(variable)
+    if not configured:
+        pytest.skip(f"Set {variable} to verify the official IMCCE kernel")
+    with SpkReader(configured) as reader:
+        _assert_besselian_fields(EclipseCalculator(reader=reader), "INPOP19a")
+
+
+def _assert_besselian_fields(eclipse_calculator, ephemeris: str) -> None:
     fixture = _load_fixture()
     tolerances = _ADMITTED_TOLERANCES
     failures: list[str] = []
@@ -124,7 +140,7 @@ def test_de441_native_besselian_fields_track_nasa_published_polynomials(
             )
             actual = eclipse_calculator.solar_besselian_elements(jd_ut1)
 
-            assert actual.ephemeris == "DE-0441LE-0441"
+            assert actual.ephemeris == ephemeris
             assert actual.axis_model == "earth_reception_light_time_center_of_mass"
             assert actual.frame == "true_equator_and_equinox_of_date"
             assert actual.hour_angle_model == "tt_ephemeris_hour_angle"

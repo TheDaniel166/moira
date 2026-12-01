@@ -189,13 +189,13 @@ def test_runtime_besselian_result_is_frozen(eclipse_calculator) -> None:
         replace(elements, l2=-(elements.l1 + 1.0))
 
 
-def test_runtime_besselian_fails_closed_for_non_de441_reader_identity(
+def test_runtime_besselian_fails_closed_for_unadmitted_reader_identity(
     eclipse_calculator,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "moira.eclipse._reader_identity_at",
-        lambda _reader, _jd_tt: SimpleNamespace(
+        "moira.eclipse_global._reader_identity_at",
+        lambda _reader, _jd_tdb: SimpleNamespace(
             planetary_ephemeris="DE440",
             lunar_ephemeris="LE440",
             summary_label="DE-0440LE-0440",

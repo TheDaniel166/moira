@@ -47,11 +47,33 @@ from ._ephemeris_time import _bind_ephemeris_time, _ut1_to_ephemeris_tt
 from .coordinates import vec_sub, normalize_degrees, mat_vec_mul, precession_matrix_equatorial, nutation_matrix_equatorial
 from .nutation_2000a import _fundamental_args
 from .obliquity import mean_obliquity, nutation as _nutation
-from .spk_reader import get_active_reader, KernelReader, MissingKernelError
+from .spk_reader import (
+    _INPOP19A_MOON_ROUTE, _reader_uses_inpop19a,
+    get_active_reader, KernelReader, MissingKernelError,
+)
 
 # Same half-span as moira.planets._LONGITUDE_RATE_STEP_DAYS. Do not import planets.
 _LONGITUDE_RATE_STEP_DAYS = 2.0e-3
 _EARTH_MOON_GM_KM3_S2 = 403503.236
+# BODY3_GM from the official INPOP19a SPICE archive's text PCK (km³/s²).
+# https://ftp.imcce.fr/pub/ephem/planets/inpop19a/
+_INPOP19A_EARTH_MOON_GM_KM3_S2 = 403503.2356736422
+
+
+def _earth_moon_gm(reader: KernelReader) -> tuple[float, str]:
+    """Return the serving integration's Earth-Moon system GM and provenance."""
+    if _reader_uses_inpop19a(reader):
+        return _INPOP19A_EARTH_MOON_GM_KM3_S2, "INPOP19a_BODY3_GM"
+    return _EARTH_MOON_GM_KM3_S2, "DE441_Earth_plus_Moon_GM_constants"
+
+
+def _geocentric_moon_state(reader: KernelReader, jd_tt: float):
+    """Resolve the Moon's geocentric state on the serving kernel's route."""
+    if _reader_uses_inpop19a(reader):
+        return reader.position_and_velocity(*_INPOP19A_MOON_ROUTE[0], jd_tt)
+    moon_pos, moon_vel = reader.position_and_velocity(3, 301, jd_tt)
+    earth_pos, earth_vel = reader.position_and_velocity(3, 399, jd_tt)
+    return vec_sub(moon_pos, earth_pos), vec_sub(moon_vel, earth_vel)
 
 
 def _circular_longitude_rate(before: float, after: float, span_days: float) -> float:
@@ -251,7 +273,7 @@ def mean_node(
 
 
 # ---------------------------------------------------------------------------
-# True Node — computed geometrically from DE441
+# True Node — computed geometrically from the serving lunar ephemeris
 # ---------------------------------------------------------------------------
 
 def true_node(
@@ -261,10 +283,10 @@ def true_node(
 ) -> NodeData:
     """
     Governs computation of the true (geometric) ascending node of the Moon's
-    orbit using DE441 barycentric state vectors.
+    orbit using the serving planetary kernel's geocentric lunar state.
 
     Method: derives the Moon's geocentric osculating orbital-plane normal
-    ``h = r × v`` from the DE441 state at the requested instant. The normal is
+    ``h = r × v`` from that state at the requested instant. The normal is
     rotated through ICRF frame bias, precession, and nutation into the true
     equator-of-date frame. It is then intersected with the ecliptic plane
     defined in that same frame to obtain the ascending-node direction and its
@@ -312,10 +334,7 @@ def _true_node_longitude(reader: KernelReader, jd_tt: float) -> float:
     obliquity = mean_obliquity(jd_tt) + deps_deg
     eps = obliquity * DEG2RAD
 
-    moon_pos, moon_vel = reader.position_and_velocity(3, 301, jd_tt)
-    earth_pos, earth_vel = reader.position_and_velocity(3, 399, jd_tt)
-    r = vec_sub(moon_pos, earth_pos)
-    v = vec_sub(moon_vel, earth_vel)
+    r, v = _geocentric_moon_state(reader, jd_tt)
 
     # Osculating orbital-plane normal h = r × v, initially in ICRF.
     n_icrf = (
@@ -437,14 +456,14 @@ def true_lilith(
     """
     Governs computation of True (osculating) Black Moon Lilith — the Moon's
     actual instantaneous apogee — via the eccentricity vector of the
-    geocentric orbit derived from DE441 state vectors.
+    geocentric orbit derived from the selected planetary ephemeris.
 
     Method: retrieves the Moon's geocentric position and velocity from the
-    DE441 kernel, computes the specific angular momentum vector h = r × v,
+    kernel, computes the specific angular momentum vector h = r × v,
     then derives the eccentricity vector e = (v × h)/μ − r̂. The apogee
     direction is exactly opposite to e. The apogee vector is rotated through
     precession and nutation matrices to yield a tropical ecliptic longitude.
-    μ = GM_Earth + GM_Moon = 403503.236 km³/s² (DE441 values).
+    μ = GM_Earth + GM_Moon from the selected model's admitted constants.
 
     Args:
         jd_ut: Julian Day in Universal Time (UT1).
@@ -489,6 +508,7 @@ def true_lilith_with_truth(
     )
     result = NodeData(name="True Lilith", longitude=lon, speed=speed)
     identity = bound.identity
+    gm, gm_source = _earth_moon_gm(resolved_reader)
     return TrueLilithWithTruth(
         result=result,
         truth=TrueLilithReductionTruth(
@@ -506,7 +526,8 @@ def true_lilith_with_truth(
             lunar_tidal_acceleration_arcsec_per_cy2=(
                 identity.lunar_tidal_acceleration_arcsec_per_cy2
             ),
-            gravitational_parameter_km3_s2=_EARTH_MOON_GM_KM3_S2,
+            gravitational_parameter_km3_s2=gm,
+            gravitational_parameter_source=gm_source,
             speed_sample_half_span_days=step,
         ),
     )
@@ -518,19 +539,11 @@ def _true_lilith_longitude(reader: KernelReader, jd_tt: float) -> float:
     obliquity = mean_obliquity(jd_tt) + deps_deg
     eps = obliquity * DEG2RAD
 
-    # Earth-Moon mass ratio and GMs for DE441
-    # GMe = 398600.435, GMm = 4902.801
-    mu = _EARTH_MOON_GM_KM3_S2  # km^3 / s^2
+    mu, _ = _earth_moon_gm(reader)
 
     # Get state vector (pos, vel) of Moon relative to Earth (km, km/day)
     # Convert velocity to km/s for mu (km^3/s^2)
-    # EMB = 3, Moon = 301, Earth = 399
-    # Pos(Moon) - Pos(Earth)
-    m_pos, m_vel_d = reader.position_and_velocity(3, 301, jd_tt)
-    e_pos, e_vel_d = reader.position_and_velocity(3, 399, jd_tt)
-
-    r = vec_sub(m_pos, e_pos)
-    v_d = vec_sub(m_vel_d, e_vel_d)
+    r, v_d = _geocentric_moon_state(reader, jd_tt)
     v = tuple(v_i / 86400.0 for v_i in v_d)
 
     # Specific angular momentum h = r x v
@@ -611,9 +624,12 @@ def next_moon_node_crossing(
         """Moon geocentric true ecliptic latitude (degrees)."""
         jd_tt = _ut1_to_ephemeris_tt(jd_ut, reader)
 
-        moon_bary = reader.position(3, 301, jd_tt)
-        earth_bary = reader.position(3, 399, jd_tt)
-        moon_geo = vec_sub(moon_bary, earth_bary)
+        if _reader_uses_inpop19a(reader):
+            moon_geo = reader.position(*_INPOP19A_MOON_ROUTE[0], jd_tt)
+        else:
+            moon_bary = reader.position(3, 301, jd_tt)
+            earth_bary = reader.position(3, 399, jd_tt)
+            moon_geo = vec_sub(moon_bary, earth_bary)
 
         deps_deg = _nutation(jd_tt)[1]
         P = precession_matrix_equatorial(jd_tt)

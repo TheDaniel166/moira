@@ -57,8 +57,9 @@ def test_fixture_declares_cross_model_solar_semantics() -> None:
 
 @pytest.mark.slow
 def test_solar_global_products_correlate_with_declared_eclipsewise_row(
-    eclipse_calculator,
+    reference_eclipse_calculator,
 ) -> None:
+    eclipse_calculator, ephemeris = reference_eclipse_calculator
     payload = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
     row = payload["events"][0]
     tolerance = payload["source"]["cross_model_tolerances"]
@@ -67,7 +68,7 @@ def test_solar_global_products_correlate_with_declared_eclipsewise_row(
         kind=str(row["kind"]),
     )
 
-    assert result.ephemeris == "DE-0441LE-0441"
+    assert result.ephemeris == ephemeris
     for kind in ("equatorial", "ecliptic"):
         actual = getattr(result, f"{kind}_conjunction")
         assert actual.kind.value == kind
@@ -135,11 +136,12 @@ def test_solar_global_products_correlate_with_declared_eclipsewise_row(
     ids=lambda row: f"{row['id']} global vessel",
 )
 def test_solar_global_vessel_tracks_nasa_besselian_corpus_across_event_classes(
-    eclipse_calculator,
+    reference_eclipse_calculator,
     row: dict[str, object],
 ) -> None:
     """Bind the first-class global result to the existing NASA field corpus."""
 
+    eclipse_calculator, ephemeris = reference_eclipse_calculator
     fixture = json.loads(
         NASA_BESSELIAN_FIXTURE_PATH.read_text(encoding="utf-8")
     )
@@ -153,7 +155,7 @@ def test_solar_global_vessel_tracks_nasa_besselian_corpus_across_event_classes(
 
     eclipse_type = result.event.data.eclipse_type
     assert getattr(eclipse_type, f"is_{kind}") is True
-    assert result.ephemeris == "DE-0441LE-0441"
+    assert result.ephemeris == ephemeris
     if kind == "partial":
         assert result.umbral_contacts is None
         assert result.greatest_duration is None
