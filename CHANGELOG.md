@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Support for the official short- and long-span IMCCE INPOP19a TDB planetary
+  kernels as optional ephemerides.
+  [Planetary ephemeris configuration](docs/builtin_ephemeris.md)
+
 - Birth-moment paran contacts from fixed apparent directions, with a
   finite-distance Moon option for observer-dependent lunar horizon contacts.
   Results identify isolated contacts, non-isolated configurations, and
@@ -133,6 +137,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [Lunar months and festival policy](wiki/02_standards/LUNAR_MONTH_AND_FESTIVAL_POLICY.md)
 
 ### Changed
+
+- `Moira()` now defaults to an offline C++ VSOP87 ephemeris corrected against
+  JPL DE441, with planetary state coverage from about 1550 to 2650. Select a
+  DE441 or INPOP19a SPK with `kernel_path` or `MOIRA_KERNEL_PATH`. Direct-kernel
+  products such as strict bounded eclipse evidence still require their admitted
+  SPK.
+  [Built-in planetary ephemeris](docs/builtin_ephemeris.md)
+- The bundled asteroid SPK now serves Ceres, Pallas, Juno, Vesta, Chiron, and
+  Pholus from 1600 to 2500. Additional asteroid positions are available through
+  external catalogs.
 
 - Transit astrocartography can hold the natal equator, equinox, and Greenwich
   sidereal orientation fixed while mapping apparent geocentric transit
