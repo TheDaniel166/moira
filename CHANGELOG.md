@@ -9,6 +9,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Birth-moment paran contacts from fixed apparent directions, with a
+  finite-distance Moon option for observer-dependent lunar horizon contacts.
+  Results identify isolated contacts, non-isolated configurations, and
+  unresolved coverage.
+  [Birth-moment paran contacts](wiki/02_standards/API_REFERENCE.md#birth-moment-paran-contacts)
+- Local Space destination alignment with along-track and cross-track angles,
+  nearest points on fixed-direction angular lines, and exact crossings of
+  those lines with Local Space great circles. Results report limiting points,
+  overlaps, and polar compass conventions where applicable.
+  [Local Space routes](wiki/02_services/REST_API_REFERENCE.md#local-space-routes)
+- Fixed-direction zenith and nadir points, prime-vertical vertex and
+  antivertex loci, and transit arrivals to frozen relocated angles in mundo
+  and in zodiaco.
+  [Fixed-direction locational geometry](wiki/02_standards/API_REFERENCE.md#fixed-direction-locational-geometry)
+- Zodiacal and Placidian in mundo sextile, square, and trine lines to the
+  MC, IC, ASC, and DSC, with point evaluation and bounded curve sampling.
+  Zodiacal midpoint lines cover both rays of the axis and report unoriented
+  endpoints at exact opposition.
+  [Aspect-to-angle loci](wiki/02_standards/API_REFERENCE.md#aspect-to-angle-loci)
+  · [Zodiacal midpoint loci](wiki/02_standards/API_REFERENCE.md#zodiacal-midpoint-to-angle-loci)
+- Fixed-epoch Geodetic aspect and midpoint loci on the Sepharial grid, plus
+  birth-time bounds and site membership for body, aspect, and midpoint loci.
+  Results retain attained arcs, outer enclosures, gaps, and exact rational
+  witnesses for derived membership calculations.
+  [Geodetic routes](wiki/02_services/REST_API_REFERENCE.md#geodetic-routes)
+- Relationship astrocartography for two independently framed synastry layers,
+  the resolved Davison chart, and symbolic composite maps in an explicit
+  tropical frame. Calculated composite maps report each selected body's natal
+  coordinate origin for both inputs.
+  [Relationship astrocartography](wiki/02_standards/API_REFERENCE.md#relationship-astrocartography)
+- 31 new `Moira` facade methods and 15 typed REST endpoints expose the new
+  locational calculations, including kernel-free requests for supplied geometry.
+  [Astrocartography routes](wiki/02_services/REST_API_REFERENCE.md#astrocartography-routes)
 - Krishnamurti Reader VI's 249-number horary cusp lookup in Python and
   REST, with exact sidereal bounds and the sign, star, and sub lords.
   [Source collation and worked example](wiki/06_roadmap/VEDIC_WAVE_4_PRIMARY_SOURCE_CHECKPOINT.md#kp-249-horary-number-to-cusp-lookup)
@@ -101,6 +134,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Transit astrocartography can hold the natal equator, equinox, and Greenwich
+  sidereal orientation fixed while mapping apparent geocentric transit
+  directions. The existing REST transit route accepts `natal_jd_ut1` and
+  reports the event and natal UT1 and TT epochs.
+  [Dynamic astrocartography](wiki/02_standards/API_REFERENCE.md#fixed-star-and-explicit-epoch-dynamic-astrocartography)
 - Vimshottari REST period results now include a chart-ready ISO 8601
   `start_utc` derived from the UT1 start, including any clipping at
   birth. The field is null when the chart input cannot represent the instant.
@@ -108,6 +146,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Paran search can filter by body pair or axis family while preserving
   the underlying crossing inventory.
   [Phenomena routes](wiki/02_services/REST_API_REFERENCE.md#phenomena-routes)
+
+### Fixed
+
+- Locational geometry preserves small separations across Greenwich, the date
+  line, and the poles. Paran and angular-line queries report unresolved
+  branches where rounding obscures a contact, crossing, or tangency. Frozen
+  arrival searches retain the anchor endpoint and report time-scale gaps.
+- Synastry REST maps admit supported small bodies with loaded ephemerides and
+  reject duplicate identities. Geodetic midpoint requests resolve source
+  names and canonical IDs before checking pairs. Relationship map routes
+  return HTTP 422 for birth times outside the representable UTC range and
+  for settings the selected construction cannot use.
 
 ## [6.15.0] - 2026-11-24
 
