@@ -52,11 +52,11 @@ def test_midnight_all_shadbala_products_facade_and_lagna(client, moira_engine, d
     result = moira_engine.shadbala_for_chart(natal, houses,
         observer_latitude=28.6, observer_longitude=77.2)
     assert result.context.vara_lord == lord
-    assert asdict(result.context) == asdict(ShadbalaContext(**{
-        **chart['context'],
-        **{key: tuple(tuple(x) for x in chart['context'][key])
-           for key in ('sidereal_longitudes', 'declinations', 'chesta_values')},
-    }))
+    returned_context = chart['context'].copy()
+    assert returned_context.pop('hora_status') == result.context.hora_status
+    for key in ('sidereal_longitudes', 'declinations', 'chesta_values'):
+        returned_context[key] = tuple(tuple(pair) for pair in returned_context[key])
+    assert asdict(result.context) == asdict(ShadbalaContext(**returned_context))
 
 
 @pytest.fixture(scope='module')
