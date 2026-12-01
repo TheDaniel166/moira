@@ -8,10 +8,12 @@ and ``moira.facade`` respectively.
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 from typing import Any
 
+from ._builtin_ephemeris import BuiltinEphemerisReader
 from .spk_reader import MissingKernelError, KernelPool, SpkReader, _reader_uses_inpop19a
 from ._spk_body_kernel import small_body_readers_from_manifest
 
@@ -33,14 +35,14 @@ THEOREM: Mixin that owns kernel discovery, health reporting, reader
 
 RITE OF PURPOSE:
     KernelFacadeMixin enforces the contract that ``moira.Moira`` never
-    silently operates on an absent kernel.  It discovers and opens the
-    SPK kernel on first use, surfaces kernel status to callers, and
+    operates with an identified planetary provider. It selects the built-in
+    ephemeris or opens an explicitly configured SPK, surfaces its status, and
     ensures that downstream mixin methods receive a consistent reader
     without needing to manage it themselves.
 
 LAW OF OPERATION:
     Responsibilities:
-        - Discover and open the planetary SPK kernel on initialisation.
+        - Bind the built-in ephemeris or the explicitly configured SPK on startup.
         - Report kernel presence via ``is_kernel_available`` and
           ``get_kernel_status``.
         - Wrap every non-private public method call in
@@ -57,7 +59,7 @@ LAW OF OPERATION:
         - moira.spk_reader.SpkReader
         - moira.facade.use_reader_override (context manager)
     Structural invariants:
-        - ``_reader_obj`` is either None or a valid SpkReader instance.
+        - ``_reader_obj`` is either None or an open reader or reader pool.
         - ``_kernel_init_error`` captures the most recent init failure.
         - ``_supplemental_kernel_init_error`` captures the most recent
           optional supplemental-kernel load failure without blocking the
@@ -89,7 +91,6 @@ Canon: Moira Sovereign Facade Architecture; moira.facade kernel policy.
     """
 
     def __init__(self, kernel_path: str | None = None) -> None:
-        facade = _facade_module()
         self._kernel_path: str | None = kernel_path
         self._reader_obj: Any | None = None
         self._kernel_init_error: FileNotFoundError | MissingKernelError | None = None
@@ -98,21 +99,13 @@ Canon: Moira Sovereign Facade Architecture; moira.facade kernel policy.
         self._try_initialize_reader()
 
     def _try_initialize_reader(self) -> None:
-        facade = _facade_module()
+        from ._kernel_paths import KERNEL_PATH_ENV
+
         try:
             path = self._kernel_path
             if path is None:
-                from ._kernel_paths import find_planetary_kernel
-                discovered = find_planetary_kernel()
-                if discovered is not None:
-                    path = str(discovered)
-            
-            if path is None:
-                raise MissingKernelError(
-                    "No planetary kernel is configured and none was found on disk."
-                )
-            
-            primary_reader = SpkReader(Path(path))
+                path = os.environ.get(KERNEL_PATH_ENV) or None
+            primary_reader = BuiltinEphemerisReader() if path is None else SpkReader(Path(path))
             if _reader_uses_inpop19a(primary_reader):
                 self._reader_obj = primary_reader
                 self._kernel_init_error = None
@@ -201,21 +194,30 @@ Canon: Moira Sovereign Facade Architecture; moira.facade kernel policy.
                     " Supplemental kernels unavailable: "
                     f"{self._supplemental_kernel_init_error}"
                 )
-            if hasattr(self._reader_obj, "path"):
-                return f"Kernel ready: {self._reader_obj.path}{supplemental_note}"
+            reader = self._reader_obj
+            primary = reader._primary_planetary_reader() if isinstance(reader, KernelPool) else reader
+            if isinstance(primary, BuiltinEphemerisReader):
+                lower, upper = primary.coverage_intervals_tdb(0, 10)[0]
+                return (f"Built-in {primary.ephemeris} ready (JD(TDB) {lower} to {upper})."
+                        f"{supplemental_note}")
+            if hasattr(reader, "path"):
+                return f"Kernel ready: {reader.path}{supplemental_note}"
             return (
                 f"Kernel pool ready ({len(self._reader_obj._readers)} readers)"
                 f"{supplemental_note}"
             )
 
-        if self._kernel_path:
+        from ._kernel_paths import KERNEL_PATH_ENV
+
+        configured_path = self._kernel_path if self._kernel_path is not None else os.environ.get(KERNEL_PATH_ENV)
+        if configured_path is not None:
             base = (
-                f"No ephemeris kernel is loaded. Configured path: {self._kernel_path}. "
+                f"No ephemeris kernel is loaded. Configured path: {configured_path}. "
                 f"User kernel directory: {facade.user_kernels_dir()}."
             )
         else:
             base = (
-                "No planetary kernel is configured. "
+                "The built-in planetary ephemeris is unavailable. "
                 f"User kernel directory: {facade.user_kernels_dir()}."
             )
         if self._kernel_init_error is not None:

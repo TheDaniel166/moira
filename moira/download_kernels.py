@@ -10,7 +10,7 @@ Usage:
 Files are saved to ~/.moira/kernels/.
 
 The moira-astro wheel ships the moira-asteroids-wheel small-body catalog
-(25 named bodies). JPL optional kernels listed here do not substitute for
+(six named bodies). JPL optional kernels listed here do not substitute for
 either Moira small-body catalog, and this tool does not download the
 11,223-body archive.
 """

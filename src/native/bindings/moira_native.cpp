@@ -17,6 +17,7 @@
 #include "sidereal.hpp"
 #include "daf.hpp"
 #include "spk_batch.hpp"
+#include "builtin_ephemeris.hpp"
 #include "pck.hpp"
 #include "light_time.hpp"
 #include "evaluators.hpp"
@@ -1056,6 +1057,21 @@ py::dict read_spk_type13_segment_payload_py(
 } // namespace
 
 PYBIND11_MODULE(_moira_native, m) {
+    m.def("_builtin_ephemeris_bounds", []() {
+        double range[2];
+        builtin_ephemeris::bounds(range);
+        return py::make_tuple(range[0], range[1]);
+    });
+    m.def("_builtin_ephemeris_state", [](int center, int target, double jd, double offset) {
+        double result[6]{};
+        int status;
+        {
+            py::gil_scoped_release release;
+            status = builtin_ephemeris::state(center, target, jd, offset, result);
+        }
+        return py::make_tuple(status, py::make_tuple(result[0], result[1], result[2]),
+                             py::make_tuple(result[3], result[4], result[5]));
+    });
     py::register_exception<PlanetaryEmissionRouteChanged>(m, "PlanetaryEmissionRouteChanged");
     m.def("_eclipse_strict_snapshot_build_contract", &eclipse_strict_snapshot_build_contract,
           "Private, self-reported strict snapshot build contract; not source-hash attestation.");

@@ -10,7 +10,10 @@
     "center": "Sun (500@10)",
     "reference_plane": "FRAME",
     "units": "km and km/s",
-    "timescale": "JDTDB"
+    "timescale": "JDTDB",
+    "parent_manifest_sha256": "c55b63d3df1c8af6af562f73f0c2e5b7f26f1cc449f7010b3463892a27a56e22",
+    "parent_kernel_sha256": "93323e79458487368b4cc55adad5ec954c75d39cebda3c69f6a565459117d822",
+    "packaged_selection": "Ceres, Pallas, Juno, Vesta, Chiron, Pholus"
   },
   "coverage": {
     "start_date": "1600-01-01",
@@ -22,53 +25,34 @@
     "step_days": 10,
     "window_size": 7
   },
-  "body_count": 25,
+  "body_count": 6,
   "shard_count": 1,
   "shards": [
     {
       "index": 0,
       "path": "asteroid_shard_000.bsp",
-      "body_count": 25,
+      "body_count": 6,
       "bodies": [
         2000001,
         2000002,
         2000003,
         2000004,
-        2000005,
-        2000007,
-        2000010,
-        2000016,
-        2000433,
-        2001181,
-        2001221,
         2002060,
-        2005145,
-        2007066,
-        2008405,
-        2010199,
-        2010370,
-        2020000,
-        2028978,
-        2050000,
-        2090377,
-        2090482,
-        2136108,
-        2136199,
-        2136472
+        2005145
       ],
-      "bytes": 46090240,
-      "sha256": "93323e79458487368b4cc55adad5ec954c75d39cebda3c69f6a565459117d822",
+      "bytes": 11064320,
+      "sha256": "9b691fbd710345e1950717310876ece6f7455cf58fd9aeca530ba742a6f856b7",
       "metadata": {
         "path": "asteroid_shard_000.metadata.json",
-        "bytes": 7269,
-        "sha256": "328ef377f85dd6bd580cda9afc650058d7ac523e097a5a7de02c0da48d7425c1"
+        "bytes": 2343,
+        "sha256": "e1f6f2adeb3d936770fb296785fc38b3240278af75503a393e50419e002b7871"
       }
     }
   ],
-  "catalog_version": "2026.08.14.1",
+  "catalog_version": "2026.12.01.1",
   "release": {
-    "released_utc": "2026-08-14T21:53:17Z",
-    "source_manifest_sha256": "e64e1edb0f860833e0c9020d3136e4fa2d21bc4d1997b326550a8d0cc1a467e8",
+    "released_utc": "2026-12-01T00:00:00Z",
+    "source_manifest_sha256": "f807ddf46f3904debdc09a3be73a1e56a053568583c445ac6055d219a73c0bab",
     "integrity": {
       "algorithm": "sha256",
       "receipt": "SHA256SUMS",
@@ -90,8 +74,8 @@
       {
         "path": "targets.json",
         "role": "catalog_build_evidence",
-        "bytes": 1436,
-        "sha256": "535f75ee470c9a24c9f67a5b2b86e59f6ceb00d17176e0478a16585444bf7a7a"
+        "bytes": 431,
+        "sha256": "00bfc3a758687ebe51780373558b426a133f200d8b747e5e3b52560a3dea96c6"
       }
     ],
     "source_revision": "e3638c8b64ef46b9c3aea21a517e101f6c263a11"

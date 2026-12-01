@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -37,23 +38,16 @@ PLANET_RECORDS = tuple(
         "records"
     ]
 )
-WHEEL_MANIFEST_PATH = (
-    Path(__file__).parents[2]
-    / "moira"
-    / "kernels"
-    / "asteroids_wheel"
-    / "manifest.json"
-)
-WHEEL_MANIFEST = json.loads(WHEEL_MANIFEST_PATH.read_text(encoding="utf-8"))
+KERNEL_ROOT = Path(__file__).parents[2] / "moira" / "kernels"
+WHEEL_MANIFEST_PATH = KERNEL_ROOT / "asteroids_wheel" / "manifest.json"
+FULL_ASTEROID_MANIFEST_PATH = KERNEL_ROOT / "asteroids" / "manifest.json"
+WHEEL_MANIFEST_BYTES = WHEEL_MANIFEST_PATH.read_bytes()
+WHEEL_MANIFEST = json.loads(WHEEL_MANIFEST_BYTES)
 WHEEL_BODY_IDS = tuple(
     body_id
     for shard in WHEEL_MANIFEST["shards"]
     for body_id in shard["bodies"]
 )
-ADMITTED_ASTEROID_RELEASES = {
-    "moira-asteroids": "2026.10.10.1",
-    WHEEL_MANIFEST["catalog_id"]: WHEEL_MANIFEST["catalog_version"],
-}
 
 
 def _ut1_for_exact_tdb(epoch_tdb: float, reader) -> float:
@@ -205,11 +199,33 @@ def test_frozen_horizons_planet_holdouts_at_identical_tdb(
 
 @pytest.mark.integration
 @pytest.mark.requires_ephemeris
-def test_packaged_twenty_five_asteroids_have_strict_receipted_elements(
+def test_packaged_six_asteroids_have_strict_receipted_elements(
     receipted_small_body_reader_pool,
 ) -> None:
     small_body_reader_pool = receipted_small_body_reader_pool
-    assert len(WHEEL_BODY_IDS) == WHEEL_MANIFEST["body_count"] == 25
+    assert len(WHEEL_BODY_IDS) == WHEEL_MANIFEST["body_count"] == 6
+
+    # The full catalog takes precedence when installed. Use the two packaged
+    # manifests as the expected sources, independent of the installed files.
+    expected_sources = {}
+    for manifest_bytes in (
+        WHEEL_MANIFEST_BYTES,
+        FULL_ASTEROID_MANIFEST_PATH.read_bytes(),
+    ):
+        manifest = json.loads(manifest_bytes)
+        manifest_digest = sha256(manifest_bytes).hexdigest()
+        expected_sources[manifest["catalog_id"]] = {
+            body_id: (
+                manifest["catalog_version"],
+                manifest_digest,
+                shard["sha256"],
+                shard["bytes"],
+            )
+            for shard in manifest["shards"]
+            for body_id in shard["bodies"]
+            if body_id in WHEEL_BODY_IDS
+        }
+
     epoch_tdb = 2460676.5
     jd_ut1 = _ut1_for_exact_tdb(epoch_tdb, small_body_reader_pool)
 
@@ -244,18 +260,21 @@ def test_packaged_twenty_five_asteroids_have_strict_receipted_elements(
         source_legs = [
             leg
             for leg in result.provenance.state_source.legs
-            if leg.catalog_id in ADMITTED_ASTEROID_RELEASES
+            if leg.catalog_id in expected_sources
         ]
         assert source_legs, (
             f"NAIF {body_id} provenance omitted an admitted asteroid release: "
             f"{result.provenance.state_source.legs!r}"
         )
-        assert all(
-            leg.catalog_version == ADMITTED_ASTEROID_RELEASES[leg.catalog_id]
-            and leg.manifest_sha256
-            and leg.kernel_sha256
-            for leg in source_legs
-        )
+        for leg in source_legs:
+            assert (
+                leg.catalog_version,
+                leg.manifest_sha256,
+                leg.kernel_sha256,
+                leg.kernel_bytes,
+            ) == expected_sources[leg.catalog_id][body_id], (
+                f"NAIF {body_id}: unexpected provenance from {leg.catalog_id}"
+            )
 
 
 @pytest.mark.integration

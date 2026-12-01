@@ -1,4 +1,4 @@
-"""Build the pre-release 25-body wheel asteroid catalog from JPL Horizons.
+"""Build the pre-release six-body wheel asteroid catalog from JPL Horizons.
 
 Reuses the unified catalog Horizons fetch, sampling window, and Type-13
 writer. Refuses to emit a shard unless every frozen roster body fetches
@@ -176,9 +176,9 @@ def build_pre_release(output_dir: Path) -> Path:
         raise RuntimeError(
             "Horizons name does not contain frozen name: " + ", ".join(mismatches)
         )
-    if len(fetched) != 25 or len(records) != 25:
+    if len(fetched) != len(targets) or len(records) != len(targets):
         raise RuntimeError(
-            f"refusing short catalog: fetched {len(fetched)} of 25 roster bodies"
+            f"refusing short catalog: fetched {len(fetched)} of {len(targets)} roster bodies"
         )
 
     kernel_path = output_dir / _KERNEL_NAME
@@ -235,13 +235,13 @@ def build_pre_release(output_dir: Path) -> Path:
         },
         "coverage_exceptions": _coverage_exceptions(records),
         "sampling": {"step_days": STEP_DAYS, "window_size": WINDOW_SIZE},
-        "body_count": 25,
+        "body_count": len(records),
         "shard_count": 1,
         "shards": [
             {
                 "index": 0,
                 "path": _KERNEL_NAME,
-                "body_count": 25,
+                "body_count": len(records),
                 "bodies": naif_ids,
             }
         ],

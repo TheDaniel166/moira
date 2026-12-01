@@ -18,7 +18,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def test_wheel_catalog_computes_chiron_ceres_eris_amor() -> None:
+def test_wheel_catalog_computes_bundled_bodies() -> None:
     planetary = find_planetary_kernel()
     assert planetary is not None
     pool = KernelPool()
@@ -27,7 +27,7 @@ def test_wheel_catalog_computes_chiron_ceres_eris_amor() -> None:
         pool.add(reader)
     when = dt.datetime(1990, 6, 15, 12, 0, tzinfo=dt.timezone.utc)
     jd_ut = jd_from_datetime(when)
-    for name in ("Chiron", "Ceres", "Eris", "Amor"):
+    for name in ("Chiron", "Ceres", "Pallas", "Juno", "Vesta", "Pholus"):
         pos = asteroid_at(name, jd_ut, reader=pool)
         assert pos.name == name
         assert 0.0 <= pos.longitude < 360.0

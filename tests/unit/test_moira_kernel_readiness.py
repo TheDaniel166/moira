@@ -11,17 +11,17 @@ import moira._kernel_paths as kernel_paths
 import moira.facade as facade
 
 
-def test_moira_initializes_without_kernel_and_reports_status(monkeypatch) -> None:
-    monkeypatch.setattr(
-        facade_kernel,
-        "SpkReader",
-        lambda path: (_ for _ in ()).throw(FileNotFoundError("missing de441")),
-    )
+def test_moira_defaults_to_builtin_and_reports_status(monkeypatch) -> None:
+    monkeypatch.delenv(kernel_paths.KERNEL_PATH_ENV, raising=False)
+    monkeypatch.setattr(kernel_paths, "find_all_small_body_manifests", lambda: [])
+    monkeypatch.setattr(facade_kernel, "SpkReader", lambda path: pytest.fail("opened an SPK"))
 
     engine = facade.Moira()
-
-    assert engine.is_kernel_available() is False
-    assert "No planetary kernel is configured" in engine.get_kernel_status()
+    try:
+        assert engine.is_kernel_available() is True
+        assert "Built-in VSOP87+DE441 ready" in engine.get_kernel_status()
+    finally:
+        engine._reader.close()
 
 
 def test_kernel_dependent_calls_raise_moira_specific_error_when_missing(monkeypatch) -> None:
@@ -31,7 +31,7 @@ def test_kernel_dependent_calls_raise_moira_specific_error_when_missing(monkeypa
         lambda path: (_ for _ in ()).throw(FileNotFoundError("missing de441")),
     )
 
-    engine = facade.Moira()
+    engine = facade.Moira(kernel_path="missing.bsp")
     dt = datetime(2000, 1, 1, 12, 0, tzinfo=timezone.utc)
 
     with pytest.raises(facade.MissingEphemerisKernelError) as exc:
@@ -51,7 +51,8 @@ def test_configure_kernel_path_recovers_when_kernel_becomes_available(monkeypatc
 
     monkeypatch.setattr(facade_kernel, "SpkReader", fake_reader)
 
-    engine = facade.Moira()
+    monkeypatch.setattr(kernel_paths, "find_all_small_body_manifests", lambda: [])
+    engine = facade.Moira(kernel_path="missing.bsp")
     assert engine.is_kernel_available() is False
 
     engine.configure_kernel_path("good.bsp")
@@ -69,8 +70,8 @@ def test_moira_keeps_planetary_reader_when_supplemental_kernels_need_native_exte
     monkeypatch.setattr(facade_kernel, "SpkReader", lambda path: fake_reader)
     monkeypatch.setattr(
         kernel_paths,
-        "find_sovereign_small_body_manifest",
-        lambda: Path("kernels/small-body-manifest.json"),
+        "find_all_small_body_manifests",
+        lambda: [Path("kernels/small-body-manifest.json")],
     )
     monkeypatch.setattr(
         facade_kernel,
@@ -80,7 +81,7 @@ def test_moira_keeps_planetary_reader_when_supplemental_kernels_need_native_exte
         ),
     )
 
-    engine = facade.Moira()
+    engine = facade.Moira(kernel_path="kernels/de441.bsp")
 
     assert engine.is_kernel_available() is True
     assert "Kernel ready" in engine.kernel_status

@@ -1,7 +1,7 @@
 """
 Moira — packaged wheel asteroid catalog identity.
 
-Owns the 25-body Type-13 wheel-catalog constants and the targets.json
+Owns the six-body Type-13 wheel-catalog constants and the targets.json
 loader. Does not compute positions or download kernels.
 
 Public surface:
@@ -17,17 +17,18 @@ import json
 from pathlib import Path
 
 CATALOG_ID = "moira-asteroids-wheel"
-CATALOG_VERSION = "2026.08.14.1"
+CATALOG_VERSION = "2026.12.01.1"
 FULL_CATALOG_VERSION = "2026.10.10.1"
 EPHEMERIDES_URL = "https://moira-astro.com/ephemerides"
 CATALOG_DIR = Path(__file__).resolve().parent / "kernels" / "asteroids_wheel"
 TARGETS_PATH = CATALOG_DIR / "targets.json"
+_TARGET_NUMBERS = (1, 2, 3, 4, 2060, 5145)
 
 
 def load_targets() -> list[dict]:
     payload = json.loads(TARGETS_PATH.read_text(encoding="utf-8"))
-    if not isinstance(payload, list) or len(payload) != 25:
-        raise ValueError(f"{TARGETS_PATH} must contain exactly 25 objects")
+    if not isinstance(payload, list) or tuple(int(item["number"]) for item in payload) != _TARGET_NUMBERS:
+        raise ValueError(f"{TARGETS_PATH} must contain the declared six-body roster")
     rows: list[dict] = []
     for item in payload:
         number = int(item["number"])

@@ -110,6 +110,43 @@ endif()
 
 target_include_directories(_moira_native PRIVATE src/native/include)
 
+# The offline provider's frozen inputs are part of the source distribution.
+# Unpack them only at build time. Installed wheels carry the compiled tables.
+set(MOIRA_BUILTIN_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/native/vsop87_de441")
+set(MOIRA_BUILTIN_ARCHIVE "${MOIRA_BUILTIN_SOURCE}/tables.tar.xz")
+file(SHA256 "${MOIRA_BUILTIN_ARCHIVE}" MOIRA_BUILTIN_TABLES_SHA256)
+if(NOT MOIRA_BUILTIN_TABLES_SHA256 STREQUAL "8c37aa3e5bc5c8b75dd7de6d93059baee5b63ef70a7e8e132db418023e468120")
+    message(FATAL_ERROR "Built-in VSOP87/DE441 coefficient archive checksum differs")
+endif()
+set(MOIRA_BUILTIN_GENERATED "${CMAKE_CURRENT_BINARY_DIR}/vsop87_de441_tables")
+file(MAKE_DIRECTORY "${MOIRA_BUILTIN_GENERATED}")
+set(MOIRA_BUILTIN_TABLES "${MOIRA_BUILTIN_GENERATED}/catalog.cpp")
+foreach(body 1 2 3 4 5 6 7 8 9 10 301)
+    list(APPEND MOIRA_BUILTIN_TABLES "${MOIRA_BUILTIN_GENERATED}/body_${body}.cpp")
+endforeach()
+set(MOIRA_BUILTIN_GROUPS "${MOIRA_BUILTIN_GENERATED}/grouped_data.hpp")
+add_custom_command(
+    OUTPUT ${MOIRA_BUILTIN_TABLES} "${MOIRA_BUILTIN_GROUPS}"
+    COMMAND "${Python3_EXECUTABLE}" "${MOIRA_BUILTIN_SOURCE}/unpack_tables.py"
+            "${MOIRA_BUILTIN_ARCHIVE}" "${MOIRA_BUILTIN_GENERATED}"
+    DEPENDS "${MOIRA_BUILTIN_ARCHIVE}" "${MOIRA_BUILTIN_SOURCE}/unpack_tables.py"
+    VERBATIM
+)
+add_custom_target(moira_builtin_ephemeris_tables
+    DEPENDS ${MOIRA_BUILTIN_TABLES} "${MOIRA_BUILTIN_GROUPS}")
+add_dependencies(_moira_native moira_builtin_ephemeris_tables)
+set(MOIRA_BUILTIN_EVALUATOR "${MOIRA_BUILTIN_SOURCE}/ephemeris.cpp")
+target_sources(_moira_native PRIVATE "${MOIRA_BUILTIN_EVALUATOR}" ${MOIRA_BUILTIN_TABLES})
+target_include_directories(_moira_native PRIVATE "${MOIRA_BUILTIN_SOURCE}" "${MOIRA_BUILTIN_GENERATED}")
+if(MSVC)
+    set_source_files_properties("${MOIRA_BUILTIN_EVALUATOR}" PROPERTIES COMPILE_OPTIONS "/fp:strict;/GL-")
+    set_source_files_properties(${MOIRA_BUILTIN_TABLES} PROPERTIES COMPILE_OPTIONS "/bigobj;/GL-")
+else()
+    set_source_files_properties("${MOIRA_BUILTIN_EVALUATOR}" PROPERTIES
+        COMPILE_OPTIONS "-fno-fast-math;-ffp-contract=off;-fno-lto")
+    set_source_files_properties(${MOIRA_BUILTIN_TABLES} PROPERTIES COMPILE_OPTIONS "-fno-lto")
+endif()
+
 set_target_properties(_moira_native PROPERTIES
     OUTPUT_NAME "_moira_native"
     CXX_VISIBILITY_PRESET hidden

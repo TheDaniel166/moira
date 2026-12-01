@@ -133,11 +133,11 @@ _HAS_NATIVE_KERNEL_HANDLE = (
 
 @dataclass(frozen=True, slots=True)
 class _EphemerisKernelIdentity:
-    """Immutable ephemeris identity derived from SPK summary-label content.
+    """Immutable identity for the serving planetary and lunar ephemerides.
 
     ``lunar_tidal_acceleration_arcsec_per_cy2`` is populated only for a
-    source-backed DE/LE pair admitted below.  A coherent but unmapped label is
-    still represented explicitly; later correction-sensitive composition owns
+    source-backed DE/LE basis. A coherent but unmapped label is still
+    represented explicitly; later correction-sensitive composition owns
     the decision to accept or reject an unknown tidal basis.
     """
 
@@ -145,6 +145,12 @@ class _EphemerisKernelIdentity:
     planetary_ephemeris: str | None
     lunar_ephemeris: str | None
     lunar_tidal_acceleration_arcsec_per_cy2: float | None
+
+
+_BUILTIN_EPHEMERIS_IDENTITY = _EphemerisKernelIdentity(
+    "VSOP87+DE441", "VSOP87+DE441", "DE441-derived lunar states", -25.936,
+)
+_DE441_CATALOG_CLOCK = _EphemerisKernelIdentity("DE-0441LE-0441", "DE441", "LE441", -25.936)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1992,10 +1998,24 @@ class KernelPool:
                     gathered_integration.append(integration_identity)
             integration_identities = tuple(gathered_integration)
 
+        if not identities and any(
+            getattr(reader, "_kernel_identity", None) == _BUILTIN_EPHEMERIS_IDENTITY
+            for reader in snapshot.readers
+        ):
+            # A catalog with a DE441 integration clock cannot extend the built-in
+            # planetary coverage.
+            return None
         selected = identities or list(integration_identities)
         if not selected:
             return None
         first = selected[0]
+        if first == _BUILTIN_EPHEMERIS_IDENTITY:
+            # The fit uses the DE441 lunar tidal basis. A supplemental catalog
+            # may declare that basis while planetary states and receipts still
+            # retain the distinct compiled-provider identity.
+            integration_identities = tuple(
+                identity for identity in integration_identities if identity != _DE441_CATALOG_CLOCK
+            )
         all_declared = (*identities, *integration_identities)
         if any(identity != first for identity in all_declared[1:]):
             labels = tuple(

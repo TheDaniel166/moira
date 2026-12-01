@@ -1,4 +1,6 @@
 include CMakeLists.txt
+include src/native/vsop87_de441/tables.tar.xz
+include src/native/vsop87_de441/unpack_tables.py
 recursive-include src *.cpp *.h *.hpp
 recursive-exclude moira/kernels *.bsp
 recursive-include moira/kernels/asteroids_wheel *.bsp

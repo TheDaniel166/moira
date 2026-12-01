@@ -1657,8 +1657,15 @@ def _deflectors_for_body(
 
 def _position_ephemeris(reader: KernelReader) -> str | None:
     """Return a serving model name when the planetary reader is unambiguous."""
+    from ._builtin_ephemeris import BuiltinEphemerisReader
+
     primary = _resolve_primary_spk_reader(reader)
-    return getattr(primary, "ephemeris", None)
+    if primary is not None:
+        return primary.ephemeris
+    if isinstance(reader, KernelPool):
+        with reader._read_lease() as snapshot:
+            reader = reader._primary_planetary_reader(snapshot)
+    return reader.ephemeris if isinstance(reader, BuiltinEphemerisReader) else None
 
 
 def _body_barycentric_route(body: str, reader: KernelReader) -> Iterable[tuple[int, int]]:
