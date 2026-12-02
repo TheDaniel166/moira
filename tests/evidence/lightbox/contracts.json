@@ -240,8 +240,8 @@
       "pytest_targets": [
         "tests/integration/test_r2b_truth_evidence.py::TestR2BTimeTruthEvidence"
       ],
-      "minimum_tests": 70,
-      "claim_scope": "The additive time truth surfaces retain legacy results while naming civil normalization, caller-labelled calendar decomposition, admitted Delta-T source branches, and UTC-to-UT1/TT policy. The local sidereal truth corpus compares mean mode and all four apparent correction combinations for derived and explicit TT at five epochs. It checks the returned terms, provenance, normalization, and invalid-input refusals.",
+      "minimum_tests": 135,
+      "claim_scope": "The additive time truth surfaces retain legacy results while naming civil normalization, caller-labelled calendar decomposition, admitted Delta-T source branches, and UTC-to-UT1/TT policy. The local sidereal truth corpus compares mean mode and all four apparent correction combinations for derived and explicit TT at five epochs. A separate scalar comparison covers both dispatch backends, omitted and signed caller nutation, and both TT paths at the same five epochs. It checks complementary terms with zero nutation, compatibility obliquity, longitude wrap, and invalid-input refusals.",
       "exclusions": [
         "The replay does not validate bundled DUT1 or historical Delta-T values against a separately acquired IERS/HMNAO corpus, does not make the future Delta-T scenario predictive, and does not claim pre-1972 civil UTC authority beyond Moira's disclosed proxy/handoff policy.",
         "The sidereal comparison uses shared TT operands and a finite corpus. The explicit TT offsets are synthetic routing probes, and the supplied corrections test operand handling rather than their physical accuracy."
@@ -261,8 +261,8 @@
       "pytest_targets": [
         "tests/integration/test_r2b_truth_evidence.py::TestR2BFrameTruthEvidence"
       ],
-      "minimum_tests": 56,
-      "claim_scope": "The frame contract measures the true-obliquity scalar, mean obliquity, nutation in obliquity and their sum against ERFA at five TT epochs under both native and Python nutation. It measures both public ecliptic-to-equatorial surfaces against an ERFA vector rotation in 18 cases, with direction evidence and undefined right ascension at target poles. It also compares ten defined horizontal reductions, verifies altitude and undefined azimuth in four singular cases, and tests invalid-input refusals.",
+      "minimum_tests": 70,
+      "claim_scope": "The frame contract measures the true-obliquity scalar, mean obliquity, nutation in obliquity and their sum against ERFA at five TT epochs under both native and Python nutation. It measures both public ecliptic-to-equatorial surfaces against an ERFA vector rotation in 18 cases, with direction evidence and undefined right ascension at target poles. It independently measures the horizontal tuple and truth results in ten defined and four singular cases, including the zero placeholder for undefined azimuth, and tests invalid-input refusals.",
       "exclusions": [
         "The replay does not infer an epoch or celestial frame not supplied by the caller, does not include refraction or polar motion, and does not make body-ephemeris accuracy claims."
       ]

@@ -55480,6 +55480,7 @@
         "docs/architecture/MOIRA_NATIVE_PLANETARY_PATH.md",
         "wiki/02_standards/API_REFERENCE.md",
         "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
+        "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
         "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
         "wiki/03_validation/SWISS_EPHEMERIS_SYMBOL_TABLE.md",
         "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md"
@@ -55496,6 +55497,7 @@
       "surface_id": "python:moira.facade:equatorial_to_horizontal",
       "surface_kind": "calculation",
       "test_paths": [
+        "tests/integration/test_r2b_truth_evidence.py",
         "tests/server/test_server_supplied_coordinate_routes.py",
         "tests/unit/test_low_level_helpers.py",
         "tests/unit/test_r2b_additive_truth.py"
@@ -63231,6 +63233,7 @@
         "wiki/02_standards/API_REFERENCE.md",
         "wiki/02_standards/HOUSES_BACKEND_STANDARD.md",
         "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
+        "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
         "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md"
       ],
       "exclusion_reason": null,
@@ -63248,6 +63251,7 @@
         "tests/integration/test_gauquelin_external_reference.py",
         "tests/integration/test_local_space_destination_de441.py",
         "tests/integration/test_oracle_hostile_semantic_audit.py",
+        "tests/integration/test_r2b_truth_evidence.py",
         "tests/server/test_server_chart_routes.py",
         "tests/server/test_server_gauquelin_routes.py",
         "tests/server/test_server_time_scale_adapters.py",
@@ -96008,5 +96012,5 @@
     "rest_in_scope_without_test_mentions": 8,
     "rest_operations": 676
   },
-  "surface_fingerprint_sha256": "b8ed621692abde091aa253c1dc7cbe8edca2cfcf832a7a92f43db215a476b327"
+  "surface_fingerprint_sha256": "b77ccf189030ed46af7f742dc656a53dcebf5c36488e27a831feb57d6226dc37"
 }

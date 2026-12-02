@@ -5,7 +5,7 @@
 - Schema: `moira.lightbox-calculation-inventory/v2`
 - Classification: `moira.lightbox-surface-classification/v1`
 - Engine version: `7.0.0`
-- Surface fingerprint: `b8ed621692abde091aa253c1dc7cbe8edca2cfcf832a7a92f43db215a476b327`
+- Surface fingerprint: `b77ccf189030ed46af7f742dc656a53dcebf5c36488e27a831feb57d6226dc37`
 - API structural fingerprint: `2259acd680641c07d6d72ef30b954a207e607005ec0ed6a6c0d5d6104914c41e`
 - Structural fingerprint schema: `moira.lightbox-structural-fingerprint/v1`
 - REST schema renderer: FastAPI `0.136.3`, Pydantic `2.14.3`
@@ -350,7 +350,7 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:egyptian_civil_date` | `egyptian_civil_date` | `calculation` | yes | `canonical` | `moira/sothic.py:1372` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/unit/test_sothic.py` +1 |
 | `python:moira.facade:equation_of_time` | `equation_of_time` | `calculation` | yes | `canonical` | `moira/coordinates.py:1006` | `wiki/02_standards/API_REFERENCE.md` +4 | `tests/oracle/test_oracle_validation.py` +1 |
 | `python:moira.facade:equatorial_to_galactic` | `equatorial_to_galactic` | `calculation` | yes | `canonical` | `moira/galactic.py:195` | `docs/architecture/MOIRA_SERVER_PHASE10_LEDGER.md` +4 | `tests/integration/test_galactic_oracle_reference.py` +5 |
-| `python:moira.facade:equatorial_to_horizontal` | `equatorial_to_horizontal` | `calculation` | yes | `canonical` | `moira/coordinates.py:404` | `docs/architecture/MOIRA_NATIVE_PLANETARY_PATH.md` +5 | `tests/server/test_server_supplied_coordinate_routes.py` +2 |
+| `python:moira.facade:equatorial_to_horizontal` | `equatorial_to_horizontal` | `calculation` | yes | `canonical` | `moira/coordinates.py:404` | `docs/architecture/MOIRA_NATIVE_PLANETARY_PATH.md` +6 | `tests/integration/test_r2b_truth_evidence.py` +3 |
 | `python:moira.facade:equatorial_to_horizontal_with_truth` | `equatorial_to_horizontal_with_truth` | `calculation` | yes | `canonical` | `moira/coordinates.py:434` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/integration/test_r2b_truth_evidence.py` +1 |
 | `python:moira.facade:evaluate_accessory_progressed_relation` | `evaluate_accessory_progressed_relation` | `calculation` | yes | `canonical` | `moira/progressed_astrodynes.py:1363` | — | `tests/unit/test_api_surface_adversarial_audit.py` +1 |
 | `python:moira.facade:evaluate_avasthas` | `evaluate_avasthas` | `calculation` | yes | `canonical` | `moira/avasthas.py:1128` | `wiki/02_standards/SAYANADI_ADMISSION_STANDARD.md` +2 | `tests/server/test_server_sayanadi.py` +3 |
@@ -620,7 +620,7 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:list_variable_stars` | `list_variable_stars` | `reference_query` | no | `canonical` | `moira/variable_stars.py:1087` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/server/test_server_stars_routes.py` +1 |
 | `python:moira.facade:list_yoga_extension_rules` | `list_yoga_extension_rules` | `reference_query` | no | `canonical` | `moira/yoga_extension_policy.py:259` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/server/test_server_yoga_extensions.py` +2 |
 | `python:moira.facade:load_catalog` | `load_catalog` | `reference_query` | no | `canonical` | `moira/stars.py:914` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_stars_public_api.py` +1 |
-| `python:moira.facade:local_sidereal_time` | `local_sidereal_time` | `calculation` | yes | `canonical` | `moira/julian.py:3303` | `CHANGELOG.md` +8 | `tests/integration/test_gauquelin_external_reference.py` +23 |
+| `python:moira.facade:local_sidereal_time` | `local_sidereal_time` | `calculation` | yes | `canonical` | `moira/julian.py:3303` | `CHANGELOG.md` +9 | `tests/integration/test_gauquelin_external_reference.py` +24 |
 | `python:moira.facade:local_sidereal_time_with_truth` | `local_sidereal_time_with_truth` | `calculation` | yes | `canonical` | `moira/julian.py:3343` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/integration/test_r2b_truth_evidence.py` +2 |
 | `python:moira.facade:local_space_from_chart` | `local_space_from_chart` | `calculation` | yes | `canonical` | `moira/local_space.py:458` | `docs/architecture/MOIRA_SERVER_PHASE10_LEDGER.md` +4 | `tests/unit/test_local_space.py` |
 | `python:moira.facade:local_space_positions` | `local_space_positions` | `calculation` | yes | `canonical` | `moira/local_space.py:184` | `docs/architecture/MOIRA_SERVER_PHASE10_LEDGER.md` +4 | `tests/integration/test_local_space_destination_de441.py` +3 |

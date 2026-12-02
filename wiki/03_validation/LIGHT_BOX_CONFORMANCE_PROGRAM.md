@@ -207,6 +207,23 @@ corpus passed from a clean exact source and the engine source still matches
 that receipt. Generated attestation reports can change after replay while
 retaining that source binding.
 
+The same contract records a separate 60-case residual for the public
+`local_sidereal_time` angle. Each of the five UT1 epochs crosses both TT
+paths, the omitted nutation default and positive and negative caller nutation,
+and the native and Python implementations. The oracle uses PyERFA `gmst06`
+plus `ee00` with mean obliquity from `obl06`, then adds east longitude and
+wraps to [0, 360) degrees. The explicit TT offset remains a synthetic routing
+probe. [ERFA GMST](https://github.com/liberfa/erfa/blob/master/src/gmst06.c)
+and [equation of the equinoxes](https://raw.githubusercontent.com/liberfa/erfa/master/src/ee00.c).
+
+The scalar check validates dispatch, default equivalence with explicitly
+supplied zero nutation, compatibility obliquity, longitude wrap, and refusals
+of nonfinite inputs. The default retains the complementary terms. A J2000
+probe distinguishes those terms from a mean-only result. Each wrapped
+residual must have an absolute value below 0.001 arcseconds. Both sides use the same
+UT1 and TT, so the comparison is bounded to the sidereal reduction. The
+scalar row requires its own measurement and a matching exact-source receipt.
+
 ### Geometric horizontal coordinates
 
 The `LB-FOUNDATION-FRAME-SINGULARITY-TRUTH` replay measures
@@ -225,6 +242,13 @@ polar motion, epoch inference and body ephemerides are outside this admission.
 
 The manifest records the altitude and azimuth residuals and the singular-case
 invariant. A matching clean exact-source replay is required for Conformant.
+
+The same 14 cases exercise the public `equatorial_to_horizontal` tuple
+directly. The contract checks `(azimuth, altitude)` ordering, ranges, and
+invalid-input refusals. In the four singular cases the tuple's azimuth element
+must equal its 0° placeholder, and the receipt records an unavailable azimuth
+residual. The manifest records the tuple measurement independently and
+requires a matching exact-source receipt. [ERFA horizontal transform](https://raw.githubusercontent.com/liberfa/erfa/master/src/hd2ae.c).
 
 ### True obliquity
 

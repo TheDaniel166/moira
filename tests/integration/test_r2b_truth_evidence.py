@@ -12,18 +12,22 @@ from datetime import datetime, timedelta, timezone
 from importlib import import_module
 import json
 import math
+from unittest.mock import Mock
 
 import pytest
 
 from moira.constants import Body, EARTH_ROUTE, NAIF_ROUTES
 from moira.coordinates import transform_ecliptic_equatorial_with_truth
+from moira.dispatch import MoiraBackend, settings
 from moira.facade import (
     datetime_from_jd_with_truth,
     delta_t_from_jd_with_truth,
     ecliptic_to_equatorial,
     ecliptic_to_equatorial_with_truth,
+    equatorial_to_horizontal,
     equatorial_to_horizontal_with_truth,
     jd_from_datetime_with_truth,
+    local_sidereal_time,
     local_sidereal_time_with_truth,
     planet_relative_to_with_truth,
     true_lilith_with_truth,
@@ -42,6 +46,7 @@ from scripts.replay_lightbox_receipts import (
     HORIZONTAL_CASES,
     HORIZONTAL_SAMPLE_PROPERTY,
     HORIZONTAL_TOLERANCE_ARCSEC,
+    HORIZONTAL_VALUE_SAMPLE_PROPERTY,
     OBLIQUITY_CASES,
     OBLIQUITY_SAMPLE_PROPERTY,
     SIDEREAL_CASES,
@@ -50,6 +55,9 @@ from scripts.replay_lightbox_receipts import (
     SIDEREAL_LONGITUDES_DEG_EAST,
     SIDEREAL_SAMPLE_PROPERTY,
     SIDEREAL_TOLERANCE_ARCSEC,
+    SIDEREAL_VALUE_CASES,
+    SIDEREAL_VALUE_NUTATION_DEG,
+    SIDEREAL_VALUE_SAMPLE_PROPERTY,
 )
 
 erfa = pytest.importorskip("erfa")
@@ -70,6 +78,13 @@ def _split_jd(jd: float) -> tuple[float, float]:
 
 def _wrapped_arcsec(first_deg: float, second_deg: float) -> float:
     return abs((first_deg - second_deg + 180.0) % 360.0 - 180.0) * ARCSEC_PER_DEGREE
+
+
+def _erfa_horizon_angles(ra: float, dec: float, lst: float, latitude: float) -> tuple[float, float]:
+    azimuth, altitude = erfa.hd2ae(
+        math.radians(math.remainder(lst - ra, 360.0)), math.radians(dec), math.radians(latitude),
+    )
+    return math.degrees(azimuth), math.degrees(altitude)
 
 
 def _vector_norm(vector: tuple[float, float, float]) -> float:
@@ -377,6 +392,63 @@ class TestR2BTimeTruthEvidence:
         with pytest.raises(ValueError, match=error):
             local_sidereal_time_with_truth(**request)
 
+    @pytest.mark.parametrize("jd_ut1", SIDEREAL_JD_UT1)
+    @pytest.mark.parametrize(("tt_source", "nutation", "backend"), SIDEREAL_VALUE_CASES)
+    def test_local_sidereal_time_value_matches_erfa(
+        self, jd_ut1: float, tt_source: str, nutation: str, backend: str, monkeypatch, record_property,
+    ) -> None:
+        native = import_module("moira.moira_native")
+        native_gast = Mock(wraps=native.apparent_sidereal_time)
+        monkeypatch.setattr(native, "apparent_sidereal_time", native_gast)
+        monkeypatch.setattr(settings, "_default_backend", MoiraBackend(backend))
+        longitude = SIDEREAL_LONGITUDES_DEG_EAST[jd_ut1]
+        dpsi = SIDEREAL_VALUE_NUTATION_DEG[nutation]
+        operands = {}
+        if nutation != "default":
+            operands["nutation_longitude"] = dpsi
+        if tt_source == "explicit":
+            operands["jd_tt"] = jd_ut1 + SIDEREAL_EXPLICIT_TT_OFFSET_DAYS
+            jd_tt = operands["jd_tt"]
+        else:
+            jd_tt = ut_to_tt(jd_ut1)
+
+        tt = _split_jd(jd_tt)
+        gmst = erfa.gmst06(*_split_jd(jd_ut1), *tt)
+        equinoxes = erfa.ee00(*tt, erfa.obl06(*tt), math.radians(dpsi))
+        if jd_ut1 == 2451545.0 and nutation == "default":
+            assert abs(math.degrees(equinoxes)) * ARCSEC_PER_DEGREE > 2 * SIDEREAL_TOLERANCE_ARCSEC
+        expected = (math.degrees(gmst + equinoxes) + longitude) % 360.0
+
+        result = local_sidereal_time(jd_ut1, longitude, **operands)
+        if backend == "native":
+            native_gast.assert_called_once_with(jd_ut1, jd_tt, dpsi)
+        else:
+            native_gast.assert_not_called()
+        assert 0.0 <= result < 360.0
+        assert local_sidereal_time(jd_ut1, longitude, obliquity=19.0, **operands) == result
+        wrapped_result = local_sidereal_time(jd_ut1, longitude + 360.0, **operands)
+        assert 0.0 <= wrapped_result < 360.0
+        assert _wrapped_arcsec(wrapped_result, result) < 1e-8
+        if nutation == "default":
+            assert local_sidereal_time(jd_ut1, longitude, nutation_longitude=0.0, **operands) == result
+
+        residual = math.remainder(result - expected, 360.0) * ARCSEC_PER_DEGREE
+        assert abs(residual) < SIDEREAL_TOLERANCE_ARCSEC
+        record_property(SIDEREAL_VALUE_SAMPLE_PROPERTY, json.dumps({
+            "jd_ut1": jd_ut1, "jd_tt": jd_tt, "longitude_deg_east": longitude,
+            "tt_source": tt_source, "nutation": nutation, "backend": backend,
+            "residual_arcsec": residual, "pyerfa_version": erfa.__version__,
+        }))
+
+    @pytest.mark.parametrize(("argument", "invalid"), [
+        ("jd_ut", math.inf), ("jd_tt", math.nan), ("longitude", math.nan),
+        ("nutation_longitude", math.nan), ("obliquity", math.inf),
+    ])
+    def test_local_sidereal_time_value_refuses_invalid_input(self, argument: str, invalid: float) -> None:
+        inputs = {"jd_ut": 2451545.0, "longitude": 0.0, argument: invalid}
+        with pytest.raises(ValueError, match=argument):
+            local_sidereal_time(**inputs)
+
 
 @pytest.mark.integration
 class TestR2BFrameTruthEvidence:
@@ -431,15 +503,11 @@ class TestR2BFrameTruthEvidence:
         assert -90.0 <= truth.altitude_deg <= 90.0
 
         if analytic_altitude is None:
-            azimuth, altitude = erfa.hd2ae(
-                math.radians(math.remainder(lst_deg - ra_deg, 360.0)),
-                math.radians(dec_deg), math.radians(latitude_deg),
-            )
+            azimuth, expected_altitude = _erfa_horizon_angles(ra_deg, dec_deg, lst_deg, latitude_deg)
             assert truth.azimuth_defined is True
             assert 0.0 <= truth.azimuth_deg < 360.0
-            azimuth_residual = math.remainder(truth.azimuth_deg - math.degrees(azimuth), 360.0) * ARCSEC_PER_DEGREE
+            azimuth_residual = math.remainder(truth.azimuth_deg - azimuth, 360.0) * ARCSEC_PER_DEGREE
             assert abs(azimuth_residual) < HORIZONTAL_TOLERANCE_ARCSEC
-            expected_altitude = math.degrees(altitude)
         else:
             assert truth.azimuth_defined is False
             assert truth.azimuth_deg == 0.0
@@ -452,6 +520,29 @@ class TestR2BFrameTruthEvidence:
             "altitude_residual_arcsec": altitude_residual,
             "azimuth_residual_arcsec": azimuth_residual,
             "pyerfa_version": erfa.__version__,
+        }))
+
+    @pytest.mark.parametrize("case", HORIZONTAL_CASES)
+    def test_horizontal_angle_pair_matches_erfa_or_singularity_invariant(self, case: str, record_property) -> None:
+        ra, dec, lst, latitude, analytic_altitude = HORIZONTAL_CASES[case]
+        result = equatorial_to_horizontal(ra, dec, lst, latitude)
+        assert isinstance(result, tuple)
+        azimuth, altitude = result
+        assert 0.0 <= azimuth < 360.0
+        assert -90.0 <= altitude <= 90.0
+        if analytic_altitude is None:
+            expected_azimuth, expected_altitude = _erfa_horizon_angles(ra, dec, lst, latitude)
+            azimuth_residual = math.remainder(azimuth - expected_azimuth, 360.0) * ARCSEC_PER_DEGREE
+            assert abs(azimuth_residual) < HORIZONTAL_TOLERANCE_ARCSEC
+        else:
+            assert azimuth == 0.0
+            expected_altitude = analytic_altitude
+            azimuth_residual = None
+        altitude_residual = (altitude - expected_altitude) * ARCSEC_PER_DEGREE
+        assert abs(altitude_residual) < HORIZONTAL_TOLERANCE_ARCSEC
+        record_property(HORIZONTAL_VALUE_SAMPLE_PROPERTY, json.dumps({
+            "case": case, "altitude_residual_arcsec": altitude_residual,
+            "azimuth_residual_arcsec": azimuth_residual, "pyerfa_version": erfa.__version__,
         }))
 
     @pytest.mark.parametrize("case", ECLIPTIC_CASES)
@@ -505,11 +596,12 @@ class TestR2BFrameTruthEvidence:
         ("ra_deg", math.inf), ("dec_deg", math.nan), ("lst_deg", math.inf), ("lat_deg", math.nan),
         ("dec_deg", -91.0), ("lat_deg", 91.0),
     ])
-    def test_horizontal_truth_refuses_invalid_input(self, argument: str, invalid: float) -> None:
+    def test_horizontal_surfaces_refuse_invalid_input(self, argument: str, invalid: float) -> None:
         inputs = dict.fromkeys(("ra_deg", "dec_deg", "lst_deg", "lat_deg"), 0.0)
         inputs[argument] = invalid
-        with pytest.raises(ValueError, match=argument):
-            equatorial_to_horizontal_with_truth(**inputs)
+        for calculate in (equatorial_to_horizontal, equatorial_to_horizontal_with_truth):
+            with pytest.raises(ValueError, match=argument):
+                calculate(**inputs)
 
 
 @pytest.mark.integration

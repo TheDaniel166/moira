@@ -187,6 +187,14 @@ def test_sidereal_measurement_requires_matching_exact_source_for_conformance(
         for mode, tt, corrections in replay.SIDEREAL_CASES
         for jd in replay.SIDEREAL_JD_UT1
     ]
+    value_samples = [
+        {"tt_source": tt, "nutation": nutation, "backend": backend,
+         "jd_ut1": jd, "jd_tt": jd + (replay.SIDEREAL_EXPLICIT_TT_OFFSET_DAYS if tt == "explicit" else 0.001),
+         "longitude_deg_east": replay.SIDEREAL_LONGITUDES_DEG_EAST[jd],
+         "residual_arcsec": 0.00008, "pyerfa_version": "test"}
+        for tt, nutation, backend in replay.SIDEREAL_VALUE_CASES
+        for jd in replay.SIDEREAL_JD_UT1
+    ]
     binding = {
         "engine_version": saved_inventory["engine_version"],
         "inventory_fingerprint_sha256": saved_inventory["structural_fingerprint_sha256"],
@@ -204,6 +212,7 @@ def test_sidereal_measurement_requires_matching_exact_source_for_conformance(
         "executed_at_utc": "2026-12-01T12:00:00Z",
         "passed_tests": contract["minimum_tests"],
         "sidereal_residual": replay.sidereal_residual_measurement(samples),
+        "sidereal_value_residual": replay.sidereal_value_residual_measurement(value_samples),
     }
     receipt_set = {
         **binding,
@@ -216,12 +225,25 @@ def test_sidereal_measurement_requires_matching_exact_source_for_conformance(
     manifest = generator.build_manifest(saved_inventory, receipt_path=receipt_path)
     assert generator.validate_manifest(manifest, saved_inventory, schema) == []
     row = next(row for row in manifest["entries"] if row["surface_id"] == replay.SIDEREAL_SURFACE_ID)
+    value_row = next(row for row in manifest["entries"] if row["surface_id"] == replay.SIDEREAL_VALUE_SURFACE_ID)
     assert row["conformance_status"] == status
+    assert value_row["conformance_status"] == status
+    assert value_row["release_identity"]["verification_status"] == row["release_identity"]["verification_status"]
+    assert value_row["residual"]["observed_result"] == "0.0000800000 arcsec across 60 cases"
     assert row["release_identity"]["verification_status"] == ("verified" if status == "conformant" else "not_verified")
     assert row["residual"]["observed_result"] == "0.0000700000 arcsec across 50 cases"
     assert row["residual"]["receipt_references"][0]["label"] == ("Exact-source replay" if exact else "Local replay")
     assert "mean mode" in row["residual"]["rationale"]
     assert "0.0000700000 arcsec" in generator.render_markdown(manifest)
+
+    proof = {key: value for key, value in receipt.items() if key != "sidereal_value_residual"}
+    truth_only = {**receipt_set, "receipts": [{**proof, "receipt_id": replay._sha(proof)}]}
+    receipt_path.write_text(json.dumps(truth_only), encoding="utf-8")
+    truth_only_manifest = generator.build_manifest(saved_inventory, receipt_path=receipt_path)
+    unmeasured = next(row for row in truth_only_manifest["entries"] if row["surface_id"] == replay.SIDEREAL_VALUE_SURFACE_ID)
+    assert unmeasured["conformance_status"] == "partial"
+    assert unmeasured["residual"]["disposition"] == "unresolved"
+    receipt_path.write_text(json.dumps(receipt_set), encoding="utf-8")
 
     stale_inventory = {**saved_inventory, "structural_fingerprint_sha256": "b" * 64}
     stale_manifest = generator.build_manifest(stale_inventory, receipt_path=receipt_path)

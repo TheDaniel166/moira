@@ -188,21 +188,29 @@ def test_sidereal_measurement_requires_a_complete_in_tolerance_corpus(change: st
         replay.sidereal_residual_measurement(samples)
 
 
-def test_horizontal_measurement_keeps_undefined_azimuth_out_of_numeric_residuals() -> None:
+@pytest.mark.parametrize(("summarizer", "surface"), [
+    ("horizontal_residual_measurement", "equatorial_to_horizontal_with_truth"),
+    ("horizontal_value_residual_measurement", "equatorial_to_horizontal"),
+])
+def test_horizontal_measurement_keeps_undefined_azimuth_out_of_numeric_residuals(
+    summarizer: str, surface: str,
+) -> None:
     replay = _module()
+    summarize = getattr(replay, summarizer)
     samples = [
         {"case": case, "altitude_residual_arcsec": 0.0001,
          "azimuth_residual_arcsec": 0.0002 if fixture[-1] is None else None,
          "pyerfa_version": "test"}
         for case, fixture in replay.HORIZONTAL_CASES.items()
     ]
-    measurement = replay.horizontal_residual_measurement(samples)
+    measurement = summarize(samples)
+    assert measurement["surface_id"] == f"python:moira.facade:{surface}"
     assert measurement["max_abs_azimuth_arcsec"] == 0.0002
     assert sum(not row["azimuth_defined"] for row in measurement["samples"]) == 4
-    assert replay.horizontal_residual_measurement(measurement["samples"]) == measurement
+    assert summarize(measurement["samples"]) == measurement
     samples[-1]["azimuth_residual_arcsec"] = 0.0
     with pytest.raises(replay.ReceiptReplayError, match="singularity policy"):
-        replay.horizontal_residual_measurement(samples)
+        summarize(samples)
 
 
 def test_obliquity_measurement_requires_the_scalar_and_both_backend_corpora() -> None:
@@ -256,7 +264,7 @@ def test_r2b_foundation_truth_contracts_are_bounded() -> None:
         "regression",
         "release",
     }
-    assert time["minimum_tests"] == 70
+    assert time["minimum_tests"] == 135
     assert "future Delta-T scenario" in time["exclusions"][0]
 
     frame = by_id["LB-FOUNDATION-FRAME-SINGULARITY-TRUTH"]
@@ -267,7 +275,7 @@ def test_r2b_foundation_truth_contracts_are_bounded() -> None:
         "regression",
         "release",
     }
-    assert frame["minimum_tests"] == 56
+    assert frame["minimum_tests"] == 70
     assert "refraction" in frame["exclusions"][0]
 
     kernel = by_id["LB-FOUNDATION-KERNEL-RELATIVE-TRUTH"]

@@ -3097,19 +3097,73 @@ def _attach_sidereal_residual(entry: dict[str, Any], receipt_path: Path) -> None
     _verify_measured_entry(entry, receipt, reference)
 
 
-def _attach_horizontal_residual(entry: dict[str, Any], receipt_path: Path) -> None:
+def _attach_sidereal_value_residual(entry: dict[str, Any], receipt_path: Path) -> None:
     receipt = _measured_receipt(
-        entry, receipt_path, claim_id=replay.HORIZONTAL_CLAIM_ID, field="horizontal_residual",
-        schema_version=replay.HORIZONTAL_MEASUREMENT_SCHEMA, summarize=replay.horizontal_residual_measurement,
+        entry, receipt_path, claim_id=replay.SIDEREAL_CLAIM_ID, field="sidereal_value_residual",
+        schema_version=replay.SIDEREAL_VALUE_MEASUREMENT_SCHEMA, summarize=replay.sidereal_value_residual_measurement,
     )
     if receipt is None:
         return
-    measurement = receipt["horizontal_residual"]
+    measurement = receipt["sidereal_value_residual"]
+    samples = measurement["samples"]
+    derivation = entry["stage_derivation"]
+    derivation["derivation_summary"] = (
+        "Resolve TT, compute IAU 2006 GMST, add the equation of the equinoxes with the caller's "
+        "nutation in longitude and model mean obliquity, then add east longitude and wrap the angle."
+    )
+    references = derivation["references"]
+    derivation["stages"] = [
+        {"stage_id": "epochs", "label": "Resolve the time coordinates",
+         "operation": "Use caller UT1 and explicit TT or derive TT under the default Delta T policy.",
+         "inputs": ["JD UT1", "optional JD TT"], "outputs": ["UT1 and TT Julian dates"],
+         "corrections": ["Delta T when TT is omitted"], "references": references},
+        {"stage_id": "greenwich", "label": "Compute apparent sidereal time at Greenwich",
+         "operation": "Evaluate GMST from UT1 and TT. Add caller nutation in longitude times the cosine of "
+                      "the model mean obliquity and the TT complementary terms. The compatibility obliquity "
+                      "argument is validated and has no numerical effect.",
+         "inputs": ["UT1 and TT Julian dates", "nutation longitude, default 0°", "compatibility obliquity"],
+         "outputs": ["apparent Greenwich sidereal angle in degrees"],
+         "corrections": ["IAU 2006 mean obliquity", "truncated complementary terms"], "references": references},
+        {"stage_id": "longitude", "label": "Compute the local angle",
+         "operation": "Add east-positive observer longitude and wrap to [0, 360) degrees.",
+         "inputs": ["apparent Greenwich sidereal angle", "observer longitude"],
+         "outputs": ["local apparent sidereal angle in degrees"], "corrections": [], "references": references},
+    ]
+    _finish_measured_admission(
+        entry, receipt, receipt_path,
+        comparator=f"PyERFA {samples[0]['pyerfa_version']} gmst06 plus ee00 with obl06 and the caller's nutation.",
+        corpus=[
+            f"{sample['backend']}, {sample['tt_source']} TT, nutation {sample['nutation']} "
+            f"({replay.SIDEREAL_VALUE_NUTATION_DEG[sample['nutation']]:g}°): JD UT1 {sample['jd_ut1']}, "
+            f"JD TT {sample['jd_tt']:.10f}, longitude {sample['longitude_deg_east']:g}° east"
+            for sample in samples
+        ],
+        metric="Maximum absolute wrapped angular residual",
+        tolerance=f"Absolute residual strictly below {measurement['tolerance_arcsec']:g} arcsec per case.",
+        observed=f"{measurement['max_abs_residual_arcsec']:.10f} arcsec across {len(samples)} cases",
+        limitation="Five epochs with derived and explicit TT, omitted and signed caller nutation, "
+                   "and native and Python dispatch. Both sides use the same UT1 and TT. Synthetic TT offsets "
+                   "and caller nutation exercise operand handling. Delta T model accuracy is outside this comparison.",
+    )
+
+
+def _attach_horizontal_residual(entry: dict[str, Any], receipt_path: Path) -> None:
+    truth = entry["surface_id"] == replay.HORIZONTAL_SURFACE_ID
+    field = "horizontal_residual" if truth else "horizontal_value_residual"
+    receipt = _measured_receipt(
+        entry, receipt_path, claim_id=replay.HORIZONTAL_CLAIM_ID, field=field,
+        schema_version=replay.HORIZONTAL_MEASUREMENT_SCHEMA,
+        summarize=replay.horizontal_residual_measurement if truth else replay.horizontal_value_residual_measurement,
+    )
+    if receipt is None:
+        return
+    measurement = receipt[field]
     samples = measurement["samples"]
     defined = sum(sample["azimuth_defined"] for sample in samples)
-    reference = _measured_reference(receipt_path, receipt)
-    metric = "Maximum absolute altitude residual and wrapped azimuth residual"
-    tolerance = f"Each numeric residual is strictly below {measurement['tolerance_arcsec']:g} arcsec. Undefined azimuth uses a zero placeholder with azimuth_defined false."
+    singular_invariant = (
+        "Undefined azimuth uses a zero placeholder with azimuth_defined false." if truth else
+        "The azimuth element is a zero placeholder at the zenith, nadir, and geographic poles."
+    )
     observed = (
         f"{measurement['max_abs_altitude_arcsec']:.10g} arcsec altitude across {len(samples)} cases and "
         f"{measurement['max_abs_azimuth_arcsec']:.10g} arcsec azimuth across {defined} defined cases"
@@ -3122,27 +3176,21 @@ def _attach_horizontal_residual(entry: dict[str, Any], receipt_path: Path) -> No
         {"stage_id": "projection", "label": "Project to local horizon", "operation": "Form signed hour angle from local sidereal time minus right ascension. Rotate by observer latitude to get east, north and up.",
          "inputs": ["RA", "declination", "LST", "observer latitude"], "outputs": ["hour angle", "east, north and up components"], "corrections": [], "references": stage_references},
         {"stage_id": "angles", "label": "Recover angles and singularity", "operation": "Use atan2 for altitude and north-through-east azimuth. Azimuth is undefined when the horizontal norm or absolute latitude cosine falls below 1e-12.",
-         "inputs": ["east, north and up components", "observer latitude"], "outputs": ["altitude", "azimuth", "azimuth_defined"], "corrections": [], "references": stage_references},
+         "inputs": ["east, north and up components", "observer latitude"],
+         "outputs": ["altitude", "azimuth", "azimuth_defined"] if truth else ["(azimuth, altitude) tuple"],
+         "corrections": [], "references": stage_references},
     ]
-    for field, values in {
-        "authority_comparator": [f"PyERFA {samples[0]['pyerfa_version']} hd2ae for defined cases and analytic altitude at exact vertical directions and geographic poles."],
-        "corpus": [f"{sample['case']}: RA {sample['ra_deg']}°, Dec {sample['dec_deg']}°, LST {sample['lst_deg']}°, latitude {sample['latitude_deg']}°" for sample in samples],
-        "metric": [metric], "tolerance_or_invariant": [tolerance], "observed_result": [observed], "exclusions": [limitation],
-    }.items():
-        entry["evidence"][field] = {
-            "disposition": "documented", "values": values,
-            "references": [reference], "notes": f"{reference['label']} of the bounded horizontal corpus.",
-        }
-    entry["evidence"].update(receipts=[reference], notes=limitation)
-    entry["residual"] = {
-        "disposition": "numeric", "metric": metric, "unit": "arcsec", "observed_result": observed,
-        "tolerance_or_invariant": tolerance, "rationale": limitation, "receipt_references": [reference],
-    }
-    entry["notes"] = [limitation]
-    _verify_measured_entry(entry, receipt, reference)
+    _finish_measured_admission(
+        entry, receipt, receipt_path,
+        comparator=f"PyERFA {samples[0]['pyerfa_version']} hd2ae for defined cases and analytic altitude at exact vertical directions and geographic poles.",
+        corpus=[f"{sample['case']}: RA {sample['ra_deg']}°, Dec {sample['dec_deg']}°, LST {sample['lst_deg']}°, latitude {sample['latitude_deg']}°" for sample in samples],
+        metric="Maximum absolute altitude residual and wrapped azimuth residual",
+        tolerance=f"Each numeric residual is strictly below {measurement['tolerance_arcsec']:g} arcsec. {singular_invariant}",
+        observed=observed, limitation=limitation,
+    )
 
 
-def _finish_frame_admission(
+def _finish_measured_admission(
     entry: dict[str, Any], receipt: Mapping[str, Any], receipt_path: Path, *,
     comparator: str, corpus: list[str], metric: str, tolerance: str, observed: str, limitation: str,
 ) -> None:
@@ -3186,7 +3234,7 @@ def _attach_obliquity_residual(entry: dict[str, Any], receipt_path: Path) -> Non
          "outputs": ["true obliquity", "TT epoch and model identities"] if truth else ["true obliquity in degrees"],
          "corrections": [], "references": derivation["references"]},
     ]
-    _finish_frame_admission(
+    _finish_measured_admission(
         entry, receipt, receipt_path,
         comparator=f"PyERFA {samples[0]['pyerfa_version']} obl06 and nut06a, with separate component and sum checks.",
         corpus=[f"JD TT {sample['jd_tt']} under {sample['nutation_backend']} nutation" for sample in samples],
@@ -3219,7 +3267,7 @@ def _attach_ecliptic_residual(entry: dict[str, Any], receipt_path: Path) -> None
          "inputs": ["equatorial unit direction"], "outputs": ["RA and declination", "supplied angles and frames"] if truth else ["RA and declination"],
          "corrections": [], "references": derivation["references"]},
     ]
-    _finish_frame_admission(
+    _finish_measured_admission(
         entry, receipt, receipt_path,
         comparator=f"PyERFA {samples[0]['pyerfa_version']} s2c, rx, rxp and c2s for an independent rotation of the supplied direction.",
         corpus=[f"{sample['case']}: longitude {sample['longitude_deg']}°, latitude {sample['latitude_deg']}°, obliquity {sample['obliquity_deg']}°" for sample in samples],
@@ -3234,7 +3282,9 @@ def _attach_ecliptic_residual(entry: dict[str, Any], receipt_path: Path) -> None
 
 MEASURED_SURFACE_LABELS = {
     replay.SIDEREAL_SURFACE_ID: "Local sidereal time",
+    replay.SIDEREAL_VALUE_SURFACE_ID: "Local sidereal time angle",
     replay.HORIZONTAL_SURFACE_ID: "Equatorial to horizontal coordinates",
+    replay.HORIZONTAL_VALUE_SURFACE_ID: "Equatorial to horizontal angle pair",
     replay.OBLIQUITY_VALUE_SURFACE_ID: "True obliquity angle",
     replay.OBLIQUITY_TRUTH_SURFACE_ID: "True obliquity components",
     replay.ECLIPTIC_VALUE_SURFACE_ID: "Ecliptic to equatorial angle pair",
@@ -3274,7 +3324,9 @@ def build_manifest(
             )
             if row["surface_id"] == replay.SIDEREAL_SURFACE_ID:
                 _attach_sidereal_residual(entry, receipt_path)
-            elif row["surface_id"] == replay.HORIZONTAL_SURFACE_ID:
+            elif row["surface_id"] == replay.SIDEREAL_VALUE_SURFACE_ID:
+                _attach_sidereal_value_residual(entry, receipt_path)
+            elif row["surface_id"] in {replay.HORIZONTAL_SURFACE_ID, replay.HORIZONTAL_VALUE_SURFACE_ID}:
                 _attach_horizontal_residual(entry, receipt_path)
             elif row["surface_id"] in {replay.OBLIQUITY_VALUE_SURFACE_ID, replay.OBLIQUITY_TRUTH_SURFACE_ID}:
                 _attach_obliquity_residual(entry, receipt_path)

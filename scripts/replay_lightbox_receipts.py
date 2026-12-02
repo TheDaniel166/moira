@@ -37,6 +37,9 @@ SIDEREAL_CLAIM_ID = "LB-FOUNDATION-TIME-TRUTH"
 SIDEREAL_SURFACE_ID = "python:moira.facade:local_sidereal_time_with_truth"
 SIDEREAL_SAMPLE_PROPERTY = "lightbox_local_sidereal_time"
 SIDEREAL_MEASUREMENT_SCHEMA = "moira.lightbox-sidereal-residual/v2"
+SIDEREAL_VALUE_SURFACE_ID = "python:moira.facade:local_sidereal_time"
+SIDEREAL_VALUE_SAMPLE_PROPERTY = "lightbox_local_sidereal_time_value"
+SIDEREAL_VALUE_MEASUREMENT_SCHEMA = "moira.lightbox-sidereal-value-residual/v1"
 SIDEREAL_JD_UT1 = (2268923.5, 2378496.5, 2451545.0, 2460310.5, 2488069.5)
 SIDEREAL_LONGITUDES_DEG_EAST = dict(zip(SIDEREAL_JD_UT1, (-75.0, 0.0, 151.2, 180.0, -180.0), strict=True))
 SIDEREAL_EXPLICIT_TT_OFFSET_DAYS = 2.0
@@ -48,10 +51,19 @@ SIDEREAL_CASES = (
       for tt_source in ("derived", "explicit")
       for corrections in ("derived", "nutation_only", "obliquity_only", "both_supplied")),
 )
+SIDEREAL_VALUE_NUTATION_DEG = {"default": 0.0, "positive": 0.01, "negative": -0.01}
+SIDEREAL_VALUE_CASES = tuple(
+    (tt_source, nutation, backend)
+    for tt_source in ("derived", "explicit")
+    for nutation in SIDEREAL_VALUE_NUTATION_DEG
+    for backend in ("native", "python")
+)
 HORIZONTAL_CLAIM_ID = "LB-FOUNDATION-FRAME-SINGULARITY-TRUTH"
 HORIZONTAL_SURFACE_ID = "python:moira.facade:equatorial_to_horizontal_with_truth"
 HORIZONTAL_SAMPLE_PROPERTY = "lightbox_horizontal_coordinates"
 HORIZONTAL_MEASUREMENT_SCHEMA = "moira.lightbox-horizontal-residual/v1"
+HORIZONTAL_VALUE_SURFACE_ID = "python:moira.facade:equatorial_to_horizontal"
+HORIZONTAL_VALUE_SAMPLE_PROPERTY = "lightbox_horizontal_angles"
 HORIZONTAL_TOLERANCE_ARCSEC = 0.001
 # RA, declination, LST, observer latitude, and analytic altitude for singular cases.
 HORIZONTAL_CASES = {
@@ -214,10 +226,24 @@ def _passed_count(output: str) -> int:
 
 def sidereal_residual_measurement(samples: Any) -> dict[str, Any]:
     """Validate the full reviewed sidereal case matrix and summarize its residual."""
-    case_fields = ("mode", "tt_source", "corrections")
+    return _sidereal_measurement(
+        samples, ("mode", "tt_source", "corrections"), SIDEREAL_CASES,
+        SIDEREAL_MEASUREMENT_SCHEMA, SIDEREAL_SURFACE_ID,
+    )
+
+
+def sidereal_value_residual_measurement(samples: Any) -> dict[str, Any]:
+    """Validate the measured scalar sidereal cases under both dispatch backends."""
+    return _sidereal_measurement(
+        samples, ("tt_source", "nutation", "backend"), SIDEREAL_VALUE_CASES,
+        SIDEREAL_VALUE_MEASUREMENT_SCHEMA, SIDEREAL_VALUE_SURFACE_ID,
+    )
+
+
+def _sidereal_measurement(samples, case_fields, cases, schema_version, surface_id) -> dict[str, Any]:
     numeric_fields = ("jd_ut1", "jd_tt", "longitude_deg_east", "residual_arcsec")
     keys = {*case_fields, *numeric_fields, "pyerfa_version"}
-    expected = {(*case, jd) for case in SIDEREAL_CASES for jd in SIDEREAL_JD_UT1}
+    expected = {(*case, jd) for case in cases for jd in SIDEREAL_JD_UT1}
     if not isinstance(samples, list) or len(samples) != len(expected):
         raise ReceiptReplayError("sidereal residual requires every reviewed case and epoch")
     observed = set()
@@ -230,7 +256,7 @@ def sidereal_residual_measurement(samples: Any) -> dict[str, Any]:
             value = sample[field]
             if type(value) not in (int, float) or not -math.inf < value < math.inf:
                 raise ReceiptReplayError(f"invalid sidereal residual sample {field}")
-        seen = (sample["mode"], sample["tt_source"], sample["corrections"], sample["jd_ut1"])
+        seen = (*(sample[field] for field in case_fields), sample["jd_ut1"])
         if seen not in expected or seen in observed:
             raise ReceiptReplayError("sidereal residual has a duplicate or unexpected case")
         observed.add(seen)
@@ -242,19 +268,26 @@ def sidereal_residual_measurement(samples: Any) -> dict[str, Any]:
             raise ReceiptReplayError("sidereal residual exceeds its strict tolerance")
         if not isinstance(sample["pyerfa_version"], str) or not sample["pyerfa_version"].strip():
             raise ReceiptReplayError("sidereal residual requires the PyERFA version")
-    ordered = sorted(samples, key=lambda sample: (sample["mode"], sample["tt_source"], sample["corrections"], sample["jd_ut1"]))
+    ordered = sorted(samples, key=lambda sample: (*(sample[field] for field in case_fields), sample["jd_ut1"]))
     if len({sample["pyerfa_version"] for sample in ordered}) != 1:
         raise ReceiptReplayError("sidereal residual samples used different PyERFA versions")
     return {
-        "schema_version": SIDEREAL_MEASUREMENT_SCHEMA,
-        "surface_id": SIDEREAL_SURFACE_ID,
+        "schema_version": schema_version,
+        "surface_id": surface_id,
         "tolerance_arcsec": SIDEREAL_TOLERANCE_ARCSEC,
         "max_abs_residual_arcsec": max(abs(sample["residual_arcsec"]) for sample in ordered),
         "samples": ordered,
     }
 
 
-def horizontal_residual_measurement(samples: Any) -> dict[str, Any]:
+def horizontal_value_residual_measurement(samples: Any) -> dict[str, Any]:
+    """Validate the independently measured azimuth and altitude tuple."""
+    return horizontal_residual_measurement(samples, surface_id=HORIZONTAL_VALUE_SURFACE_ID)
+
+
+def horizontal_residual_measurement(
+    samples: Any, *, surface_id: str = HORIZONTAL_SURFACE_ID,
+) -> dict[str, Any]:
     """Check coverage, distinct azimuth states, and bounded horizontal residuals."""
     if not isinstance(samples, list) or len(samples) != len(HORIZONTAL_CASES):
         raise ReceiptReplayError("horizontal residual requires every reviewed case")
@@ -287,7 +320,7 @@ def horizontal_residual_measurement(samples: Any) -> dict[str, Any]:
         raise ReceiptReplayError("horizontal residual samples used different PyERFA versions")
     return {
         "schema_version": HORIZONTAL_MEASUREMENT_SCHEMA,
-        "surface_id": HORIZONTAL_SURFACE_ID,
+        "surface_id": surface_id,
         "tolerance_arcsec": HORIZONTAL_TOLERANCE_ARCSEC,
         "max_abs_altitude_arcsec": max(abs(sample["altitude_residual_arcsec"]) for sample in ordered),
         "max_abs_azimuth_arcsec": max(abs(sample["azimuth_residual_arcsec"]) for sample in ordered if sample["azimuth_defined"]),
@@ -499,9 +532,13 @@ def replay_contract(
         }
     )
     measurement_contracts = {
-        SIDEREAL_CLAIM_ID: (("sidereal_residual", SIDEREAL_SAMPLE_PROPERTY, sidereal_residual_measurement),),
+        SIDEREAL_CLAIM_ID: (
+            ("sidereal_residual", SIDEREAL_SAMPLE_PROPERTY, sidereal_residual_measurement),
+            ("sidereal_value_residual", SIDEREAL_VALUE_SAMPLE_PROPERTY, sidereal_value_residual_measurement),
+        ),
         HORIZONTAL_CLAIM_ID: (
             ("horizontal_residual", HORIZONTAL_SAMPLE_PROPERTY, horizontal_residual_measurement),
+            ("horizontal_value_residual", HORIZONTAL_VALUE_SAMPLE_PROPERTY, horizontal_value_residual_measurement),
             ("obliquity_residual", OBLIQUITY_SAMPLE_PROPERTY, obliquity_residual_measurement),
             ("ecliptic_residual", ECLIPTIC_SAMPLE_PROPERTY, ecliptic_residual_measurement),
         ),
