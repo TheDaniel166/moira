@@ -65981,267 +65981,147 @@
     },
     {
       "canonical_surface_id": "python:moira.facade:ecliptic_to_equatorial",
-      "conformance_status": "partial",
+      "conformance_status": "conformant",
       "entry_role": "canonical",
       "evidence": {
         "authority_comparator": {
-          "disposition": "unresolved",
-          "notes": "Authority comparator has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "PyERFA 2.0.1.5 s2c, rx, rxp and c2s for an independent rotation of the supplied direction."
+          ]
         },
         "classes": [
           "invariant",
-          "regression"
+          "regression",
+          "release"
         ],
         "corpus": {
-          "disposition": "unresolved",
-          "notes": "Release-bound corpus has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "disposition": "partial",
-        "exclusions": {
           "disposition": "documented",
-          "notes": "The admission is deliberately narrower than full Light Box conformance.",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "source",
-              "label": "Owning public transport source for this structural admission.",
-              "target": "moira/coordinates.py#L480",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
             }
           ],
           "values": [
-            "No external-authority accuracy result, universal family coverage, or current-release numerical residual is claimed by this structural admission."
+            "origin: longitude 0.0°, latitude 0.0°, obliquity 23.4392911°",
+            "ordinary: longitude 123.4°, latitude -12.5°, obliquity 23.4392911°",
+            "wrap-west: longitude 359.999999°, latitude 0.0°, obliquity 23.4392911°",
+            "wrap-negative: longitude -720.000001°, latitude 0.0°, obliquity 23.4392911°",
+            "wrap-east: longitude 720.000001°, latitude 0.0°, obliquity 23.4392911°",
+            "wrap-roundoff: longitude -1e-15°, latitude 0.0°, obliquity 0.0°",
+            "negative-obliquity: longitude 12.0°, latitude -62.0°, obliquity -23.4392911°",
+            "wrapped-obliquity: longitude 12.0°, latitude -62.0°, obliquity 383.4392911°",
+            "wrap-near-pole: longitude 359.999°, latitude 89.0°, obliquity 23.436°",
+            "near-ecliptic-pole: longitude 359.999°, latitude 89.999999°, obliquity 23.436°",
+            "ecliptic-north: longitude 18.0°, latitude 90.0°, obliquity 23.4392911°",
+            "ecliptic-north-other-longitude: longitude 233.0°, latitude 90.0°, obliquity 23.4392911°",
+            "ecliptic-south: longitude 45.0°, latitude -90.0°, obliquity 23.4392911°",
+            "equatorial-north: longitude 90.0°, latitude 66.56070890000001°, obliquity 23.4392911°",
+            "equatorial-south: longitude 270.0°, latitude -66.56070890000001°, obliquity 23.4392911°",
+            "zero-tilt-pole: longitude 134.0°, latitude 90.0°, obliquity 0.0°",
+            "near-equatorial-north: longitude 90.00001°, latitude 66.56071890000001°, obliquity 23.4392911°",
+            "near-equatorial-south: longitude 269.99999°, latitude -66.56071890000001°, obliquity 23.4392911°"
+          ]
+        },
+        "disposition": "verified",
+        "exclusions": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "Same-epoch rotation given the caller's obliquity. A target planar norm at or below 1e-14 makes RA undefined. The geometric direction remains measurable at the poles."
           ]
         },
         "metric": {
-          "disposition": "unresolved",
-          "notes": "Release-bound metric has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "notes": "Existing test and documentation sources support structural review, but no replayed exact-release receipt has yet been admitted.",
-        "observed_result": {
-          "disposition": "unresolved",
-          "notes": "Release-bound observed result has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "receipts": [],
-        "tolerance_or_invariant": {
-          "disposition": "partial",
-          "notes": "These are candidate evidence sources, not a replayed exact-release receipt.",
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_astrodynes_church_of_light_parity.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_out_of_bounds_de441.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_r2b_truth_evidence.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_astrocartography_routes.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_forecasting_routes.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_supplied_coordinate_routes.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_adversarial_dual_singularities.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_adversarial_hardmode_singularities.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_adversarial_quad_singularities.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_adversarial_singularities.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_adversarial_triple_singularities.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_ephemeris_breadth_gauntlet.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_facade_clock_boundaries.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_fixed_star_astrocartography.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_low_level_helpers.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_moira_progressions.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_occultation_geometry.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_r2b_additive_truth.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_rise_set.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_topocentric_multi_path_consistency.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "docs/architecture/POST_PHASE10_ASTROCARTOGRAPHY_MINOR_BODY_STAR_ADMISSION_WORKFLOW.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "docs/architecture/TRACK_A_BOUNDED_CLOSURE_2026-08.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "docs/superpowers/plans/2026-05-20-adversarial-singularity-tests.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/02_services/REST_API_REFERENCE.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/02_standards/API_REFERENCE.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_release/KILLER_TEST_RESULTS.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_standards/VALIDATION_CASE_STELLAR_HELIACAL_RISING.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_validation/ADVERSARIAL_SINGULARITY_DEFECT_LEDGER.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_validation/SWISS_EPHEMERIS_SYMBOL_TABLE.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
             }
           ],
           "values": [
-            "Typed response invariants and doctrine/source constraints are exercised by the linked test sources."
+            "Maximum vector separation, absolute declination residual and wrapped RA residual"
+          ]
+        },
+        "notes": "Same-epoch rotation given the caller's obliquity. A target planar norm at or below 1e-14 makes RA undefined. The geometric direction remains measurable at the poles.",
+        "observed_result": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "1.693170507e-10 arcsec direction and 6.73504547e-11 arcsec declination across 18 cases; 0.0001895337903 arcsec RA across 15 defined cases"
+          ]
+        },
+        "receipts": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+          }
+        ],
+        "tolerance_or_invariant": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "Each numeric residual is strictly below 0.001 arcsec, with the three original fixtures retaining their 1e-08 arcsec limit. Pole cases verify the 0° RA placeholder and omit a numeric RA residual."
           ]
         }
       },
       "notes": [
-        "Stage 2 structural exemplar admitted through 'source_truth_vessel'.",
-        "Partial is not conformant; residual, authority/corpus, and exact release identity remain unresolved."
+        "Same-epoch rotation given the caller's obliquity. A target planar norm at or below 1e-14 makes RA undefined. The geometric direction remains measurable at the poles."
       ],
       "ownership": {
         "source_line": 480,
         "source_path": "moira/coordinates.py"
       },
       "public_exposure": {
-        "disposition": "partial",
+        "disposition": "verified",
         "modes": [
           "embedded_result",
           "source_only",
           "generated_documentation"
         ],
-        "notes": "The named source and response vessel establish current-source exposure. Exact released-artifact identity remains unverified.",
+        "notes": "The public Python surface was exercised by the exact-source replay.",
         "references": [
           {
             "kind": "source",
@@ -66320,19 +66200,33 @@
       "release_identity": {
         "engine_version": "7.0.0",
         "inventory_fingerprint_sha256": "2259acd680641c07d6d72ef30b954a207e607005ec0ed6a6c0d5d6104914c41e",
-        "last_verified_on": null,
-        "receipt_references": [],
-        "source_revision": null,
-        "verification_status": "not_verified"
+        "last_verified_on": "2026-12-02",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+          }
+        ],
+        "source_revision": "19fcba7c392405c79418b677473c53eaa9230470",
+        "verification_status": "verified"
       },
       "residual": {
-        "disposition": "unresolved",
-        "metric": null,
-        "observed_result": null,
-        "rationale": "A structural exemplar does not establish the appropriate residual class or an observed exact-release result. No numeric residual is invented.",
-        "receipt_references": [],
-        "tolerance_or_invariant": null,
-        "unit": null
+        "disposition": "numeric",
+        "metric": "Maximum vector separation, absolute declination residual and wrapped RA residual",
+        "observed_result": "1.693170507e-10 arcsec direction and 6.73504547e-11 arcsec declination across 18 cases; 0.0001895337903 arcsec RA across 15 defined cases",
+        "rationale": "Same-epoch rotation given the caller's obliquity. A target planar norm at or below 1e-14 makes RA undefined. The geometric direction remains measurable at the poles.",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+          }
+        ],
+        "tolerance_or_invariant": "Each numeric residual is strictly below 0.001 arcsec, with the three original fixtures retaining their 1e-08 arcsec limit. Pole cases verify the 0° RA placeholder and omit a numeric RA residual.",
+        "unit": "arcsec"
       },
       "semantics": {
         "corrections": {
@@ -67066,7 +66960,7 @@
         }
       },
       "stage_derivation": {
-        "derivation_summary": "The public Python result pairs the legacy calculation value with a typed vessel that exposes the governing source, scale, frame, center, correction, or singularity facts applicable to that calculation.",
+        "derivation_summary": "Rotate the supplied ecliptic unit direction by the supplied obliquity about the common equinox, then recover RA and declination.",
         "disposition": "documented",
         "inspectability_mode": "embedded_result",
         "references": [
@@ -67145,16 +67039,16 @@
         ],
         "stages": [
           {
-            "corrections": [
-              "Only corrections explicitly carried by the response or linked standard are admitted."
-            ],
+            "corrections": [],
             "inputs": [
-              "typed request"
+              "ecliptic longitude",
+              "ecliptic latitude",
+              "obliquity"
             ],
-            "label": "Additive public-Python truth vessel",
-            "operation": "Validate the public inputs, execute the existing calculation path, and return its result beside explicitly named reduction truth without changing the legacy API.",
+            "label": "Rotate ecliptic direction",
+            "operation": "Validate the degree inputs and rotate the unit direction about the x-axis by the supplied obliquity.",
             "outputs": [
-              "typed response"
+              "equatorial unit direction"
             ],
             "references": [
               {
@@ -67230,7 +67124,93 @@
                 "version_identity": "7.0.0"
               }
             ],
-            "stage_id": "source-truth-vessel"
+            "stage_id": "rotate"
+          },
+          {
+            "corrections": [],
+            "inputs": [
+              "equatorial unit direction"
+            ],
+            "label": "Recover equatorial angles",
+            "operation": "Recover RA and declination with atan2. Report numeric RA 0 degrees at a target pole.",
+            "outputs": [
+              "RA and declination"
+            ],
+            "references": [
+              {
+                "kind": "source",
+                "label": "Owning public transport source for this structural admission.",
+                "target": "moira/coordinates.py#L480",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "docs/architecture/POST_PHASE10_ASTROCARTOGRAPHY_MINOR_BODY_STAR_ADMISSION_WORKFLOW.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "docs/architecture/TRACK_A_BOUNDED_CLOSURE_2026-08.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "docs/superpowers/plans/2026-05-20-adversarial-singularity-tests.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/02_services/REST_API_REFERENCE.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/02_standards/API_REFERENCE.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_release/KILLER_TEST_RESULTS.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_standards/VALIDATION_CASE_STELLAR_HELIACAL_RISING.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/ADVERSARIAL_SINGULARITY_DEFECT_LEDGER.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/SWISS_EPHEMERIS_SYMBOL_TABLE.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
+                "version_identity": "7.0.0"
+              }
+            ],
+            "stage_id": "recover"
           }
         ]
       },
@@ -67239,99 +67219,147 @@
     },
     {
       "canonical_surface_id": "python:moira.facade:ecliptic_to_equatorial_with_truth",
-      "conformance_status": "partial",
+      "conformance_status": "conformant",
       "entry_role": "canonical",
       "evidence": {
         "authority_comparator": {
-          "disposition": "unresolved",
-          "notes": "Authority comparator has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "PyERFA 2.0.1.5 s2c, rx, rxp and c2s for an independent rotation of the supplied direction."
+          ]
         },
         "classes": [
           "invariant",
-          "regression"
+          "regression",
+          "release"
         ],
         "corpus": {
-          "disposition": "unresolved",
-          "notes": "Release-bound corpus has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "disposition": "partial",
-        "exclusions": {
           "disposition": "documented",
-          "notes": "The admission is deliberately narrower than full Light Box conformance.",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "source",
-              "label": "Owning public transport source for this structural admission.",
-              "target": "moira/coordinates.py#L499",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
             }
           ],
           "values": [
-            "No external-authority accuracy result, universal family coverage, or current-release numerical residual is claimed by this structural admission."
+            "origin: longitude 0.0°, latitude 0.0°, obliquity 23.4392911°",
+            "ordinary: longitude 123.4°, latitude -12.5°, obliquity 23.4392911°",
+            "wrap-west: longitude 359.999999°, latitude 0.0°, obliquity 23.4392911°",
+            "wrap-negative: longitude -720.000001°, latitude 0.0°, obliquity 23.4392911°",
+            "wrap-east: longitude 720.000001°, latitude 0.0°, obliquity 23.4392911°",
+            "wrap-roundoff: longitude -1e-15°, latitude 0.0°, obliquity 0.0°",
+            "negative-obliquity: longitude 12.0°, latitude -62.0°, obliquity -23.4392911°",
+            "wrapped-obliquity: longitude 12.0°, latitude -62.0°, obliquity 383.4392911°",
+            "wrap-near-pole: longitude 359.999°, latitude 89.0°, obliquity 23.436°",
+            "near-ecliptic-pole: longitude 359.999°, latitude 89.999999°, obliquity 23.436°",
+            "ecliptic-north: longitude 18.0°, latitude 90.0°, obliquity 23.4392911°",
+            "ecliptic-north-other-longitude: longitude 233.0°, latitude 90.0°, obliquity 23.4392911°",
+            "ecliptic-south: longitude 45.0°, latitude -90.0°, obliquity 23.4392911°",
+            "equatorial-north: longitude 90.0°, latitude 66.56070890000001°, obliquity 23.4392911°",
+            "equatorial-south: longitude 270.0°, latitude -66.56070890000001°, obliquity 23.4392911°",
+            "zero-tilt-pole: longitude 134.0°, latitude 90.0°, obliquity 0.0°",
+            "near-equatorial-north: longitude 90.00001°, latitude 66.56071890000001°, obliquity 23.4392911°",
+            "near-equatorial-south: longitude 269.99999°, latitude -66.56071890000001°, obliquity 23.4392911°"
+          ]
+        },
+        "disposition": "verified",
+        "exclusions": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "Same-epoch rotation given the caller's obliquity. A target planar norm at or below 1e-14 makes RA undefined. The geometric direction remains measurable at the poles."
           ]
         },
         "metric": {
-          "disposition": "unresolved",
-          "notes": "Release-bound metric has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "notes": "Existing test and documentation sources support structural review, but no replayed exact-release receipt has yet been admitted.",
-        "observed_result": {
-          "disposition": "unresolved",
-          "notes": "Release-bound observed result has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "receipts": [],
-        "tolerance_or_invariant": {
-          "disposition": "partial",
-          "notes": "These are candidate evidence sources, not a replayed exact-release receipt.",
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_r2b_truth_evidence.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_r2b_additive_truth.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/02_standards/API_REFERENCE.md",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
             }
           ],
           "values": [
-            "Typed response invariants and doctrine/source constraints are exercised by the linked test sources."
+            "Maximum vector separation, absolute declination residual and wrapped RA residual"
+          ]
+        },
+        "notes": "Same-epoch rotation given the caller's obliquity. A target planar norm at or below 1e-14 makes RA undefined. The geometric direction remains measurable at the poles.",
+        "observed_result": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "1.693170507e-10 arcsec direction and 6.73504547e-11 arcsec declination across 18 cases; 0.0001895337903 arcsec RA across 15 defined cases"
+          ]
+        },
+        "receipts": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+          }
+        ],
+        "tolerance_or_invariant": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "Each numeric residual is strictly below 0.001 arcsec, with the three original fixtures retaining their 1e-08 arcsec limit. Pole cases verify the 0° RA placeholder and omit a numeric RA residual."
           ]
         }
       },
       "notes": [
-        "Stage 2 structural exemplar admitted through 'source_truth_vessel'.",
-        "Partial is not conformant; residual, authority/corpus, and exact release identity remain unresolved."
+        "Same-epoch rotation given the caller's obliquity. A target planar norm at or below 1e-14 makes RA undefined. The geometric direction remains measurable at the poles."
       ],
       "ownership": {
         "source_line": 499,
         "source_path": "moira/coordinates.py"
       },
       "public_exposure": {
-        "disposition": "partial",
+        "disposition": "verified",
         "modes": [
           "embedded_result",
           "source_only",
           "generated_documentation"
         ],
-        "notes": "The named source and response vessel establish current-source exposure. Exact released-artifact identity remains unverified.",
+        "notes": "The public Python surface was exercised by the exact-source replay.",
         "references": [
           {
             "kind": "source",
@@ -67350,19 +67378,33 @@
       "release_identity": {
         "engine_version": "7.0.0",
         "inventory_fingerprint_sha256": "2259acd680641c07d6d72ef30b954a207e607005ec0ed6a6c0d5d6104914c41e",
-        "last_verified_on": null,
-        "receipt_references": [],
-        "source_revision": null,
-        "verification_status": "not_verified"
+        "last_verified_on": "2026-12-02",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+          }
+        ],
+        "source_revision": "19fcba7c392405c79418b677473c53eaa9230470",
+        "verification_status": "verified"
       },
       "residual": {
-        "disposition": "unresolved",
-        "metric": null,
-        "observed_result": null,
-        "rationale": "A structural exemplar does not establish the appropriate residual class or an observed exact-release result. No numeric residual is invented.",
-        "receipt_references": [],
-        "tolerance_or_invariant": null,
-        "unit": null
+        "disposition": "numeric",
+        "metric": "Maximum vector separation, absolute declination residual and wrapped RA residual",
+        "observed_result": "1.693170507e-10 arcsec direction and 6.73504547e-11 arcsec declination across 18 cases; 0.0001895337903 arcsec RA across 15 defined cases",
+        "rationale": "Same-epoch rotation given the caller's obliquity. A target planar norm at or below 1e-14 makes RA undefined. The geometric direction remains measurable at the poles.",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+          }
+        ],
+        "tolerance_or_invariant": "Each numeric residual is strictly below 0.001 arcsec, with the three original fixtures retaining their 1e-08 arcsec limit. Pole cases verify the 0° RA placeholder and omit a numeric RA residual.",
+        "unit": "arcsec"
       },
       "semantics": {
         "corrections": {
@@ -67556,7 +67598,7 @@
         }
       },
       "stage_derivation": {
-        "derivation_summary": "The public Python result pairs the legacy calculation value with a typed vessel that exposes the governing source, scale, frame, center, correction, or singularity facts applicable to that calculation.",
+        "derivation_summary": "Rotate the supplied ecliptic unit direction by the supplied obliquity about the common equinox, then recover RA and declination.",
         "disposition": "documented",
         "inspectability_mode": "embedded_result",
         "references": [
@@ -67575,16 +67617,16 @@
         ],
         "stages": [
           {
-            "corrections": [
-              "Only corrections explicitly carried by the response or linked standard are admitted."
-            ],
+            "corrections": [],
             "inputs": [
-              "typed request"
+              "ecliptic longitude",
+              "ecliptic latitude",
+              "obliquity"
             ],
-            "label": "Additive public-Python truth vessel",
-            "operation": "Validate the public inputs, execute the existing calculation path, and return its result beside explicitly named reduction truth without changing the legacy API.",
+            "label": "Rotate ecliptic direction",
+            "operation": "Validate the degree inputs and rotate the unit direction about the x-axis by the supplied obliquity.",
             "outputs": [
-              "typed response"
+              "equatorial unit direction"
             ],
             "references": [
               {
@@ -67600,7 +67642,34 @@
                 "version_identity": "7.0.0"
               }
             ],
-            "stage_id": "source-truth-vessel"
+            "stage_id": "rotate"
+          },
+          {
+            "corrections": [],
+            "inputs": [
+              "equatorial unit direction"
+            ],
+            "label": "Recover equatorial angles",
+            "operation": "Recover RA and declination with atan2. Report numeric RA 0 degrees at a target pole.",
+            "outputs": [
+              "RA and declination",
+              "supplied angles and frames"
+            ],
+            "references": [
+              {
+                "kind": "source",
+                "label": "Owning public transport source for this structural admission.",
+                "target": "moira/coordinates.py#L499",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/02_standards/API_REFERENCE.md",
+                "version_identity": "7.0.0"
+              }
+            ],
+            "stage_id": "recover"
           }
         ]
       },
@@ -68988,106 +69057,144 @@
     },
     {
       "canonical_surface_id": "python:moira.facade:equatorial_to_horizontal_with_truth",
-      "conformance_status": "partial",
+      "conformance_status": "conformant",
       "entry_role": "canonical",
       "evidence": {
         "authority_comparator": {
-          "disposition": "unresolved",
-          "notes": "Authority comparator has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
+          "disposition": "documented",
+          "notes": "Exact-source replay of the bounded horizontal corpus.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "PyERFA 2.0.1.5 hd2ae for defined cases and analytic altitude at exact vertical directions and geographic poles."
+          ]
         },
         "classes": [
           "authority",
           "invariant",
-          "regression"
+          "regression",
+          "release"
         ],
         "corpus": {
-          "disposition": "unresolved",
-          "notes": "Release-bound corpus has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "disposition": "partial",
-        "exclusions": {
           "disposition": "documented",
-          "notes": "The admission is deliberately narrower than full Light Box conformance.",
+          "notes": "Exact-source replay of the bounded horizontal corpus.",
           "references": [
             {
-              "kind": "source",
-              "label": "Owning public transport source for this structural admission.",
-              "target": "moira/coordinates.py#L434",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
             }
           ],
           "values": [
-            "No external-authority accuracy result, universal family coverage, or current-release numerical residual is claimed by this structural admission."
+            "ordinary-north: RA 10.0°, Dec 20.0°, LST 50.0°, latitude 30.0°",
+            "wrap-south: RA 355.0°, Dec -40.0°, LST 5.0°, latitude -20.0°",
+            "near-celestial-pole: RA 120.0°, Dec 89.0°, LST 210.0°, latitude 45.0°",
+            "north-horizon: RA 0.0°, Dec 90.0°, LST 0.0°, latitude 0.0°",
+            "east-horizon: RA 90.0°, Dec 0.0°, LST 0.0°, latitude 0.0°",
+            "near-zenith: RA 0.0°, Dec 40.00001°, LST 1e-05°, latitude 40.0°",
+            "near-nadir: RA 0.0°, Dec -40.00001°, LST 179.99999°, latitude 40.0°",
+            "near-observer-pole: RA 0.0°, Dec 25.0°, LST 1e-05°, latitude 89.999999°",
+            "west-of-north: RA 0.0°, Dec 80.0°, LST 1e-08°, latitude 0.0°",
+            "east-of-zenith: RA 1e-06°, Dec 40.000001°, LST 0.0°, latitude 40.0°",
+            "zenith: RA 10.0°, Dec 40.0°, LST 10.0°, latitude 40.0°",
+            "nadir: RA 190.0°, Dec -40.0°, LST 10.0°, latitude 40.0°",
+            "north-observer-pole: RA 10.0°, Dec 28.0°, LST 10.0°, latitude 90.0°",
+            "south-observer-pole: RA 10.0°, Dec 28.0°, LST 10.0°, latitude -90.0°"
+          ]
+        },
+        "disposition": "verified",
+        "exclusions": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of the bounded horizontal corpus.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "Geometric horizontal reduction at supplied coordinates and local sidereal time. The corpus excludes refraction, polar motion, epoch or frame inference, and ephemeris accuracy."
           ]
         },
         "metric": {
-          "disposition": "unresolved",
-          "notes": "Release-bound metric has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "notes": "Existing test and documentation sources support structural review, but no replayed exact-release receipt has yet been admitted.",
-        "observed_result": {
-          "disposition": "unresolved",
-          "notes": "Release-bound observed result has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "receipts": [],
-        "tolerance_or_invariant": {
-          "disposition": "partial",
-          "notes": "These are candidate evidence sources, not a replayed exact-release receipt.",
+          "disposition": "documented",
+          "notes": "Exact-source replay of the bounded horizontal corpus.",
           "references": [
             {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_r2b_truth_evidence.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_r2b_additive_truth.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/02_standards/API_REFERENCE.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
             }
           ],
           "values": [
-            "Typed response invariants and doctrine/source constraints are exercised by the linked test sources."
+            "Maximum absolute altitude residual and wrapped azimuth residual"
+          ]
+        },
+        "notes": "Geometric horizontal reduction at supplied coordinates and local sidereal time. The corpus excludes refraction, polar motion, epoch or frame inference, and ephemeris accuracy.",
+        "observed_result": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of the bounded horizontal corpus.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "1.278976924e-11 arcsec altitude across 14 cases and 2.046363079e-10 arcsec azimuth across 10 defined cases"
+          ]
+        },
+        "receipts": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+          }
+        ],
+        "tolerance_or_invariant": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of the bounded horizontal corpus.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "Each numeric residual is strictly below 0.001 arcsec. Undefined azimuth uses a zero placeholder with azimuth_defined false."
           ]
         }
       },
       "notes": [
-        "Stage 2 structural exemplar admitted through 'source_truth_vessel'.",
-        "Partial is not conformant; residual, authority/corpus, and exact release identity remain unresolved."
+        "Geometric horizontal reduction at supplied coordinates and local sidereal time. The corpus excludes refraction, polar motion, epoch or frame inference, and ephemeris accuracy."
       ],
       "ownership": {
         "source_line": 434,
         "source_path": "moira/coordinates.py"
       },
       "public_exposure": {
-        "disposition": "partial",
+        "disposition": "verified",
         "modes": [
           "embedded_result",
           "source_only",
           "generated_documentation"
         ],
-        "notes": "The named source and response vessel establish current-source exposure. Exact released-artifact identity remains unverified.",
+        "notes": "The public Python surface was exercised by the exact-source replay.",
         "references": [
           {
             "kind": "source",
@@ -69112,19 +69219,33 @@
       "release_identity": {
         "engine_version": "7.0.0",
         "inventory_fingerprint_sha256": "2259acd680641c07d6d72ef30b954a207e607005ec0ed6a6c0d5d6104914c41e",
-        "last_verified_on": null,
-        "receipt_references": [],
-        "source_revision": null,
-        "verification_status": "not_verified"
+        "last_verified_on": "2026-12-02",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+          }
+        ],
+        "source_revision": "19fcba7c392405c79418b677473c53eaa9230470",
+        "verification_status": "verified"
       },
       "residual": {
-        "disposition": "unresolved",
-        "metric": null,
-        "observed_result": null,
-        "rationale": "A structural exemplar does not establish the appropriate residual class or an observed exact-release result. No numeric residual is invented.",
-        "receipt_references": [],
-        "tolerance_or_invariant": null,
-        "unit": null
+        "disposition": "numeric",
+        "metric": "Maximum absolute altitude residual and wrapped azimuth residual",
+        "observed_result": "1.278976924e-11 arcsec altitude across 14 cases and 2.046363079e-10 arcsec azimuth across 10 defined cases",
+        "rationale": "Geometric horizontal reduction at supplied coordinates and local sidereal time. The corpus excludes refraction, polar motion, epoch or frame inference, and ephemeris accuracy.",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+          }
+        ],
+        "tolerance_or_invariant": "Each numeric residual is strictly below 0.001 arcsec. Undefined azimuth uses a zero placeholder with azimuth_defined false.",
+        "unit": "arcsec"
       },
       "semantics": {
         "corrections": {
@@ -69372,7 +69493,7 @@
         }
       },
       "stage_derivation": {
-        "derivation_summary": "The public Python result pairs the legacy calculation value with a typed vessel that exposes the governing source, scale, frame, center, correction, or singularity facts applicable to that calculation.",
+        "derivation_summary": "Validate the angles, project the equatorial direction onto east, north and up, then recover altitude and any defined azimuth from those components.",
         "disposition": "documented",
         "inspectability_mode": "embedded_result",
         "references": [
@@ -69397,16 +69518,18 @@
         ],
         "stages": [
           {
-            "corrections": [
-              "Only corrections explicitly carried by the response or linked standard are admitted."
-            ],
+            "corrections": [],
             "inputs": [
-              "typed request"
+              "RA",
+              "declination",
+              "LST",
+              "observer latitude"
             ],
-            "label": "Additive public-Python truth vessel",
-            "operation": "Validate the public inputs, execute the existing calculation path, and return its result beside explicitly named reduction truth without changing the legacy API.",
+            "label": "Project to local horizon",
+            "operation": "Form signed hour angle from local sidereal time minus right ascension. Rotate by observer latitude to get east, north and up.",
             "outputs": [
-              "typed response"
+              "hour angle",
+              "east, north and up components"
             ],
             "references": [
               {
@@ -69428,7 +69551,42 @@
                 "version_identity": "7.0.0"
               }
             ],
-            "stage_id": "source-truth-vessel"
+            "stage_id": "projection"
+          },
+          {
+            "corrections": [],
+            "inputs": [
+              "east, north and up components",
+              "observer latitude"
+            ],
+            "label": "Recover angles and singularity",
+            "operation": "Use atan2 for altitude and north-through-east azimuth. Azimuth is undefined when the horizontal norm or absolute latitude cosine falls below 1e-12.",
+            "outputs": [
+              "altitude",
+              "azimuth",
+              "azimuth_defined"
+            ],
+            "references": [
+              {
+                "kind": "source",
+                "label": "Owning public transport source for this structural admission.",
+                "target": "moira/coordinates.py#L434",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/02_standards/API_REFERENCE.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+                "version_identity": "7.0.0"
+              }
+            ],
+            "stage_id": "angles"
           }
         ]
       },
@@ -113702,112 +113860,180 @@
     },
     {
       "canonical_surface_id": "python:moira.facade:local_sidereal_time_with_truth",
-      "conformance_status": "partial",
+      "conformance_status": "conformant",
       "entry_role": "canonical",
       "evidence": {
         "authority_comparator": {
-          "disposition": "unresolved",
-          "notes": "Authority comparator has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
+          "disposition": "documented",
+          "notes": "Exact-source replay of the bounded sidereal corpus.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#86b7b6079f486463cae9903022e14ef2c2d2f5241eb1bc9c42641147e5f28183",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "PyERFA 2.0.1.5: gmst06 for mean mode, gst06a for derived apparent mode, and gmst06 plus ee00 with nut06a or obl06 for any missing correction."
+          ]
         },
         "classes": [
           "authority",
           "invariant",
-          "regression"
+          "regression",
+          "release"
         ],
         "corpus": {
-          "disposition": "unresolved",
-          "notes": "Release-bound corpus has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "disposition": "partial",
-        "exclusions": {
           "disposition": "documented",
-          "notes": "The admission is deliberately narrower than full Light Box conformance.",
+          "notes": "Exact-source replay of the bounded sidereal corpus.",
           "references": [
             {
-              "kind": "source",
-              "label": "Owning public transport source for this structural admission.",
-              "target": "moira/julian.py#L3343",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#86b7b6079f486463cae9903022e14ef2c2d2f5241eb1bc9c42641147e5f28183",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
             }
           ],
           "values": [
-            "No external-authority accuracy result, universal family coverage, or current-release numerical residual is claimed by this structural admission."
+            "apparent, derived TT, corrections both_supplied: JD UT1 2268923.5, JD TT 2268923.5033564814, longitude -75° east",
+            "apparent, derived TT, corrections both_supplied: JD UT1 2378496.5, JD TT 2378496.5002164352, longitude 0° east",
+            "apparent, derived TT, corrections both_supplied: JD UT1 2451545.0, JD TT 2451545.0007387609, longitude 151.2° east",
+            "apparent, derived TT, corrections both_supplied: JD UT1 2460310.5, JD TT 2460310.5008006389, longitude 180° east",
+            "apparent, derived TT, corrections both_supplied: JD UT1 2488069.5, JD TT 2488069.5009837574, longitude -180° east",
+            "apparent, derived TT, corrections derived: JD UT1 2268923.5, JD TT 2268923.5033564814, longitude -75° east",
+            "apparent, derived TT, corrections derived: JD UT1 2378496.5, JD TT 2378496.5002164352, longitude 0° east",
+            "apparent, derived TT, corrections derived: JD UT1 2451545.0, JD TT 2451545.0007387609, longitude 151.2° east",
+            "apparent, derived TT, corrections derived: JD UT1 2460310.5, JD TT 2460310.5008006389, longitude 180° east",
+            "apparent, derived TT, corrections derived: JD UT1 2488069.5, JD TT 2488069.5009837574, longitude -180° east",
+            "apparent, derived TT, corrections nutation_only: JD UT1 2268923.5, JD TT 2268923.5033564814, longitude -75° east",
+            "apparent, derived TT, corrections nutation_only: JD UT1 2378496.5, JD TT 2378496.5002164352, longitude 0° east",
+            "apparent, derived TT, corrections nutation_only: JD UT1 2451545.0, JD TT 2451545.0007387609, longitude 151.2° east",
+            "apparent, derived TT, corrections nutation_only: JD UT1 2460310.5, JD TT 2460310.5008006389, longitude 180° east",
+            "apparent, derived TT, corrections nutation_only: JD UT1 2488069.5, JD TT 2488069.5009837574, longitude -180° east",
+            "apparent, derived TT, corrections obliquity_only: JD UT1 2268923.5, JD TT 2268923.5033564814, longitude -75° east",
+            "apparent, derived TT, corrections obliquity_only: JD UT1 2378496.5, JD TT 2378496.5002164352, longitude 0° east",
+            "apparent, derived TT, corrections obliquity_only: JD UT1 2451545.0, JD TT 2451545.0007387609, longitude 151.2° east",
+            "apparent, derived TT, corrections obliquity_only: JD UT1 2460310.5, JD TT 2460310.5008006389, longitude 180° east",
+            "apparent, derived TT, corrections obliquity_only: JD UT1 2488069.5, JD TT 2488069.5009837574, longitude -180° east",
+            "apparent, explicit TT, corrections both_supplied: JD UT1 2268923.5, JD TT 2268925.5000000000, longitude -75° east",
+            "apparent, explicit TT, corrections both_supplied: JD UT1 2378496.5, JD TT 2378498.5000000000, longitude 0° east",
+            "apparent, explicit TT, corrections both_supplied: JD UT1 2451545.0, JD TT 2451547.0000000000, longitude 151.2° east",
+            "apparent, explicit TT, corrections both_supplied: JD UT1 2460310.5, JD TT 2460312.5000000000, longitude 180° east",
+            "apparent, explicit TT, corrections both_supplied: JD UT1 2488069.5, JD TT 2488071.5000000000, longitude -180° east",
+            "apparent, explicit TT, corrections derived: JD UT1 2268923.5, JD TT 2268925.5000000000, longitude -75° east",
+            "apparent, explicit TT, corrections derived: JD UT1 2378496.5, JD TT 2378498.5000000000, longitude 0° east",
+            "apparent, explicit TT, corrections derived: JD UT1 2451545.0, JD TT 2451547.0000000000, longitude 151.2° east",
+            "apparent, explicit TT, corrections derived: JD UT1 2460310.5, JD TT 2460312.5000000000, longitude 180° east",
+            "apparent, explicit TT, corrections derived: JD UT1 2488069.5, JD TT 2488071.5000000000, longitude -180° east",
+            "apparent, explicit TT, corrections nutation_only: JD UT1 2268923.5, JD TT 2268925.5000000000, longitude -75° east",
+            "apparent, explicit TT, corrections nutation_only: JD UT1 2378496.5, JD TT 2378498.5000000000, longitude 0° east",
+            "apparent, explicit TT, corrections nutation_only: JD UT1 2451545.0, JD TT 2451547.0000000000, longitude 151.2° east",
+            "apparent, explicit TT, corrections nutation_only: JD UT1 2460310.5, JD TT 2460312.5000000000, longitude 180° east",
+            "apparent, explicit TT, corrections nutation_only: JD UT1 2488069.5, JD TT 2488071.5000000000, longitude -180° east",
+            "apparent, explicit TT, corrections obliquity_only: JD UT1 2268923.5, JD TT 2268925.5000000000, longitude -75° east",
+            "apparent, explicit TT, corrections obliquity_only: JD UT1 2378496.5, JD TT 2378498.5000000000, longitude 0° east",
+            "apparent, explicit TT, corrections obliquity_only: JD UT1 2451545.0, JD TT 2451547.0000000000, longitude 151.2° east",
+            "apparent, explicit TT, corrections obliquity_only: JD UT1 2460310.5, JD TT 2460312.5000000000, longitude 180° east",
+            "apparent, explicit TT, corrections obliquity_only: JD UT1 2488069.5, JD TT 2488071.5000000000, longitude -180° east",
+            "mean, derived TT, corrections none: JD UT1 2268923.5, JD TT 2268923.5033564814, longitude -75° east",
+            "mean, derived TT, corrections none: JD UT1 2378496.5, JD TT 2378496.5002164352, longitude 0° east",
+            "mean, derived TT, corrections none: JD UT1 2451545.0, JD TT 2451545.0007387609, longitude 151.2° east",
+            "mean, derived TT, corrections none: JD UT1 2460310.5, JD TT 2460310.5008006389, longitude 180° east",
+            "mean, derived TT, corrections none: JD UT1 2488069.5, JD TT 2488069.5009837574, longitude -180° east",
+            "mean, explicit TT, corrections none: JD UT1 2268923.5, JD TT 2268925.5000000000, longitude -75° east",
+            "mean, explicit TT, corrections none: JD UT1 2378496.5, JD TT 2378498.5000000000, longitude 0° east",
+            "mean, explicit TT, corrections none: JD UT1 2451545.0, JD TT 2451547.0000000000, longitude 151.2° east",
+            "mean, explicit TT, corrections none: JD UT1 2460310.5, JD TT 2460312.5000000000, longitude 180° east",
+            "mean, explicit TT, corrections none: JD UT1 2488069.5, JD TT 2488071.5000000000, longitude -180° east"
+          ]
+        },
+        "disposition": "verified",
+        "exclusions": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of the bounded sidereal corpus.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#86b7b6079f486463cae9903022e14ef2c2d2f5241eb1bc9c42641147e5f28183",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "The sampled cases cover mean mode and all apparent correction combinations at five epochs with derived and explicit TT. Both sides use the same TT coordinate. The explicit TT offsets and caller corrections exercise routing with synthetic inputs. The experiment does not establish the physical accuracy of Delta T or of caller-supplied corrections outside those inputs."
           ]
         },
         "metric": {
-          "disposition": "unresolved",
-          "notes": "Release-bound metric has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "notes": "Existing test and documentation sources support structural review, but no replayed exact-release receipt has yet been admitted.",
-        "observed_result": {
-          "disposition": "unresolved",
-          "notes": "Release-bound observed result has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "receipts": [],
-        "tolerance_or_invariant": {
-          "disposition": "partial",
-          "notes": "These are candidate evidence sources, not a replayed exact-release receipt.",
+          "disposition": "documented",
+          "notes": "Exact-source replay of the bounded sidereal corpus.",
           "references": [
             {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_r2b_truth_evidence.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_sidereal_time_routes.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_r2b_additive_truth.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/02_standards/API_REFERENCE.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#86b7b6079f486463cae9903022e14ef2c2d2f5241eb1bc9c42641147e5f28183",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
             }
           ],
           "values": [
-            "Typed response invariants and doctrine/source constraints are exercised by the linked test sources."
+            "Maximum absolute wrapped angular residual"
+          ]
+        },
+        "notes": "The sampled cases cover mean mode and all apparent correction combinations at five epochs with derived and explicit TT. Both sides use the same TT coordinate. The explicit TT offsets and caller corrections exercise routing with synthetic inputs. The experiment does not establish the physical accuracy of Delta T or of caller-supplied corrections outside those inputs.",
+        "observed_result": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of the bounded sidereal corpus.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#86b7b6079f486463cae9903022e14ef2c2d2f5241eb1bc9c42641147e5f28183",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "0.0000914348 arcsec across 50 cases"
+          ]
+        },
+        "receipts": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#86b7b6079f486463cae9903022e14ef2c2d2f5241eb1bc9c42641147e5f28183",
+            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+          }
+        ],
+        "tolerance_or_invariant": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of the bounded sidereal corpus.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#86b7b6079f486463cae9903022e14ef2c2d2f5241eb1bc9c42641147e5f28183",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "Absolute residual strictly below 0.001 arcsec per case."
           ]
         }
       },
       "notes": [
-        "Stage 2 structural exemplar admitted through 'source_truth_vessel'.",
-        "Partial is not conformant; residual, authority/corpus, and exact release identity remain unresolved."
+        "The sampled cases cover mean mode and all apparent correction combinations at five epochs with derived and explicit TT. Both sides use the same TT coordinate. The explicit TT offsets and caller corrections exercise routing with synthetic inputs. The experiment does not establish the physical accuracy of Delta T or of caller-supplied corrections outside those inputs."
       ],
       "ownership": {
         "source_line": 3343,
         "source_path": "moira/julian.py"
       },
       "public_exposure": {
-        "disposition": "partial",
+        "disposition": "verified",
         "modes": [
           "embedded_result",
           "source_only",
           "generated_documentation"
         ],
-        "notes": "The named source and response vessel establish current-source exposure. Exact released-artifact identity remains unverified.",
+        "notes": "The public Python surface was exercised by the exact-source replay.",
         "references": [
           {
             "kind": "source",
@@ -113832,19 +114058,33 @@
       "release_identity": {
         "engine_version": "7.0.0",
         "inventory_fingerprint_sha256": "2259acd680641c07d6d72ef30b954a207e607005ec0ed6a6c0d5d6104914c41e",
-        "last_verified_on": null,
-        "receipt_references": [],
-        "source_revision": null,
-        "verification_status": "not_verified"
+        "last_verified_on": "2026-12-02",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#86b7b6079f486463cae9903022e14ef2c2d2f5241eb1bc9c42641147e5f28183",
+            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+          }
+        ],
+        "source_revision": "19fcba7c392405c79418b677473c53eaa9230470",
+        "verification_status": "verified"
       },
       "residual": {
-        "disposition": "unresolved",
-        "metric": null,
-        "observed_result": null,
-        "rationale": "A structural exemplar does not establish the appropriate residual class or an observed exact-release result. No numeric residual is invented.",
-        "receipt_references": [],
-        "tolerance_or_invariant": null,
-        "unit": null
+        "disposition": "numeric",
+        "metric": "Maximum absolute wrapped angular residual",
+        "observed_result": "0.0000914348 arcsec across 50 cases",
+        "rationale": "The sampled cases cover mean mode and all apparent correction combinations at five epochs with derived and explicit TT. Both sides use the same TT coordinate. The explicit TT offsets and caller corrections exercise routing with synthetic inputs. The experiment does not establish the physical accuracy of Delta T or of caller-supplied corrections outside those inputs.",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#86b7b6079f486463cae9903022e14ef2c2d2f5241eb1bc9c42641147e5f28183",
+            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+          }
+        ],
+        "tolerance_or_invariant": "Absolute residual strictly below 0.001 arcsec per case.",
+        "unit": "arcsec"
       },
       "semantics": {
         "corrections": {
@@ -114092,7 +114332,7 @@
         }
       },
       "stage_derivation": {
-        "derivation_summary": "The public Python result pairs the legacy calculation value with a typed vessel that exposes the governing source, scale, frame, center, correction, or singularity facts applicable to that calculation.",
+        "derivation_summary": "Resolve UT1 and TT, calculate Greenwich mean sidereal time, apply the selected equinox terms, then add east longitude.",
         "disposition": "documented",
         "inspectability_mode": "embedded_result",
         "references": [
@@ -114118,15 +114358,16 @@
         "stages": [
           {
             "corrections": [
-              "Only corrections explicitly carried by the response or linked standard are admitted."
+              "Delta T when TT is omitted"
             ],
             "inputs": [
-              "typed request"
+              "JD UT1",
+              "optional JD TT"
             ],
-            "label": "Additive public-Python truth vessel",
-            "operation": "Validate the public inputs, execute the existing calculation path, and return its result beside explicitly named reduction truth without changing the legacy API.",
+            "label": "Resolve time coordinates",
+            "operation": "Use caller UT1 and explicit TT or derive TT with the default Delta T policy.",
             "outputs": [
-              "typed response"
+              "UT1 and TT Julian dates"
             ],
             "references": [
               {
@@ -114148,7 +114389,112 @@
                 "version_identity": "7.0.0"
               }
             ],
-            "stage_id": "source-truth-vessel"
+            "stage_id": "epochs"
+          },
+          {
+            "corrections": [],
+            "inputs": [
+              "UT1 and TT Julian dates"
+            ],
+            "label": "Greenwich mean sidereal time",
+            "operation": "Add the IAU 2006 precession polynomial at TT to the Earth rotation angle at UT1.",
+            "outputs": [
+              "GMST in degrees"
+            ],
+            "references": [
+              {
+                "kind": "source",
+                "label": "Owning public transport source for this structural admission.",
+                "target": "moira/julian.py#L3343",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/02_standards/API_REFERENCE.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+                "version_identity": "7.0.0"
+              }
+            ],
+            "stage_id": "gmst"
+          },
+          {
+            "corrections": [
+              "IAU 2000A/2006 nutation",
+              "IAU 2006 mean obliquity",
+              "truncated complementary terms"
+            ],
+            "inputs": [
+              "JD TT",
+              "mode",
+              "optional correction operands in degrees"
+            ],
+            "label": "Equation of the equinoxes",
+            "operation": "In apparent mode combine nutation in longitude, mean obliquity, and TT complementary terms. Mean mode applies zero.",
+            "outputs": [
+              "equation of the equinoxes in degrees",
+              "applied operands and provenance"
+            ],
+            "references": [
+              {
+                "kind": "source",
+                "label": "Owning public transport source for this structural admission.",
+                "target": "moira/julian.py#L3343",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/02_standards/API_REFERENCE.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+                "version_identity": "7.0.0"
+              }
+            ],
+            "stage_id": "equinoxes"
+          },
+          {
+            "corrections": [],
+            "inputs": [
+              "GMST",
+              "equation of the equinoxes",
+              "east longitude"
+            ],
+            "label": "Local sidereal angle",
+            "operation": "Add east-positive longitude and wrap to [0, 360) degrees.",
+            "outputs": [
+              "local sidereal angle in degrees"
+            ],
+            "references": [
+              {
+                "kind": "source",
+                "label": "Owning public transport source for this structural admission.",
+                "target": "moira/julian.py#L3343",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/02_standards/API_REFERENCE.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+                "version_identity": "7.0.0"
+              }
+            ],
+            "stage_id": "longitude"
           }
         ]
       },
@@ -172371,514 +172717,140 @@
     },
     {
       "canonical_surface_id": "python:moira.facade:true_obliquity",
-      "conformance_status": "partial",
+      "conformance_status": "conformant",
       "entry_role": "canonical",
       "evidence": {
         "authority_comparator": {
-          "disposition": "unresolved",
-          "notes": "Authority comparator has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "PyERFA 2.0.1.5 obl06 and nut06a, with separate component and sum checks."
+          ]
         },
         "classes": [
           "authority",
           "invariant",
-          "regression"
+          "regression",
+          "release"
         ],
         "corpus": {
-          "disposition": "unresolved",
-          "notes": "Release-bound corpus has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "disposition": "partial",
-        "exclusions": {
           "disposition": "documented",
-          "notes": "The admission is deliberately narrower than full Light Box conformance.",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "source",
-              "label": "Owning public transport source for this structural admission.",
-              "target": "moira/obliquity.py#L103",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
             }
           ],
           "values": [
-            "No external-authority accuracy result, universal family coverage, or current-release numerical residual is claimed by this structural admission."
+            "JD TT 2268923.5 under native nutation",
+            "JD TT 2378496.5 under native nutation",
+            "JD TT 2451545.0 under native nutation",
+            "JD TT 2460310.5 under native nutation",
+            "JD TT 2488069.5 under native nutation",
+            "JD TT 2268923.5 under python nutation",
+            "JD TT 2378496.5 under python nutation",
+            "JD TT 2451545.0 under python nutation",
+            "JD TT 2460310.5 under python nutation",
+            "JD TT 2488069.5 under python nutation"
+          ]
+        },
+        "disposition": "verified",
+        "exclusions": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "Comparison is bounded to the sampled TT epochs and both registered native and Python nutation paths. The scalar entry point is exercised directly and matches the truth sum."
           ]
         },
         "metric": {
-          "disposition": "unresolved",
-          "notes": "Release-bound metric has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "notes": "Existing test and documentation sources support structural review, but no replayed exact-release receipt has yet been admitted.",
-        "observed_result": {
-          "disposition": "unresolved",
-          "notes": "Release-bound observed result has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "receipts": [],
-        "tolerance_or_invariant": {
-          "disposition": "partial",
-          "notes": "These are candidate evidence sources, not a replayed exact-release receipt.",
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_aspect_angle_lines_de441.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_astrocartography_physical_horizon.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_erfa_validation.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_gast_matches_erfa.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_gauquelin_external_reference.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_geodetic_angle_lines_de441.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_geodetic_small_bodies.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_horary_moon_de441.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_horary_perfection_routes_de441.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_houses_external_reference.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_houses_polar_external_reference.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_local_space_destination_de441.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_locational_geometry_de441.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_midpoint_angle_lines_de441.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_oracle_hostile_semantic_audit.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_out_of_bounds_de441.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_paran_contacts_de441.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_r2b_truth_evidence.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_chart_routes.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_dated_house_anchor_routes.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_galactic_routes.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_time_scale_adapters.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_astrocartography.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_batch.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_chart_metadata_truth.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_doctrine_alignment.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_experimental_alcabitius.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_experimental_campanus.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_experimental_koch.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_experimental_placidus.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_experimental_regiomontanus.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_experimental_topocentric.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_facade_clock_boundaries.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_fixed_star_astrocartography.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_galactic.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_gauquelin.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_geodetic.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_geodetic_facade.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_hermetic_decans.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_angle_branches.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_dynamics.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_dynamics_oracle.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_equatorial_division_geometry.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_event_root_geometry.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_local_horizon_geometry.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_polar_branch_selection.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_pole_height_geometry.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_projection_geometry.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_local_space.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_locational_forecasting.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_lunar_limb_event_profile.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_moira_progressions.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_moira_synastry.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_native_houses_parity.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_occultation_geometry.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_physics_layer.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_planetary_frame_contracts.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_planets_architecture_invariants.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_polar_house_breadth_gauntlet.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_r2b_additive_truth.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_rise_set.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_stars_sovereign_catalog.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_vertex_oracle.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "docs/superpowers/plans/2026-05-21-asteroid-integration-refactor.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "docs/superpowers/specs/2026-05-21-asteroid-integration-design.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/02_standards/API_REFERENCE.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/02_standards/GEODETIC_ANALYSIS_STANDARD.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/02_standards/HOUSES_BACKEND_STANDARD.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_standards/VALIDATION_CASE_STELLAR_HELIACAL_RISING.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/07_audit/FEATURE_AUDIT_2026.md",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
             }
           ],
           "values": [
-            "Typed response invariants and doctrine/source constraints are exercised by the linked test sources."
+            "Maximum absolute angular residual"
+          ]
+        },
+        "notes": "Comparison is bounded to the sampled TT epochs and both registered native and Python nutation paths. The scalar entry point is exercised directly and matches the truth sum.",
+        "observed_result": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "2.841257469e-05 arcsec scalar across 10 epoch/backend cases"
+          ]
+        },
+        "receipts": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+          }
+        ],
+        "tolerance_or_invariant": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "Each component or scalar residual is strictly below 0.001 arcsec."
           ]
         }
       },
       "notes": [
-        "Stage 2 structural exemplar admitted through 'source_truth_vessel'.",
-        "Partial is not conformant; residual, authority/corpus, and exact release identity remain unresolved."
+        "Comparison is bounded to the sampled TT epochs and both registered native and Python nutation paths. The scalar entry point is exercised directly and matches the truth sum."
       ],
       "ownership": {
         "source_line": 103,
         "source_path": "moira/obliquity.py"
       },
       "public_exposure": {
-        "disposition": "partial",
+        "disposition": "verified",
         "modes": [
           "embedded_result",
           "source_only",
           "generated_documentation"
         ],
-        "notes": "The named source and response vessel establish current-source exposure. Exact released-artifact identity remains unverified.",
+        "notes": "The public Python surface was exercised by the exact-source replay.",
         "references": [
           {
             "kind": "source",
@@ -172945,19 +172917,33 @@
       "release_identity": {
         "engine_version": "7.0.0",
         "inventory_fingerprint_sha256": "2259acd680641c07d6d72ef30b954a207e607005ec0ed6a6c0d5d6104914c41e",
-        "last_verified_on": null,
-        "receipt_references": [],
-        "source_revision": null,
-        "verification_status": "not_verified"
+        "last_verified_on": "2026-12-02",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+          }
+        ],
+        "source_revision": "19fcba7c392405c79418b677473c53eaa9230470",
+        "verification_status": "verified"
       },
       "residual": {
-        "disposition": "unresolved",
-        "metric": null,
-        "observed_result": null,
-        "rationale": "A structural exemplar does not establish the appropriate residual class or an observed exact-release result. No numeric residual is invented.",
-        "receipt_references": [],
-        "tolerance_or_invariant": null,
-        "unit": null
+        "disposition": "numeric",
+        "metric": "Maximum absolute angular residual",
+        "observed_result": "2.841257469e-05 arcsec scalar across 10 epoch/backend cases",
+        "rationale": "Comparison is bounded to the sampled TT epochs and both registered native and Python nutation paths. The scalar entry point is exercised directly and matches the truth sum.",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+          }
+        ],
+        "tolerance_or_invariant": "Each component or scalar residual is strictly below 0.001 arcsec.",
+        "unit": "arcsec"
       },
       "semantics": {
         "corrections": {
@@ -173583,7 +173569,7 @@
         }
       },
       "stage_derivation": {
-        "derivation_summary": "The public Python result pairs the legacy calculation value with a typed vessel that exposes the governing source, scale, frame, center, correction, or singularity facts applicable to that calculation.",
+        "derivation_summary": "Evaluate the IAU 2006 P03 mean obliquity and the IAU 2000A nutation in obliquity at the same TT epoch. Add them in degrees.",
         "disposition": "documented",
         "inspectability_mode": "embedded_result",
         "references": [
@@ -173651,15 +173637,16 @@
         "stages": [
           {
             "corrections": [
-              "Only corrections explicitly carried by the response or linked standard are admitted."
+              "IAU 2000A nutation series"
             ],
             "inputs": [
-              "typed request"
+              "JD TT"
             ],
-            "label": "Additive public-Python truth vessel",
-            "operation": "Validate the public inputs, execute the existing calculation path, and return its result beside explicitly named reduction truth without changing the legacy API.",
+            "label": "Reduce the TT epoch",
+            "operation": "Evaluate the P03 mean obliquity and nutation in obliquity at TT.",
             "outputs": [
-              "typed response"
+              "mean obliquity",
+              "nutation in obliquity"
             ],
             "references": [
               {
@@ -173723,7 +173710,82 @@
                 "version_identity": "7.0.0"
               }
             ],
-            "stage_id": "source-truth-vessel"
+            "stage_id": "components"
+          },
+          {
+            "corrections": [],
+            "inputs": [
+              "mean obliquity",
+              "nutation in obliquity"
+            ],
+            "label": "True obliquity",
+            "operation": "Add the two components in degrees.",
+            "outputs": [
+              "true obliquity in degrees"
+            ],
+            "references": [
+              {
+                "kind": "source",
+                "label": "Owning public transport source for this structural admission.",
+                "target": "moira/obliquity.py#L103",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "docs/superpowers/plans/2026-05-21-asteroid-integration-refactor.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "docs/superpowers/specs/2026-05-21-asteroid-integration-design.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/02_standards/API_REFERENCE.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/02_standards/GEODETIC_ANALYSIS_STANDARD.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/02_standards/HOUSES_BACKEND_STANDARD.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_standards/VALIDATION_CASE_STELLAR_HELIACAL_RISING.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/07_audit/FEATURE_AUDIT_2026.md",
+                "version_identity": "7.0.0"
+              }
+            ],
+            "stage_id": "sum"
           }
         ]
       },
@@ -173732,106 +173794,140 @@
     },
     {
       "canonical_surface_id": "python:moira.facade:true_obliquity_with_truth",
-      "conformance_status": "partial",
+      "conformance_status": "conformant",
       "entry_role": "canonical",
       "evidence": {
         "authority_comparator": {
-          "disposition": "unresolved",
-          "notes": "Authority comparator has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "PyERFA 2.0.1.5 obl06 and nut06a, with separate component and sum checks."
+          ]
         },
         "classes": [
           "authority",
           "invariant",
-          "regression"
+          "regression",
+          "release"
         ],
         "corpus": {
-          "disposition": "unresolved",
-          "notes": "Release-bound corpus has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "disposition": "partial",
-        "exclusions": {
           "disposition": "documented",
-          "notes": "The admission is deliberately narrower than full Light Box conformance.",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "source",
-              "label": "Owning public transport source for this structural admission.",
-              "target": "moira/obliquity.py#L123",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
             }
           ],
           "values": [
-            "No external-authority accuracy result, universal family coverage, or current-release numerical residual is claimed by this structural admission."
+            "JD TT 2268923.5 under native nutation",
+            "JD TT 2378496.5 under native nutation",
+            "JD TT 2451545.0 under native nutation",
+            "JD TT 2460310.5 under native nutation",
+            "JD TT 2488069.5 under native nutation",
+            "JD TT 2268923.5 under python nutation",
+            "JD TT 2378496.5 under python nutation",
+            "JD TT 2451545.0 under python nutation",
+            "JD TT 2460310.5 under python nutation",
+            "JD TT 2488069.5 under python nutation"
+          ]
+        },
+        "disposition": "verified",
+        "exclusions": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "Comparison is bounded to the sampled TT epochs and both registered native and Python nutation paths. The scalar entry point is exercised directly and matches the truth sum."
           ]
         },
         "metric": {
-          "disposition": "unresolved",
-          "notes": "Release-bound metric has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "notes": "Existing test and documentation sources support structural review, but no replayed exact-release receipt has yet been admitted.",
-        "observed_result": {
-          "disposition": "unresolved",
-          "notes": "Release-bound observed result has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "receipts": [],
-        "tolerance_or_invariant": {
-          "disposition": "partial",
-          "notes": "These are candidate evidence sources, not a replayed exact-release receipt.",
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_r2b_truth_evidence.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_geodetic.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_r2b_additive_truth.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/02_standards/API_REFERENCE.md",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
             }
           ],
           "values": [
-            "Typed response invariants and doctrine/source constraints are exercised by the linked test sources."
+            "Maximum absolute angular residual"
+          ]
+        },
+        "notes": "Comparison is bounded to the sampled TT epochs and both registered native and Python nutation paths. The scalar entry point is exercised directly and matches the truth sum.",
+        "observed_result": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "1.278976924e-11 arcsec mean, 2.841257061e-05 arcsec nutation, 2.841257469e-05 arcsec true across 10 epoch/backend cases"
+          ]
+        },
+        "receipts": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+          }
+        ],
+        "tolerance_or_invariant": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            }
+          ],
+          "values": [
+            "Each component or scalar residual is strictly below 0.001 arcsec."
           ]
         }
       },
       "notes": [
-        "Stage 2 structural exemplar admitted through 'source_truth_vessel'.",
-        "Partial is not conformant; residual, authority/corpus, and exact release identity remain unresolved."
+        "Comparison is bounded to the sampled TT epochs and both registered native and Python nutation paths. The scalar entry point is exercised directly and matches the truth sum."
       ],
       "ownership": {
         "source_line": 123,
         "source_path": "moira/obliquity.py"
       },
       "public_exposure": {
-        "disposition": "partial",
+        "disposition": "verified",
         "modes": [
           "embedded_result",
           "source_only",
           "generated_documentation"
         ],
-        "notes": "The named source and response vessel establish current-source exposure. Exact released-artifact identity remains unverified.",
+        "notes": "The public Python surface was exercised by the exact-source replay.",
         "references": [
           {
             "kind": "source",
@@ -173850,19 +173946,33 @@
       "release_identity": {
         "engine_version": "7.0.0",
         "inventory_fingerprint_sha256": "2259acd680641c07d6d72ef30b954a207e607005ec0ed6a6c0d5d6104914c41e",
-        "last_verified_on": null,
-        "receipt_references": [],
-        "source_revision": null,
-        "verification_status": "not_verified"
+        "last_verified_on": "2026-12-02",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+          }
+        ],
+        "source_revision": "19fcba7c392405c79418b677473c53eaa9230470",
+        "verification_status": "verified"
       },
       "residual": {
-        "disposition": "unresolved",
-        "metric": null,
-        "observed_result": null,
-        "rationale": "A structural exemplar does not establish the appropriate residual class or an observed exact-release result. No numeric residual is invented.",
-        "receipt_references": [],
-        "tolerance_or_invariant": null,
-        "unit": null
+        "disposition": "numeric",
+        "metric": "Maximum absolute angular residual",
+        "observed_result": "1.278976924e-11 arcsec mean, 2.841257061e-05 arcsec nutation, 2.841257469e-05 arcsec true across 10 epoch/backend cases",
+        "rationale": "Comparison is bounded to the sampled TT epochs and both registered native and Python nutation paths. The scalar entry point is exercised directly and matches the truth sum.",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
+            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+          }
+        ],
+        "tolerance_or_invariant": "Each component or scalar residual is strictly below 0.001 arcsec.",
+        "unit": "arcsec"
       },
       "semantics": {
         "corrections": {
@@ -174056,7 +174166,7 @@
         }
       },
       "stage_derivation": {
-        "derivation_summary": "The public Python result pairs the legacy calculation value with a typed vessel that exposes the governing source, scale, frame, center, correction, or singularity facts applicable to that calculation.",
+        "derivation_summary": "Evaluate the IAU 2006 P03 mean obliquity and the IAU 2000A nutation in obliquity at the same TT epoch. Add them in degrees.",
         "disposition": "documented",
         "inspectability_mode": "embedded_result",
         "references": [
@@ -174076,15 +174186,16 @@
         "stages": [
           {
             "corrections": [
-              "Only corrections explicitly carried by the response or linked standard are admitted."
+              "IAU 2000A nutation series"
             ],
             "inputs": [
-              "typed request"
+              "JD TT"
             ],
-            "label": "Additive public-Python truth vessel",
-            "operation": "Validate the public inputs, execute the existing calculation path, and return its result beside explicitly named reduction truth without changing the legacy API.",
+            "label": "Reduce the TT epoch",
+            "operation": "Evaluate the P03 mean obliquity and nutation in obliquity at TT.",
             "outputs": [
-              "typed response"
+              "mean obliquity",
+              "nutation in obliquity"
             ],
             "references": [
               {
@@ -174100,7 +174211,35 @@
                 "version_identity": "7.0.0"
               }
             ],
-            "stage_id": "source-truth-vessel"
+            "stage_id": "components"
+          },
+          {
+            "corrections": [],
+            "inputs": [
+              "mean obliquity",
+              "nutation in obliquity"
+            ],
+            "label": "True obliquity",
+            "operation": "Add the two components in degrees.",
+            "outputs": [
+              "true obliquity",
+              "TT epoch and model identities"
+            ],
+            "references": [
+              {
+                "kind": "source",
+                "label": "Owning public transport source for this structural admission.",
+                "target": "moira/obliquity.py#L123",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/02_standards/API_REFERENCE.md",
+                "version_identity": "7.0.0"
+              }
+            ],
+            "stage_id": "sum"
           }
         ]
       },
@@ -335050,23 +335189,23 @@
   "summary": {
     "alias_entries": 4,
     "all_entries_by_status": {
-      "conformant": 0,
+      "conformant": 6,
       "not_applicable": 0,
-      "partial": 219,
+      "partial": 213,
       "unresolved": 1280
     },
     "canonical_by_residual_disposition": {
       "doctrine_source": 0,
       "invariant": 0,
       "not_applicable": 0,
-      "numeric": 0,
+      "numeric": 6,
       "regression_parity": 0,
-      "unresolved": 1495
+      "unresolved": 1489
     },
     "canonical_by_status": {
-      "conformant": 0,
+      "conformant": 6,
       "not_applicable": 0,
-      "partial": 219,
+      "partial": 213,
       "unresolved": 1276
     },
     "canonical_entries": 1495,
