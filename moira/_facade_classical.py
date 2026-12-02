@@ -18,6 +18,7 @@ from .houses import HouseCusps
 from .huber import CYCLE_YEARS, AgePointPosition
 from .huber_charts import HuberChart
 from .huber_clicks import HuberClickHoroscope, HuberClickMode
+from .huber_integration import HuberIntegrationChart
 from .huber_dynamics import HuberDynamicCounting, HuberDynamicQuadrants, HuberPartnerDynamicQuadrants
 from .huber_local import HuberLocalAgePoint, HuberLocalHoroscope
 from .huber_rays import HuberSevenRays
@@ -89,7 +90,7 @@ Canon: Moira Sovereign Facade Architecture; Hellenistic and medieval
     "scope": "class",
     "id": "moira._facade_classical.ClassicalFacadeMixin",
     "risk": "medium",
-    "api": {"frozen": ["lots", "evaluate_lots", "hellenistic_chart_profile", "horary_evidence_at", "dignities", "solar_proximity_truth", "planetary_solar_phase_truth", "besieging_truth", "mutual_receptions", "astrodynes", "astrodynes_from_geometry", "normal_progressed_astrodynes", "practical_progressed_astrodynes", "progressed_astrodynes_geometry", "progressed_astrodynes_chart", "progressed_astrodyne_dated_aspect", "progressed_astrodyne_major_relation", "progressed_astrodyne_accessory_relation", "progressed_astrodyne_reenforcement", "progressed_astrodyne_total_influence", "progressed_astrodyne_compound_total_influence", "midpoints", "midpoints_to_point", "harmonic", "harmonic_transit_forecast", "profection", "profection_activation_truth", "firdaria", "decennials", "decennial_sequence_truth", "current_decennials", "zodiacal_releasing", "zr_fortune_angularity_truth", "vimshottari_dasha", "vimshottari_dasha_by_nakshatra_time", "almuten_of_degree", "almuten_figuris", "huber_house_chart", "huber_moon_node_chart", "huber_click_horoscope", "huber_dynamic_counting", "huber_dynamic_quadrants", "huber_partner_dynamic_quadrants", "huber_local_horoscope", "huber_local_age_point", "huber_seven_rays", "huber_lifeclock", "huber_nodal_age_point", "huber_temperament_age_point", "huber_house_zones", "huber_age_point", "huber_age_point_contacts", "huber_dynamic_intensity", "huber_intensity_at", "huber_chart_intensity_profile", "nine_parts"], "internal": []},
+    "api": {"frozen": ["lots", "evaluate_lots", "hellenistic_chart_profile", "horary_evidence_at", "dignities", "solar_proximity_truth", "planetary_solar_phase_truth", "besieging_truth", "mutual_receptions", "astrodynes", "astrodynes_from_geometry", "normal_progressed_astrodynes", "practical_progressed_astrodynes", "progressed_astrodynes_geometry", "progressed_astrodynes_chart", "progressed_astrodyne_dated_aspect", "progressed_astrodyne_major_relation", "progressed_astrodyne_accessory_relation", "progressed_astrodyne_reenforcement", "progressed_astrodyne_total_influence", "progressed_astrodyne_compound_total_influence", "midpoints", "midpoints_to_point", "harmonic", "harmonic_transit_forecast", "profection", "profection_activation_truth", "firdaria", "decennials", "decennial_sequence_truth", "current_decennials", "zodiacal_releasing", "zr_fortune_angularity_truth", "vimshottari_dasha", "vimshottari_dasha_by_nakshatra_time", "almuten_of_degree", "almuten_figuris", "huber_house_chart", "huber_moon_node_chart", "huber_click_horoscope", "huber_integration_chart", "huber_dynamic_counting", "huber_dynamic_quadrants", "huber_partner_dynamic_quadrants", "huber_local_horoscope", "huber_local_age_point", "huber_seven_rays", "huber_lifeclock", "huber_nodal_age_point", "huber_temperament_age_point", "huber_house_zones", "huber_age_point", "huber_age_point_contacts", "huber_dynamic_intensity", "huber_intensity_at", "huber_chart_intensity_profile", "nine_parts"], "internal": []},
     "state": {"mutable": false, "owners": []},
     "effects": {"signals_emitted": [], "io": [], "mutation": "none"},
     "concurrency": {"thread": "pure_computation", "cross_thread_calls": "safe_read_only"},
@@ -1012,6 +1013,12 @@ Canon: Moira Sovereign Facade Architecture; Hellenistic and medieval
             first_house_cusps, first_planet_longitudes,
             second_house_cusps, second_planet_longitudes, mode=mode,
         )
+
+    def huber_integration_chart(
+        self, house_cusps: HouseCusps, planet_longitudes: Mapping[str, float],
+    ) -> HuberIntegrationChart:
+        """Return the House and Moon Node overlay and Huber Integration aspects."""
+        return _facade_module().huber_integration_chart(house_cusps, planet_longitudes)
 
     def huber_house_zones(self, house_cusps):
         """Compute Huber golden-section zone boundaries for a house frame."""

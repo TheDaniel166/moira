@@ -60,15 +60,19 @@ class HuberChart:
     source: str
 
 
-def _longitude(value: float, label: str) -> float:
+def _finite_longitude(value: float, label: str) -> float:
     if not math.isfinite(value):
         raise ValueError(f"{label} must be finite")
-    return normalize_degrees(value)
+    return value
+
+
+def _longitude(value: float, label: str) -> float:
+    return normalize_degrees(_finite_longitude(value, label))
 
 
 def _natal_planets(longitudes: Mapping[str, float]) -> list[tuple[str, str, float]]:
     points = [
-        (planet, planet, _longitude(longitudes[planet], planet))
+        (planet, planet, _finite_longitude(longitudes[planet], planet))
         for planet in Body.ALL_PLANETS if planet in longitudes
     ]
     if not points:
@@ -122,23 +126,32 @@ def _exact_house_arc(
     return (Fraction(longitude) - start) % 360, (end - start) % 360
 
 
+def _moon_node_degree(anchor: Fraction, longitude: float) -> Fraction:
+    """Reflect around the nodal cusp without rounding across house boundaries."""
+    return (anchor - Fraction(longitude)) % 360
+
+
 def _construct_chart(
     kind: Literal["house", "moon_node"],
     cusps: tuple[float, ...],
     points: list[tuple[str, str, float]],
     source: str,
+    *,
+    node_anchor: Fraction | None = None,
 ) -> HuberChart:
-    origin = cusps[0]
-    direction = 1 if kind == "house" else -1
-    boundaries = _cusp_offsets(cusps, direction)
+    boundaries = _cusp_offsets(cusps, 1) if node_anchor is None else ()
 
     def project(zodiac_longitude: float) -> tuple[int, float]:
-        offset = normalize_degrees(direction * (zodiac_longitude - origin))
-        index = bisect_right(boundaries, offset) - 1
-        left, right = boundaries[index:index + 2]
-        house_degree = 30.0 * (offset - left) / (right - left)
-        chart_degree = _HOUSE_DEGREES[index] + house_degree
-        # Roundoff from the affine map can reach a closing endpoint.
+        if node_anchor is None:
+            offset = normalize_degrees(normalize_degrees(zodiac_longitude) - cusps[0])
+            index = bisect_right(boundaries, offset) - 1
+            left, right = boundaries[index:index + 2]
+            chart_degree = _HOUSE_DEGREES[index] + 30.0 * (offset - left) / (right - left)
+        else:
+            exact_degree = _moon_node_degree(node_anchor, zodiac_longitude)
+            index = exact_degree // 30
+            chart_degree = float(exact_degree)
+        # The displayed degree must stay within the already assigned house.
         return index, min(
             chart_degree, math.nextafter(_HOUSE_DEGREES[index] + 30.0, -math.inf),
         )
@@ -147,7 +160,7 @@ def _construct_chart(
     for point, source_point, zodiac_longitude in points:
         index, chart_degree = project(zodiac_longitude)
         positions.append(HuberChartPosition(
-            point, source_point, zodiac_longitude, chart_degree, index + 1,
+            point, source_point, normalize_degrees(zodiac_longitude), chart_degree, index + 1,
             chart_degree - _HOUSE_DEGREES[index],
         ))
     # Reflection preserves angular separation. Use the natal coordinates in
@@ -183,7 +196,7 @@ def huber_house_chart(
     cusps = _koch_cusps(house_cusps, "The Huber House Chart")
     points = _natal_planets(planet_longitudes)
     if Body.TRUE_NODE in planet_longitudes:
-        node = _longitude(planet_longitudes[Body.TRUE_NODE], "natal True North Node")
+        node = _finite_longitude(planet_longitudes[Body.TRUE_NODE], "natal True North Node")
         points.append((Body.TRUE_NODE, Body.TRUE_NODE, node))
     return _construct_chart("house", cusps, points, _HOUSE_CHART_SOURCE)
 
@@ -197,11 +210,13 @@ def huber_moon_node_chart(
 
     All inputs are tropical zodiac degrees. The natal North Node supplies the
     first cusp. The natal Ascendant supplies the derived chart's North Node
-    and receives its aspects. Planetary zodiac positions are preserved.
+    and receives its aspects. Planetary zodiac positions are preserved. The
+    exact reverse offset assigns the house before the degree is rounded for
+    display.
     """
-    anchor = _longitude(true_north_node_deg, "natal True North Node")
-    ascendant = _longitude(natal_ascendant_deg, "natal Ascendant")
-    cusps = tuple(normalize_degrees(anchor - degree) for degree in _HOUSE_DEGREES)
+    anchor = Fraction(_finite_longitude(true_north_node_deg, "natal True North Node"))
+    ascendant = _finite_longitude(natal_ascendant_deg, "natal Ascendant")
+    cusps = tuple(normalize_degrees(float((anchor - degree) % 360)) for degree in _HOUSE_DEGREES)
     points = _natal_planets(planet_longitudes)
     points.append(("North Node", "Ascendant", ascendant))
-    return _construct_chart("moon_node", cusps, points, f"{_LUNAR_NODE_BOOK}#page=142")
+    return _construct_chart("moon_node", cusps, points, f"{_LUNAR_NODE_BOOK}#page=142", node_anchor=anchor)

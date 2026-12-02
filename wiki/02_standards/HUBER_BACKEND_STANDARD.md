@@ -10,6 +10,7 @@ This standard governs the Huber Astrological Psychology engine surface:
 
 - `moira.huber`
 - `moira.huber_clicks`
+- `moira.huber_integration`
 - `moira.huber_dynamics`
 - `moira.huber_local`
 - `moira.huber_rays`
@@ -123,6 +124,46 @@ The methods are available on the `Moira` facade and through
 `second` for partner comparisons. Individual mode uses `first` only. Each
 subject supplies `house_frame` and `points`; a Moon Node layer requires that
 subject's `True Node`.
+
+### Integration Chart
+
+`huber_integration_chart(house_cusps, planet_longitudes)` returns a frozen
+`HuberIntegrationChart` with its House and Moon Node layers and a cross-layer
+aspect ledger. Supply one tropical Koch chart without fallback and its natal
+True North Node. The two charts align on equal house degrees and retain their
+own zodiac rings. The Moon Node chart places the natal True North Node on
+its first cusp and uses the Ascendant for its displayed North Node point.
+The exact reverse offset determines house membership. The rounded degree
+stays within that house, even immediately before a cusp.
+
+The Integration Chart keeps the individual Click's conjunctions and
+oppositions. It also checks the semisextile, sextile, square, trine and
+quincunx between the Sun, Moon, Saturn and nodal points of the two layers.
+The ledger gives the House point first, the Moon Node point second, and the
+measured separation, orb, endpoint allowances and direction of each one-way
+aspect. The limits are inclusive and use the unrounded projections. The
+returned `separation_deg` and `orb_deg` are rounded to floats, so an orb just
+beyond a limit can appear equal to it. Use `state` and `one_way_from` to draw
+the aspect. A node borrows the other endpoint's planetary limit. Two nodal
+points alone supply no allowance. The function is available directly and on
+the `Moira` facade.
+[The Hubers’ Integration Chart rules, *Transformaciones*, pp. 285–287](https://neoastrologia.es/assets/biblioteca/Transformaciones-Huber.pdf#page=291) ·
+[The Hubers’ planet-specific orb table](https://www.astrologiaespecial.com/wp-content/uploads/2016/10/Astrologia_de_la_figura_de_aspectos-Huber.pdf#page=57)
+
+The Zürich plate uses Bruno Huber's birth on 29 November 1930 at 12:55 CET.
+The DE441 replay for 47.3769° N, 8.5417° E recovers six drawn aspects besides
+the conjunctions, including the Sun–Sun trine and the full and one-way
+Moon–Saturn squares. Both printings draw the disputed True Node–nodal Saturn
+sextile solid from the True Node and dashed toward Saturn. The Node has no
+allowance of its own, and the replay puts the pair 4.2043° from exact, past
+Saturn's 3° limit.
+
+The prose also names a House Saturn–nodal Sun opposition. The replay at
+12:55 CET puts it 9.1805° from exact, past the Sun's 9° limit. At 12:54:30 CET
+the orb is 8.9989° and the Sun admits it one-way. The prose's Moon–Saturn
+sextile is drawn as a square, consistent with the computed geometry.
+[The Zürich plate, p. 287](https://neoastrologia.es/assets/biblioteca/Transformaciones-Huber.pdf#page=292) ·
+[Discussion of the aspects, pp. 297–298](https://neoastrologia.es/assets/biblioteca/Transformaciones-Huber.pdf#page=302)
 
 ### LifeClock
 

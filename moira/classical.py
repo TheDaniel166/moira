@@ -315,6 +315,7 @@ from .huber_dynamics import (
     HuberDynamicQuadrants, HuberQuadrant, HuberQuadrantPosition,
     huber_dynamic_counting, huber_dynamic_quadrants,
 )
+from .huber_integration import HuberIntegrationChart, huber_integration_chart
 from .lifeclock import (
     LifeClockEvent, LifeClockResult, huber_lifeclock, huber_nodal_age_point, huber_temperament_age_point,
 )
@@ -539,6 +540,7 @@ _CLASSICAL_OWN: list[str] = [
     "dynamic_intensity", "intensity_at", "chart_intensity_profile",
     "HuberChart", "HuberChartPosition", "huber_house_chart", "huber_moon_node_chart",
     "HuberClickContact", "HuberClickHoroscope", "HuberClickMode", "huber_click_horoscope",
+    "HuberIntegrationChart", "huber_integration_chart",
     "HuberCountingContribution", "HuberCountingTotals", "HuberDynamicCounting",
     "HuberDynamicQuadrants", "HuberQuadrant", "HuberQuadrantPosition",
     "huber_dynamic_counting", "huber_dynamic_quadrants",

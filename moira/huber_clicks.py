@@ -9,7 +9,7 @@ usual orbs for conjunction and opposition clicks.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from fractions import Fraction
 from typing import Literal
@@ -17,7 +17,7 @@ from typing import Literal
 from .constants import Body
 from .houses import HouseCusps
 from .huber_charts import (
-    HuberChart, _cusp_offsets, _exact_cusp_ring, _exact_house_arc, _koch_cusps, _natal_house,
+    HuberChart, _cusp_offsets, _exact_cusp_ring, _exact_house_arc, _koch_cusps, _moon_node_degree, _natal_house,
     huber_house_chart, huber_moon_node_chart,
 )
 from .huber_patterns import _SOURCE_PDF, _edge
@@ -88,7 +88,7 @@ def _click_degrees(
     if chart.kind == "moon_node":
         anchor = Fraction(longitudes[Body.TRUE_NODE])
         return tuple(
-            (anchor - Fraction(frame.asc if point.source_point == "Ascendant" else longitudes[point.source_point])) % 360
+            _moon_node_degree(anchor, frame.asc if point.source_point == "Ascendant" else longitudes[point.source_point])
             for point in chart.positions
         )
 
@@ -100,6 +100,17 @@ def _click_degrees(
         offset, width = _exact_house_arc(longitude, cusps, house)
         degrees.append(30 * (house + offset / width))
     return tuple(degrees)
+
+
+def _cross_chart_separations(
+    first_chart: HuberChart, first_degrees: tuple[Fraction, ...],
+    second_chart: HuberChart, second_degrees: tuple[Fraction, ...],
+) -> Iterator[tuple[str, str, Fraction]]:
+    """Yield each ordered cross-layer pair and its unrounded shorter separation."""
+    for first, first_degree in zip(first_chart.positions, first_degrees, strict=True):
+        for second, second_degree in zip(second_chart.positions, second_degrees, strict=True):
+            gap = abs(first_degree - second_degree)
+            yield first.point, second.point, min(gap, 360 - gap)
 
 
 def huber_click_horoscope(
@@ -132,21 +143,18 @@ def huber_click_horoscope(
     first_degrees = _click_degrees(first_chart, first_house_cusps, first_planet_longitudes)
     second_degrees = _click_degrees(second_chart, second_house_cusps, second_planet_longitudes)
     contacts = []
-    for first, first_degree in zip(first_chart.positions, first_degrees):
-        for second, second_degree in zip(second_chart.positions, second_degrees):
-            gap = abs(first_degree - second_degree)
-            separation = min(gap, 360 - gap)
-            for angle in (0, 180):
-                link = _edge(first.point, second.point, separation, angle)
-                if link.state == "absent":
-                    continue
-                one_way_from = None
-                if link.state == "one_way":
-                    one_way_from = "first" if link.one_way_from == first.point else "second"
-                contacts.append(HuberClickContact(
-                    first.point, second.point, angle, separation, link.orb_deg,
-                    link.body1_limit_deg, link.body2_limit_deg, link.state, one_way_from,
-                ))
+    for first, second, separation in _cross_chart_separations(first_chart, first_degrees, second_chart, second_degrees):
+        for angle in (0, 180):
+            link = _edge(first, second, separation, angle)
+            if link.state == "absent":
+                continue
+            one_way_from = None
+            if link.state == "one_way":
+                one_way_from = "first" if link.one_way_from == first else "second"
+            contacts.append(HuberClickContact(
+                first, second, angle, separation, link.orb_deg,
+                link.body1_limit_deg, link.body2_limit_deg, link.state, one_way_from,
+            ))
     return HuberClickHoroscope(
         mode=mode, first_chart=first_chart, second_chart=second_chart, contacts=tuple(contacts),
         sources=(_INDIVIDUAL_SOURCE if mode == "individual" else _PARTNER_SOURCE, _CLICK_RULES_SOURCE),

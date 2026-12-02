@@ -91,15 +91,16 @@ def test_moon_node_chart_hubers_anna_worked_case():
 
 
 def test_moon_node_chart_exact_cusps_and_aspect_endpoints():
-    chart = huber_moon_node_chart(75.125, 9.1, {
-        Body.MARS: 339.1, Body.MOON: 15.125, Body.NEPTUNE: 80.125,
+    # Use binary-exact cusp inputs so Mars is precisely 30° from the Node.
+    chart = huber_moon_node_chart(75.125, 9.125, {
+        Body.MARS: 339.125, Body.MOON: 15.125, Body.NEPTUNE: 80.125,
         Body.TRUE_NODE: 80.125, Body.MEAN_NODE: 50, "Midheaven": 90,
     })
     positions = _positions(chart)
     assert set(positions) == {Body.MARS, Body.MOON, Body.NEPTUNE, "North Node"}
     assert (positions[Body.MARS].house, positions[Body.MARS].chart_degree) == (2, 30.0)
-    assert chart.zodiac_boundaries_chart_deg[0] == pytest.approx(9.1)
-    assert chart.zodiac_boundaries_chart_deg[1] == pytest.approx(339.1)
+    assert chart.zodiac_boundaries_chart_deg[0] == pytest.approx(9.125)
+    assert chart.zodiac_boundaries_chart_deg[1] == pytest.approx(339.125)
     links = _links(chart)
     reflected = links[frozenset((Body.MOON, Body.NEPTUNE)), 60]
     assert reflected.orb_deg == 5.0
