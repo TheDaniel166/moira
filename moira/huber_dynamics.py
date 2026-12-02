@@ -9,15 +9,15 @@ Huber School worksheet based on Michael Huber's *Dynamische Auszählung*.
 from __future__ import annotations
 
 import math
-from bisect import bisect_right
 from collections.abc import Mapping
 from dataclasses import dataclass
+from fractions import Fraction
 
 from .constants import SIGNS, Body
 from .coordinates import normalize_degrees
 from .houses import HouseCusps
 from .huber import PHI, PHI_COMPLEMENT
-from .huber_charts import _cusp_offsets, _koch_cusps, _longitude
+from .huber_charts import _cusp_offsets, _exact_cusp_ring, _exact_house_arc, _koch_cusps, _longitude, _natal_house
 
 __all__ = [
     "HuberCountingContribution", "HuberCountingTotals", "HuberDynamicCounting",
@@ -38,8 +38,9 @@ _BASE_POINTS = {
 }
 _COUNTING_ZONE_STARTS = (
     PHI / 3, 2 * PHI / 3, PHI + 2 / 30, PHI + PHI_COMPLEMENT / 3,
-    PHI + 2 * PHI_COMPLEMENT / 3, 29 / 30,
+    PHI + 2 * PHI_COMPLEMENT / 3,
 )
+_ONE_HOUSE_DEGREE = Fraction(1, 30)
 _QUADRANT_OPENING_HOUSES = (11, 2, 5, 8)
 _QUADRANT_AXES = ("Ascendant", "IC", "Descendant", "Midheaven")
 _QUADRANT_PHASES = (
@@ -145,10 +146,6 @@ def _house_widths(cusps: tuple[float, ...]) -> tuple[float, ...]:
     return tuple(normalize_degrees(end - start) for start, end in zip(cusps, (*cusps[1:], cusps[0])))
 
 
-def _natal_house(longitude: float, cusp_order: tuple[tuple[float, int], ...]) -> int:
-    return cusp_order[bisect_right(cusp_order, (longitude, 12)) - 1][1]
-
-
 def _tally(points: list[int]) -> HuberCountingTotals:
     return HuberCountingTotals(
         sum(points),
@@ -175,7 +172,7 @@ def huber_dynamic_counting(
     """Tally the supplied natal planets and optional True North Node by sign and Koch house."""
     cusps, points = _dynamics_geometry(house_cusps, planet_longitudes, "Huber Dynamic Counting")
     widths = _house_widths(cusps)
-    cusp_order = tuple(sorted((cusp, index) for index, cusp in enumerate(cusps)))
+    exact_cusps, cusp_order = _exact_cusp_ring(house_cusps.cusps)
     asc_sign = int(normalize_degrees(house_cusps.asc) // 30)
     asc_sign_count = sum(int(longitude // 30) == asc_sign for longitude in points.values())
     ascendant_sign_bonus = 5 if asc_sign_count == 1 else 3
@@ -202,16 +199,19 @@ def huber_dynamic_counting(
         sign_points += bonus
         sign_scores[sign] += sign_points
 
-        natal_house = _natal_house(longitude, cusp_order)
+        exact_longitude = Fraction(planet_longitudes[point]) % 360
+        natal_house = _natal_house(exact_longitude, cusp_order)
         house = natal_house
-        cusp, width = cusps[house], widths[house]
-        zone = 1 + sum(
-            _reaches_landmark(longitude, cusp, normalize_degrees(cusp + width * start))
-            for start in _COUNTING_ZONE_STARTS
-        )
-        if zone == 7:
+        offset, width = _exact_house_arc(exact_longitude, exact_cusps, house)
+        if 30 * offset >= 29 * width:
             house = (house + 1) % 12
             zone = 1
+        else:
+            cusp, width_deg = cusps[house], widths[house]
+            zone = 1 + sum(
+                _reaches_landmark(longitude, cusp, normalize_degrees(cusp + width_deg * start))
+                for start in _COUNTING_ZONE_STARTS
+            )
         house_points = base
         if zone in (1, 6):
             cusp_house = house if zone == 1 else (house + 1) % 12
@@ -248,7 +248,7 @@ def huber_dynamic_quadrants(
     """Overlay four low-point-bounded Koch quadrants in equalized house degrees."""
     cusps, points = _dynamics_geometry(house_cusps, planet_longitudes, "Huber Dynamic Quadrants")
     widths = _house_widths(cusps)
-    cusp_order = tuple(sorted((cusp, index) for index, cusp in enumerate(cusps)))
+    exact_cusps, cusp_order = _exact_cusp_ring(house_cusps.cusps)
     balance_points = tuple(normalize_degrees(cusp + PHI_COMPLEMENT * width) for cusp, width in zip(cusps, widths))
     low_points = tuple(normalize_degrees(cusp + PHI * width) for cusp, width in zip(cusps, widths))
     closing_houses = (*_QUADRANT_OPENING_HOUSES[1:], _QUADRANT_OPENING_HOUSES[0])
@@ -259,10 +259,12 @@ def huber_dynamic_quadrants(
 
     sequence = []
     for point, longitude in points.items():
-        house = _natal_house(longitude, cusp_order)
+        exact_longitude = Fraction(planet_longitudes[point]) % 360
+        house = _natal_house(exact_longitude, cusp_order)
         cusp, width = cusps[house], widths[house]
-        fraction = normalize_degrees(longitude - cusp) / width
-        house_degree = min(30 * fraction, math.nextafter(30.0, 0.0))
+        offset, exact_width = _exact_house_arc(exact_longitude, exact_cusps, house)
+        fraction = offset / exact_width
+        house_degree = min(float(30 * fraction), math.nextafter(30.0, 0.0))
         quarter, kind = divmod(house, 3)
         at_or_past_low = _reaches_landmark(longitude, cusp, low_points[house])
         at_or_past_balance = _reaches_landmark(longitude, cusp, balance_points[house])
@@ -271,7 +273,10 @@ def huber_dynamic_quadrants(
         closed_circuit = False
         if kind == 1:
             from_low = 30 * math.remainder(longitude - low_points[house], 360.0) / width
-            closed_circuit = abs(from_low) < 1
+            before = fraction - _ONE_HOUSE_DEGREE
+            after = fraction + _ONE_HOUSE_DEGREE
+            # x(x + 1) is increasing on this interval and equals 1 at the Low Point.
+            closed_circuit = before * (before + 1) < 1 < after * (after + 1)
             if at_or_past_low:
                 sequence_degree = max(0.0, from_low)
             else:

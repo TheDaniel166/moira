@@ -11,12 +11,15 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Literal
 
 from .constants import Body
-from .coordinates import angular_distance
 from .houses import HouseCusps
-from .huber_charts import HuberChart, _cusp_offsets, _koch_cusps, huber_house_chart, huber_moon_node_chart
+from .huber_charts import (
+    HuberChart, _cusp_offsets, _exact_cusp_ring, _exact_house_arc, _koch_cusps, _natal_house,
+    huber_house_chart, huber_moon_node_chart,
+)
 from .huber_patterns import _SOURCE_PDF, _edge
 
 __all__ = ["HuberClickContact", "HuberClickHoroscope", "HuberClickMode", "huber_click_horoscope"]
@@ -78,6 +81,27 @@ def _click_chart(
     return huber_moon_node_chart(frame.asc, positions[Body.TRUE_NODE], positions)
 
 
+def _click_degrees(
+    chart: HuberChart, frame: HouseCusps, longitudes: Mapping[str, float],
+) -> tuple[Fraction, ...]:
+    """Project the natal geometry without rounding before classifying orbs."""
+    if chart.kind == "moon_node":
+        anchor = Fraction(longitudes[Body.TRUE_NODE])
+        return tuple(
+            (anchor - Fraction(frame.asc if point.source_point == "Ascendant" else longitudes[point.source_point])) % 360
+            for point in chart.positions
+        )
+
+    cusps, cusp_order = _exact_cusp_ring(frame.cusps)
+    degrees = []
+    for point in chart.positions:
+        longitude = Fraction(longitudes[point.source_point]) % 360
+        house = _natal_house(longitude, cusp_order)
+        offset, width = _exact_house_arc(longitude, cusps, house)
+        degrees.append(30 * (house + offset / width))
+    return tuple(degrees)
+
+
 def huber_click_horoscope(
     first_house_cusps: HouseCusps,
     first_planet_longitudes: Mapping[str, float],
@@ -105,10 +129,13 @@ def huber_click_horoscope(
 
     first_chart = _click_chart(first_kind, first_house_cusps, first_planet_longitudes, "first")
     second_chart = _click_chart(second_kind, second_house_cusps, second_planet_longitudes, "second")
+    first_degrees = _click_degrees(first_chart, first_house_cusps, first_planet_longitudes)
+    second_degrees = _click_degrees(second_chart, second_house_cusps, second_planet_longitudes)
     contacts = []
-    for first in first_chart.positions:
-        for second in second_chart.positions:
-            separation = angular_distance(first.chart_degree, second.chart_degree)
+    for first, first_degree in zip(first_chart.positions, first_degrees):
+        for second, second_degree in zip(second_chart.positions, second_degrees):
+            gap = abs(first_degree - second_degree)
+            separation = min(gap, 360 - gap)
             for angle in (0, 180):
                 link = _edge(first.point, second.point, separation, angle)
                 if link.state == "absent":

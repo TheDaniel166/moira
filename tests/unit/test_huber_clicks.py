@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from datetime import datetime, timezone
+from math import inf, nextafter
 
 import pytest
 
@@ -61,6 +62,42 @@ def test_clicks_wrap_at_the_ascendant_and_node_receives_the_planet_limit():
     assert (click.first_point, click.second_point, click.angle_deg, click.orb_deg) == (Body.SUN, Body.TRUE_NODE, 0, 8)
     assert (click.first_limit_deg, click.second_limit_deg) == (9, None)
     assert click.state == "full"
+
+
+@pytest.mark.parametrize(("longitude", "angle", "expected"), [
+    (nextafter(9.0, -inf), 0, True), (9.0, 0, True), (nextafter(9.0, inf), 0, False),
+    (nextafter(189.0, -inf), 180, True), (189.0, 180, True), (nextafter(189.0, inf), 180, False),
+])
+def test_clicks_compare_unrounded_house_projections_at_the_closed_limit(longitude, angle, expected):
+    # Multiplying the 5° natal gap by 30/25 gives 6° exactly.
+    frame = _koch((0, 25, 70, 96, 125, 155))
+    result = huber_click_horoscope(frame, {Body.MARS: 4}, frame, {Body.SATURN: longitude})
+    if expected:
+        click, = result.contacts
+        assert (click.angle_deg, click.state, click.one_way_from) == (angle, "full", None)
+        if longitude in (9.0, 189.0):
+            assert click.orb_deg == 6.0
+    else:
+        assert result.contacts == ()
+
+
+@pytest.mark.parametrize(("longitude", "state", "side"), [
+    (10.0, "full", None), (nextafter(10.0, inf), "one_way", "first"),
+])
+def test_clicks_preserve_the_narrower_endpoint_limit(longitude, state, side):
+    frame = _koch((0, 18, 70, 96, 125, 155))
+    click, = huber_click_horoscope(frame, {Body.SUN: 7}, frame, {Body.NEPTUNE: longitude}).contacts
+    assert (click.state, click.one_way_from) == (state, side)
+
+
+@pytest.mark.parametrize("mode", ["house_house", "moon_node_moon_node"])
+def test_click_limit_keeps_precision_of_negative_longitudes(mode):
+    frame = _koch()
+    first = {Body.MARS: 1.0, Body.TRUE_NODE: 120.0}
+    for longitude, expected in ((-5.0, True), (nextafter(-5.0, -inf), False)):
+        second = {Body.SATURN: longitude, Body.TRUE_NODE: 120.0}
+        result = huber_click_horoscope(frame, first, frame, second, mode=mode)
+        assert ((Body.MARS, Body.SATURN, 0) in _contacts(result)) is expected
 
 
 @pytest.mark.parametrize(("mode", "kinds", "expected"), [

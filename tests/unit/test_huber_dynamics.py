@@ -2,6 +2,7 @@
 
 from dataclasses import astuple, replace
 from datetime import datetime, timezone
+from fractions import Fraction
 from math import inf, nextafter, sqrt
 
 import pytest
@@ -80,6 +81,46 @@ def test_counting_house_scoring_zones(equal_koch, longitude, house, zone, points
     row, = result.contributions
     assert (row.scoring_house, row.house_zone, row.house_points, row.shadow_house) == (house, zone, points, shadow)
     assert result.houses.total == points * (2 if shadow else 1)
+
+
+@pytest.mark.parametrize(("cusps", "cutoff"), [
+    ((350, 7, 60, 90, 118, 145), Fraction(193, 30)),
+    ((350, 20, 60, 90, 118, 145), Fraction(19)),
+    ((320, 350, 20, 50, 80, 110), Fraction(-11)),
+])
+def test_counting_cusp_extension_uses_the_exact_wrapped_cutoff(cusps, cutoff):
+    frame = _koch(cusps)
+    nearest = float(cutoff)
+    for longitude in (nextafter(nearest, -inf), nearest, nextafter(nearest, inf)):
+        counting = huber_dynamic_counting(frame, {Body.SUN: longitude})
+        row, = counting.contributions
+        assert row.natal_house == 1
+        if Fraction(longitude) >= cutoff:
+            assert (row.scoring_house, row.house_zone, row.shadow_house, counting.houses.total) == (2, 1, None, 15)
+        else:
+            assert (row.scoring_house, row.house_zone, row.shadow_house, counting.houses.total) == (1, 6, 2, 30)
+
+
+@pytest.mark.parametrize(("longitude", "closed_circuit"), [
+    (nextafter(308.0328157299975, -inf), False), (308.0328157299975, True),
+    (nextafter(309.6328157299975, -inf), True), (309.6328157299975, False),
+])
+def test_quadrants_closed_circuit_uses_both_unrounded_cutoffs(longitude, closed_circuit):
+    # The limits are 294 + 24*(sqrt(5)-1)/2 ± 24/30.
+    frame = _koch((269, 294, 318, 345, 14, 47))
+    position, = huber_dynamic_quadrants(frame, {Body.SUN: longitude}).sequence
+    assert position.natal_house == 2
+    assert position.closed_circuit is closed_circuit
+
+
+def test_quadrants_closed_circuit_keeps_precision_of_negative_longitudes():
+    frame = _koch((304, 329, 20, 47, 76, 109))
+    # The lower limit is (329 + 51*(sqrt(5)-1)/2) - 360 - 51/30.
+    inside = -1.1802665737553626
+    for longitude, expected in ((nextafter(inside, -inf), False), (inside, True)):
+        position, = huber_dynamic_quadrants(frame, {Body.SUN: longitude}).sequence
+        assert position.natal_house == 2
+        assert position.closed_circuit is expected
 
 
 def test_dynamic_quadrants_use_all_nine_phases_and_open_at_low_points(equal_koch):

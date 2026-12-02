@@ -229,6 +229,19 @@ def test_dynamic_methods_reject_non_koch_and_unrecognized_points(client: TestCli
     _assert_validation_envelope(invalid_points, message_fragment="natal planet or True North Node")
 
 
+@pytest.mark.parametrize("longitude", [True, False])
+@pytest.mark.parametrize(("route", "subject"), [
+    ("dynamic-counting", None), ("dynamic-quadrants", None),
+    ("click-horoscope", "first"), ("click-horoscope", "second"),
+])
+def test_new_huber_routes_reject_boolean_longitudes(client: TestClient, route, subject, longitude) -> None:
+    valid = {"house_frame": _house_frame(), "points": {"Sun": 0}}
+    invalid = {**valid, "points": {"Sun": longitude}}
+    payload = {"first": valid, "second": valid, subject: invalid} if subject else invalid
+    response = client.post(f"/v1/huber/{route}", json=payload)
+    _assert_validation_envelope(response, message_fragment="Boolean point longitudes are invalid")
+
+
 def test_dynamic_intensity_route_preserves_curve_values(client: TestClient) -> None:
     expected = dynamic_intensity(1, PHI)
 

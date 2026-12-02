@@ -152,7 +152,7 @@ def _edge(body1, body2, separation, angle):
         state = "full"
     else:
         state = "one_way"
-    return HuberAspectLink(body1, body2, angle, separation, orb, *limits, state,
+    return HuberAspectLink(body1, body2, angle, float(separation), float(orb), *limits, state,
                            admitted[0] if state == "one_way" else None)
 
 

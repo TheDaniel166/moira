@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import math
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator, model_validator
 
 from moira.constants import HouseSystem
 from moira.huber import CYCLE_YEARS, AgePointPosition
@@ -58,6 +58,15 @@ def _clean_points(value: dict[str, float]) -> dict[str, float]:
             raise ValueError("point longitudes must be finite")
         cleaned[name] = longitude
     return cleaned
+
+
+def _reject_boolean_longitude(value: object) -> object:
+    if isinstance(value, bool):
+        raise ValueError("Boolean point longitudes are invalid")
+    return value
+
+
+_PointLongitude = Annotated[float, BeforeValidator(_reject_boolean_longitude)]
 
 
 class HuberDirectHouseFrameRequest(_StrictModel):
@@ -186,10 +195,18 @@ class HuberHouseChartRequest(HuberChartIntensityProfileRequest):
 class HuberDynamicsRequest(HuberChartIntensityProfileRequest):
     """The direct Koch frame and tropical natal planets or True North Node."""
 
+    points: dict[str, _PointLongitude]
+
+
+class HuberClickSubjectRequest(HuberHouseChartRequest):
+    """One Click subject's direct Koch frame and natal planet longitudes."""
+
+    points: dict[str, _PointLongitude]
+
 
 class HuberClickHoroscopeRequest(_StrictModel):
-    first: HuberHouseChartRequest
-    second: HuberHouseChartRequest | None = None
+    first: HuberClickSubjectRequest
+    second: HuberClickSubjectRequest | None = None
     mode: HuberClickMode = "house_house"
 
 

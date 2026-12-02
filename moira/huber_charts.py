@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 from bisect import bisect_right
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Literal, Mapping
 
 from .constants import Body, HouseSystem
@@ -96,6 +97,29 @@ def _koch_cusps(house_cusps: HouseCusps, method: str) -> tuple[float, ...]:
     if any(angular_distance(a, b) < 180.0 - tolerance for a, b in zip(cusps[:6], cusps[6:])):
         raise ValueError(f"{method} requires antipodal Koch house cusps")
     return cusps
+
+
+def _exact_cusp_ring(
+    cusps: tuple[float, ...],
+) -> tuple[tuple[Fraction, ...], tuple[tuple[Fraction, int], ...]]:
+    """Keep the supplied cusp precision when placing points on the zodiac."""
+    exact_cusps = tuple(Fraction(cusp) % 360 for cusp in cusps)
+    cusp_order = tuple(sorted((cusp, house) for house, cusp in enumerate(exact_cusps)))
+    return exact_cusps, cusp_order
+
+
+def _natal_house(longitude: Fraction, cusp_order: tuple[tuple[Fraction, int], ...]) -> int:
+    """Find the opening cusp in zodiac order, including ties at that cusp."""
+    return cusp_order[bisect_right(cusp_order, (longitude, len(cusp_order))) - 1][1]
+
+
+def _exact_house_arc(
+    longitude: Fraction, cusps: tuple[Fraction, ...], house: int,
+) -> tuple[Fraction, Fraction]:
+    """Return the forward offset and width without rounding across Aries."""
+    start = cusps[house]
+    end = cusps[(house + 1) % len(cusps)]
+    return (Fraction(longitude) - start) % 360, (end - start) % 360
 
 
 def _construct_chart(
