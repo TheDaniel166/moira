@@ -4204,7 +4204,7 @@
       "transport": "rest"
     }
   ],
-  "inventory_fingerprint_sha256": "2bce094cdd30460945cd8b3da103e2429ca018ab2ef8b95ddff753f80e532c74",
+  "inventory_fingerprint_sha256": "e0b0c9e49f69f3a76c50ce0ca1611f8aae786eef8ec0057af0e64e90a78f3048",
   "limitations": [
     "Dynamic route construction and calls through engine-object methods require separate human review and are not guessed.",
     "A source callsite proves product use, not runtime reachability, correctness, frequency, or conformance.",
@@ -4217,7 +4217,8 @@
     "November 14, 2026 minor release 6.14.0: this is a reviewed rebind, not a fresh consumer audit. The audited callsites and source revisions are retained unchanged from the October 31 audit and only the inventory fingerprint and engine version are rebound. The surface set is not identical this time: eleven Python exports and two REST routes were added, and two further REST routes already present in the engine were recorded in the inventory for the first time. None of the five resulting canonical surfaces has been scanned for consumer use, so none carries usage attribution and none may be read as unused; absence of a callsite here means the question was not asked for this release.",
     "November 15, 2026 patch release 6.14.1: this is a reviewed rebind, not a fresh consumer audit. The audited callsites and source revisions are retained unchanged from the October 31 audit and only the inventory fingerprint and engine version are rebound. The surface set is identical to 6.14.0 - no export or route is added, removed or reclassified, and only the exported __version__ constant changes the API structure - so the limitation recorded for 6.14.0 carries forward unchanged: the five canonical surfaces added at that baseline still carry no usage attribution and absence of a callsite does not mean a surface is unused.",
     "November 24, 2026 minor release 6.15.0: this is a reviewed inventory rebind. The October 31 audit date, callsites and product source revisions are retained. The five canonical surfaces added at 6.14.0 and ten new eclipse diagnostic endpoints carry no consumer attribution in this snapshot. Their current usage has not been audited.",
-    "December 1, 2026 major release 7.0.0: this is a reviewed inventory rebind. The October 31 audit date, recorded callsites, and product source revisions are retained. The 120 newly inventoried canonical calculations carry no consumer attribution in this snapshot. Their current usage has not been audited."
+    "December 1, 2026 major release 7.0.0: this is a reviewed inventory rebind. The October 31 audit date, recorded callsites, and product source revisions are retained. The 120 newly inventoried canonical calculations carry no consumer attribution in this snapshot. Their current usage has not been audited.",
+    "2026-12-02. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. Consumer coverage for the new Huber operations remains unaudited."
   ],
   "roots": [
     {

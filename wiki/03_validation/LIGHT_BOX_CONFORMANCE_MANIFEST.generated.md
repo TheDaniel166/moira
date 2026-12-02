@@ -4,7 +4,7 @@
 
 - Schema: `moira.lightbox-conformance-manifest/v2`
 - Engine version: `7.0.0`
-- Inventory structural fingerprint: `2bce094cdd30460945cd8b3da103e2429ca018ab2ef8b95ddff753f80e532c74`
+- Inventory structural fingerprint: `e0b0c9e49f69f3a76c50ce0ca1611f8aae786eef8ec0057af0e64e90a78f3048`
 - Canonical schema: `wiki/03_validation/LIGHT_BOX_CONFORMANCE_SCHEMA.json`
 
 ## Boundary
@@ -17,13 +17,13 @@ Aliases remain visible but do not inflate the canonical denominator. Numeric res
 
 | Measure | Count |
 |---|---:|
-| All entries | 1480 |
-| Canonical entries | 1476 |
+| All entries | 1495 |
+| Canonical entries | 1491 |
 | Alias entries | 4 |
 | Canonical conformant | 0 |
 | Canonical partial | 219 |
 | Canonical not applicable | 0 |
-| Canonical unresolved | 1257 |
+| Canonical unresolved | 1272 |
 
 ### Residual dispositions (canonical entries)
 
@@ -34,7 +34,7 @@ Aliases remain visible but do not inflate the canonical denominator. Numeric res
 | `doctrine_source` | 0 |
 | `regression_parity` | 0 |
 | `not_applicable` | 0 |
-| `unresolved` | 1476 |
+| `unresolved` | 1491 |
 
 ## Required per-surface contract
 
@@ -65,8 +65,8 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:adapt_generic_lilly_reception` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/horary_reception.py:491` |
 | `python:moira.facade:adapt_horary_planetary_hour` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/horary_considerations.py:547` |
 | `python:moira.facade:age_harmonic` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/harmonics.py:907` |
-| `python:moira.facade:age_point` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira/huber.py:400` |
-| `python:moira.facade:age_point_contacts` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/huber.py:463` |
+| `python:moira.facade:age_point` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira/huber.py:407` |
+| `python:moira.facade:age_point_contacts` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/huber.py:479` |
 | `python:moira.facade:algol_is_eclipsed` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/variable_stars.py:1130` |
 | `python:moira.facade:algol_magnitude` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/variable_stars.py:1118` |
 | `python:moira.facade:algol_next_minimum` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/variable_stars.py:1123` |
@@ -83,7 +83,7 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:all_mansions_at_sidereal` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/manazil.py:470` |
 | `python:moira.facade:all_nakshatras_at` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:1102` |
 | `python:moira.facade:all_nakshatras_at_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:1127` |
-| `python:moira.facade:all_pattern_contributions` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2787` |
+| `python:moira.facade:all_pattern_contributions` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2876` |
 | `python:moira.facade:all_planetary_nodes` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/planetary_nodes.py:270` |
 | `python:moira.facade:all_planetocentric_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/planetocentric.py:442` |
 | `python:moira.facade:all_received_light_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/light_cone.py:264` |
@@ -102,7 +102,7 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:analyze_paran_field_structure` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/parans.py:1871` |
 | `python:moira.facade:analyze_stelliums` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/stelliums.py:550` |
 | `python:moira.facade:angular_diameter` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/phase.py:206` |
-| `python:moira.facade:angular_distance` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/coordinates.py:699` |
+| `python:moira.facade:angular_distance` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/coordinates.py:676` |
 | `python:moira.facade:angular_separation_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/multiple_stars.py:559` |
 | `python:moira.facade:annual_profection` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/profections.py:1129` |
 | `python:moira.facade:antiscia_to_point` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/antiscia.py:300` |
@@ -142,8 +142,8 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:astrodynes_summary` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/astrodynes.py:1841` |
 | `python:moira.facade:atmakaraka` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/jaimini.py:660` |
 | `python:moira.facade:atmospheric_extinction` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/heliacal.py:3208` |
-| `python:moira.facade:atmospheric_refraction` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/coordinates.py:926` |
-| `python:moira.facade:atmospheric_refraction_extended` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/coordinates.py:965` |
+| `python:moira.facade:atmospheric_refraction` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/coordinates.py:903` |
+| `python:moira.facade:atmospheric_refraction_extended` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/coordinates.py:942` |
 | `python:moira.facade:avasthas_for_datetime` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/sayanadi_dated.py:196` |
 | `python:moira.facade:ayanamsa` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:660` |
 | `python:moira.facade:ayanamsa_doctrine` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/ayanamsa_doctrine.py:809` |
@@ -200,7 +200,7 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:chandra_yogas` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/yogas.py:2198` |
 | `python:moira.facade:chara_dasha` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/jaimini_extended.py:681` |
 | `python:moira.facade:chart_dignity_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/vedic_dignities.py:875` |
-| `python:moira.facade:chart_intensity_profile` | `canonical` | `composition_profile` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira/huber.py:593` |
+| `python:moira.facade:chart_intensity_profile` | `canonical` | `composition_profile` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira/huber.py:609` |
 | `python:moira.facade:chesta_bala` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/shadbala.py:1105` |
 | `python:moira.facade:choghadiya_for_date` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/choghadiya.py:94` |
 | `python:moira.facade:choghadiya_from_solar_times` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/choghadiya.py:76` |
@@ -244,7 +244,7 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:converse_tertiary_progression` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/progressions.py:2319` |
 | `python:moira.facade:cosmic_reference_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/cosmic_references.py:428` |
 | `python:moira.facade:cosmic_reference_definition` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/cosmic_references.py:404` |
-| `python:moira.facade:cotrans_sp` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/coordinates.py:834` |
+| `python:moira.facade:cotrans_sp` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/coordinates.py:811` |
 | `python:moira.facade:current_dasha` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/dasha.py:1224` |
 | `python:moira.facade:current_decennials` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/timelords.py:2022` |
 | `python:moira.facade:current_firdaria` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/timelords.py:1024` |
@@ -315,13 +315,13 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:drig_bala` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/shadbala.py:1275` |
 | `python:moira.facade:duodenary_progression` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/progressions.py:2901` |
 | `python:moira.facade:dwadashamsa` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/varga.py:437` |
-| `python:moira.facade:dynamic_intensity` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/huber.py:529` |
+| `python:moira.facade:dynamic_intensity` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/huber.py:545` |
 | `python:moira.facade:eclipse_receipt_from_event` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/mundane.py:3591` |
-| `python:moira.facade:ecliptic_to_equatorial` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/coordinates.py:503` |
-| `python:moira.facade:ecliptic_to_equatorial_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/coordinates.py:519` |
+| `python:moira.facade:ecliptic_to_equatorial` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/coordinates.py:480` |
+| `python:moira.facade:ecliptic_to_equatorial_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/coordinates.py:496` |
 | `python:moira.facade:ecliptic_to_galactic` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/galactic.py:251` |
 | `python:moira.facade:egyptian_civil_date` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/sothic.py:1372` |
-| `python:moira.facade:equation_of_time` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/coordinates.py:1030` |
+| `python:moira.facade:equation_of_time` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/coordinates.py:1007` |
 | `python:moira.facade:equatorial_to_galactic` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/galactic.py:195` |
 | `python:moira.facade:equatorial_to_horizontal` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/coordinates.py:404` |
 | `python:moira.facade:equatorial_to_horizontal_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/coordinates.py:434` |
@@ -350,40 +350,41 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:family_members` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/asteroid_families.py:194` |
 | `python:moira.facade:fienga_2016_planet_nine_scenario` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/hypothetical.py:537` |
 | `python:moira.facade:find_all_ingresses` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/batch.py:1027` |
-| `python:moira.facade:find_all_patterns` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2652` |
+| `python:moira.facade:find_all_patterns` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2728` |
 | `python:moira.facade:find_antiscia` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/antiscia.py:183` |
 | `python:moira.facade:find_aspect_transits` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/transits_aspects.py:537` |
 | `python:moira.facade:find_aspect_transits_to_longitudes` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/transits_aspects.py:625` |
 | `python:moira.facade:find_aspects` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/aspects.py:3184` |
-| `python:moira.facade:find_boomerang_yods` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2143` |
+| `python:moira.facade:find_boomerang_yods` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2159` |
 | `python:moira.facade:find_composite_transits` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/relationship_forecasting.py:776` |
-| `python:moira.facade:find_cradles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2234` |
+| `python:moira.facade:find_cradles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2250` |
 | `python:moira.facade:find_davison_transits` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/relationship_forecasting.py:790` |
 | `python:moira.facade:find_declination_aspects` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/aspects.py:3676` |
 | `python:moira.facade:find_declination_transits` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/transits_equatorial.py:193` |
 | `python:moira.facade:find_deep_sky_objects` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/deep_sky.py:264` |
-| `python:moira.facade:find_dominant_triangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2410` |
+| `python:moira.facade:find_dominant_triangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2426` |
 | `python:moira.facade:find_electional_moments` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/electional.py:777` |
 | `python:moira.facade:find_electional_windows` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/electional.py:688` |
-| `python:moira.facade:find_eyes` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2350` |
-| `python:moira.facade:find_geometric_patterns` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1525` |
-| `python:moira.facade:find_grand_crosses` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1719` |
-| `python:moira.facade:find_grand_quintiles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2423` |
-| `python:moira.facade:find_grand_sextiles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2016` |
-| `python:moira.facade:find_grand_trines` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1684` |
-| `python:moira.facade:find_hard_wedges` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2368` |
+| `python:moira.facade:find_eyes` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2366` |
+| `python:moira.facade:find_geometric_patterns` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1541` |
+| `python:moira.facade:find_grand_crosses` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1735` |
+| `python:moira.facade:find_grand_quintiles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2439` |
+| `python:moira.facade:find_grand_sextiles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2032` |
+| `python:moira.facade:find_grand_trines` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1700` |
+| `python:moira.facade:find_hard_wedges` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2384` |
+| `python:moira.facade:find_huber_patterns` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2629` |
 | `python:moira.facade:find_hyleg` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/longevity.py:218` |
 | `python:moira.facade:find_ingresses` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/transits.py:1868` |
-| `python:moira.facade:find_irritation_rectangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1635` |
-| `python:moira.facade:find_irritation_triangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2359` |
-| `python:moira.facade:find_kites` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1871` |
-| `python:moira.facade:find_large_learning_triangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1624` |
+| `python:moira.facade:find_irritation_rectangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1651` |
+| `python:moira.facade:find_irritation_triangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2375` |
+| `python:moira.facade:find_kites` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1887` |
+| `python:moira.facade:find_large_learning_triangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1640` |
 | `python:moira.facade:find_lunar_phases` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/transits.py:2846` |
-| `python:moira.facade:find_mathematical_patterns` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1582` |
-| `python:moira.facade:find_medium_learning_triangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1618` |
-| `python:moira.facade:find_minor_grand_trines` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1978` |
+| `python:moira.facade:find_mathematical_patterns` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1598` |
+| `python:moira.facade:find_medium_learning_triangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1634` |
+| `python:moira.facade:find_minor_grand_trines` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1994` |
 | `python:moira.facade:find_muhurta_windows` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/muhurta_search.py:325` |
-| `python:moira.facade:find_mystic_rectangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1810` |
+| `python:moira.facade:find_mystic_rectangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1826` |
 | `python:moira.facade:find_named_stars` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/stars.py:1013` |
 | `python:moira.facade:find_out_of_bounds` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/out_of_bounds.py:1068` |
 | `python:moira.facade:find_parans` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/parans.py:2522` |
@@ -391,23 +392,23 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:find_patterns` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/aspects.py:1911` |
 | `python:moira.facade:find_phasis` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/dignities.py:4593` |
 | `python:moira.facade:find_primary_arcs` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/primary_directions/__init__.py:2713` |
-| `python:moira.facade:find_quintile_triangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2432` |
+| `python:moira.facade:find_quintile_triangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2448` |
 | `python:moira.facade:find_relationship_transits` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/relationship_forecasting.py:640` |
 | `python:moira.facade:find_resonant_aspects` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/asteroid_families.py:302` |
-| `python:moira.facade:find_search_triangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1630` |
-| `python:moira.facade:find_septile_triangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2472` |
-| `python:moira.facade:find_sextile_chains` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2288` |
-| `python:moira.facade:find_small_learning_triangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1612` |
+| `python:moira.facade:find_search_triangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1646` |
+| `python:moira.facade:find_septile_triangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2488` |
+| `python:moira.facade:find_sextile_chains` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2304` |
+| `python:moira.facade:find_small_learning_triangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1628` |
 | `python:moira.facade:find_stars` | `alias` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/stars.py:1013` |
 | `python:moira.facade:find_stations` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/stations.py:416` |
-| `python:moira.facade:find_stelliums` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1920` |
-| `python:moira.facade:find_t_squares` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1645` |
-| `python:moira.facade:find_thors_hammers` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2103` |
+| `python:moira.facade:find_stelliums` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1936` |
+| `python:moira.facade:find_t_squares` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1661` |
+| `python:moira.facade:find_thors_hammers` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2119` |
 | `python:moira.facade:find_transits` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/transits.py:1694` |
-| `python:moira.facade:find_trapezes` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2337` |
-| `python:moira.facade:find_wedges` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2189` |
+| `python:moira.facade:find_trapezes` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2353` |
+| `python:moira.facade:find_wedges` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2205` |
 | `python:moira.facade:find_whole_sign_aspects` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/aspects.py:3798` |
-| `python:moira.facade:find_yods` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1771` |
+| `python:moira.facade:find_yods` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1787` |
 | `python:moira.facade:firdar_active_pair` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/timelords.py:3618` |
 | `python:moira.facade:firdar_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/cycles.py:1736` |
 | `python:moira.facade:firdar_condition_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/timelords.py:2838` |
@@ -467,13 +468,21 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:hora_lord_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/shadbala.py:892` |
 | `python:moira.facade:horary_evidence_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/horary.py:2148` |
 | `python:moira.facade:horizon_crossing_availability` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/rise_set.py:663` |
-| `python:moira.facade:horizontal_to_equatorial` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/coordinates.py:722` |
+| `python:moira.facade:horizontal_to_equatorial` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/coordinates.py:699` |
 | `python:moira.facade:house_dynamics_from_armc` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/houses.py:6185` |
 | `python:moira.facade:house_frame_condition_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/progressions.py:3605` |
 | `python:moira.facade:house_frame_relation` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/progressions.py:3591` |
 | `python:moira.facade:house_overlay` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/synastry.py:2209` |
-| `python:moira.facade:house_zones` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/huber.py:361` |
+| `python:moira.facade:house_zones` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/huber.py:368` |
 | `python:moira.facade:houses_from_armc` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/houses.py:5367` |
+| `python:moira.facade:huber_click_horoscope` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/huber_clicks.py:105` |
+| `python:moira.facade:huber_dynamic_counting` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/huber_dynamics.py:169` |
+| `python:moira.facade:huber_dynamic_quadrants` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/huber_dynamics.py:245` |
+| `python:moira.facade:huber_house_chart` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/huber_charts.py:173` |
+| `python:moira.facade:huber_lifeclock` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/lifeclock.py:208` |
+| `python:moira.facade:huber_moon_node_chart` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/huber_charts.py:191` |
+| `python:moira.facade:huber_nodal_age_point` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/lifeclock.py:101` |
+| `python:moira.facade:huber_temperament_age_point` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/lifeclock.py:119` |
 | `python:moira.facade:hunt_hellenistic_offices` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/hellenistic_offices.py:486` |
 | `python:moira.facade:hypothetical_orbit_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/hypothetical.py:453` |
 | `python:moira.facade:icrf_to_ecliptic` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/coordinates.py:273` |
@@ -481,7 +490,7 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:ingress_condition_profiles` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/transits.py:2896` |
 | `python:moira.facade:ingress_relations` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/transits.py:2884` |
 | `python:moira.facade:integrate_progressed_influence` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/progressed_astrodynes_search.py:691` |
-| `python:moira.facade:intensity_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/huber.py:556` |
+| `python:moira.facade:intensity_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/huber.py:572` |
 | `python:moira.facade:intensity_function_spectrum` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/harmograms/compute.py:271` |
 | `python:moira.facade:is_besieged` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/dignities.py:927` |
 | `python:moira.facade:is_day_chart` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/dignities.py:3605` |
@@ -643,7 +652,7 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:next_void_of_course` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/void_of_course.py:1255` |
 | `python:moira.facade:nodes_and_apsides_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/nodes.py:732` |
 | `python:moira.facade:normal_progressed_horoscope` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/progressed_astrodynes.py:929` |
-| `python:moira.facade:normalize_degrees` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/coordinates.py:691` |
+| `python:moira.facade:normalize_degrees` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/coordinates.py:668` |
 | `python:moira.facade:nutation` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/obliquity.py:78` |
 | `python:moira.facade:orbit_class` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/orbits.py:3093` |
 | `python:moira.facade:orbit_classes_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/orbits.py:3148` |
@@ -683,11 +692,11 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:paran_policy_preset` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/parans.py:518` |
 | `python:moira.facade:paran_star_tiers` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/paran_stars.py:67` |
 | `python:moira.facade:parts_from_zero_aries` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/harmograms/compute.py:216` |
-| `python:moira.facade:pattern_chart_condition_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2817` |
-| `python:moira.facade:pattern_condition_network_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2864` |
-| `python:moira.facade:pattern_condition_profiles` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2805` |
-| `python:moira.facade:pattern_contributions` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2769` |
-| `python:moira.facade:pattern_default_orbs` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2970` |
+| `python:moira.facade:pattern_chart_condition_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2906` |
+| `python:moira.facade:pattern_condition_network_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2953` |
+| `python:moira.facade:pattern_condition_profiles` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2894` |
+| `python:moira.facade:pattern_contributions` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2858` |
+| `python:moira.facade:pattern_default_orbs` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:3059` |
 | `python:moira.facade:perihelion` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/phenomena.py:492` |
 | `python:moira.facade:personal_muhurta_score` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/muhurta.py:451` |
 | `python:moira.facade:phase_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/variable_stars.py:748` |
@@ -760,7 +769,7 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:relocated_planetary_return` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/locational_forecasting.py:783` |
 | `python:moira.facade:relocated_solar_return` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/locational_forecasting.py:671` |
 | `python:moira.facade:resolve_aspect` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/aspect_registry.py:107` |
-| `python:moira.facade:resolve_pattern` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2585` |
+| `python:moira.facade:resolve_pattern` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2611` |
 | `python:moira.facade:resonance` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/phenomena.py:869` |
 | `python:moira.facade:resonance_network` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/asteroid_families.py:357` |
 | `python:moira.facade:resonance_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/phenomena.py:837` |
@@ -1173,12 +1182,18 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `rest:POST:/v1/houses/placements/compare` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/chart.py:152` |
 | `rest:POST:/v1/houses/polar-admissibility` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/chart.py:185` |
 | `rest:POST:/v1/houses/reduction` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,paired_reduction_endpoint,generated_documentation` | `not_verified` | `moira_server/routers/chart.py:118` |
-| `rest:POST:/v1/huber/age-point` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:50` |
-| `rest:POST:/v1/huber/age-point-contacts` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:74` |
-| `rest:POST:/v1/huber/chart-intensity-profile` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:66` |
-| `rest:POST:/v1/huber/dynamic-intensity` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:34` |
-| `rest:POST:/v1/huber/house-zones` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:42` |
-| `rest:POST:/v1/huber/intensity-at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:58` |
+| `rest:POST:/v1/huber/age-point` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:102` |
+| `rest:POST:/v1/huber/age-point-contacts` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:126` |
+| `rest:POST:/v1/huber/chart-intensity-profile` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:118` |
+| `rest:POST:/v1/huber/click-horoscope` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:68` |
+| `rest:POST:/v1/huber/dynamic-counting` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:82` |
+| `rest:POST:/v1/huber/dynamic-intensity` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:74` |
+| `rest:POST:/v1/huber/dynamic-quadrants` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:88` |
+| `rest:POST:/v1/huber/house-chart` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:56` |
+| `rest:POST:/v1/huber/house-zones` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:94` |
+| `rest:POST:/v1/huber/intensity-at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:110` |
+| `rest:POST:/v1/huber/lifeclock` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:50` |
+| `rest:POST:/v1/huber/moon-node-chart` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:62` |
 | `rest:POST:/v1/hyleg/lilly-1647` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/hyleg.py:19` |
 | `rest:POST:/v1/hyleg/lilly-1647/alcocoden` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/hyleg.py:25` |
 | `rest:POST:/v1/hypothetical/arta/from-longitudes` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/hypothetical.py:36` |

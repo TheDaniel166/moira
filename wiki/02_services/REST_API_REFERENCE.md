@@ -21,10 +21,10 @@ have no registered route.
 
 <!-- BEGIN GENERATED REST SURFACE SUMMARY -->
 - Application: `Moira Server` `0.1.0`
-- Registered OpenAPI paths: 673
-- Registered OpenAPI operations: 673 (GET 62, POST 611)
+- Registered OpenAPI paths: 676
+- Registered OpenAPI operations: 676 (GET 62, POST 614)
 - Operational/meta paths: 4
-- Versioned `/v1` paths: 669
+- Versioned `/v1` paths: 672
 - OpenAPI path, when enabled by server configuration: `/openapi.json`
 - Interactive docs, when enabled by server configuration: `/docs` and `/redoc`
 - Generation source: `moira_server.app.create_app().openapi()` via `scripts/sync_rest_api_reference.py`
@@ -4906,7 +4906,10 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `POST` | `/v1/huber/age-point` | huber | `huber_age_point_route_v1_huber_age_point_post` |
 | `POST` | `/v1/huber/age-point-contacts` | huber | `huber_age_point_contacts_route_v1_huber_age_point_contacts_post` |
 | `POST` | `/v1/huber/chart-intensity-profile` | huber | `huber_chart_intensity_profile_route_v1_huber_chart_intensity_profile_post` |
+| `POST` | `/v1/huber/click-horoscope` | huber | `huber_click_horoscope_route_v1_huber_click_horoscope_post` |
+| `POST` | `/v1/huber/dynamic-counting` | huber | `huber_dynamic_counting_route_v1_huber_dynamic_counting_post` |
 | `POST` | `/v1/huber/dynamic-intensity` | huber | `huber_dynamic_intensity_route_v1_huber_dynamic_intensity_post` |
+| `POST` | `/v1/huber/dynamic-quadrants` | huber | `huber_dynamic_quadrants_route_v1_huber_dynamic_quadrants_post` |
 | `POST` | `/v1/huber/house-chart` | huber | `huber_house_chart_route_v1_huber_house_chart_post` |
 | `POST` | `/v1/huber/house-zones` | huber | `huber_house_zones_route_v1_huber_house_zones_post` |
 | `POST` | `/v1/huber/intensity-at` | huber | `huber_intensity_at_route_v1_huber_intensity_at_post` |

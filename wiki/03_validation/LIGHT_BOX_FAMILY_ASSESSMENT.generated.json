@@ -853,6 +853,7 @@
         "unresolved": 2
       },
       "documentation_leads": [
+        "README.md",
         "docs/architecture/MOIRA_SERVER_BOUNDARY.md",
         "docs/architecture/MOIRA_SERVER_FULL_ENGINE_EXPOSURE_PLAN.md",
         "docs/architecture/MOIRA_SERVER_IMPLEMENTATION_PLAN.md",
@@ -1143,6 +1144,7 @@
         "wiki/03_release/KILLER_TEST_RESULTS.md",
         "wiki/03_standards/VALIDATION_CASE_STELLAR_HELIACAL_RISING.md",
         "wiki/03_validation/ADVERSARIAL_SINGULARITY_DEFECT_LEDGER.md",
+        "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
         "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
         "wiki/03_validation/SWISS_EPHEMERIS_EXTENSIBILITY_ROADMAP.md",
         "wiki/03_validation/SWISS_EPHEMERIS_NONE_SUPPORT_REPORT.md",
@@ -1200,6 +1202,7 @@
         "tests/unit/test_ephemeris_breadth_gauntlet.py",
         "tests/unit/test_facade_clock_boundaries.py",
         "tests/unit/test_fixed_star_astrocartography.py",
+        "tests/unit/test_huber_lifeclock.py",
         "tests/unit/test_low_level_helpers.py",
         "tests/unit/test_lunar_eclipse_visibility.py",
         "tests/unit/test_lunar_occultation_contacts.py",
@@ -1366,6 +1369,7 @@
         "unresolved": 15
       },
       "documentation_leads": [
+        "README.md",
         "docs/architecture/MOIRA_SERVER_PHASE8_LEDGER.md",
         "docs/architecture/MOIRA_SERVER_PHASE9_LEDGER.md",
         "docs/architecture/P9-10_ALTERNATE_DASHAS_TRANSPORT_DESIGN.md",
@@ -3325,13 +3329,13 @@
     },
     {
       "assessment_status": "partial",
-      "canonical_surface_count": 12,
+      "canonical_surface_count": 18,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 2,
-        "unresolved": 10
+        "unresolved": 16
       },
       "documentation_leads": [
         "docs/architecture/MOIRA_SERVER_PHASE12_LEDGER.md",
@@ -3356,7 +3360,7 @@
         "python:moira.facade:chart_intensity_profile"
       ],
       "python_surface_count": 6,
-      "rest_surface_count": 6,
+      "rest_surface_count": 12,
       "review_stages": [
         "stage_3_product_use",
         "stage_5_remaining_tail"
@@ -3367,7 +3371,111 @@
         "tests/test_api_reference_validation.py",
         "tests/unit/test_classical_facade.py",
         "tests/unit/test_harmograms_native.py",
-        "tests/unit/test_huber.py"
+        "tests/unit/test_huber.py",
+        "tests/unit/test_huber_lifeclock.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
+      "canonical_surface_count": 2,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 2
+      },
+      "documentation_leads": [
+        "wiki/02_standards/API_REFERENCE.md"
+      ],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "huber-charts",
+      "family_label": "Huber Charts",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/huber_charts.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 2,
+      "rest_surface_count": 0,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/unit/test_huber.py",
+        "tests/unit/test_huber_charts.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
+      "canonical_surface_count": 1,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 1
+      },
+      "documentation_leads": [
+        "wiki/02_standards/HUBER_BACKEND_STANDARD.md"
+      ],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "huber-clicks",
+      "family_label": "Huber Clicks",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/huber_clicks.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 1,
+      "rest_surface_count": 0,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/unit/test_huber_clicks.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
+      "canonical_surface_count": 2,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 2
+      },
+      "documentation_leads": [
+        "wiki/02_standards/HUBER_BACKEND_STANDARD.md"
+      ],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "huber-dynamics",
+      "family_label": "Huber Dynamics",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/huber_dynamics.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 2,
+      "rest_surface_count": 0,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/unit/test_huber_dynamics.py"
       ]
     },
     {
@@ -3461,7 +3569,6 @@
       },
       "documentation_leads": [
         "CHANGELOG.md",
-        "README.md",
         "docs/architecture/MOIRA_SERVER_PHASE9_LEDGER.md",
         "docs/architecture/P-GAP-F1_FACADE_PARITY_REVIEW.md",
         "docs/architecture/P9-03_JAIMINI_TRANSPORT_DESIGN.md",
@@ -3576,6 +3683,7 @@
         "wiki/03_release/SPECIALIST_AUDIT_COMPLETION_2026-04-10.md",
         "wiki/03_validation/ADVERSARIAL_SINGULARITY_DEFECT_LEDGER.md",
         "wiki/03_validation/EXPERIMENTAL_POLAR_HOUSE_PROOF.md",
+        "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
         "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
         "wiki/03_validation/SWISS_EPHEMERIS_EXTENSIBILITY_ROADMAP.md",
         "wiki/03_validation/SWISS_EPHEMERIS_NONE_SUPPORT_REPORT.md",
@@ -3938,7 +4046,6 @@
         "unresolved": 4
       },
       "documentation_leads": [
-        "README.md",
         "wiki/02_services/KALACHAKRA_DASHA_API.md",
         "wiki/02_services/REST_API_REFERENCE.md",
         "wiki/06_roadmap/VEDIC_KALACHAKRA_IMPLEMENTATION_PLAN_2026-10-12.md"
@@ -4157,6 +4264,40 @@
       "test_leads": [
         "tests/server/test_server_vedic_wave4.py",
         "tests/unit/test_vedic_wave4.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
+      "canonical_surface_count": 3,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 3
+      },
+      "documentation_leads": [
+        "wiki/02_standards/API_REFERENCE.md"
+      ],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "lifeclock",
+      "family_label": "Lifeclock",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/lifeclock.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 3,
+      "rest_surface_count": 0,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/unit/test_huber_lifeclock.py"
       ]
     },
     {
@@ -6150,17 +6291,16 @@
     },
     {
       "assessment_status": "mixed",
-      "canonical_surface_count": 37,
+      "canonical_surface_count": 38,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 0,
-        "unresolved": 37
+        "unresolved": 38
       },
       "documentation_leads": [
         "CHANGELOG.md",
-        "README.md",
         "docs/architecture/ASPECT_PATTERN_QUALITATIVE_SCORING_V1_DRAFT.md",
         "wiki/02_services/SERVICE_LAYER_GUIDE.md",
         "wiki/02_standards/API_REFERENCE.md",
@@ -6182,7 +6322,7 @@
       ],
       "production_user_surface_count": 0,
       "production_user_surface_ids": [],
-      "python_surface_count": 37,
+      "python_surface_count": 38,
       "rest_surface_count": 0,
       "review_stages": [
         "stage_5_remaining_tail"
@@ -6195,6 +6335,7 @@
         "tests/server/test_server_relationship_routes.py",
         "tests/unit/test_aspect_consumer_contracts.py",
         "tests/unit/test_harmonic_pattern_names.py",
+        "tests/unit/test_huber_patterns.py",
         "tests/unit/test_mathematical_patterns.py",
         "tests/unit/test_pattern_coherence_all_templates.py",
         "tests/unit/test_pattern_coherence_harmonic_layouts.py",
@@ -6601,7 +6742,6 @@
       },
       "documentation_leads": [
         "CHANGELOG.md",
-        "README.md",
         "docs/architecture/MOIRA_NATIVE_PLANETARY_CLOSURE_TRACKER.md",
         "docs/architecture/MOIRA_NATIVE_PLANETARY_FINISH_PROOF.md",
         "docs/architecture/MOIRA_NATIVE_PLANETARY_PATH.md",
@@ -6854,7 +6994,6 @@
       },
       "documentation_leads": [
         "CHANGELOG.md",
-        "README.md",
         "docs/architecture/MOIRA_SERVER_FULL_ENGINE_EXPOSURE_PLAN.md",
         "docs/architecture/MOIRA_SERVER_PHASE8_LEDGER.md",
         "docs/architecture/P8-14_PRIMARY_DIRECTIONS_FIRST_PASS.md",
@@ -7248,6 +7387,7 @@
         "wiki/02_services/SERVICE_LAYER_GUIDE.md",
         "wiki/02_standards/API_REFERENCE.md",
         "wiki/02_standards/ASPECT_CATALOG.md",
+        "wiki/02_standards/PATTERNS_BACKEND_STANDARD.md",
         "wiki/02_standards/SYNASTRY_BACKEND_STANDARD.md",
         "wiki/03_release/COMPATIBILITY_NOTES_6.9.9.md",
         "wiki/03_release/RELEASE_NOTES_4.2.0.md",
@@ -7613,7 +7753,6 @@
       "documentation_leads": [
         "CHANGELOG.md",
         "PROVENANCE.md",
-        "README.md",
         "docs/architecture/CHART_EVIDENCE_REST_ADMISSION.md",
         "docs/architecture/DERIVED_CHART_POSITIONS_ANALYSIS_ARC.md",
         "docs/architecture/MOIRA_SERVER_FULL_ENGINE_EXPOSURE_PLAN.md",
@@ -8723,7 +8862,6 @@
       },
       "documentation_leads": [
         "CHANGELOG.md",
-        "README.md",
         "docs/architecture/MOIRA_SERVER_PHASE9_LEDGER.md",
         "docs/architecture/P13-U1_WESTERN_ELECTIONAL_ISSUES_01_16_IMPLEMENTATION_PLAN.md",
         "docs/architecture/P9-11_VARGA_TRANSPORT_DESIGN.md",
@@ -9624,7 +9762,7 @@
     }
   ],
   "generated_by": "scripts/generate_lightbox_family_assessment.py",
-  "inventory_fingerprint_sha256": "2bce094cdd30460945cd8b3da103e2429ca018ab2ef8b95ddff753f80e532c74",
+  "inventory_fingerprint_sha256": "e0b0c9e49f69f3a76c50ce0ca1611f8aae786eef8ec0057af0e64e90a78f3048",
   "limitations": [
     "Family status guides remediation and cannot be aggregated into an accuracy or conformance percentage.",
     "A family can be reviewed while every member remains unresolved in the per-surface manifest.",
@@ -9636,30 +9774,30 @@
   "review_date": "2026-10-12",
   "schema_version": "moira.lightbox-family-assessment/v2",
   "summary": {
-    "canonical_surface_count": 1476,
+    "canonical_surface_count": 1491,
     "families_by_review_stage": {
       "stage_2_exemplars": 11,
       "stage_3_product_use": 46,
       "stage_4_phenomena_relationships": 9,
-      "stage_5_remaining_tail": 156
+      "stage_5_remaining_tail": 160
     },
     "families_by_status": {
       "major_gap": 11,
       "mixed": 3,
-      "partial": 160,
+      "partial": 164,
       "strong_exemplar": 4,
       "unresolved": 0
     },
     "families_with_missing_documentation": 29,
     "families_with_missing_tests": 5,
-    "family_count": 178,
+    "family_count": 182,
     "production_user_surface_count": 181,
-    "reviewed_families": 178,
+    "reviewed_families": 182,
     "surface_conformance_counts": {
       "conformant": 0,
       "not_applicable": 0,
       "partial": 219,
-      "unresolved": 1257
+      "unresolved": 1272
     }
   }
 }
