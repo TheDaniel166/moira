@@ -20,8 +20,8 @@ Aliases remain visible but do not inflate the canonical denominator. Numeric res
 | All entries | 1495 |
 | Canonical entries | 1491 |
 | Alias entries | 4 |
-| Canonical conformant | 0 |
-| Canonical partial | 219 |
+| Canonical conformant | 2 |
+| Canonical partial | 217 |
 | Canonical not applicable | 0 |
 | Canonical unresolved | 1272 |
 
@@ -29,12 +29,24 @@ Aliases remain visible but do not inflate the canonical denominator. Numeric res
 
 | Disposition | Count |
 |---|---:|
-| `numeric` | 0 |
+| `numeric` | 2 |
 | `invariant` | 0 |
 | `doctrine_source` | 0 |
 | `regression_parity` | 0 |
 | `not_applicable` | 0 |
-| `unresolved` | 1491 |
+| `unresolved` | 1489 |
+
+### Equatorial to horizontal coordinates
+
+Exact-source replay measured a maximum absolute altitude residual and wrapped azimuth residual of 1.278976924e-11 arcsec altitude across 14 cases and 2.046363079e-10 arcsec azimuth across 10 defined cases. Each numeric residual is strictly below 0.001 arcsec. Undefined azimuth uses a zero placeholder with azimuth_defined false.
+
+Geometric horizontal reduction at supplied coordinates and local sidereal time. The corpus excludes refraction, polar motion, epoch or frame inference, and ephemeris accuracy.
+
+### Local sidereal time
+
+Exact-source replay measured a maximum absolute wrapped angular residual of 0.0000914348 arcsec across 50 cases. Absolute residual strictly below 0.001 arcsec per case.
+
+The sampled cases cover mean mode and all apparent correction combinations at five epochs with derived and explicit TT. Both sides use the same TT coordinate. The explicit TT offsets and caller corrections exercise routing with synthetic inputs. The experiment does not establish the physical accuracy of Delta T or of caller-supplied corrections outside those inputs.
 
 ## Required per-surface contract
 
@@ -324,7 +336,7 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:equation_of_time` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/coordinates.py:1007` |
 | `python:moira.facade:equatorial_to_galactic` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/galactic.py:195` |
 | `python:moira.facade:equatorial_to_horizontal` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/coordinates.py:404` |
-| `python:moira.facade:equatorial_to_horizontal_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/coordinates.py:434` |
+| `python:moira.facade:equatorial_to_horizontal_with_truth` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,source_only,generated_documentation` | `verified` | `moira/coordinates.py:434` |
 | `python:moira.facade:evaluate_accessory_progressed_relation` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/progressed_astrodynes.py:1363` |
 | `python:moira.facade:evaluate_avasthas` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/avasthas.py:1128` |
 | `python:moira.facade:evaluate_chara_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/chara_profiles.py:298` |
@@ -571,7 +583,7 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:lilly_voc_qualification` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/horary_considerations.py:449` |
 | `python:moira.facade:lilly_void_of_course` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/horary_moon.py:384` |
 | `python:moira.facade:local_sidereal_time` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/julian.py:3303` |
-| `python:moira.facade:local_sidereal_time_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/julian.py:3343` |
+| `python:moira.facade:local_sidereal_time_with_truth` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,source_only,generated_documentation` | `verified` | `moira/julian.py:3343` |
 | `python:moira.facade:local_space_from_chart` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/local_space.py:458` |
 | `python:moira.facade:local_space_positions` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/local_space.py:184` |
 | `python:moira.facade:lunar_ecliptic_direction_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/lunar_direction.py:275` |
