@@ -21,10 +21,10 @@ have no registered route.
 
 <!-- BEGIN GENERATED REST SURFACE SUMMARY -->
 - Application: `Moira Server` `0.1.0`
-- Registered OpenAPI paths: 670
-- Registered OpenAPI operations: 670 (GET 62, POST 608)
+- Registered OpenAPI paths: 673
+- Registered OpenAPI operations: 673 (GET 62, POST 611)
 - Operational/meta paths: 4
-- Versioned `/v1` paths: 666
+- Versioned `/v1` paths: 669
 - OpenAPI path, when enabled by server configuration: `/openapi.json`
 - Interactive docs, when enabled by server configuration: `/docs` and `/redoc`
 - Generation source: `moira_server.app.create_app().openapi()` via `scripts/sync_rest_api_reference.py`
@@ -3373,6 +3373,9 @@ reduced from UTC to UT1 before astronomical computation.
 | POST | `/v1/nine-parts/abu-mashar` | `abu_mashar_nine_parts_route` |
 | POST | `/v1/planetary-hours/schedule` | `planetary_hours_schedule_route` |
 | POST | `/v1/planetary-hours/hour-at` | `planetary_hours_hour_at_route` |
+| POST | `/v1/huber/house-chart` | `huber_house_chart_route` |
+| POST | `/v1/huber/moon-node-chart` | `huber_moon_node_chart_route` |
+| POST | `/v1/huber/lifeclock` | `huber_lifeclock_route` |
 | POST | `/v1/huber/dynamic-intensity` | `huber_dynamic_intensity_route` |
 | POST | `/v1/huber/house-zones` | `huber_house_zones_route` |
 | POST | `/v1/huber/age-point` | `huber_age_point_route` |
@@ -4228,10 +4231,8 @@ family:
 - `POST /v1/huber/chart-intensity-profile`
 - `POST /v1/huber/age-point-contacts`
 
-These routes expose `moira.huber` computations over caller-supplied house
-frames. The Huber transport layer does not calculate houses, construct charts,
-derive locations, derive timezones, or substitute house systems. Direct house
-frames require exactly 12 finite cusp longitudes plus caller-supplied
+These routes expose `moira.huber` computations over caller-supplied geometry.
+Direct house frames require exactly 12 finite cusp longitudes plus caller-supplied
 Ascendant, MC, and ARMC anchors required to construct Moira's `HouseCusps`
 vessel.
 
@@ -4247,6 +4248,32 @@ The route family preserves the Dynamic Intensity Curve basis as
 primary-text exact formula has not been independently verified. Age Point
 contact scans are bounded by maximum point count, maximum age span, minimum
 step size, and maximum orb.
+
+### Huber derived charts
+
+- `POST /v1/huber/house-chart` takes `house_frame` with `direct` Koch cusps
+  and a tropical longitude map `points`. The frame must be Koch without
+  fallback. The map can include the natal `True Node`.
+- `POST /v1/huber/moon-node-chart` takes `natal_ascendant_deg`,
+  `true_north_node_deg`, and a tropical longitude map `points`. The service
+  constructs the reversed nodal house frame from these anchors.
+
+Both routes return the projected planets, zodiac sign boundaries in chart
+degrees, ecliptic house cusps and the aspect links with endpoint orb evidence.
+The Moon Node Chart returns the natal Ascendant as its derived North Node.
+The House Chart also reports the provenance of the supplied Koch frame.
+[Construction and worked examples](../02_standards/HUBER_BACKEND_STANDARD.md#derived-charts)
+
+### Huber LifeClock
+
+`POST /v1/huber/lifeclock` takes a direct tropical Koch `house_frame`,
+optional `points` (the natal planets and `True Node`), and optional
+`start_age` and `end_age` (defaults 0 and 72). The result contains the
+exact natal and nodal aspect and sign events, house landmarks, paired
+crossings and oppositions, and temperament house entries. `age_years`
+adds a position sample. `birth_date` adds Gregorian dates, with the
+civil-anniversary basis recorded in the response.
+[Rules and verification](../02_standards/HUBER_BACKEND_STANDARD.md#lifeclock)
 
 This admission does not expose chart-backed Huber house derivation,
 independent house calculation inside Huber transport, psychological
@@ -4880,8 +4907,11 @@ This exact-path inventory is generated from the current FastAPI OpenAPI registry
 | `POST` | `/v1/huber/age-point-contacts` | huber | `huber_age_point_contacts_route_v1_huber_age_point_contacts_post` |
 | `POST` | `/v1/huber/chart-intensity-profile` | huber | `huber_chart_intensity_profile_route_v1_huber_chart_intensity_profile_post` |
 | `POST` | `/v1/huber/dynamic-intensity` | huber | `huber_dynamic_intensity_route_v1_huber_dynamic_intensity_post` |
+| `POST` | `/v1/huber/house-chart` | huber | `huber_house_chart_route_v1_huber_house_chart_post` |
 | `POST` | `/v1/huber/house-zones` | huber | `huber_house_zones_route_v1_huber_house_zones_post` |
 | `POST` | `/v1/huber/intensity-at` | huber | `huber_intensity_at_route_v1_huber_intensity_at_post` |
+| `POST` | `/v1/huber/lifeclock` | huber | `huber_lifeclock_route_v1_huber_lifeclock_post` |
+| `POST` | `/v1/huber/moon-node-chart` | huber | `huber_moon_node_chart_route_v1_huber_moon_node_chart_post` |
 | `POST` | `/v1/hyleg/lilly-1647` | hyleg | `hyleg_lilly_1647_route_v1_hyleg_lilly_1647_post` |
 | `POST` | `/v1/hyleg/lilly-1647/alcocoden` | hyleg | `alcocoden_lilly_1647_route_v1_hyleg_lilly_1647_alcocoden_post` |
 | `POST` | `/v1/hypothetical/arta/from-longitudes` | hypothetical | `arta_inputs_route_v1_hypothetical_arta_from_longitudes_post` |

@@ -1,4 +1,4 @@
-"""P12-07 direct Huber house-frame routes."""
+"""Direct Huber chart construction and house-frame routes."""
 
 from __future__ import annotations
 
@@ -11,24 +11,50 @@ from ..models.huber import (
     HuberAgePointResponse,
     HuberChartIntensityProfileRequest,
     HuberChartIntensityProfileResponse,
+    HuberChartResponse,
     HuberDynamicIntensityRequest,
     HuberDynamicIntensityResponse,
+    HuberHouseChartRequest,
     HuberHouseZonesRequest,
     HuberHouseZonesResponse,
     HuberIntensityAtRequest,
     HuberIntensityAtResponse,
+    HuberLifeClockRequest,
+    HuberLifeClockResponse,
+    HuberMoonNodeChartRequest,
 )
 from ..services.huber import (
     compute_huber_age_point,
     compute_huber_age_point_contacts,
     compute_huber_chart_intensity_profile,
     compute_huber_dynamic_intensity,
+    compute_huber_house_chart,
     compute_huber_house_zones,
     compute_huber_intensity_at,
+    compute_huber_lifeclock,
+    compute_huber_moon_node_chart,
 )
 
 
 router = APIRouter(prefix="/v1/huber", tags=["huber"])
+
+
+@router.post("/lifeclock", response_model=HuberLifeClockResponse)
+def huber_lifeclock_route(request: HuberLifeClockRequest) -> HuberLifeClockResponse:
+    """Calculate exact natal, nodal and temperament Age Point events for a Koch frame."""
+    return compute_huber_lifeclock(request)
+
+
+@router.post("/house-chart", response_model=HuberChartResponse)
+def huber_house_chart_route(request: HuberHouseChartRequest) -> HuberChartResponse:
+    """Construct a Huber House Chart from a direct Koch frame and tropical positions."""
+    return compute_huber_house_chart(request)
+
+
+@router.post("/moon-node-chart", response_model=HuberChartResponse)
+def huber_moon_node_chart_route(request: HuberMoonNodeChartRequest) -> HuberChartResponse:
+    """Construct a Huber Moon Node Chart from a natal Ascendant and True North Node."""
+    return compute_huber_moon_node_chart(request)
 
 
 @router.post("/dynamic-intensity", response_model=HuberDynamicIntensityResponse)

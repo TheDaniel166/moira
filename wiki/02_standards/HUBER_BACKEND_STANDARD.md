@@ -18,6 +18,8 @@ It covers:
 - Dynamic Intensity Curve evaluation
 - intensity at a longitude inside a house frame
 - chart-wide intensity profile
+- House Chart and Moon Node Chart construction
+- exact LifeClock timing and Age Point comparisons
 
 It does not govern:
 
@@ -36,9 +38,88 @@ The engine documents the Huber method through:
 - Bruno Huber, *The Astrological Houses*
 - Astrological Psychology Institute tradition
 
-The module states that Huber doctrine prescribes Koch houses. The functions
-accept any `HouseCusps` object, so doctrinal fidelity depends on caller-supplied
-house-frame truth.
+Huber doctrine prescribes Koch houses. The house-zone, timing and intensity
+functions accept caller-supplied house frames. House Chart construction requires
+a Koch frame without fallback.
+
+### Derived charts
+
+**House Chart.** In tropical natal Koch geometry, let `f` be the forward
+zodiacal offset from the opening cusp divided by the house width. House `h`
+maps to chart degree `30 * (h - 1 + f)`. The Ascendant is chart degree zero.
+Apply this projection to planets, the supplied True North Node, and all
+twelve sign boundaries. The remapped positions determine the aspects.
+[Huber and Huber, *Transformaciones*, API Ediciones España, 2004, pp. 146–147](https://es.scribd.com/document/577245794/Transformaciones-Bruno-y-Louise-Huber-1990)
+
+**Moon Node Chart.** The natal True North Node opens House 1 and the next
+eleven cusps proceed in 30° steps against zodiac order. For a natal longitude
+`L`, the chart degree is `(True North Node - L) mod 360`. The natal
+Ascendant is carried as the derived chart's North Node and receives aspects
+in that role. Natal zodiacal planet positions and planet-to-planet separations
+are preserved. [Huber and Huber, *Astrología del Nodo Lunar*, API Ediciones España, 2002, pp. 27–28 and 141–143](https://neoastrologia.es/wp-content/uploads/2021/11/Astrologia-del-Nodo-Lunar-Huber.pdf#page=142)
+
+The chart results carry ecliptic cusps in house order, sign boundaries in
+Aries-to-Pisces order expressed in chart degrees, and positions with both
+their source ecliptic longitude and derived house degree. Exact cusps open
+their houses. Aspect evidence uses the existing Huber endpoint orb table
+and records the admitting endpoint for each one-way aspect.
+[Huber, Huber and Huber, *Astrología de la figura de aspectos*, API Ediciones España, 2003, pp. 58–61](https://www.astrologiaespecial.com/wp-content/uploads/2016/10/Astrologia_de_la_figura_de_aspectos-Huber.pdf#page=57)
+
+Verification covers the printed 42° house conversion to half a printed
+arcsecond, the Herisau case's stated aspect identities using Moira's DE441
+positions and Koch cusps, and five positions read independently from Anna's
+natal and nodal panels, with a 2° allowance for scan and transcription.
+The Herisau replay uses the town centre and CET.
+[Herisau case, Figure 1 and discussion](https://www.scribd.com/document/1073403690/Astrology-and-the-Spiritual-Path-Bruno-Huber-Louise-Huber)
+· [Anna's chart plate and discussion, pp. 310–311](https://neoastrologia.es/wp-content/uploads/2021/11/Astrologia-del-Nodo-Lunar-Huber.pdf#page=311)
+
+### LifeClock
+
+- **Natal Age Point** advances from the Ascendant through the tropical Koch
+  houses in six-year stages. Invert the linear motion inside each house to
+  calculate sign entries and the exact aspects to the ten natal planets and
+  the supplied True North Node. Each target has twelve contacts in one
+  circuit, corresponding to the seven angles from conjunction through
+  opposition at 30° increments. The Balance and Low Points occur at the
+  complementary golden-section fractions. Exact event ages are geometric
+  contacts. The book discusses the duration of an aspect in context.
+  [House motion and sign changes](https://www.astrologiaespecial.com/wp-content/uploads/2016/10/El_reloj_de_la_vida-Huber.pdf#page=24) ·
+  [Aspect angles and timing](https://www.astrologiaespecial.com/wp-content/uploads/2016/10/El_reloj_de_la_vida-Huber.pdf#page=65)
+- **Nodal Age Point** retreats 5° per year from the natal True North Node.
+  Its aspects use the natal planets and the natal Ascendant in its role as
+  the nodal chart's North Node. K1 and K2 occur at equal tropical longitude
+  between the natal and nodal points. Exact oppositions occur at 180°
+  separation. Each pair of events recurs 36 years apart. The calculation
+  solves the relative motion through the unequal Koch houses.
+  [Nodal Age Point and crossings](https://neoastrologia.es/wp-content/uploads/2021/11/Astrologia-del-Nodo-Lunar-Huber.pdf#page=175)
+- **Temperament Age Point** follows Houses `1, 5, 9 / 10, 2, 6 / 7, 11, 3 /
+  4, 8, 12`. It spends six years moving through each visited house and
+  starts the next house at its cusp. The timeline marks each entry.
+  [Temperament spiral, plate 224A](https://neoastrologia.es/assets/biblioteca/Transformaciones-Huber.pdf#page=228)
+
+Timing uses a half-open age window `[start_age, end_age)` with a maximum
+span of 144 years. Cusp ties belong to the opening house. `phase_deg`
+counts from conjunction along the clock's direction of travel, while
+`aspect_angle_deg` is the unsigned aspect angle. If a civil birth date is
+supplied, date display interpolates fractional ages between consecutive
+Gregorian birth anniversaries and returns the containing date. A February
+29 birthday uses March 1 in non-leap years. This display policy retains
+the calculated age and does not imply a historical clock-time convention.
+
+Verification includes the 42° row of the published timing table (half an
+arcsecond for both golden-section positions), the Mars control from
+Michael Huber's rectification example (half an arcminute), the published
+nodal age-14 and age-50 illustration, the Cancer crossing in Susanne's
+diagram, and every house in the temperament spiral. The Jung replay uses
+DE441, Koch cusps, and Bern Mean Time for the stated birth time. Four of the
+five dates checked differ by 1–4 days. The Sun conjunction is 18 days
+earlier with this replay.
+[Printed timing table](https://www.astrologiaespecial.com/wp-content/uploads/2016/10/El_reloj_de_la_vida-Huber.pdf#page=394) ·
+[Jung's timing table](https://www.astrologiaespecial.com/wp-content/uploads/2016/10/El_reloj_de_la_vida-Huber.pdf#page=343) ·
+[Susanne's chart](https://neoastrologia.es/wp-content/uploads/2021/11/Astrologia-del-Nodo-Lunar-Huber.pdf#page=276) ·
+[Mars control calculation](https://astrologicalpsychology.org/wp-content/uploads/2023/12/34cd8-michael_huber_rectification.pdf#page=9)
+
+### Dynamic Intensity Curve
 
 The Dynamic Intensity Curve is documented as a mathematical reconstruction:
 

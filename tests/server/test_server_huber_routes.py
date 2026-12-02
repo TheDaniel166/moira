@@ -63,6 +63,77 @@ def _assert_validation_envelope(response, *, message_fragment: str) -> None:
     assert message_fragment in body["message"]
 
 
+def test_huber_house_chart_route_uses_caller_koch_frame(client: TestClient) -> None:
+    response = client.post(
+        "/v1/huber/house-chart",
+        json={"house_frame": _house_frame(), "points": {"Sun": 15, "Moon": 75}},
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["kind"] == "house"
+    assert payload["positions"][1]["house"] == 3
+    assert payload["aspects"][0]["angle_deg"] == 60
+    assert payload["house_frame_provenance"]["house_frame_source"] == "caller_supplied"
+    assert payload["house_frame_provenance"]["is_koch_effective"] is True
+
+
+def test_huber_house_chart_route_rejects_fallback(client: TestClient) -> None:
+    direct = {
+        **_frame_payload(),
+        "effective_system": HouseSystem.PLACIDUS,
+        "fallback": True,
+        "fallback_reason": "test fallback",
+    }
+    response = client.post(
+        "/v1/huber/house-chart",
+        json={"house_frame": {"direct": direct}, "points": {"Sun": 15}},
+    )
+    _assert_validation_envelope(response, message_fragment="requires a Koch house frame without fallback")
+
+
+def test_huber_moon_node_chart_route_replaces_natal_node(client: TestClient) -> None:
+    request = {"natal_ascendant_deg": 60, "true_north_node_deg": 0, "points": {"Sun": 0}}
+    response = client.post("/v1/huber/moon-node-chart", json=request)
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["kind"] == "moon_node"
+    assert payload["zodiac_direction"] == "reversed"
+    assert payload["ecliptic_house_cusps_deg"][:3] == [0, 330, 300]
+    assert payload["positions"][1]["point"] == "North Node"
+    assert payload["positions"][1]["source_point"] == "Ascendant"
+    assert payload["positions"][1]["chart_degree"] == 300
+    assert payload["aspects"][0]["state"] == "full"
+    invalid = client.post("/v1/huber/moon-node-chart", json={**request, "true_north_node_deg": "NaN"})
+    _assert_validation_envelope(invalid, message_fragment="true_north_node_deg must be finite")
+
+
+def test_lifeclock_route_returns_exact_events_and_positions(client: TestClient) -> None:
+    result = client.post("/v1/huber/lifeclock", json={
+        "house_frame": _house_frame(),
+        "points": {"Sun": 72.5, "True Node": 120},
+        "age_years": 12, "birth_date": "2000-01-01",
+        "start_age": 10, "end_age": 16,
+    })
+    assert result.status_code == 200
+    payload = result.json()
+    assert payload["natal"]["house"] == 3
+    assert payload["nodal"]["longitude"] == 60
+    assert payload["temperament"]["house"] == 9
+    assert payload["house_frame_provenance"]["is_koch_effective"]
+    assert payload["date_basis"] == "civil_birth_anniversaries"
+    contact, = [e for e in payload["events"] if e["target"] == "Sun"
+                and e["aspect_angle_deg"] == 0 and e["track"] == "natal"]
+    assert contact["age_years"] == 14.5
+    assert contact["event_date"] == "2014-07-02"
+
+
+def test_lifeclock_route_validates_frames_and_windows(client: TestClient) -> None:
+    result = client.post("/v1/huber/lifeclock", json={"house_frame": _house_frame(), "end_age": 150})
+    _assert_validation_envelope(result, message_fragment="span may not exceed 144 years")
+    result = client.post("/v1/huber/lifeclock", json={"house_frame": _house_frame(system="P")})
+    _assert_validation_envelope(result, message_fragment="requires a Koch house frame without fallback")
+
+
 def test_dynamic_intensity_route_preserves_curve_values(client: TestClient) -> None:
     expected = dynamic_intensity(1, PHI)
 
@@ -316,6 +387,9 @@ def test_huber_routes_are_registered(client: TestClient) -> None:
     }
 
     assert paths == {
+        "/v1/huber/lifeclock",
+        "/v1/huber/house-chart",
+        "/v1/huber/moon-node-chart",
         "/v1/huber/dynamic-intensity",
         "/v1/huber/house-zones",
         "/v1/huber/age-point",

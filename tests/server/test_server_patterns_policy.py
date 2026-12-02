@@ -67,6 +67,23 @@ def test_supplied_pattern_route_returns_huber_endpoint_evidence() -> None:
     assert relationship_router_module.supplied_patterns_route(request).events == []
 
 
+def test_rest_huber_catalogue_uses_the_source_name_and_marks_incomplete_figures() -> None:
+    positions = {"Sun": 0, "Moon": 90, "Mercury": 180, "Mars": 274.5}
+    req = SuppliedPatternRequest(longitudes=positions, include=["Grand Cross"], huber_catalogue=True)
+    result = relationship_router_module.supplied_patterns_route(req)
+    assert result.computation_truth.aspect_catalog == "huber_longitude"
+    assert result.computation_truth.resolved_patterns == ["Achievement Square"]
+    event, = result.events
+    assert event.name == "Achievement Square"
+    assert event.huber.completeness == "incomplete"
+    assert event.huber.completeness_reasons == ["two_or_three_one_way_links"]
+    assert len(event.huber.links) == 6
+    with pytest.raises(ValueError, match="fixed endpoint orbs"):
+        SuppliedPatternRequest(longitudes=positions, huber_catalogue=True, orbs={"Square": 10})
+    with pytest.raises(ValueError, match="valid boolean"):
+        SuppliedPatternRequest(longitudes=positions, huber_catalogue="true")
+
+
 @pytest.mark.parametrize(
     "orb_factor",
     [True, "1.0", 0.0, -1.0, float("nan"), float("inf"), 10.1],

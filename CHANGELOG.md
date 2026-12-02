@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Huber LifeClock timelines in Python and REST, including exact Age Point
+  contacts, Nodal Age Point crossings and oppositions, and the Temperament
+  Age Point spiral.
+  [Rules and worked examples](wiki/02_standards/HUBER_BACKEND_STANDARD.md#lifeclock)
+- Huber House and Moon Node Charts in Python and REST, with projected
+  placements, sign boundaries, and planet-specific aspect evidence.
+  [Rules and worked examples](wiki/02_standards/HUBER_BACKEND_STANDARD.md#derived-charts)
+
 ## [7.0.0] - 2026-12-01
 
 ### Added

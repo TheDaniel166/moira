@@ -6,7 +6,7 @@ from datetime import datetime
 import math
 from typing import Annotated, Any, Literal, get_args
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, field_validator, model_validator
 
 from moira.constants import Body
 from moira.aspect_registry import ASPECT_ALIASES, ASPECT_DEFINITIONS, resolve_aspect
@@ -1135,6 +1135,9 @@ class _PatternPolicyRequest(_StrictModel):
     pattern_orbs: dict[str, float] = Field(default_factory=dict, max_length=128)
     include: list[str] | None = None
     dominant_only: bool = False
+    huber_catalogue: StrictBool = Field(
+        default=False, description="Search the Huber figures with the authors' fixed endpoint orbs.",
+    )
     optional_sets: list[OptionalAspectSetValue] = Field(default_factory=list)
     harmonic_presets: list[str] = Field(default_factory=list)
     templates: list[GeometricTemplateRequest] = Field(default_factory=list, max_length=128)
@@ -1155,6 +1158,7 @@ class _PatternPolicyRequest(_StrictModel):
             templates=tuple(template.to_template() for template in self.templates),
             orbs=dict(self.orbs),
             pattern_orbs=dict(self.pattern_orbs),
+            huber_catalogue=self.huber_catalogue,
         ))
 
     @model_validator(mode="after")
@@ -1320,6 +1324,11 @@ class HuberFigureTruthResponse(_StrictModel):
     orientation: Literal["forward", "reflected"]
     status: Literal["full", "one_way", "incomplete"]
     links: list[HuberAspectLinkResponse]
+    completeness: Literal["complete", "incomplete", "unclassified"]
+    completeness_reasons: list[str]
+    completeness_source: str
+    vertex_members: list[list[str]]
+    vertex_conjunctions: list[HuberAspectLinkResponse]
 
 
 class AspectPatternResponse(_StrictModel):
@@ -1338,7 +1347,9 @@ class AspectPatternResponse(_StrictModel):
 
 
 class PatternSearchComputationTruthResponse(_StrictModel):
-    aspect_catalog: Literal["standard_longitude", "standard_plus_optional_longitude"] = "standard_longitude"
+    aspect_catalog: Literal["standard_longitude", "standard_plus_optional_longitude", "huber_longitude"] = (
+        "standard_longitude"
+    )
     aspect_tier: Literal[2] = 2
     source_module: Literal["moira.patterns"] = "moira.patterns"
     engine_entrypoint: Literal["find_all_patterns"] = "find_all_patterns"

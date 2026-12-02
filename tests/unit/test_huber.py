@@ -418,6 +418,9 @@ class TestHuberPublicApi:
         for name in _mod.__all__:
             assert hasattr(_mod, name), f"moira.huber.{name} not found"
 
-    def test_all_count(self):
+    def test_all_names(self):
         import moira.huber as _mod
-        assert len(_mod.__all__) == 16
+        assert len(_mod.__all__) == 20
+        assert {
+            "HuberChart", "HuberChartPosition", "huber_house_chart", "huber_moon_node_chart",
+        } <= set(_mod.__all__)

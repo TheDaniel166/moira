@@ -1,6 +1,8 @@
-"""Service layer for P12-07 direct Huber routes."""
+"""Service layer for Huber chart construction and house-frame analysis."""
 
 from __future__ import annotations
+
+from dataclasses import asdict
 
 from moira.constants import HouseSystem
 from moira.houses import HouseCusps, classify_house_system
@@ -15,8 +17,11 @@ from moira.huber import (
     chart_intensity_profile,
     dynamic_intensity,
     house_zones,
+    huber_house_chart,
+    huber_moon_node_chart,
     intensity_at,
 )
+from moira.lifeclock import huber_lifeclock
 
 from ..models.huber import (
     HuberAgePointContactResponse,
@@ -26,9 +31,11 @@ from ..models.huber import (
     HuberAgePointResponse,
     HuberChartIntensityProfileRequest,
     HuberChartIntensityProfileResponse,
+    HuberChartResponse,
     HuberDirectHouseFrameRequest,
     HuberDynamicIntensityRequest,
     HuberDynamicIntensityResponse,
+    HuberHouseChartRequest,
     HuberHouseFrameProvenanceResponse,
     HuberHouseFrameRequest,
     HuberHouseFrameResponse,
@@ -37,6 +44,9 @@ from ..models.huber import (
     HuberHouseZonesResponse,
     HuberIntensityAtRequest,
     HuberIntensityAtResponse,
+    HuberLifeClockRequest,
+    HuberLifeClockResponse,
+    HuberMoonNodeChartRequest,
     HuberPlanetIntensityScoreResponse,
     HuberProvenanceResponse,
     HuberScanBoundsResponse,
@@ -212,6 +222,34 @@ def compute_huber_house_zones(request: HuberHouseZonesRequest) -> HuberHouseZone
                 "house_zone_response_serialization",
             ],
         ),
+    )
+
+
+def compute_huber_house_chart(request: HuberHouseChartRequest) -> HuberChartResponse:
+    frame = _direct_frame(request.house_frame)
+    cusps = _house_cusps_from_direct_frame(frame)
+    chart = huber_house_chart(cusps, request.points)
+    return HuberChartResponse(
+        **asdict(chart), house_frame_provenance=_house_frame_provenance(frame),
+    )
+
+
+def compute_huber_moon_node_chart(request: HuberMoonNodeChartRequest) -> HuberChartResponse:
+    chart = huber_moon_node_chart(
+        request.natal_ascendant_deg, request.true_north_node_deg, request.points,
+    )
+    return HuberChartResponse.model_validate(asdict(chart))
+
+
+def compute_huber_lifeclock(request: HuberLifeClockRequest) -> HuberLifeClockResponse:
+    frame = _direct_frame(request.house_frame)
+    result = huber_lifeclock(
+        _house_cusps_from_direct_frame(frame), request.points,
+        start_age=request.start_age, end_age=request.end_age,
+        age_years=request.age_years, birth_date=request.birth_date,
+    )
+    return HuberLifeClockResponse(
+        **asdict(result), house_frame_provenance=_house_frame_provenance(frame),
     )
 
 

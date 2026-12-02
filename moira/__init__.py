@@ -19,6 +19,10 @@ from .patterns import (
     pattern_default_orbs, evaluate_pattern_coherence, FROZEN_REFERENCE_ORBS, PATTERN_COHERENCE_POLICY_ID,
     PatternCoherenceBand, PatternCoherenceResult, PatternMotionQualifier, PatternRequiredAspectLedger,
 )
+from .huber_charts import HuberChart, HuberChartPosition, huber_house_chart, huber_moon_node_chart
+from .lifeclock import (
+    LifeClockEvent, LifeClockResult, huber_lifeclock, huber_nodal_age_point, huber_temperament_age_point,
+)
 
 from .hypothetical import (
     ConventionClock, ProserpinaRule, LongitudeConvention, ArtaFourPoints,
@@ -1719,6 +1723,8 @@ __all__ = [
     "find_irritation_rectangles", "find_sextile_chains",
     "MATHEMATICAL_PATTERN_TEMPLATES", "find_mathematical_patterns",
     "HUBER_FIGURE_NAMES", "HuberAspectLink", "HuberFigureTruth", "find_huber_patterns",
+    "HuberChart", "HuberChartPosition", "huber_house_chart", "huber_moon_node_chart",
+    "LifeClockEvent", "LifeClockResult", "huber_lifeclock", "huber_nodal_age_point", "huber_temperament_age_point",
     "pattern_default_orbs", "evaluate_pattern_coherence", "FROZEN_REFERENCE_ORBS", "PATTERN_COHERENCE_POLICY_ID",
     "PatternCoherenceBand", "PatternCoherenceResult", "PatternMotionQualifier", "PatternRequiredAspectLedger",
     "ConventionClock", "ProserpinaRule", "LongitudeConvention", "ArtaFourPoints",

@@ -1,0 +1,178 @@
+"""The Hubers' House Chart and Moon Node Chart from tropical natal geometry.
+
+House Chart construction follows Bruno and Louise Huber, *Transformaciones*
+(API Ediciones España, 2004), pp. 146–147. Moon Node Chart construction and the
+true-node basis follow Bruno and Louise Huber, *Astrología del Nodo Lunar*
+(API Ediciones España, 2002), pp. 27–28 and 141–143.
+"""
+
+from __future__ import annotations
+
+import math
+from bisect import bisect_right
+from dataclasses import dataclass
+from typing import Literal, Mapping
+
+from .constants import Body, HouseSystem
+from .coordinates import angular_distance, normalize_degrees
+from .houses import HouseCusps
+from .huber_patterns import HuberAspectLink, _iter_aspect_links
+
+__all__ = [
+    "HuberChart", "HuberChartPosition", "huber_house_chart", "huber_moon_node_chart",
+]
+
+_LUNAR_NODE_BOOK = (
+    "https://neoastrologia.es/wp-content/uploads/2021/11/Astrologia-del-Nodo-Lunar-Huber.pdf"
+)
+_HOUSE_CHART_SOURCE = "https://es.scribd.com/document/577245794/Transformaciones-Bruno-y-Louise-Huber-1990"
+_HOUSE_DEGREES = tuple(range(0, 360, 30))
+
+
+@dataclass(frozen=True, slots=True)
+class HuberChartPosition:
+    """A planet or nodal point in natal zodiac degrees and derived house degrees."""
+
+    point: str
+    source_point: str
+    zodiac_longitude_deg: float
+    chart_degree: float
+    house: int
+    degree_in_house: float
+
+
+@dataclass(frozen=True, slots=True)
+class HuberChart:
+    """A chart with equal houses on its derived axis and a traced zodiac ring.
+
+    Ecliptic cusps are in house order starting at the derived Ascendant.
+    Zodiac boundaries are in Aries-to-Pisces order, expressed in chart degrees.
+    Aspect endpoints refer to `positions.point`, with orbs in chart degrees.
+    """
+
+    kind: Literal["house", "moon_node"]
+    zodiac_direction: Literal["forward", "reversed"]
+    ecliptic_house_cusps_deg: tuple[float, ...]
+    zodiac_boundaries_chart_deg: tuple[float, ...]
+    positions: tuple[HuberChartPosition, ...]
+    aspects: tuple[HuberAspectLink, ...]
+    source: str
+
+
+def _longitude(value: float, label: str) -> float:
+    if not math.isfinite(value):
+        raise ValueError(f"{label} must be finite")
+    return normalize_degrees(value)
+
+
+def _natal_planets(longitudes: Mapping[str, float]) -> list[tuple[str, str, float]]:
+    points = [
+        (planet, planet, _longitude(longitudes[planet], planet))
+        for planet in Body.ALL_PLANETS if planet in longitudes
+    ]
+    if not points:
+        raise ValueError("A Huber chart requires at least one of the ten natal planets")
+    return points
+
+
+def _cusp_offsets(cusps: tuple[float, ...], direction: int) -> tuple[float, ...]:
+    origin = cusps[0]
+    boundaries = tuple(normalize_degrees(direction * (cusp - origin)) for cusp in cusps) + (360.0,)
+    if any(left >= right for left, right in zip(boundaries, boundaries[1:])):
+        raise ValueError("Huber chart cusps must be distinct and ordered in one zodiacal circuit")
+    return boundaries
+
+
+def _koch_cusps(house_cusps: HouseCusps, method: str) -> tuple[float, ...]:
+    if (house_cusps.system != HouseSystem.KOCH or house_cusps.fallback
+            or (house_cusps.effective_system or house_cusps.system) != HouseSystem.KOCH):
+        raise ValueError(f"{method} requires a Koch house frame without fallback")
+    cusps = tuple(_longitude(cusp, "Koch cusp") for cusp in house_cusps.cusps)
+    if angular_distance(cusps[0], _longitude(house_cusps.asc, "natal Ascendant")) > 1e-9:
+        raise ValueError("The first Koch cusp must be the natal Ascendant")
+    return cusps
+
+
+def _construct_chart(
+    kind: Literal["house", "moon_node"],
+    cusps: tuple[float, ...],
+    points: list[tuple[str, str, float]],
+    source: str,
+) -> HuberChart:
+    origin = cusps[0]
+    direction = 1 if kind == "house" else -1
+    boundaries = _cusp_offsets(cusps, direction)
+
+    def project(zodiac_longitude: float) -> tuple[int, float]:
+        offset = normalize_degrees(direction * (zodiac_longitude - origin))
+        index = bisect_right(boundaries, offset) - 1
+        left, right = boundaries[index:index + 2]
+        house_degree = 30.0 * (offset - left) / (right - left)
+        chart_degree = _HOUSE_DEGREES[index] + house_degree
+        # Roundoff from the affine map can reach a closing endpoint.
+        return index, min(
+            chart_degree, math.nextafter(_HOUSE_DEGREES[index] + 30.0, -math.inf),
+        )
+
+    positions = []
+    for point, source_point, zodiac_longitude in points:
+        index, chart_degree = project(zodiac_longitude)
+        positions.append(HuberChartPosition(
+            point, source_point, zodiac_longitude, chart_degree, index + 1,
+            chart_degree - _HOUSE_DEGREES[index],
+        ))
+    # Reflection preserves angular separation. Use the natal coordinates in
+    # that case to avoid moving an exact orb boundary by projection roundoff.
+    aspect_longitudes = {
+        p.point: p.chart_degree if kind == "house" else p.zodiac_longitude_deg
+        for p in positions
+    }
+    aspects = tuple(
+        link for link in _iter_aspect_links(aspect_longitudes) if link.state != "absent"
+    )
+    return HuberChart(
+        kind=kind,
+        zodiac_direction="forward" if kind == "house" else "reversed",
+        ecliptic_house_cusps_deg=cusps,
+        zodiac_boundaries_chart_deg=tuple(project(degree)[1] for degree in _HOUSE_DEGREES),
+        positions=tuple(positions),
+        aspects=aspects,
+        source=source,
+    )
+
+
+def huber_house_chart(
+    house_cusps: HouseCusps,
+    planet_longitudes: Mapping[str, float],
+) -> HuberChart:
+    """Scale each natal Koch house to 30 degrees, preserving within-house fractions.
+
+    Use tropical natal positions. The ten planets and the optional `True Node`
+    participate in aspects. Other entries in the position map are ignored.
+    The frame must be Koch without fallback. House 1 opens at chart degree zero.
+    """
+    cusps = _koch_cusps(house_cusps, "The Huber House Chart")
+    points = _natal_planets(planet_longitudes)
+    if Body.TRUE_NODE in planet_longitudes:
+        node = _longitude(planet_longitudes[Body.TRUE_NODE], "natal True North Node")
+        points.append((Body.TRUE_NODE, Body.TRUE_NODE, node))
+    return _construct_chart("house", cusps, points, _HOUSE_CHART_SOURCE)
+
+
+def huber_moon_node_chart(
+    natal_ascendant_deg: float,
+    true_north_node_deg: float,
+    planet_longitudes: Mapping[str, float],
+) -> HuberChart:
+    """Build twelve retrograde 30-degree houses from the natal True North Node.
+
+    All inputs are tropical zodiac degrees. The natal North Node supplies the
+    first cusp. The natal Ascendant supplies the derived chart's North Node
+    and receives its aspects. Planetary zodiac positions are preserved.
+    """
+    anchor = _longitude(true_north_node_deg, "natal True North Node")
+    ascendant = _longitude(natal_ascendant_deg, "natal Ascendant")
+    cusps = tuple(normalize_degrees(anchor - degree) for degree in _HOUSE_DEGREES)
+    points = _natal_planets(planet_longitudes)
+    points.append(("North Node", "Ascendant", ascendant))
+    return _construct_chart("moon_node", cusps, points, f"{_LUNAR_NODE_BOOK}#page=142")

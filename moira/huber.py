@@ -10,6 +10,7 @@ Louise Huber, Astrological Psychology Institute, Adliswil):
     Dynamic Curve      intensity curve within each house (peak at cusp,
                        trough at Low Point)
     Planet Intensity   scoring natal planet positions against the curve
+    Derived Charts     equal-house projection and Moon Node Chart construction
 
 Authority
 ---------
@@ -41,9 +42,9 @@ Authority
 
 House system note
 -----------------
-    All functions accept any HouseCusps object.  The Huber school
-    specifically mandates Koch houses; the caller is responsible for
-    supplying Koch cusps when doctrinal fidelity is intended.
+House zones, timing, and intensity accept caller-supplied house frames.
+The House Chart requires a Koch frame without fallback. The Moon Node
+Chart constructs its house frame from the natal True North Node.
 """
 
 from __future__ import annotations
@@ -52,7 +53,9 @@ import math
 from dataclasses import dataclass
 from enum import Enum
 
+from .coordinates import normalize_degrees
 from .houses import HouseCusps
+from .huber_charts import HuberChart, HuberChartPosition, huber_house_chart, huber_moon_node_chart
 
 
 # ===========================================================================
@@ -73,6 +76,8 @@ __all__ = [
     "DynamicIntensity",
     "PlanetIntensityScore",
     "ChartIntensityProfile",
+    "HuberChart",
+    "HuberChartPosition",
     # Functions
     "house_zones",
     "age_point",
@@ -80,6 +85,8 @@ __all__ = [
     "dynamic_intensity",
     "intensity_at",
     "chart_intensity_profile",
+    "huber_house_chart",
+    "huber_moon_node_chart",
 ]
 
 
@@ -438,11 +445,20 @@ def age_point(
     if house_index >= 12:
         house_index = 11  # guard for age_in_cycle == 72.0 exactly
     years_into_house = age_in_cycle - house_index * YEARS_PER_HOUSE
-    fraction = years_into_house / YEARS_PER_HOUSE
+    return _age_point_in_house(
+        age_years, cycle, house_index + 1, years_into_house,
+        house_cusps.cusps[house_index], _house_size(house_cusps, house_index),
+        include_intensity=include_intensity,
+    )
 
-    size = _house_size(house_cusps, house_index)
-    cusp = house_cusps.cusps[house_index]
-    longitude = (cusp + fraction * size) % 360.0
+
+def _age_point_in_house(
+    age_years: float, cycle: int, house: int, years_into_house: float,
+    cusp: float, directed_width: float, *, include_intensity: bool = False,
+) -> AgePointPosition:
+    """Construct a position within an ordinary or reversed Age Point house."""
+    fraction = years_into_house / YEARS_PER_HOUSE
+    longitude = normalize_degrees(cusp + fraction * directed_width)
     zone = _zone_of(fraction)
     if not isinstance(include_intensity, bool):
         raise ValueError("include_intensity must be a boolean")
@@ -451,7 +467,7 @@ def age_point(
     return AgePointPosition(
         age_years=age_years,
         cycle=cycle,
-        house=house_index + 1,
+        house=house,
         fraction_through_house=fraction,
         longitude=longitude,
         zone=zone,

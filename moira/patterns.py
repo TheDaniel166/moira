@@ -263,6 +263,7 @@ class PatternComputationPolicy:
     harmonic_presets: tuple[str, ...] = ()
     orbs: PatternOrbs | tuple[tuple[float, float], ...] = ()
     pattern_orbs: Mapping[str, float] | tuple[tuple[str, float], ...] = ()
+    huber_catalogue: bool = False
 
     @property
     def is_default(self) -> bool:
@@ -641,7 +642,8 @@ class AspectPattern:
         if self.apex is not None and self.apex not in self.bodies:
             raise ValueError("AspectPattern invariant failed: apex must be one of bodies")
         if self.huber is not None:
-            if self.name not in HUBER_FIGURE_NAMES or set(self.huber.vertex_bodies) != set(self.bodies):
+            members = {body for vertex in self.huber.vertex_members for body in vertex} or set(self.huber.vertex_bodies)
+            if self.name not in HUBER_FIGURE_NAMES or members != set(self.bodies):
                 raise ValueError("AspectPattern Huber figure must match the registered name and bodies")
             drawn = {
                 (frozenset((link.body1, link.body2)), link.angle_deg)
@@ -2596,6 +2598,14 @@ _PATTERN_NAMES = {
     _pattern_name_key(name): name for name in (*_PATTERN_REGISTRY, *HUBER_FIGURE_NAMES)
 }
 _PATTERN_NAMES.update({_pattern_name_key(alias): name for alias, name in PATTERN_ALIASES.items()})
+_HUBER_PATTERN_NAMES = {_pattern_name_key(name): name for name in HUBER_FIGURE_NAMES}
+_HUBER_GEOMETRY_NAMES = {
+    "T-Square": "Achievement Triangle", "Wedge": "Ambivalence Triangle",
+    "Grand Trine": "Large Talent Triangle", "Minor Grand Trine": "Small Talent Triangle",
+    "Search Triangle": "Search Figure", "Yod": "Projection Figure",
+    "Grand Cross": "Achievement Square", "Mystic Rectangle": "Righteousness Rectangle",
+    "Interval Prism A": "Decorative Figure", "Interval Prism B": "Streamer",
+}
 
 
 def resolve_pattern(name: str) -> str:
@@ -2606,22 +2616,31 @@ def resolve_pattern(name: str) -> str:
         raise ValueError(f"Unsupported pattern name: {name!r}") from None
 
 
+def _resolve_huber_pattern(name: str) -> str:
+    canonical = _HUBER_PATTERN_NAMES.get(_pattern_name_key(name))
+    if canonical is None:
+        general_name = resolve_pattern(name)
+        canonical = _HUBER_GEOMETRY_NAMES.get(general_name, general_name)
+    if canonical not in HUBER_FIGURE_NAMES:
+        raise ValueError(f"Unsupported Huber pattern name: {name!r}")
+    return canonical
+
+
 def find_huber_patterns(
     positions: dict[str, float],
     *,
     include: list[str] | None = None,
 ) -> list[AspectPattern]:
-    """Find the ten figures in the Hubers' variants chapter.
+    """Find the 46 named figures in the Hubers' illustrated catalogue.
 
     Inputs are zodiacal longitudes in one common frame. Endpoints use the
     authors' fixed orb table. A line admitted by both planets is full, and a
-    one-way line identifies its admitting planet. An absent link disqualifies a
-    figure except for the single missing semisextile documented for Shield.
-    The result's `huber` field carries the diagram and each limit.
+    one-way line identifies its admitting planet. The result's `huber` field
+    carries the diagram, endpoint limits and completeness evidence.
     """
     positions = _validate_positions(positions)
-    names = HUBER_FIGURE_NAMES if include is None else tuple(resolve_pattern(name) for name in include)
-    if set(names) - set(HUBER_FIGURE_NAMES) or len(set(names)) != len(names):
+    names = HUBER_FIGURE_NAMES if include is None else tuple(_resolve_huber_pattern(name) for name in include)
+    if len(set(names)) != len(names):
         raise ValueError("Select distinct Huber aspect figure names or aliases")
     definitions = {definition.angle: definition for definition in Aspect.ALL}
     found = []
@@ -2638,7 +2657,7 @@ def find_huber_patterns(
             ))
         found.append(_make_pattern(
             name=name,
-            bodies=tuple(sorted(truth.vertex_bodies)),
+            bodies=tuple(sorted(body for vertex in truth.vertex_members for body in vertex)),
             aspects=tuple(aspects),
             detector="find_huber_patterns",
             orb_factor=1.0,
@@ -2719,6 +2738,7 @@ def find_all_patterns(
     harmonic_presets: tuple[str, ...] = (),
     orbs: PatternOrbs = None,
     pattern_orbs: Mapping[str, float] | None = None,
+    huber_catalogue: bool = False,
 ) -> list[AspectPattern]:
     """
     Detect all aspect patterns in a chart.
@@ -2740,9 +2760,10 @@ def find_all_patterns(
     include     : list of pattern names to detect (standard catalogue if None).
                   Accepts registered names and PATTERN_ALIASES. This selector
                   filters named detectors, independently of requested geometry.
-                  Explicitly select Huber figures to apply the authors' fixed
-                  planet-specific orbs directly to the supplied longitudes.
-                  Generic orbs and precomputed aspects do not govern them.
+                  Huber-only names are also available by explicit selection.
+    huber_catalogue : select the Huber catalogue, including overlapping names,
+                  with the authors' fixed endpoint orbs. General aspect scans,
+                  harmonic presets and custom templates are separate policies.
     policy      : optional explicit backend policy. When supplied it takes
                   precedence over `orb_factor` and `include`.
     dominant_only : when true, retain only aspect patterns that are not strict
@@ -2768,7 +2789,7 @@ def find_all_patterns(
             ),
             dominant_only=dominant_only,
             optional_sets=optional_sets, templates=templates, harmonic_presets=harmonic_presets,
-            orbs=orbs or (), pattern_orbs=pattern_orbs or (),
+            orbs=orbs or (), pattern_orbs=pattern_orbs or (), huber_catalogue=huber_catalogue,
         ))
     else:
         policy = _validate_policy(policy)
@@ -2778,6 +2799,12 @@ def find_all_patterns(
     pattern_orbs = dict(policy.pattern_orbs)
     include = list(policy.selection.include) if policy.selection.include is not None else None
     dominant_only = policy.dominant_only
+
+    if policy.huber_catalogue:
+        found = find_huber_patterns(positions, include=include)
+        if dominant_only:
+            found = _retain_dominant_patterns(found)
+        return sorted(_dedup_patterns(found), key=lambda p: (p.name, p.bodies))
 
     geometric_templates = _selected_geometric_templates(policy)
     if aspects is None:
@@ -2794,7 +2821,7 @@ def find_all_patterns(
     }
 
     all_found: list[AspectPattern] = []
-    huber_names = wanted.intersection(HUBER_FIGURE_NAMES)
+    huber_names = wanted.intersection(HUBER_FIGURE_NAMES).difference(_PATTERN_REGISTRY)
     if huber_names:
         all_found.extend(find_huber_patterns(positions, include=sorted(huber_names)))
     for name in sorted(wanted - huber_names):
@@ -3065,6 +3092,8 @@ def _validate_policy(policy: PatternComputationPolicy | None) -> PatternComputat
         raise ValueError("Unsupported stellium policy")
     if not isinstance(policy.dominant_only, bool):
         raise ValueError("Pattern dominant_only must be a boolean")
+    if not isinstance(policy.huber_catalogue, bool):
+        raise ValueError("Pattern huber_catalogue must be a boolean")
     if (
         isinstance(policy.orb_factor, bool)
         or not isinstance(policy.orb_factor, (int, float))
@@ -3082,7 +3111,8 @@ def _validate_policy(policy: PatternComputationPolicy | None) -> PatternComputat
         if len(set(policy.selection.include)) != len(policy.selection.include):
             raise ValueError("Pattern selection include must not repeat names")
         try:
-            names = tuple(resolve_pattern(name) for name in policy.selection.include)
+            resolver = _resolve_huber_pattern if policy.huber_catalogue else resolve_pattern
+            names = tuple(resolver(name) for name in policy.selection.include)
         except ValueError as exc:
             raise ValueError("Unsupported pattern names in selection include") from exc
         if len(set(names)) != len(names):
@@ -3119,8 +3149,11 @@ def _validate_policy(policy: PatternComputationPolicy | None) -> PatternComputat
     ))
     if len({name for name, _ in normalized_pattern_orbs}) != len(normalized_pattern_orbs):
         raise ValueError("pattern_orbs must name each pattern once")
-    if any(name in HUBER_FIGURE_NAMES for name, _ in normalized_pattern_orbs):
+    if any(name in HUBER_FIGURE_NAMES and name not in _PATTERN_REGISTRY for name, _ in normalized_pattern_orbs):
         raise ValueError("Huber figures use the authors' endpoint orbs and cannot override pattern_orbs")
+    if policy.huber_catalogue and (policy.orb_factor != 1 or normalized_orbs or normalized_pattern_orbs
+                                   or optional or keys or policy.templates):
+        raise ValueError("Huber catalogue uses fixed endpoint orbs and its own diagram catalogue")
     policy = replace(
         policy, optional_sets=optional, harmonic_presets=keys,
         orbs=normalized_orbs, pattern_orbs=normalized_pattern_orbs,

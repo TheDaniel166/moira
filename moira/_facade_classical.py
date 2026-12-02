@@ -9,10 +9,14 @@ from __future__ import annotations
 
 import importlib
 import sys
-from datetime import datetime
-from typing import Any
+from datetime import date, datetime
+from typing import Any, Mapping
 
 from .dasha import VimshottariNakshatraTimeResult, vimshottari_by_nakshatra_time
+from .houses import HouseCusps
+from .huber import CYCLE_YEARS, AgePointPosition
+from .huber_charts import HuberChart
+from .lifeclock import LifeClockResult
 
 _nine_parts = importlib.import_module("moira.nine_parts")
 
@@ -80,7 +84,7 @@ Canon: Moira Sovereign Facade Architecture; Hellenistic and medieval
     "scope": "class",
     "id": "moira._facade_classical.ClassicalFacadeMixin",
     "risk": "medium",
-    "api": {"frozen": ["lots", "evaluate_lots", "hellenistic_chart_profile", "horary_evidence_at", "dignities", "solar_proximity_truth", "planetary_solar_phase_truth", "besieging_truth", "mutual_receptions", "astrodynes", "astrodynes_from_geometry", "normal_progressed_astrodynes", "practical_progressed_astrodynes", "progressed_astrodynes_geometry", "progressed_astrodynes_chart", "progressed_astrodyne_dated_aspect", "progressed_astrodyne_major_relation", "progressed_astrodyne_accessory_relation", "progressed_astrodyne_reenforcement", "progressed_astrodyne_total_influence", "progressed_astrodyne_compound_total_influence", "midpoints", "midpoints_to_point", "harmonic", "harmonic_transit_forecast", "profection", "profection_activation_truth", "firdaria", "decennials", "decennial_sequence_truth", "current_decennials", "zodiacal_releasing", "zr_fortune_angularity_truth", "vimshottari_dasha", "vimshottari_dasha_by_nakshatra_time", "almuten_of_degree", "almuten_figuris", "huber_house_zones", "huber_age_point", "huber_age_point_contacts", "huber_dynamic_intensity", "huber_intensity_at", "huber_chart_intensity_profile", "nine_parts"], "internal": []},
+    "api": {"frozen": ["lots", "evaluate_lots", "hellenistic_chart_profile", "horary_evidence_at", "dignities", "solar_proximity_truth", "planetary_solar_phase_truth", "besieging_truth", "mutual_receptions", "astrodynes", "astrodynes_from_geometry", "normal_progressed_astrodynes", "practical_progressed_astrodynes", "progressed_astrodynes_geometry", "progressed_astrodynes_chart", "progressed_astrodyne_dated_aspect", "progressed_astrodyne_major_relation", "progressed_astrodyne_accessory_relation", "progressed_astrodyne_reenforcement", "progressed_astrodyne_total_influence", "progressed_astrodyne_compound_total_influence", "midpoints", "midpoints_to_point", "harmonic", "harmonic_transit_forecast", "profection", "profection_activation_truth", "firdaria", "decennials", "decennial_sequence_truth", "current_decennials", "zodiacal_releasing", "zr_fortune_angularity_truth", "vimshottari_dasha", "vimshottari_dasha_by_nakshatra_time", "almuten_of_degree", "almuten_figuris", "huber_house_chart", "huber_moon_node_chart", "huber_lifeclock", "huber_nodal_age_point", "huber_temperament_age_point", "huber_house_zones", "huber_age_point", "huber_age_point_contacts", "huber_dynamic_intensity", "huber_intensity_at", "huber_chart_intensity_profile", "nine_parts"], "internal": []},
     "state": {"mutable": false, "owners": []},
     "effects": {"signals_emitted": [], "io": [], "mutation": "none"},
     "concurrency": {"thread": "pure_computation", "cross_thread_calls": "safe_read_only"},
@@ -977,9 +981,43 @@ Canon: Moira Sovereign Facade Architecture; Hellenistic and medieval
             hour_ruler=hour_ruler,
         )
 
+    def huber_house_chart(
+        self, house_cusps: HouseCusps, planet_longitudes: Mapping[str, float],
+    ) -> HuberChart:
+        """Project tropical natal placements and signs onto equal Koch house degrees."""
+        return _facade_module().huber_house_chart(house_cusps, planet_longitudes)
+
+    def huber_moon_node_chart(
+        self, natal_ascendant_deg: float, true_north_node_deg: float,
+        planet_longitudes: Mapping[str, float],
+    ) -> HuberChart:
+        """Construct the reflected Moon Node Chart using natal tropical positions."""
+        return _facade_module().huber_moon_node_chart(
+            natal_ascendant_deg, true_north_node_deg, planet_longitudes,
+        )
+
     def huber_house_zones(self, house_cusps):
         """Compute Huber golden-section zone boundaries for a house frame."""
         return _facade_module().house_zones(house_cusps)
+
+    def huber_lifeclock(
+        self, house_cusps: HouseCusps, planet_longitudes: Mapping[str, float],
+        *, start_age: float = 0.0, end_age: float = CYCLE_YEARS,
+        age_years: float | None = None, birth_date: date | None = None,
+    ) -> LifeClockResult:
+        """Calculate the exact LifeClock timeline and optional sample positions."""
+        return _facade_module().huber_lifeclock(
+            house_cusps, planet_longitudes, start_age=start_age, end_age=end_age,
+            age_years=age_years, birth_date=birth_date,
+        )
+
+    def huber_nodal_age_point(self, age_years: float, true_north_node_deg: float) -> AgePointPosition:
+        """Return the retrograde Age Point in the lunar-node house frame."""
+        return _facade_module().huber_nodal_age_point(age_years, true_north_node_deg)
+
+    def huber_temperament_age_point(self, age_years: float, house_cusps: HouseCusps) -> AgePointPosition:
+        """Return the Age Point position in the published temperament spiral."""
+        return _facade_module().huber_temperament_age_point(age_years, house_cusps)
 
     def huber_age_point(self, age_years: float, house_cusps, *, include_intensity: bool = False):
         """Compute the Huber Age Point for a caller-supplied house frame.

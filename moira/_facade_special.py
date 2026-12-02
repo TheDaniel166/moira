@@ -385,6 +385,7 @@ Canon: Moira Sovereign Facade Architecture; moira.eclipse, moira.sothic,
         templates=(),
         harmonic_presets=(),
         policy=None,
+        huber_catalogue: bool = False,
     ):
         """Find named and opt-in exact geometric patterns using one explicit policy."""
         from .patterns import PatternComputationPolicy, PatternSelectionPolicy, _validate_policy
@@ -394,7 +395,10 @@ Canon: Moira Sovereign Facade Architecture; moira.eclipse, moira.sothic,
             orb_factor=orb_factor, dominant_only=dominant_only,
             selection=PatternSelectionPolicy(None if include is None else tuple(include)),
             optional_sets=optional_sets, templates=templates, harmonic_presets=harmonic_presets,
+            huber_catalogue=huber_catalogue,
         ))
+        if resolved.huber_catalogue:
+            return facade.find_all_patterns(chart.longitudes(include_nodes=True), policy=resolved)
         positions = chart.longitudes()
         asps = facade.find_aspects(
             positions,

@@ -4011,12 +4011,56 @@ from moira.huber import (
     PlanetIntensityScore, ChartIntensityProfile,
     house_zones, age_point, age_point_contacts,
     dynamic_intensity, intensity_at, chart_intensity_profile,
+    HuberChart, HuberChartPosition, huber_house_chart, huber_moon_node_chart,
 )
 ```
 
 > The Huber symbols are also available via the cumulative tier modules: `moira.classical`, `moira.predictive`, and `moira.facade`. The `moira.huber` import path is the direct low-level surface; the tier modules re-export the same symbols.
 
-Implements the computational apparatus of the Huber method (Bruno and Louise Huber, Astrological Psychology Institute). Koch houses are prescribed by Huber doctrine; all functions accept any `HouseCusps` but note the doctrinal preference.
+Implements Huber Astrological Psychology computations. Koch houses are
+prescribed for the House Chart. The house-zone, timing and intensity routines
+also accept other caller-selected house frames.
+
+### House Chart and Moon Node Chart
+
+```python
+from moira import Body, HouseSystem
+
+# moira is a Moira instance. lat and lon are the birth site's coordinates.
+natal = moira.chart(birth_utc)
+houses = moira.houses(birth_utc, lat, lon, HouseSystem.KOCH)
+house_chart = moira.huber_house_chart(houses, natal.longitudes())
+moon_node_chart = moira.huber_moon_node_chart(
+    houses.asc, natal.nodes[Body.TRUE_NODE].longitude, natal.longitudes(),
+)
+```
+
+The free functions have the same signatures. Both return a `HuberChart`
+with natal ecliptic longitudes, derived house placements and degrees, sign
+boundaries and the admitted Huber aspects. The House Chart accepts an optional
+`True Node` in its longitude map. The Moon Node Chart requires the natal True
+North Node as its first cusp and uses the natal Ascendant as its aspectable
+North Node. [Construction and worked examples](HUBER_BACKEND_STANDARD.md#derived-charts)
+
+### LifeClock
+
+```python
+from datetime import date
+from moira import huber_lifeclock, huber_nodal_age_point, huber_temperament_age_point
+
+clock = huber_lifeclock(
+    houses, natal.longitudes(), start_age=24, end_age=48, age_years=35,
+    birth_date=date(1985, 7, 26),
+)
+```
+
+`houses` supplies tropical Koch cusps without fallback. The result contains
+a chronological timeline and, if `age_years` is supplied, the Age Point
+positions at that age. An input position named `True Node` enables both the
+nodal timeline and the crossing and opposition events. The Nodal and
+Temperament Age Points can also be queried independently. The same
+functions are available as methods on a `Moira` instance.
+[Rules and verification](HUBER_BACKEND_STANDARD.md#lifeclock)
 
 ### Constants
 

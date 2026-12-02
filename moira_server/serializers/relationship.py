@@ -1026,7 +1026,8 @@ def serialize_pattern_search_truth(
     policy = request.engine_policy()
     chart_backed = isinstance(request, PatternRequest)
     return PatternSearchComputationTruthResponse(
-        aspect_catalog=("standard_plus_optional_longitude" if policy.optional_sets
+        aspect_catalog=("huber_longitude" if policy.huber_catalogue
+                        else "standard_plus_optional_longitude" if policy.optional_sets
                         else "standard_longitude"),
         position_source="chart_longitudes" if chart_backed else "caller_supplied_longitudes",
         motion_source="chart_longitude_rates_for_coherence" if chart_backed else "not_requested",

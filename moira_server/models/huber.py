@@ -1,12 +1,18 @@
-"""Transport models for P12-07 Huber direct house-frame routes."""
+"""Transport models for Huber chart construction and house-frame analysis."""
 
 from __future__ import annotations
 
 import math
+from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from moira.constants import HouseSystem
+from moira.huber import CYCLE_YEARS, AgePointPosition
+from moira.lifeclock import LifeClockEvent
+
+from .relationship import HuberAspectLinkResponse
 
 
 HUBER_MAX_POINTS = 64
@@ -170,6 +176,44 @@ class HuberChartIntensityProfileRequest(HuberHouseZonesRequest):
         return _clean_points(value)
 
 
+class HuberHouseChartRequest(HuberChartIntensityProfileRequest):
+    """The direct Koch frame and tropical natal planet and optional node positions."""
+
+
+class HuberLifeClockRequest(HuberHouseZonesRequest):
+    points: dict[str, float] = Field(default_factory=dict)
+    start_age: float = Field(default=0.0, ge=0.0)
+    end_age: float = Field(default=CYCLE_YEARS, ge=0.0)
+    age_years: float | None = Field(default=None, ge=0.0)
+    birth_date: date | None = None
+
+    @field_validator("points")
+    @classmethod
+    def _valid_points(cls, value: dict[str, float]) -> dict[str, float]:
+        return _clean_points(value) if value else value
+
+    @field_validator("start_age", "end_age", "age_years")
+    @classmethod
+    def _finite_age(cls, value: float | None, info) -> float | None:
+        return _finite(value, info.field_name) if value is not None else None
+
+
+class HuberMoonNodeChartRequest(_StrictModel):
+    natal_ascendant_deg: float
+    true_north_node_deg: float
+    points: dict[str, float]
+
+    @field_validator("natal_ascendant_deg", "true_north_node_deg")
+    @classmethod
+    def _finite_anchor(cls, value: float, info) -> float:
+        return _finite(value, info.field_name)
+
+    @field_validator("points")
+    @classmethod
+    def _valid_points(cls, value: dict[str, float]) -> dict[str, float]:
+        return _clean_points(value)
+
+
 class HuberAgePointContactsRequest(HuberChartIntensityProfileRequest):
     orb: float = Field(default=2.0, ge=0.0, le=HUBER_MAX_ORB)
     start_age: float = Field(default=0.0, ge=0.0)
@@ -262,6 +306,40 @@ class HuberHouseZoneResponse(_StrictModel):
     low_point_longitude: float
     balance_point_fraction: float
     low_point_fraction: float
+
+
+class HuberChartPositionResponse(_StrictModel):
+    point: str
+    source_point: str
+    zodiac_longitude_deg: float
+    chart_degree: float
+    house: int
+    degree_in_house: float
+
+
+class HuberChartResponse(_StrictModel):
+    kind: Literal["house", "moon_node"]
+    zodiac_direction: Literal["forward", "reversed"]
+    ecliptic_house_cusps_deg: list[float]
+    zodiac_boundaries_chart_deg: list[float]
+    positions: list[HuberChartPositionResponse]
+    aspects: list[HuberAspectLinkResponse]
+    source: str
+    house_frame_provenance: HuberHouseFrameProvenanceResponse | None = None
+
+
+class HuberLifeClockResponse(_StrictModel):
+    start_age: float
+    end_age: float
+    natal: AgePointPosition | None
+    nodal: AgePointPosition | None
+    temperament: AgePointPosition | None
+    true_north_node_deg: float | None
+    birth_date: date | None
+    date_basis: Literal["civil_birth_anniversaries"] | None
+    events: list[LifeClockEvent]
+    sources: list[str]
+    house_frame_provenance: HuberHouseFrameProvenanceResponse
 
 
 class HuberHouseZonesResponse(_StrictModel):
