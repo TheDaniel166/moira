@@ -112,7 +112,7 @@ def test_unadmitted_seed_keeps_every_disposition_visibly_unresolved(
     admissions = set(generator.load_admissions(inventory))
     summary = manifest["summary"]
     verified = {row["surface_id"] for row in manifest["entries"] if row["conformance_status"] == "conformant"}
-    measured_surfaces = {generator.replay.SIDEREAL_SURFACE_ID, generator.replay.HORIZONTAL_SURFACE_ID}
+    measured_surfaces = set(generator.MEASURED_SURFACE_LABELS)
     assert verified <= measured_surfaces
     assert summary["canonical_by_status"] == {
         "conformant": len(verified),
@@ -150,7 +150,7 @@ def test_structural_admissions_are_bounded_and_not_release_certificates(
     admissions = generator.load_admissions(inventory)
     assert len(admissions) == 219
     rows = {row["surface_id"]: row for row in manifest["entries"]}
-    measured_surfaces = {generator.replay.SIDEREAL_SURFACE_ID, generator.replay.HORIZONTAL_SURFACE_ID}
+    measured_surfaces = set(generator.MEASURED_SURFACE_LABELS)
     for surface_id in admissions:
         row = rows[surface_id]
         assert row["entry_role"] == "canonical"

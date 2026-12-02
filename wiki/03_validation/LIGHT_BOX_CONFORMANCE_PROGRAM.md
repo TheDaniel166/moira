@@ -225,3 +225,36 @@ polar motion, epoch inference and body ephemerides are outside this admission.
 
 The manifest records the altitude and azimuth residuals and the singular-case
 invariant. A matching clean exact-source replay is required for Conformant.
+
+### True obliquity
+
+The `LB-FOUNDATION-FRAME-SINGULARITY-TRUTH` replay compares both true-obliquity
+surfaces at five TT epochs from J1500 to J2100. It independently checks the
+mean component against PyERFA `obl06`, the nutation in obliquity against
+`nut06a`, and the sum against both public calculations. Each epoch exercises
+registered native nutation and the Python evaluator. Every recorded residual
+is strictly below 0.001 arcseconds. The contract checks the recorded TT input
+and model identities, exact scalar agreement with the truth sum, and refusal
+of nonfinite epochs.
+
+### Ecliptic to equatorial coordinates
+
+The same replay compares the tuple and truth surfaces independently with
+PyERFA's spherical-to-Cartesian conversion and rotation about the x-axis by
+the supplied obliquity. The 18 cases include longitude wrap, signed and
+wrapped obliquity, both ecliptic poles, and near or exact equatorial poles.
+Direction and declination are measured in all cases. A numeric RA residual
+is recorded for each of the 15 geometrically defined cases. The bound for
+the full fixture set is 0.001 arcseconds, with the original three fixtures
+retaining their 1e-8 arcsecond limit.
+
+The vector projection uses the same polar threshold as the nullable frame
+transform. A target planar norm at or below 1e-14 gives undefined RA. Both
+numeric entry points return 0° as their placeholder, and the receipt records
+an unavailable RA residual for those cases. The nullable transform exposes
+the undefined coordinate directly. The comparison covers rotation at a
+single supplied epoch and checks the input and frame metadata, angle ranges,
+and invalid-input refusals.
+
+Each of these four public surfaces has separate residual fields. A matching
+clean exact-source replay is required for each Conformant disposition.

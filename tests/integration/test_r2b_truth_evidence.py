@@ -9,30 +9,41 @@ They are geometric invariants, not a second ephemeris or a Horizons residual.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from importlib import import_module
 import json
 import math
 
 import pytest
 
 from moira.constants import Body, EARTH_ROUTE, NAIF_ROUTES
+from moira.coordinates import transform_ecliptic_equatorial_with_truth
 from moira.facade import (
     datetime_from_jd_with_truth,
     delta_t_from_jd_with_truth,
+    ecliptic_to_equatorial,
     ecliptic_to_equatorial_with_truth,
     equatorial_to_horizontal_with_truth,
     jd_from_datetime_with_truth,
     local_sidereal_time_with_truth,
     planet_relative_to_with_truth,
     true_lilith_with_truth,
+    true_obliquity,
     true_obliquity_with_truth,
     utc_to_tt_with_truth,
     utc_to_ut1_with_truth,
 )
 from moira.julian import ut_to_tt
 from scripts.replay_lightbox_receipts import (
+    ECLIPTIC_CASES,
+    ECLIPTIC_REGRESSION_CASES,
+    ECLIPTIC_REGRESSION_TOLERANCE_ARCSEC,
+    ECLIPTIC_SAMPLE_PROPERTY,
+    FRAME_TOLERANCE_ARCSEC,
     HORIZONTAL_CASES,
     HORIZONTAL_SAMPLE_PROPERTY,
     HORIZONTAL_TOLERANCE_ARCSEC,
+    OBLIQUITY_CASES,
+    OBLIQUITY_SAMPLE_PROPERTY,
     SIDEREAL_CASES,
     SIDEREAL_EXPLICIT_TT_OFFSET_DAYS,
     SIDEREAL_JD_UT1,
@@ -42,6 +53,7 @@ from scripts.replay_lightbox_receipts import (
 )
 
 erfa = pytest.importorskip("erfa")
+np = pytest.importorskip("numpy")
 
 
 ARCSEC_PER_DEGREE = 3600.0
@@ -370,31 +382,43 @@ class TestR2BTimeTruthEvidence:
 class TestR2BFrameTruthEvidence:
     """SOFA and geometric evidence for frame and singularity truth."""
 
-    @pytest.mark.parametrize(
-        "jd_tt",
-        [
-            pytest.param(2268923.5, id="j1500"),
-            pytest.param(2378496.5, id="j1800"),
-            pytest.param(2451545.0, id="j2000"),
-            pytest.param(2460310.5, id="j2024"),
-            pytest.param(2488069.5, id="j2100"),
-        ],
-    )
-    def test_true_obliquity_truth_matches_erfa_sofa(self, jd_tt: float) -> None:
+    @pytest.mark.parametrize("case", OBLIQUITY_CASES)
+    def test_true_obliquity_surfaces_match_erfa(self, case, monkeypatch, request, record_property) -> None:
+        fixture = OBLIQUITY_CASES[case]
+        jd_tt = fixture["jd_tt"]
+        nutation = import_module("moira.nutation_2000a")
+        nutation._ensure_tables_loaded()
+        if fixture["nutation_backend"] == "python":
+            monkeypatch.setattr(nutation, "_moira_native", None)
+        else:
+            assert nutation._moira_native is not None and nutation._NATIVE_TABLES_REGISTERED
+        nutation.nutation_2000a.cache_clear()
+        request.addfinalizer(nutation.nutation_2000a.cache_clear)
+
         date1, date2 = _split_jd(jd_tt)
         _dpsi, deps = erfa.nut06a(date1, date2)
-        expected = math.degrees(erfa.obl06(date1, date2) + deps)
+        mean = erfa.obl06(date1, date2)
         truth = true_obliquity_with_truth(jd_tt)
-
-        assert abs(truth.true_obliquity_deg - expected) * ARCSEC_PER_DEGREE < (
-            SOFA_ANGULAR_THRESHOLD_ARCSEC
-        )
-        assert truth.true_obliquity_deg == pytest.approx(
-            truth.mean_obliquity_deg + truth.nutation_in_obliquity_deg,
-            abs=1.0e-15,
-        )
+        scalar = true_obliquity(jd_tt)
+        assert truth.jd_tt == jd_tt and truth.input_timescale == "TT"
+        assert truth.true_obliquity_deg == truth.mean_obliquity_deg + truth.nutation_in_obliquity_deg
+        assert scalar == truth.true_obliquity_deg
         assert truth.mean_model == "IAU_2006_P03"
-        assert "IAU_2000A" in truth.nutation_model
+        assert truth.nutation_model == "IAU_2000A_adjusted_for_IAU_2006"
+        residuals = {
+            "mean_arcsec": (truth.mean_obliquity_deg - math.degrees(mean)) * ARCSEC_PER_DEGREE,
+            "nutation_arcsec": (truth.nutation_in_obliquity_deg - math.degrees(deps)) * ARCSEC_PER_DEGREE,
+            "true_arcsec": (truth.true_obliquity_deg - math.degrees(mean + deps)) * ARCSEC_PER_DEGREE,
+            "scalar_arcsec": (scalar - math.degrees(mean + deps)) * ARCSEC_PER_DEGREE,
+        }
+        assert all(abs(value) < FRAME_TOLERANCE_ARCSEC for value in residuals.values())
+        record_property(OBLIQUITY_SAMPLE_PROPERTY, json.dumps({"case": case, "pyerfa_version": erfa.__version__, **residuals}))
+
+    @pytest.mark.parametrize("invalid", [math.nan, math.inf, -math.inf])
+    def test_true_obliquity_surfaces_refuse_nonfinite_tt(self, invalid: float) -> None:
+        for calculate in (true_obliquity, true_obliquity_with_truth):
+            with pytest.raises(ValueError, match="jd_tt must be finite"):
+                calculate(invalid)
 
     @pytest.mark.parametrize("case", HORIZONTAL_CASES)
     def test_horizontal_truth_matches_erfa_or_singularity_invariant(self, case: str, record_property) -> None:
@@ -430,45 +454,52 @@ class TestR2BFrameTruthEvidence:
             "pyerfa_version": erfa.__version__,
         }))
 
-    @pytest.mark.parametrize(
-        ("longitude_deg", "latitude_deg", "obliquity_deg"),
-        [
-            pytest.param(0.0, 0.0, 23.4392911, id="origin"),
-            pytest.param(123.4, -12.5, 23.4392911, id="ordinary"),
-            pytest.param(359.999, 89.0, 23.436, id="wrap-near-pole"),
-        ],
-    )
-    def test_ecliptic_truth_preserves_unit_vector_rotation(
-        self,
-        longitude_deg: float,
-        latitude_deg: float,
-        obliquity_deg: float,
-    ) -> None:
-        truth = ecliptic_to_equatorial_with_truth(
-            longitude_deg,
-            latitude_deg,
-            obliquity_deg,
-        )
-        longitude = math.radians(longitude_deg)
-        latitude = math.radians(latitude_deg)
-        obliquity = math.radians(obliquity_deg)
-        ecliptic = (
-            math.cos(latitude) * math.cos(longitude),
-            math.cos(latitude) * math.sin(longitude),
-            math.sin(latitude),
-        )
-        equatorial = (
-            ecliptic[0],
-            ecliptic[1] * math.cos(obliquity) - ecliptic[2] * math.sin(obliquity),
-            ecliptic[1] * math.sin(obliquity) + ecliptic[2] * math.cos(obliquity),
-        )
-        expected_ra = math.degrees(math.atan2(equatorial[1], equatorial[0])) % 360.0
-        expected_dec = math.degrees(math.asin(equatorial[2]))
-
-        assert _wrapped_arcsec(truth.right_ascension_deg, expected_ra) < 1.0e-8
-        assert abs(truth.declination_deg - expected_dec) * ARCSEC_PER_DEGREE < 1.0e-8
-        assert _vector_norm(equatorial) == pytest.approx(1.0, abs=1.0e-15)
+    @pytest.mark.parametrize("case", ECLIPTIC_CASES)
+    def test_ecliptic_surfaces_match_erfa_rotation(self, case: str, record_property) -> None:
+        longitude, latitude, obliquity, defined = ECLIPTIC_CASES[case]
+        truth = ecliptic_to_equatorial_with_truth(longitude, latitude, obliquity)
+        legacy = ecliptic_to_equatorial(longitude, latitude, obliquity)
+        assert legacy == (truth.right_ascension_deg, truth.declination_deg)
+        assert (truth.ecliptic_longitude_deg, truth.ecliptic_latitude_deg, truth.obliquity_deg) == (longitude, latitude, obliquity)
+        assert truth.source_frame == "ecliptic_spherical_caller_epoch"
+        assert truth.target_frame == "equatorial_spherical_same_epoch"
         assert truth.transform_method == "spherical_rotation_about_x_axis"
+        direction = erfa.s2c(math.radians(longitude), math.radians(latitude))
+        # ERFA's Rx is passive. Negating the angle gives the active +obliquity rotation.
+        reference = erfa.rxp(erfa.rx(-math.radians(obliquity), np.eye(3)), direction)
+        expected_ra, expected_dec = map(math.degrees, erfa.c2s(reference))
+        assert float(np.linalg.norm(reference)) == pytest.approx(1.0, abs=1e-15)
+        assert bool(np.linalg.norm(reference[:2]) > 1e-14) is defined
+
+        residuals = {}
+        for prefix, (ra, dec) in (("", (truth.right_ascension_deg, truth.declination_deg)), ("tuple_", legacy)):
+            assert 0.0 <= ra < 360.0 and -90.0 <= dec <= 90.0
+            vector = erfa.s2c(math.radians(ra), math.radians(dec))
+            separation = math.atan2(float(np.linalg.norm(np.cross(reference, vector))), float(np.dot(reference, vector)))
+            residuals[f"{prefix}direction_arcsec"] = math.degrees(separation) * ARCSEC_PER_DEGREE
+            residuals[f"{prefix}declination_arcsec"] = (dec - expected_dec) * ARCSEC_PER_DEGREE
+            if defined:
+                residuals[f"{prefix}ra_arcsec"] = math.remainder(ra - expected_ra, 360.0) * ARCSEC_PER_DEGREE
+            else:
+                assert ra == 0.0 and abs(dec) == 90.0
+                residuals[f"{prefix}ra_arcsec"] = None
+        if not defined:
+            nullable = transform_ecliptic_equatorial_with_truth(longitude, latitude, obliquity, transform="ecliptic_to_equatorial")
+            assert nullable.right_ascension_deg is None
+            assert nullable.declination_deg == truth.declination_deg
+        tolerance = ECLIPTIC_REGRESSION_TOLERANCE_ARCSEC if case in ECLIPTIC_REGRESSION_CASES else FRAME_TOLERANCE_ARCSEC
+        assert all(abs(value) < tolerance for value in residuals.values() if value is not None)
+        record_property(ECLIPTIC_SAMPLE_PROPERTY, json.dumps({"case": case, "pyerfa_version": erfa.__version__, **residuals}))
+
+    @pytest.mark.parametrize(("argument", "invalid"), [
+        ("lon_deg", math.nan), ("lat_deg", math.inf), ("obliquity_deg", -math.inf),
+        ("lat_deg", -90.0001), ("lat_deg", 90.0001),
+    ])
+    def test_ecliptic_surfaces_refuse_invalid_input(self, argument: str, invalid: float) -> None:
+        inputs = {"lon_deg": 0.0, "lat_deg": 0.0, "obliquity_deg": 23.4, argument: invalid}
+        for calculate in (ecliptic_to_equatorial, ecliptic_to_equatorial_with_truth):
+            with pytest.raises(ValueError, match=argument):
+                calculate(**inputs)
 
     @pytest.mark.parametrize(("argument", "invalid"), [
         ("ra_deg", math.inf), ("dec_deg", math.nan), ("lst_deg", math.inf), ("lat_deg", math.nan),

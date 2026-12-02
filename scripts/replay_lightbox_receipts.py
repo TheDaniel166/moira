@@ -70,6 +70,49 @@ HORIZONTAL_CASES = {
     "north-observer-pole": (10.0, 28.0, 10.0, 90.0, 28.0),
     "south-observer-pole": (10.0, 28.0, 10.0, -90.0, -28.0),
 }
+OBLIQUITY_VALUE_SURFACE_ID = "python:moira.facade:true_obliquity"
+OBLIQUITY_TRUTH_SURFACE_ID = "python:moira.facade:true_obliquity_with_truth"
+OBLIQUITY_SAMPLE_PROPERTY = "lightbox_true_obliquity"
+OBLIQUITY_MEASUREMENT_SCHEMA = "moira.lightbox-true-obliquity/v1"
+OBLIQUITY_CASES = {
+    f"{backend}-{epoch}": {"jd_tt": jd, "nutation_backend": backend}
+    for backend in ("native", "python")
+    for epoch, jd in zip(("j1500", "j1800", "j2000", "j2024", "j2100"), SIDEREAL_JD_UT1, strict=True)
+}
+ECLIPTIC_VALUE_SURFACE_ID = "python:moira.facade:ecliptic_to_equatorial"
+ECLIPTIC_TRUTH_SURFACE_ID = "python:moira.facade:ecliptic_to_equatorial_with_truth"
+ECLIPTIC_SAMPLE_PROPERTY = "lightbox_ecliptic_to_equatorial"
+ECLIPTIC_MEASUREMENT_SCHEMA = "moira.lightbox-ecliptic-to-equatorial/v1"
+FRAME_TOLERANCE_ARCSEC = 0.001
+ECLIPTIC_REGRESSION_TOLERANCE_ARCSEC = 1e-8
+ECLIPTIC_REGRESSION_CASES = frozenset({"origin", "ordinary", "wrap-near-pole"})
+OBLIQUITY_RESIDUAL_FIELDS = ("mean_arcsec", "nutation_arcsec", "true_arcsec", "scalar_arcsec")
+ECLIPTIC_RESIDUAL_FIELDS = (
+    "direction_arcsec", "ra_arcsec", "declination_arcsec",
+    "tuple_direction_arcsec", "tuple_ra_arcsec", "tuple_declination_arcsec",
+)
+_FIXTURE_OBLIQUITY_DEG = 23.4392911
+# Longitude, latitude, obliquity and whether equatorial RA is geometrically defined.
+ECLIPTIC_CASES = {
+    "origin": (0.0, 0.0, _FIXTURE_OBLIQUITY_DEG, True),
+    "ordinary": (123.4, -12.5, _FIXTURE_OBLIQUITY_DEG, True),
+    "wrap-west": (359.999999, 0.0, _FIXTURE_OBLIQUITY_DEG, True),
+    "wrap-negative": (-720.000001, 0.0, _FIXTURE_OBLIQUITY_DEG, True),
+    "wrap-east": (720.000001, 0.0, _FIXTURE_OBLIQUITY_DEG, True),
+    "wrap-roundoff": (-1e-15, 0.0, 0.0, True),
+    "negative-obliquity": (12.0, -62.0, -_FIXTURE_OBLIQUITY_DEG, True),
+    "wrapped-obliquity": (12.0, -62.0, 360.0 + _FIXTURE_OBLIQUITY_DEG, True),
+    "wrap-near-pole": (359.999, 89.0, 23.436, True),
+    "near-ecliptic-pole": (359.999, 89.999999, 23.436, True),
+    "ecliptic-north": (18.0, 90.0, _FIXTURE_OBLIQUITY_DEG, True),
+    "ecliptic-north-other-longitude": (233.0, 90.0, _FIXTURE_OBLIQUITY_DEG, True),
+    "ecliptic-south": (45.0, -90.0, _FIXTURE_OBLIQUITY_DEG, True),
+    "equatorial-north": (90.0, 90.0 - _FIXTURE_OBLIQUITY_DEG, _FIXTURE_OBLIQUITY_DEG, False),
+    "equatorial-south": (270.0, _FIXTURE_OBLIQUITY_DEG - 90.0, _FIXTURE_OBLIQUITY_DEG, False),
+    "zero-tilt-pole": (134.0, 90.0, 0.0, False),
+    "near-equatorial-north": (90.00001, 90.00001 - _FIXTURE_OBLIQUITY_DEG, _FIXTURE_OBLIQUITY_DEG, True),
+    "near-equatorial-south": (269.99999, _FIXTURE_OBLIQUITY_DEG - 90.00001, _FIXTURE_OBLIQUITY_DEG, True),
+}
 
 
 class ReceiptReplayError(RuntimeError):
@@ -267,6 +310,71 @@ def _read_measurement_samples(report: Path, property_name: str) -> list[dict[str
     return samples
 
 
+def _paired_frame_measurement(
+    samples: Any, *, schema: str, surfaces: tuple[str, str], cases: Mapping[str, dict[str, Any]],
+    fields: tuple[str, ...], nullable: frozenset[str] = frozenset(),
+) -> dict[str, Any]:
+    if not isinstance(samples, list) or len(samples) != len(cases):
+        raise ReceiptReplayError(f"{schema} requires every reviewed case")
+    required = {"case", "pyerfa_version", *fields}
+    measured = {}
+    for sample in samples:
+        if not isinstance(sample, dict) or not required <= sample.keys():
+            raise ReceiptReplayError(f"{schema} has an incomplete measurement")
+        case = sample["case"]
+        if not isinstance(case, str) or case not in cases or case in measured:
+            raise ReceiptReplayError(f"{schema} has a duplicate or unexpected case")
+        fixture = cases[case]
+        tolerance = fixture.get("tolerance_arcsec", FRAME_TOLERANCE_ARCSEC)
+        for field in fields:
+            value = sample[field]
+            if field in nullable and not fixture["right_ascension_defined"]:
+                if value is not None:
+                    raise ReceiptReplayError(f"{schema} recorded a numeric residual for undefined right ascension")
+            elif type(value) not in (int, float) or not abs(value) < tolerance:
+                raise ReceiptReplayError(f"{schema} {case} {field} violates its residual limit")
+        if not isinstance(sample["pyerfa_version"], str) or not sample["pyerfa_version"].strip():
+            raise ReceiptReplayError(f"{schema} requires the PyERFA version")
+        measured[case] = {**{key: sample[key] for key in required}, **fixture}
+    ordered = [measured[case] for case in cases]
+    if len({sample["pyerfa_version"] for sample in ordered}) != 1:
+        raise ReceiptReplayError(f"{schema} samples used different PyERFA versions")
+    return {
+        "schema_version": schema,
+        "surface_ids": list(surfaces),
+        "max_abs_residuals_arcsec": {
+            field: max(abs(sample[field]) for sample in ordered if sample[field] is not None)
+            for field in fields
+        },
+        "tolerance_arcsec": FRAME_TOLERANCE_ARCSEC,
+        "samples": ordered,
+    }
+
+
+def obliquity_residual_measurement(samples: Any) -> dict[str, Any]:
+    """Validate component and scalar true-obliquity samples."""
+    return _paired_frame_measurement(
+        samples, schema=OBLIQUITY_MEASUREMENT_SCHEMA, cases=OBLIQUITY_CASES,
+        surfaces=(OBLIQUITY_VALUE_SURFACE_ID, OBLIQUITY_TRUTH_SURFACE_ID), fields=OBLIQUITY_RESIDUAL_FIELDS,
+    )
+
+
+def ecliptic_residual_measurement(samples: Any) -> dict[str, Any]:
+    """Validate direction and angle samples from both ecliptic conversion surfaces."""
+    cases = {
+        case: {
+            "longitude_deg": lon, "latitude_deg": lat, "obliquity_deg": eps, "right_ascension_defined": defined,
+            "tolerance_arcsec": ECLIPTIC_REGRESSION_TOLERANCE_ARCSEC if case in ECLIPTIC_REGRESSION_CASES else FRAME_TOLERANCE_ARCSEC,
+        }
+        for case, (lon, lat, eps, defined) in ECLIPTIC_CASES.items()
+    }
+    return _paired_frame_measurement(
+        samples, schema=ECLIPTIC_MEASUREMENT_SCHEMA, cases=cases,
+        surfaces=(ECLIPTIC_VALUE_SURFACE_ID, ECLIPTIC_TRUTH_SURFACE_ID), fields=ECLIPTIC_RESIDUAL_FIELDS,
+        nullable=frozenset({"ra_arcsec", "tuple_ra_arcsec"}),
+    )
+
+
 def validate_receipt_binding(receipt_set: Mapping[str, Any], fingerprint: str) -> None:
     """Reject mixed bindings and retain an auditable legacy migration boundary."""
     if receipt_set.get("schema_version") != SCHEMA_VERSION:
@@ -391,12 +499,16 @@ def replay_contract(
         }
     )
     measurement_contracts = {
-        SIDEREAL_CLAIM_ID: ("sidereal_residual", SIDEREAL_SAMPLE_PROPERTY, sidereal_residual_measurement),
-        HORIZONTAL_CLAIM_ID: ("horizontal_residual", HORIZONTAL_SAMPLE_PROPERTY, horizontal_residual_measurement),
+        SIDEREAL_CLAIM_ID: (("sidereal_residual", SIDEREAL_SAMPLE_PROPERTY, sidereal_residual_measurement),),
+        HORIZONTAL_CLAIM_ID: (
+            ("horizontal_residual", HORIZONTAL_SAMPLE_PROPERTY, horizontal_residual_measurement),
+            ("obliquity_residual", OBLIQUITY_SAMPLE_PROPERTY, obliquity_residual_measurement),
+            ("ecliptic_residual", ECLIPTIC_SAMPLE_PROPERTY, ecliptic_residual_measurement),
+        ),
     }
-    measured_contract = measurement_contracts.get(contract["claim_id"])
+    measured_contract = measurement_contracts.get(contract["claim_id"], ())
     started = datetime.now(timezone.utc)
-    measurement = None
+    measurements = {}
     measurement_error = None
     with ExitStack() as stack:
         report = None
@@ -413,9 +525,11 @@ def replay_contract(
             text=True,
         )
         if report is not None and process.returncode == 0:
-            measurement_field, property_name, summarize = measured_contract
             try:
-                measurement = summarize(_read_measurement_samples(report, property_name))
+                measurements = {
+                    field: summarize(_read_measurement_samples(report, property_name))
+                    for field, property_name, summarize in measured_contract
+                }
             except ReceiptReplayError as exc:
                 measurement_error = str(exc)
     completed = datetime.now(timezone.utc)
@@ -455,8 +569,7 @@ def replay_contract(
         "output_sha256": hashlib.sha256(combined.encode("utf-8")).hexdigest(),
         "output_tail": combined.splitlines()[-80:],
     }
-    if measurement is not None:
-        receipt_core[measurement_field] = measurement
+    receipt_core.update(measurements)
     if measured_contract:
         receipt_core["command"].extend(["--junitxml=<temporary>/pytest.xml", "-o", "junit_family=xunit1"])
     if measurement_error is not None:

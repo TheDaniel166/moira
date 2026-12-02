@@ -205,6 +205,44 @@ def test_horizontal_measurement_keeps_undefined_azimuth_out_of_numeric_residuals
         replay.horizontal_residual_measurement(samples)
 
 
+def test_obliquity_measurement_requires_the_scalar_and_both_backend_corpora() -> None:
+    replay = _module()
+    samples = [
+        {"case": case, "pyerfa_version": "test", **dict.fromkeys(replay.OBLIQUITY_RESIDUAL_FIELDS, 0.0)}
+        for case in replay.OBLIQUITY_CASES
+    ]
+    measurement = replay.obliquity_residual_measurement(samples)
+    assert {row["nutation_backend"] for row in measurement["samples"]} == {"native", "python"}
+    assert replay.obliquity_residual_measurement(measurement["samples"]) == measurement
+    with pytest.raises(replay.ReceiptReplayError, match="every reviewed case"):
+        replay.obliquity_residual_measurement(samples[:-1])
+    samples[-1].pop("scalar_arcsec")
+    with pytest.raises(replay.ReceiptReplayError, match="incomplete measurement"):
+        replay.obliquity_residual_measurement(samples)
+
+
+def test_ecliptic_measurement_enforces_pole_and_legacy_tolerances_for_the_tuple() -> None:
+    replay = _module()
+    samples = [
+        {"case": case, "pyerfa_version": "test", **{
+            field: None if not fixture[-1] and field in {"ra_arcsec", "tuple_ra_arcsec"} else 0.0
+            for field in replay.ECLIPTIC_RESIDUAL_FIELDS
+        }}
+        for case, fixture in replay.ECLIPTIC_CASES.items()
+    ]
+    measurement = replay.ecliptic_residual_measurement(samples)
+    assert replay.ecliptic_residual_measurement(measurement["samples"]) == measurement
+    origin = next(row for row in samples if row["case"] == "origin")
+    origin["tuple_direction_arcsec"] = 0.0001
+    with pytest.raises(replay.ReceiptReplayError, match="origin tuple_direction_arcsec"):
+        replay.ecliptic_residual_measurement(samples)
+    origin["tuple_direction_arcsec"] = 0.0
+    pole = next(row for row in samples if row["case"] == "equatorial-north")
+    pole["tuple_ra_arcsec"] = 0.0
+    with pytest.raises(replay.ReceiptReplayError, match="undefined right ascension"):
+        replay.ecliptic_residual_measurement(samples)
+
+
 def test_r2b_foundation_truth_contracts_are_bounded() -> None:
     replay = _module()
     contracts, _ = replay.load_contracts()
@@ -229,7 +267,7 @@ def test_r2b_foundation_truth_contracts_are_bounded() -> None:
         "regression",
         "release",
     }
-    assert frame["minimum_tests"] == 28
+    assert frame["minimum_tests"] == 56
     assert "refraction" in frame["exclusions"][0]
 
     kernel = by_id["LB-FOUNDATION-KERNEL-RELATIVE-TRUTH"]

@@ -97,7 +97,7 @@ class HorizontalCoordinatesTruth:
 
 @dataclass(frozen=True, slots=True)
 class EquatorialCoordinatesTruth:
-    """Inspectable ecliptic-to-equatorial reduction without changing tuple APIs."""
+    """Inspectable ecliptic-to-equatorial reduction with numeric RA at poles."""
 
     ecliptic_longitude_deg: float
     ecliptic_latitude_deg: float
@@ -488,6 +488,9 @@ def ecliptic_to_equatorial(
     Returns
     -------
     (right_ascension, declination) in degrees
+
+    At an equatorial pole, the numeric RA placeholder is 0°. Use
+    :func:`transform_ecliptic_equatorial_with_truth` for nullable polar angles.
     """
     truth = ecliptic_to_equatorial_with_truth(lon_deg, lat_deg, obliquity_deg)
     return truth.right_ascension_deg, truth.declination_deg
@@ -498,29 +501,25 @@ def ecliptic_to_equatorial_with_truth(
     lat_deg: float,
     obliquity_deg: float,
 ) -> EquatorialCoordinatesTruth:
-    """Convert ecliptic coordinates with explicit input and frame truth."""
+    """Rotate the supplied direction by obliquity at the caller's epoch.
+
+    Inputs and outputs are in degrees. A target planar norm at or below
+    1e-14 has undefined RA and uses the numeric 0° convention of this API.
+    """
 
     lon_deg = _require_finite_coordinate("lon_deg", lon_deg)
     lat_deg = _require_latitude("lat_deg", lat_deg)
     obliquity_deg = _require_finite_coordinate("obliquity_deg", obliquity_deg)
 
-    eps = obliquity_deg * DEG2RAD
-    lon = lon_deg * DEG2RAD
-    lat = lat_deg * DEG2RAD
-
-    sin_dec = (math.sin(lat) * math.cos(eps)
-               + math.cos(lat) * math.sin(eps) * math.sin(lon))
-    dec = math.asin(max(-1.0, min(1.0, sin_dec))) * RAD2DEG
-
-    y = math.sin(lon) * math.cos(eps) - math.tan(lat) * math.sin(eps)
-    x = math.cos(lon)
-    ra = normalize_degrees(math.atan2(y, x) * RAD2DEG)
+    direction = _unit_direction(math.remainder(lon_deg, 360.0), lat_deg)
+    eps = math.remainder(obliquity_deg, 360.0) * DEG2RAD
+    ra, dec = _direction_angles(mat_vec_mul(rot_x(eps), direction))
 
     return EquatorialCoordinatesTruth(
         ecliptic_longitude_deg=lon_deg,
         ecliptic_latitude_deg=lat_deg,
         obliquity_deg=obliquity_deg,
-        right_ascension_deg=ra,
+        right_ascension_deg=0.0 if ra is None or ra == 360.0 else ra,
         declination_deg=dec,
     )
 

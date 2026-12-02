@@ -261,8 +261,8 @@
       "pytest_targets": [
         "tests/integration/test_r2b_truth_evidence.py::TestR2BFrameTruthEvidence"
       ],
-      "minimum_tests": 28,
-      "claim_scope": "The additive frame truth surfaces retain legacy coordinate/obliquity results, preserve independent vector rotation invariants, and match ERFA/SOFA for five true-obliquity epochs and ten defined horizontal reductions including the near-vertical, near-pole and wrap cases. The horizontal corpus also verifies altitude and undefined azimuth at both vertical directions and both geographic poles, and refuses invalid inputs.",
+      "minimum_tests": 56,
+      "claim_scope": "The frame contract measures the true-obliquity scalar, mean obliquity, nutation in obliquity and their sum against ERFA at five TT epochs under both native and Python nutation. It measures both public ecliptic-to-equatorial surfaces against an ERFA vector rotation in 18 cases, with direction evidence and undefined right ascension at target poles. It also compares ten defined horizontal reductions, verifies altitude and undefined azimuth in four singular cases, and tests invalid-input refusals.",
       "exclusions": [
         "The replay does not infer an epoch or celestial frame not supplied by the caller, does not include refraction or polar motion, and does not make body-ephemeris accuracy claims."
       ]

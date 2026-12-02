@@ -3019,7 +3019,7 @@ def _verify_measured_entry(entry: dict[str, Any], receipt: Mapping[str, Any], re
     )
     entry["public_exposure"].update(
         disposition="verified",
-        notes="The public Python facade and its truth vessel were exercised by the exact-source replay.",
+        notes="The public Python surface was exercised by the exact-source replay.",
     )
 
 
@@ -3142,6 +3142,106 @@ def _attach_horizontal_residual(entry: dict[str, Any], receipt_path: Path) -> No
     _verify_measured_entry(entry, receipt, reference)
 
 
+def _finish_frame_admission(
+    entry: dict[str, Any], receipt: Mapping[str, Any], receipt_path: Path, *,
+    comparator: str, corpus: list[str], metric: str, tolerance: str, observed: str, limitation: str,
+) -> None:
+    reference = _measured_reference(receipt_path, receipt)
+    for field, values in {
+        "authority_comparator": [comparator], "corpus": corpus, "metric": [metric],
+        "tolerance_or_invariant": [tolerance], "observed_result": [observed], "exclusions": [limitation],
+    }.items():
+        entry["evidence"][field] = {
+            "disposition": "documented", "values": values, "references": [reference],
+            "notes": f"{reference['label']} of this public surface.",
+        }
+    entry["evidence"].update(receipts=[reference], notes=limitation)
+    entry["residual"] = {
+        "disposition": "numeric", "metric": metric, "unit": "arcsec", "observed_result": observed,
+        "tolerance_or_invariant": tolerance, "rationale": limitation, "receipt_references": [reference],
+    }
+    entry["notes"] = [limitation]
+    _verify_measured_entry(entry, receipt, reference)
+
+
+def _attach_obliquity_residual(entry: dict[str, Any], receipt_path: Path) -> None:
+    receipt = _measured_receipt(
+        entry, receipt_path, claim_id=replay.HORIZONTAL_CLAIM_ID, field="obliquity_residual",
+        schema_version=replay.OBLIQUITY_MEASUREMENT_SCHEMA, summarize=replay.obliquity_residual_measurement,
+    )
+    if receipt is None:
+        return
+    data = receipt["obliquity_residual"]
+    samples = data["samples"]
+    truth = entry["surface_id"] == replay.OBLIQUITY_TRUTH_SURFACE_ID
+    fields = (("mean_arcsec", "mean"), ("nutation_arcsec", "nutation"), ("true_arcsec", "true")) if truth else (("scalar_arcsec", "scalar"),)
+    observed = ", ".join(f"{data['max_abs_residuals_arcsec'][key]:.10g} arcsec {label}" for key, label in fields)
+    derivation = entry["stage_derivation"]
+    derivation["derivation_summary"] = "Evaluate the IAU 2006 P03 mean obliquity and the IAU 2000A nutation in obliquity at the same TT epoch. Add them in degrees."
+    derivation["stages"] = [
+        {"stage_id": "components", "label": "Reduce the TT epoch", "operation": "Evaluate the P03 mean obliquity and nutation in obliquity at TT.",
+         "inputs": ["JD TT"], "outputs": ["mean obliquity", "nutation in obliquity"], "corrections": ["IAU 2000A nutation series"], "references": derivation["references"]},
+        {"stage_id": "sum", "label": "True obliquity", "operation": "Add the two components in degrees.",
+         "inputs": ["mean obliquity", "nutation in obliquity"],
+         "outputs": ["true obliquity", "TT epoch and model identities"] if truth else ["true obliquity in degrees"],
+         "corrections": [], "references": derivation["references"]},
+    ]
+    _finish_frame_admission(
+        entry, receipt, receipt_path,
+        comparator=f"PyERFA {samples[0]['pyerfa_version']} obl06 and nut06a, with separate component and sum checks.",
+        corpus=[f"JD TT {sample['jd_tt']} under {sample['nutation_backend']} nutation" for sample in samples],
+        metric="Maximum absolute angular residual",
+        tolerance=f"Each component or scalar residual is strictly below {data['tolerance_arcsec']:g} arcsec.",
+        observed=f"{observed} across {len(samples)} epoch/backend cases",
+        limitation="Comparison is bounded to the sampled TT epochs and both registered native and Python nutation paths. The scalar entry point is exercised directly and matches the truth sum.",
+    )
+
+
+def _attach_ecliptic_residual(entry: dict[str, Any], receipt_path: Path) -> None:
+    receipt = _measured_receipt(
+        entry, receipt_path, claim_id=replay.HORIZONTAL_CLAIM_ID, field="ecliptic_residual",
+        schema_version=replay.ECLIPTIC_MEASUREMENT_SCHEMA, summarize=replay.ecliptic_residual_measurement,
+    )
+    if receipt is None:
+        return
+    data = receipt["ecliptic_residual"]
+    samples = data["samples"]
+    truth = entry["surface_id"] == replay.ECLIPTIC_TRUTH_SURFACE_ID
+    prefix = "" if truth else "tuple_"
+    maxima = data["max_abs_residuals_arcsec"]
+    defined = sum(sample["right_ascension_defined"] for sample in samples)
+    derivation = entry["stage_derivation"]
+    derivation["derivation_summary"] = "Rotate the supplied ecliptic unit direction by the supplied obliquity about the common equinox, then recover RA and declination."
+    derivation["stages"] = [
+        {"stage_id": "rotate", "label": "Rotate ecliptic direction", "operation": "Validate the degree inputs and rotate the unit direction about the x-axis by the supplied obliquity.",
+         "inputs": ["ecliptic longitude", "ecliptic latitude", "obliquity"], "outputs": ["equatorial unit direction"], "corrections": [], "references": derivation["references"]},
+        {"stage_id": "recover", "label": "Recover equatorial angles", "operation": "Recover RA and declination with atan2. Report numeric RA 0 degrees at a target pole.",
+         "inputs": ["equatorial unit direction"], "outputs": ["RA and declination", "supplied angles and frames"] if truth else ["RA and declination"],
+         "corrections": [], "references": derivation["references"]},
+    ]
+    _finish_frame_admission(
+        entry, receipt, receipt_path,
+        comparator=f"PyERFA {samples[0]['pyerfa_version']} s2c, rx, rxp and c2s for an independent rotation of the supplied direction.",
+        corpus=[f"{sample['case']}: longitude {sample['longitude_deg']}°, latitude {sample['latitude_deg']}°, obliquity {sample['obliquity_deg']}°" for sample in samples],
+        metric="Maximum vector separation, absolute declination residual and wrapped RA residual",
+        tolerance=(f"Each numeric residual is strictly below {data['tolerance_arcsec']:g} arcsec, with the three original fixtures "
+                   f"retaining their {replay.ECLIPTIC_REGRESSION_TOLERANCE_ARCSEC:g} arcsec limit. Pole cases verify the 0° RA placeholder and omit a numeric RA residual."),
+        observed=(f"{maxima[prefix + 'direction_arcsec']:.10g} arcsec direction and {maxima[prefix + 'declination_arcsec']:.10g} arcsec declination across {len(samples)} cases; "
+                  f"{maxima[prefix + 'ra_arcsec']:.10g} arcsec RA across {defined} defined cases"),
+        limitation="Same-epoch rotation given the caller's obliquity. A target planar norm at or below 1e-14 makes RA undefined. The geometric direction remains measurable at the poles.",
+    )
+
+
+MEASURED_SURFACE_LABELS = {
+    replay.SIDEREAL_SURFACE_ID: "Local sidereal time",
+    replay.HORIZONTAL_SURFACE_ID: "Equatorial to horizontal coordinates",
+    replay.OBLIQUITY_VALUE_SURFACE_ID: "True obliquity angle",
+    replay.OBLIQUITY_TRUTH_SURFACE_ID: "True obliquity components",
+    replay.ECLIPTIC_VALUE_SURFACE_ID: "Ecliptic to equatorial angle pair",
+    replay.ECLIPTIC_TRUTH_SURFACE_ID: "Ecliptic to equatorial coordinates with truth",
+}
+
+
 def build_manifest(
     inventory: Mapping[str, Any], *, receipt_path: Path = replay.DEFAULT_RECEIPT_PATH,
 ) -> dict[str, Any]:
@@ -3176,6 +3276,10 @@ def build_manifest(
                 _attach_sidereal_residual(entry, receipt_path)
             elif row["surface_id"] == replay.HORIZONTAL_SURFACE_ID:
                 _attach_horizontal_residual(entry, receipt_path)
+            elif row["surface_id"] in {replay.OBLIQUITY_VALUE_SURFACE_ID, replay.OBLIQUITY_TRUTH_SURFACE_ID}:
+                _attach_obliquity_residual(entry, receipt_path)
+            elif row["surface_id"] in {replay.ECLIPTIC_VALUE_SURFACE_ID, replay.ECLIPTIC_TRUTH_SURFACE_ID}:
+                _attach_ecliptic_residual(entry, receipt_path)
         entries.append(entry)
     entries.sort(key=lambda row: row["surface_id"])
     return {
@@ -3324,7 +3428,7 @@ def validate_manifest_semantics(
 
         status = entry.get("conformance_status")
         if status == "conformant":
-            if surface_id in {replay.SIDEREAL_SURFACE_ID, replay.HORIZONTAL_SURFACE_ID} and (
+            if surface_id in MEASURED_SURFACE_LABELS and (
                 evidence.get("disposition") != "verified"
                 or residual.get("disposition") != "numeric"
                 or exposure.get("disposition") != "verified"
@@ -3414,12 +3518,8 @@ def render_markdown(manifest: Mapping[str, Any]) -> str:
     for name in RESIDUAL_DISPOSITIONS:
         lines.append(f"| `{name}` | {residual[name]} |")
 
-    measured_labels = {
-        replay.SIDEREAL_SURFACE_ID: "Local sidereal time",
-        replay.HORIZONTAL_SURFACE_ID: "Equatorial to horizontal coordinates",
-    }
     for entry in manifest["entries"]:
-        label = measured_labels.get(entry["surface_id"])
+        label = MEASURED_SURFACE_LABELS.get(entry["surface_id"])
         measurement = entry["residual"]
         if label is None or measurement["disposition"] != "numeric":
             continue
