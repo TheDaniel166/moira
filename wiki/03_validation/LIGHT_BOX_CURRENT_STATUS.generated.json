@@ -28,7 +28,7 @@
   ],
   "doctrine_text_changed": false,
   "engine_version": "7.0.0",
-  "evidence_source_revision": "19fcba7c392405c79418b677473c53eaa9230470",
+  "evidence_source_revision": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205",
   "generated_by": "scripts/generate_lightbox_public_status.py",
   "inventory_fingerprint_sha256": "2259acd680641c07d6d72ef30b954a207e607005ec0ed6a6c0d5d6104914c41e",
   "limitations": [
@@ -47,7 +47,7 @@
   "schema_version": "moira.lightbox-current-status/v2",
   "summary": {
     "canonical_calculations": 1495,
-    "conformant": 6,
+    "conformant": 8,
     "family_dispositions": {
       "major_gap": 11,
       "mixed": 3,
@@ -56,11 +56,11 @@
       "unresolved": 0
     },
     "not_applicable": 0,
-    "partial": 213,
+    "partial": 211,
     "production_user_by_status": {
-      "conformant": 2,
+      "conformant": 4,
       "not_applicable": 0,
-      "partial": 179,
+      "partial": 177,
       "unresolved": 0
     },
     "production_user_calculations": 181,

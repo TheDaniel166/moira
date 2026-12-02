@@ -4,7 +4,7 @@
 
 - Engine version: `7.0.0`
 - Inventory structural fingerprint: `2259acd680641c07d6d72ef30b954a207e607005ec0ed6a6c0d5d6104914c41e`
-- Receipt source revision: `19fcba7c392405c79418b677473c53eaa9230470`
+- Receipt source revision: `9a19519b87e0d1a5728d2f9ebdd13ddd65c51205`
 - Receipt artifact status: `exact_source_revision`
 - Canonical surfaces: 1495
 - Surfaces with replay contracts: 219
@@ -59,9 +59,9 @@ The matrix keeps `not_run` cells visible. A passed regression or invariant cell 
 | `LB-EXEMPLAR-PROGRESSIONS` | 1 | `doctrine_source,invariant,regression,release` | 13 | `passed` | `exact_source_revision` |
 | `LB-EXEMPLAR-WESTERN-ELECTIONAL` | 1 | `doctrine_source,invariant,regression,release` | 5 | `passed` | `exact_source_revision` |
 | `LB-FIXED-STARS-CATALOG-AND-BULK-TRUTH` | 3 | `authority,invariant,regression,release` | 4 | `passed` | `exact_source_revision` |
-| `LB-FOUNDATION-FRAME-SINGULARITY-TRUTH` | 6 | `authority,invariant,regression,release` | 56 | `passed` | `exact_source_revision` |
+| `LB-FOUNDATION-FRAME-SINGULARITY-TRUTH` | 6 | `authority,invariant,regression,release` | 70 | `passed` | `exact_source_revision` |
 | `LB-FOUNDATION-KERNEL-RELATIVE-TRUTH` | 4 | `invariant,regression,release` | 6 | `passed` | `exact_source_revision` |
-| `LB-FOUNDATION-TIME-TRUTH` | 12 | `authority,invariant,regression,release` | 70 | `passed` | `exact_source_revision` |
+| `LB-FOUNDATION-TIME-TRUTH` | 12 | `authority,invariant,regression,release` | 135 | `passed` | `exact_source_revision` |
 | `LB-GALACTIC-FRAME-AND-REFERENCE-POINTS-TRUTH` | 3 | `authority,invariant,regression,release` | 3 | `passed` | `exact_source_revision` |
 | `LB-HARMOGRAMS-TRACE-TRUTH` | 1 | `doctrine_source,invariant,regression,release` | 6 | `passed` | `exact_source_revision` |
 | `LB-HARMONICS-CHART-AND-SPECTRUM-TRUTH` | 8 | `doctrine_source,invariant,regression,release` | 8 | `passed` | `exact_source_revision` |

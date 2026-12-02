@@ -65991,8 +65991,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -66011,8 +66011,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -66044,8 +66044,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -66059,8 +66059,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -66075,8 +66075,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -66087,8 +66087,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
           }
         ],
         "tolerance_or_invariant": {
@@ -66098,8 +66098,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -66205,11 +66205,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
           }
         ],
-        "source_revision": "19fcba7c392405c79418b677473c53eaa9230470",
+        "source_revision": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205",
         "verification_status": "verified"
       },
       "residual": {
@@ -66221,8 +66221,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
           }
         ],
         "tolerance_or_invariant": "Each numeric residual is strictly below 0.001 arcsec, with the three original fixtures retaining their 1e-08 arcsec limit. Pole cases verify the 0° RA placeholder and omit a numeric RA residual.",
@@ -67229,8 +67229,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -67249,8 +67249,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -67282,8 +67282,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -67297,8 +67297,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -67313,8 +67313,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -67325,8 +67325,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
           }
         ],
         "tolerance_or_invariant": {
@@ -67336,8 +67336,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -67383,11 +67383,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
           }
         ],
-        "source_revision": "19fcba7c392405c79418b677473c53eaa9230470",
+        "source_revision": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205",
         "verification_status": "verified"
       },
       "residual": {
@@ -67399,8 +67399,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
           }
         ],
         "tolerance_or_invariant": "Each numeric residual is strictly below 0.001 arcsec, with the three original fixtures retaining their 1e-08 arcsec limit. Pole cases verify the 0° RA placeholder and omit a numeric RA residual.",
@@ -68290,136 +68290,144 @@
     },
     {
       "canonical_surface_id": "python:moira.facade:equatorial_to_horizontal",
-      "conformance_status": "partial",
+      "conformance_status": "conformant",
       "entry_role": "canonical",
       "evidence": {
         "authority_comparator": {
-          "disposition": "unresolved",
-          "notes": "Authority comparator has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
+            }
+          ],
+          "values": [
+            "PyERFA 2.0.1.5 hd2ae for defined cases and analytic altitude at exact vertical directions and geographic poles."
+          ]
         },
         "classes": [
           "authority",
           "invariant",
-          "regression"
+          "regression",
+          "release"
         ],
         "corpus": {
-          "disposition": "unresolved",
-          "notes": "Release-bound corpus has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "disposition": "partial",
-        "exclusions": {
           "disposition": "documented",
-          "notes": "The admission is deliberately narrower than full Light Box conformance.",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "source",
-              "label": "Owning public transport source for this structural admission.",
-              "target": "moira/coordinates.py#L404",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
-            "No external-authority accuracy result, universal family coverage, or current-release numerical residual is claimed by this structural admission."
+            "ordinary-north: RA 10.0°, Dec 20.0°, LST 50.0°, latitude 30.0°",
+            "wrap-south: RA 355.0°, Dec -40.0°, LST 5.0°, latitude -20.0°",
+            "near-celestial-pole: RA 120.0°, Dec 89.0°, LST 210.0°, latitude 45.0°",
+            "north-horizon: RA 0.0°, Dec 90.0°, LST 0.0°, latitude 0.0°",
+            "east-horizon: RA 90.0°, Dec 0.0°, LST 0.0°, latitude 0.0°",
+            "near-zenith: RA 0.0°, Dec 40.00001°, LST 1e-05°, latitude 40.0°",
+            "near-nadir: RA 0.0°, Dec -40.00001°, LST 179.99999°, latitude 40.0°",
+            "near-observer-pole: RA 0.0°, Dec 25.0°, LST 1e-05°, latitude 89.999999°",
+            "west-of-north: RA 0.0°, Dec 80.0°, LST 1e-08°, latitude 0.0°",
+            "east-of-zenith: RA 1e-06°, Dec 40.000001°, LST 0.0°, latitude 40.0°",
+            "zenith: RA 10.0°, Dec 40.0°, LST 10.0°, latitude 40.0°",
+            "nadir: RA 190.0°, Dec -40.0°, LST 10.0°, latitude 40.0°",
+            "north-observer-pole: RA 10.0°, Dec 28.0°, LST 10.0°, latitude 90.0°",
+            "south-observer-pole: RA 10.0°, Dec 28.0°, LST 10.0°, latitude -90.0°"
+          ]
+        },
+        "disposition": "verified",
+        "exclusions": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
+            }
+          ],
+          "values": [
+            "Geometric horizontal reduction at supplied coordinates and local sidereal time. The corpus excludes refraction, polar motion, epoch or frame inference, and ephemeris accuracy."
           ]
         },
         "metric": {
-          "disposition": "unresolved",
-          "notes": "Release-bound metric has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "notes": "Existing test and documentation sources support structural review, but no replayed exact-release receipt has yet been admitted.",
-        "observed_result": {
-          "disposition": "unresolved",
-          "notes": "Release-bound observed result has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "receipts": [],
-        "tolerance_or_invariant": {
-          "disposition": "partial",
-          "notes": "These are candidate evidence sources, not a replayed exact-release receipt.",
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_supplied_coordinate_routes.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_low_level_helpers.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_r2b_additive_truth.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "docs/architecture/MOIRA_NATIVE_PLANETARY_PATH.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/02_standards/API_REFERENCE.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_validation/SWISS_EPHEMERIS_SYMBOL_TABLE.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
-            "Typed response invariants and doctrine/source constraints are exercised by the linked test sources."
+            "Maximum absolute altitude residual and wrapped azimuth residual"
+          ]
+        },
+        "notes": "Geometric horizontal reduction at supplied coordinates and local sidereal time. The corpus excludes refraction, polar motion, epoch or frame inference, and ephemeris accuracy.",
+        "observed_result": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
+            }
+          ],
+          "values": [
+            "1.278976924e-11 arcsec altitude across 14 cases and 2.046363079e-10 arcsec azimuth across 10 defined cases"
+          ]
+        },
+        "receipts": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
+          }
+        ],
+        "tolerance_or_invariant": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
+            }
+          ],
+          "values": [
+            "Each numeric residual is strictly below 0.001 arcsec. The azimuth element is a zero placeholder at the zenith, nadir, and geographic poles."
           ]
         }
       },
       "notes": [
-        "Stage 2 structural exemplar admitted through 'source_truth_vessel'.",
-        "Partial is not conformant; residual, authority/corpus, and exact release identity remain unresolved."
+        "Geometric horizontal reduction at supplied coordinates and local sidereal time. The corpus excludes refraction, polar motion, epoch or frame inference, and ephemeris accuracy."
       ],
       "ownership": {
         "source_line": 404,
         "source_path": "moira/coordinates.py"
       },
       "public_exposure": {
-        "disposition": "partial",
+        "disposition": "verified",
         "modes": [
           "embedded_result",
           "source_only",
           "generated_documentation"
         ],
-        "notes": "The named source and response vessel establish current-source exposure. Exact released-artifact identity remains unverified.",
+        "notes": "The public Python surface was exercised by the exact-source replay.",
         "references": [
           {
             "kind": "source",
@@ -68448,6 +68456,12 @@
           {
             "kind": "documentation",
             "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+            "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+            "version_identity": "7.0.0"
+          },
+          {
+            "kind": "documentation",
+            "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
             "target": "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
             "version_identity": "7.0.0"
           },
@@ -68468,19 +68482,33 @@
       "release_identity": {
         "engine_version": "7.0.0",
         "inventory_fingerprint_sha256": "2259acd680641c07d6d72ef30b954a207e607005ec0ed6a6c0d5d6104914c41e",
-        "last_verified_on": null,
-        "receipt_references": [],
-        "source_revision": null,
-        "verification_status": "not_verified"
+        "last_verified_on": "2026-12-02",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
+          }
+        ],
+        "source_revision": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205",
+        "verification_status": "verified"
       },
       "residual": {
-        "disposition": "unresolved",
-        "metric": null,
-        "observed_result": null,
-        "rationale": "A structural exemplar does not establish the appropriate residual class or an observed exact-release result. No numeric residual is invented.",
-        "receipt_references": [],
-        "tolerance_or_invariant": null,
-        "unit": null
+        "disposition": "numeric",
+        "metric": "Maximum absolute altitude residual and wrapped azimuth residual",
+        "observed_result": "1.278976924e-11 arcsec altitude across 14 cases and 2.046363079e-10 arcsec azimuth across 10 defined cases",
+        "rationale": "Geometric horizontal reduction at supplied coordinates and local sidereal time. The corpus excludes refraction, polar motion, epoch or frame inference, and ephemeris accuracy.",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
+          }
+        ],
+        "tolerance_or_invariant": "Each numeric residual is strictly below 0.001 arcsec. The azimuth element is a zero placeholder at the zenith, nadir, and geographic poles.",
+        "unit": "arcsec"
       },
       "semantics": {
         "corrections": {
@@ -68509,6 +68537,12 @@
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
               "version_identity": "7.0.0"
             },
             {
@@ -68565,6 +68599,12 @@
             {
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
               "version_identity": "7.0.0"
             },
@@ -68611,6 +68651,12 @@
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
               "version_identity": "7.0.0"
             },
             {
@@ -68667,6 +68713,12 @@
             {
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
               "version_identity": "7.0.0"
             },
@@ -68713,6 +68765,12 @@
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
               "version_identity": "7.0.0"
             },
             {
@@ -68769,6 +68827,12 @@
             {
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
               "version_identity": "7.0.0"
             },
@@ -68815,6 +68879,12 @@
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
               "version_identity": "7.0.0"
             },
             {
@@ -68871,6 +68941,12 @@
             {
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
               "version_identity": "7.0.0"
             },
@@ -68922,6 +68998,12 @@
             {
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
               "version_identity": "7.0.0"
             },
@@ -68944,7 +69026,7 @@
         }
       },
       "stage_derivation": {
-        "derivation_summary": "The public Python result pairs the legacy calculation value with a typed vessel that exposes the governing source, scale, frame, center, correction, or singularity facts applicable to that calculation.",
+        "derivation_summary": "Validate the angles, project the equatorial direction onto east, north and up, then recover altitude and any defined azimuth from those components.",
         "disposition": "documented",
         "inspectability_mode": "embedded_result",
         "references": [
@@ -68975,6 +69057,12 @@
           {
             "kind": "documentation",
             "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+            "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+            "version_identity": "7.0.0"
+          },
+          {
+            "kind": "documentation",
+            "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
             "target": "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
             "version_identity": "7.0.0"
           },
@@ -68993,16 +69081,18 @@
         ],
         "stages": [
           {
-            "corrections": [
-              "Only corrections explicitly carried by the response or linked standard are admitted."
-            ],
+            "corrections": [],
             "inputs": [
-              "typed request"
+              "RA",
+              "declination",
+              "LST",
+              "observer latitude"
             ],
-            "label": "Additive public-Python truth vessel",
-            "operation": "Validate the public inputs, execute the existing calculation path, and return its result beside explicitly named reduction truth without changing the legacy API.",
+            "label": "Project to local horizon",
+            "operation": "Form signed hour angle from local sidereal time minus right ascension. Rotate by observer latitude to get east, north and up.",
             "outputs": [
-              "typed response"
+              "hour angle",
+              "east, north and up components"
             ],
             "references": [
               {
@@ -69032,6 +69122,12 @@
               {
                 "kind": "documentation",
                 "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
                 "target": "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
                 "version_identity": "7.0.0"
               },
@@ -69048,7 +69144,70 @@
                 "version_identity": "7.0.0"
               }
             ],
-            "stage_id": "source-truth-vessel"
+            "stage_id": "projection"
+          },
+          {
+            "corrections": [],
+            "inputs": [
+              "east, north and up components",
+              "observer latitude"
+            ],
+            "label": "Recover angles and singularity",
+            "operation": "Use atan2 for altitude and north-through-east azimuth. Azimuth is undefined when the horizontal norm or absolute latitude cosine falls below 1e-12.",
+            "outputs": [
+              "(azimuth, altitude) tuple"
+            ],
+            "references": [
+              {
+                "kind": "source",
+                "label": "Owning public transport source for this structural admission.",
+                "target": "moira/coordinates.py#L404",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "docs/architecture/MOIRA_NATIVE_PLANETARY_PATH.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/02_standards/API_REFERENCE.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/SWISS_EPHEMERIS_SYMBOL_TABLE.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
+                "version_identity": "7.0.0"
+              }
+            ],
+            "stage_id": "angles"
           }
         ]
       },
@@ -69062,13 +69221,13 @@
       "evidence": {
         "authority_comparator": {
           "disposition": "documented",
-          "notes": "Exact-source replay of the bounded horizontal corpus.",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -69083,13 +69242,13 @@
         ],
         "corpus": {
           "disposition": "documented",
-          "notes": "Exact-source replay of the bounded horizontal corpus.",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -69112,13 +69271,13 @@
         "disposition": "verified",
         "exclusions": {
           "disposition": "documented",
-          "notes": "Exact-source replay of the bounded horizontal corpus.",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -69127,13 +69286,13 @@
         },
         "metric": {
           "disposition": "documented",
-          "notes": "Exact-source replay of the bounded horizontal corpus.",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -69143,13 +69302,13 @@
         "notes": "Geometric horizontal reduction at supplied coordinates and local sidereal time. The corpus excludes refraction, polar motion, epoch or frame inference, and ephemeris accuracy.",
         "observed_result": {
           "disposition": "documented",
-          "notes": "Exact-source replay of the bounded horizontal corpus.",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -69160,19 +69319,19 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
           }
         ],
         "tolerance_or_invariant": {
           "disposition": "documented",
-          "notes": "Exact-source replay of the bounded horizontal corpus.",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -69224,11 +69383,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
           }
         ],
-        "source_revision": "19fcba7c392405c79418b677473c53eaa9230470",
+        "source_revision": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205",
         "verification_status": "verified"
       },
       "residual": {
@@ -69240,8 +69399,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
           }
         ],
         "tolerance_or_invariant": "Each numeric residual is strictly below 0.001 arcsec. Undefined azimuth uses a zero placeholder with azimuth_defined false.",
@@ -112733,280 +112892,190 @@
     },
     {
       "canonical_surface_id": "python:moira.facade:local_sidereal_time",
-      "conformance_status": "partial",
+      "conformance_status": "conformant",
       "entry_role": "canonical",
       "evidence": {
         "authority_comparator": {
-          "disposition": "unresolved",
-          "notes": "Authority comparator has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#f5ceae4758d90e43cf0520022aac39ecebb79cc74dbc485bc5365a239747bf6f",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
+            }
+          ],
+          "values": [
+            "PyERFA 2.0.1.5 gmst06 plus ee00 with obl06 and the caller's nutation."
+          ]
         },
         "classes": [
           "authority",
           "invariant",
-          "regression"
+          "regression",
+          "release"
         ],
         "corpus": {
-          "disposition": "unresolved",
-          "notes": "Release-bound corpus has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "disposition": "partial",
-        "exclusions": {
           "disposition": "documented",
-          "notes": "The admission is deliberately narrower than full Light Box conformance.",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "source",
-              "label": "Owning public transport source for this structural admission.",
-              "target": "moira/julian.py#L3303",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#f5ceae4758d90e43cf0520022aac39ecebb79cc74dbc485bc5365a239747bf6f",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
-            "No external-authority accuracy result, universal family coverage, or current-release numerical residual is claimed by this structural admission."
+            "native, derived TT, nutation default (0°): JD UT1 2268923.5, JD TT 2268923.5033564814, longitude -75° east",
+            "native, derived TT, nutation default (0°): JD UT1 2378496.5, JD TT 2378496.5002164352, longitude 0° east",
+            "native, derived TT, nutation default (0°): JD UT1 2451545.0, JD TT 2451545.0007387609, longitude 151.2° east",
+            "native, derived TT, nutation default (0°): JD UT1 2460310.5, JD TT 2460310.5008006389, longitude 180° east",
+            "native, derived TT, nutation default (0°): JD UT1 2488069.5, JD TT 2488069.5009837574, longitude -180° east",
+            "python, derived TT, nutation default (0°): JD UT1 2268923.5, JD TT 2268923.5033564814, longitude -75° east",
+            "python, derived TT, nutation default (0°): JD UT1 2378496.5, JD TT 2378496.5002164352, longitude 0° east",
+            "python, derived TT, nutation default (0°): JD UT1 2451545.0, JD TT 2451545.0007387609, longitude 151.2° east",
+            "python, derived TT, nutation default (0°): JD UT1 2460310.5, JD TT 2460310.5008006389, longitude 180° east",
+            "python, derived TT, nutation default (0°): JD UT1 2488069.5, JD TT 2488069.5009837574, longitude -180° east",
+            "native, derived TT, nutation negative (-0.01°): JD UT1 2268923.5, JD TT 2268923.5033564814, longitude -75° east",
+            "native, derived TT, nutation negative (-0.01°): JD UT1 2378496.5, JD TT 2378496.5002164352, longitude 0° east",
+            "native, derived TT, nutation negative (-0.01°): JD UT1 2451545.0, JD TT 2451545.0007387609, longitude 151.2° east",
+            "native, derived TT, nutation negative (-0.01°): JD UT1 2460310.5, JD TT 2460310.5008006389, longitude 180° east",
+            "native, derived TT, nutation negative (-0.01°): JD UT1 2488069.5, JD TT 2488069.5009837574, longitude -180° east",
+            "python, derived TT, nutation negative (-0.01°): JD UT1 2268923.5, JD TT 2268923.5033564814, longitude -75° east",
+            "python, derived TT, nutation negative (-0.01°): JD UT1 2378496.5, JD TT 2378496.5002164352, longitude 0° east",
+            "python, derived TT, nutation negative (-0.01°): JD UT1 2451545.0, JD TT 2451545.0007387609, longitude 151.2° east",
+            "python, derived TT, nutation negative (-0.01°): JD UT1 2460310.5, JD TT 2460310.5008006389, longitude 180° east",
+            "python, derived TT, nutation negative (-0.01°): JD UT1 2488069.5, JD TT 2488069.5009837574, longitude -180° east",
+            "native, derived TT, nutation positive (0.01°): JD UT1 2268923.5, JD TT 2268923.5033564814, longitude -75° east",
+            "native, derived TT, nutation positive (0.01°): JD UT1 2378496.5, JD TT 2378496.5002164352, longitude 0° east",
+            "native, derived TT, nutation positive (0.01°): JD UT1 2451545.0, JD TT 2451545.0007387609, longitude 151.2° east",
+            "native, derived TT, nutation positive (0.01°): JD UT1 2460310.5, JD TT 2460310.5008006389, longitude 180° east",
+            "native, derived TT, nutation positive (0.01°): JD UT1 2488069.5, JD TT 2488069.5009837574, longitude -180° east",
+            "python, derived TT, nutation positive (0.01°): JD UT1 2268923.5, JD TT 2268923.5033564814, longitude -75° east",
+            "python, derived TT, nutation positive (0.01°): JD UT1 2378496.5, JD TT 2378496.5002164352, longitude 0° east",
+            "python, derived TT, nutation positive (0.01°): JD UT1 2451545.0, JD TT 2451545.0007387609, longitude 151.2° east",
+            "python, derived TT, nutation positive (0.01°): JD UT1 2460310.5, JD TT 2460310.5008006389, longitude 180° east",
+            "python, derived TT, nutation positive (0.01°): JD UT1 2488069.5, JD TT 2488069.5009837574, longitude -180° east",
+            "native, explicit TT, nutation default (0°): JD UT1 2268923.5, JD TT 2268925.5000000000, longitude -75° east",
+            "native, explicit TT, nutation default (0°): JD UT1 2378496.5, JD TT 2378498.5000000000, longitude 0° east",
+            "native, explicit TT, nutation default (0°): JD UT1 2451545.0, JD TT 2451547.0000000000, longitude 151.2° east",
+            "native, explicit TT, nutation default (0°): JD UT1 2460310.5, JD TT 2460312.5000000000, longitude 180° east",
+            "native, explicit TT, nutation default (0°): JD UT1 2488069.5, JD TT 2488071.5000000000, longitude -180° east",
+            "python, explicit TT, nutation default (0°): JD UT1 2268923.5, JD TT 2268925.5000000000, longitude -75° east",
+            "python, explicit TT, nutation default (0°): JD UT1 2378496.5, JD TT 2378498.5000000000, longitude 0° east",
+            "python, explicit TT, nutation default (0°): JD UT1 2451545.0, JD TT 2451547.0000000000, longitude 151.2° east",
+            "python, explicit TT, nutation default (0°): JD UT1 2460310.5, JD TT 2460312.5000000000, longitude 180° east",
+            "python, explicit TT, nutation default (0°): JD UT1 2488069.5, JD TT 2488071.5000000000, longitude -180° east",
+            "native, explicit TT, nutation negative (-0.01°): JD UT1 2268923.5, JD TT 2268925.5000000000, longitude -75° east",
+            "native, explicit TT, nutation negative (-0.01°): JD UT1 2378496.5, JD TT 2378498.5000000000, longitude 0° east",
+            "native, explicit TT, nutation negative (-0.01°): JD UT1 2451545.0, JD TT 2451547.0000000000, longitude 151.2° east",
+            "native, explicit TT, nutation negative (-0.01°): JD UT1 2460310.5, JD TT 2460312.5000000000, longitude 180° east",
+            "native, explicit TT, nutation negative (-0.01°): JD UT1 2488069.5, JD TT 2488071.5000000000, longitude -180° east",
+            "python, explicit TT, nutation negative (-0.01°): JD UT1 2268923.5, JD TT 2268925.5000000000, longitude -75° east",
+            "python, explicit TT, nutation negative (-0.01°): JD UT1 2378496.5, JD TT 2378498.5000000000, longitude 0° east",
+            "python, explicit TT, nutation negative (-0.01°): JD UT1 2451545.0, JD TT 2451547.0000000000, longitude 151.2° east",
+            "python, explicit TT, nutation negative (-0.01°): JD UT1 2460310.5, JD TT 2460312.5000000000, longitude 180° east",
+            "python, explicit TT, nutation negative (-0.01°): JD UT1 2488069.5, JD TT 2488071.5000000000, longitude -180° east",
+            "native, explicit TT, nutation positive (0.01°): JD UT1 2268923.5, JD TT 2268925.5000000000, longitude -75° east",
+            "native, explicit TT, nutation positive (0.01°): JD UT1 2378496.5, JD TT 2378498.5000000000, longitude 0° east",
+            "native, explicit TT, nutation positive (0.01°): JD UT1 2451545.0, JD TT 2451547.0000000000, longitude 151.2° east",
+            "native, explicit TT, nutation positive (0.01°): JD UT1 2460310.5, JD TT 2460312.5000000000, longitude 180° east",
+            "native, explicit TT, nutation positive (0.01°): JD UT1 2488069.5, JD TT 2488071.5000000000, longitude -180° east",
+            "python, explicit TT, nutation positive (0.01°): JD UT1 2268923.5, JD TT 2268925.5000000000, longitude -75° east",
+            "python, explicit TT, nutation positive (0.01°): JD UT1 2378496.5, JD TT 2378498.5000000000, longitude 0° east",
+            "python, explicit TT, nutation positive (0.01°): JD UT1 2451545.0, JD TT 2451547.0000000000, longitude 151.2° east",
+            "python, explicit TT, nutation positive (0.01°): JD UT1 2460310.5, JD TT 2460312.5000000000, longitude 180° east",
+            "python, explicit TT, nutation positive (0.01°): JD UT1 2488069.5, JD TT 2488071.5000000000, longitude -180° east"
+          ]
+        },
+        "disposition": "verified",
+        "exclusions": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#f5ceae4758d90e43cf0520022aac39ecebb79cc74dbc485bc5365a239747bf6f",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
+            }
+          ],
+          "values": [
+            "Five epochs with derived and explicit TT, omitted and signed caller nutation, and native and Python dispatch. Both sides use the same UT1 and TT. Synthetic TT offsets and caller nutation exercise operand handling. Delta T model accuracy is outside this comparison."
           ]
         },
         "metric": {
-          "disposition": "unresolved",
-          "notes": "Release-bound metric has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "notes": "Existing test and documentation sources support structural review, but no replayed exact-release receipt has yet been admitted.",
-        "observed_result": {
-          "disposition": "unresolved",
-          "notes": "Release-bound observed result has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "receipts": [],
-        "tolerance_or_invariant": {
-          "disposition": "partial",
-          "notes": "These are candidate evidence sources, not a replayed exact-release receipt.",
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_gauquelin_external_reference.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_local_space_destination_de441.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_oracle_hostile_semantic_audit.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_chart_routes.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_gauquelin_routes.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_time_scale_adapters.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_api_surface_adversarial_audit.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_chart_metadata_truth.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_ephemeris_breadth_gauntlet.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_facade_clock_boundaries.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_gauquelin.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_dynamics.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_dynamics_oracle.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_polar_branch_selection.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_projection_geometry.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_local_space.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_lunar_limb_event_profile.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_occultation_observer_motion.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_physics_layer.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_planetary_frame_contracts.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_r2b_additive_truth.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_rise_set.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_topocentric_jitter.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_topocentric_multi_path_consistency.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "CHANGELOG.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "docs/architecture/P10-06_GAUQUELIN_SECTORS_TRANSPORT_DESIGN.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "docs/superpowers/plans/2026-05-04-lunar-cartography.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "docs/superpowers/specs/2026-05-04-lunar-cartography-design.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/02_services/SERVICE_LAYER_GUIDE.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/02_standards/API_REFERENCE.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/02_standards/HOUSES_BACKEND_STANDARD.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#f5ceae4758d90e43cf0520022aac39ecebb79cc74dbc485bc5365a239747bf6f",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
-            "Typed response invariants and doctrine/source constraints are exercised by the linked test sources."
+            "Maximum absolute wrapped angular residual"
+          ]
+        },
+        "notes": "Five epochs with derived and explicit TT, omitted and signed caller nutation, and native and Python dispatch. Both sides use the same UT1 and TT. Synthetic TT offsets and caller nutation exercise operand handling. Delta T model accuracy is outside this comparison.",
+        "observed_result": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#f5ceae4758d90e43cf0520022aac39ecebb79cc74dbc485bc5365a239747bf6f",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
+            }
+          ],
+          "values": [
+            "0.0000010220 arcsec across 60 cases"
+          ]
+        },
+        "receipts": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#f5ceae4758d90e43cf0520022aac39ecebb79cc74dbc485bc5365a239747bf6f",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
+          }
+        ],
+        "tolerance_or_invariant": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#f5ceae4758d90e43cf0520022aac39ecebb79cc74dbc485bc5365a239747bf6f",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
+            }
+          ],
+          "values": [
+            "Absolute residual strictly below 0.001 arcsec per case."
           ]
         }
       },
       "notes": [
-        "Stage 2 structural exemplar admitted through 'source_truth_vessel'.",
-        "Partial is not conformant; residual, authority/corpus, and exact release identity remain unresolved."
+        "Five epochs with derived and explicit TT, omitted and signed caller nutation, and native and Python dispatch. Both sides use the same UT1 and TT. Synthetic TT offsets and caller nutation exercise operand handling. Delta T model accuracy is outside this comparison."
       ],
       "ownership": {
         "source_line": 3303,
         "source_path": "moira/julian.py"
       },
       "public_exposure": {
-        "disposition": "partial",
+        "disposition": "verified",
         "modes": [
           "embedded_result",
           "source_only",
           "generated_documentation"
         ],
-        "notes": "The named source and response vessel establish current-source exposure. Exact released-artifact identity remains unverified.",
+        "notes": "The public Python surface was exercised by the exact-source replay.",
         "references": [
           {
             "kind": "source",
@@ -113065,6 +113134,12 @@
           {
             "kind": "documentation",
             "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+            "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+            "version_identity": "7.0.0"
+          },
+          {
+            "kind": "documentation",
+            "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
             "target": "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
             "version_identity": "7.0.0"
           }
@@ -113073,19 +113148,33 @@
       "release_identity": {
         "engine_version": "7.0.0",
         "inventory_fingerprint_sha256": "2259acd680641c07d6d72ef30b954a207e607005ec0ed6a6c0d5d6104914c41e",
-        "last_verified_on": null,
-        "receipt_references": [],
-        "source_revision": null,
-        "verification_status": "not_verified"
+        "last_verified_on": "2026-12-02",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#f5ceae4758d90e43cf0520022aac39ecebb79cc74dbc485bc5365a239747bf6f",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
+          }
+        ],
+        "source_revision": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205",
+        "verification_status": "verified"
       },
       "residual": {
-        "disposition": "unresolved",
-        "metric": null,
-        "observed_result": null,
-        "rationale": "A structural exemplar does not establish the appropriate residual class or an observed exact-release result. No numeric residual is invented.",
-        "receipt_references": [],
-        "tolerance_or_invariant": null,
-        "unit": null
+        "disposition": "numeric",
+        "metric": "Maximum absolute wrapped angular residual",
+        "observed_result": "0.0000010220 arcsec across 60 cases",
+        "rationale": "Five epochs with derived and explicit TT, omitted and signed caller nutation, and native and Python dispatch. Both sides use the same UT1 and TT. Synthetic TT offsets and caller nutation exercise operand handling. Delta T model accuracy is outside this comparison.",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#f5ceae4758d90e43cf0520022aac39ecebb79cc74dbc485bc5365a239747bf6f",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
+          }
+        ],
+        "tolerance_or_invariant": "Absolute residual strictly below 0.001 arcsec per case.",
+        "unit": "arcsec"
       },
       "semantics": {
         "corrections": {
@@ -113144,6 +113233,12 @@
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
               "version_identity": "7.0.0"
             },
             {
@@ -113218,6 +113313,12 @@
             {
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
               "version_identity": "7.0.0"
             }
@@ -113282,6 +113383,12 @@
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
               "version_identity": "7.0.0"
             },
             {
@@ -113356,6 +113463,12 @@
             {
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
               "version_identity": "7.0.0"
             }
@@ -113420,6 +113533,12 @@
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
               "version_identity": "7.0.0"
             },
             {
@@ -113494,6 +113613,12 @@
             {
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
               "version_identity": "7.0.0"
             }
@@ -113558,6 +113683,12 @@
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
               "version_identity": "7.0.0"
             },
             {
@@ -113632,6 +113763,12 @@
             {
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
               "version_identity": "7.0.0"
             }
@@ -113701,6 +113838,12 @@
             {
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
               "version_identity": "7.0.0"
             }
@@ -113711,7 +113854,7 @@
         }
       },
       "stage_derivation": {
-        "derivation_summary": "The public Python result pairs the legacy calculation value with a typed vessel that exposes the governing source, scale, frame, center, correction, or singularity facts applicable to that calculation.",
+        "derivation_summary": "Resolve TT, compute IAU 2006 GMST, add the equation of the equinoxes with the caller's nutation in longitude and model mean obliquity, then add east longitude and wrap the angle.",
         "disposition": "documented",
         "inspectability_mode": "embedded_result",
         "references": [
@@ -113772,6 +113915,12 @@
           {
             "kind": "documentation",
             "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+            "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+            "version_identity": "7.0.0"
+          },
+          {
+            "kind": "documentation",
+            "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
             "target": "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
             "version_identity": "7.0.0"
           }
@@ -113779,15 +113928,16 @@
         "stages": [
           {
             "corrections": [
-              "Only corrections explicitly carried by the response or linked standard are admitted."
+              "Delta T when TT is omitted"
             ],
             "inputs": [
-              "typed request"
+              "JD UT1",
+              "optional JD TT"
             ],
-            "label": "Additive public-Python truth vessel",
-            "operation": "Validate the public inputs, execute the existing calculation path, and return its result beside explicitly named reduction truth without changing the legacy API.",
+            "label": "Resolve the time coordinates",
+            "operation": "Use caller UT1 and explicit TT or derive TT under the default Delta T policy.",
             "outputs": [
-              "typed response"
+              "UT1 and TT Julian dates"
             ],
             "references": [
               {
@@ -113847,11 +113997,183 @@
               {
                 "kind": "documentation",
                 "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
                 "target": "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
                 "version_identity": "7.0.0"
               }
             ],
-            "stage_id": "source-truth-vessel"
+            "stage_id": "epochs"
+          },
+          {
+            "corrections": [
+              "IAU 2006 mean obliquity",
+              "truncated complementary terms"
+            ],
+            "inputs": [
+              "UT1 and TT Julian dates",
+              "nutation longitude, default 0°",
+              "compatibility obliquity"
+            ],
+            "label": "Compute apparent sidereal time at Greenwich",
+            "operation": "Evaluate GMST from UT1 and TT. Add caller nutation in longitude times the cosine of the model mean obliquity and the TT complementary terms. The compatibility obliquity argument is validated and has no numerical effect.",
+            "outputs": [
+              "apparent Greenwich sidereal angle in degrees"
+            ],
+            "references": [
+              {
+                "kind": "source",
+                "label": "Owning public transport source for this structural admission.",
+                "target": "moira/julian.py#L3303",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "CHANGELOG.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "docs/architecture/P10-06_GAUQUELIN_SECTORS_TRANSPORT_DESIGN.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "docs/superpowers/plans/2026-05-04-lunar-cartography.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "docs/superpowers/specs/2026-05-04-lunar-cartography-design.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/02_services/SERVICE_LAYER_GUIDE.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/02_standards/API_REFERENCE.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/02_standards/HOUSES_BACKEND_STANDARD.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
+                "version_identity": "7.0.0"
+              }
+            ],
+            "stage_id": "greenwich"
+          },
+          {
+            "corrections": [],
+            "inputs": [
+              "apparent Greenwich sidereal angle",
+              "observer longitude"
+            ],
+            "label": "Compute the local angle",
+            "operation": "Add east-positive observer longitude and wrap to [0, 360) degrees.",
+            "outputs": [
+              "local apparent sidereal angle in degrees"
+            ],
+            "references": [
+              {
+                "kind": "source",
+                "label": "Owning public transport source for this structural admission.",
+                "target": "moira/julian.py#L3303",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "CHANGELOG.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "docs/architecture/P10-06_GAUQUELIN_SECTORS_TRANSPORT_DESIGN.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "docs/superpowers/plans/2026-05-04-lunar-cartography.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "docs/superpowers/specs/2026-05-04-lunar-cartography-design.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/02_services/SERVICE_LAYER_GUIDE.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/02_standards/API_REFERENCE.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/02_standards/HOUSES_BACKEND_STANDARD.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
+                "version_identity": "7.0.0"
+              }
+            ],
+            "stage_id": "longitude"
           }
         ]
       },
@@ -113870,8 +114192,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#86b7b6079f486463cae9903022e14ef2c2d2f5241eb1bc9c42641147e5f28183",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#f5ceae4758d90e43cf0520022aac39ecebb79cc74dbc485bc5365a239747bf6f",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -113891,8 +114213,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#86b7b6079f486463cae9903022e14ef2c2d2f5241eb1bc9c42641147e5f28183",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#f5ceae4758d90e43cf0520022aac39ecebb79cc74dbc485bc5365a239747bf6f",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -113956,8 +114278,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#86b7b6079f486463cae9903022e14ef2c2d2f5241eb1bc9c42641147e5f28183",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#f5ceae4758d90e43cf0520022aac39ecebb79cc74dbc485bc5365a239747bf6f",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -113971,8 +114293,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#86b7b6079f486463cae9903022e14ef2c2d2f5241eb1bc9c42641147e5f28183",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#f5ceae4758d90e43cf0520022aac39ecebb79cc74dbc485bc5365a239747bf6f",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -113987,8 +114309,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#86b7b6079f486463cae9903022e14ef2c2d2f5241eb1bc9c42641147e5f28183",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#f5ceae4758d90e43cf0520022aac39ecebb79cc74dbc485bc5365a239747bf6f",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -113999,8 +114321,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#86b7b6079f486463cae9903022e14ef2c2d2f5241eb1bc9c42641147e5f28183",
-            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#f5ceae4758d90e43cf0520022aac39ecebb79cc74dbc485bc5365a239747bf6f",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
           }
         ],
         "tolerance_or_invariant": {
@@ -114010,8 +114332,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#86b7b6079f486463cae9903022e14ef2c2d2f5241eb1bc9c42641147e5f28183",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#f5ceae4758d90e43cf0520022aac39ecebb79cc74dbc485bc5365a239747bf6f",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -114063,11 +114385,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#86b7b6079f486463cae9903022e14ef2c2d2f5241eb1bc9c42641147e5f28183",
-            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#f5ceae4758d90e43cf0520022aac39ecebb79cc74dbc485bc5365a239747bf6f",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
           }
         ],
-        "source_revision": "19fcba7c392405c79418b677473c53eaa9230470",
+        "source_revision": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205",
         "verification_status": "verified"
       },
       "residual": {
@@ -114079,8 +114401,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#86b7b6079f486463cae9903022e14ef2c2d2f5241eb1bc9c42641147e5f28183",
-            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#f5ceae4758d90e43cf0520022aac39ecebb79cc74dbc485bc5365a239747bf6f",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
           }
         ],
         "tolerance_or_invariant": "Absolute residual strictly below 0.001 arcsec per case.",
@@ -172727,8 +173049,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -172748,8 +173070,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -172773,8 +173095,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -172788,8 +173110,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -172804,8 +173126,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -172816,8 +173138,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
           }
         ],
         "tolerance_or_invariant": {
@@ -172827,8 +173149,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -172922,11 +173244,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
           }
         ],
-        "source_revision": "19fcba7c392405c79418b677473c53eaa9230470",
+        "source_revision": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205",
         "verification_status": "verified"
       },
       "residual": {
@@ -172938,8 +173260,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
           }
         ],
         "tolerance_or_invariant": "Each component or scalar residual is strictly below 0.001 arcsec.",
@@ -173804,8 +174126,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -173825,8 +174147,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -173850,8 +174172,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -173865,8 +174187,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -173881,8 +174203,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -173893,8 +174215,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
           }
         ],
         "tolerance_or_invariant": {
@@ -173904,8 +174226,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-              "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+              "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
             }
           ],
           "values": [
@@ -173951,11 +174273,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
           }
         ],
-        "source_revision": "19fcba7c392405c79418b677473c53eaa9230470",
+        "source_revision": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205",
         "verification_status": "verified"
       },
       "residual": {
@@ -173967,8 +174289,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#081440d9f8ffd18c71b1ce1ef2d107a1e37ddceb22293bc3d1ae4b60d6fc15de",
-            "version_identity": "19fcba7c392405c79418b677473c53eaa9230470"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5dadb89bb8a3ec58f0d650cf92fc56c36c93be3ea66485301dae51e9ef7a0ce6",
+            "version_identity": "9a19519b87e0d1a5728d2f9ebdd13ddd65c51205"
           }
         ],
         "tolerance_or_invariant": "Each component or scalar residual is strictly below 0.001 arcsec.",
@@ -335189,23 +335511,23 @@
   "summary": {
     "alias_entries": 4,
     "all_entries_by_status": {
-      "conformant": 6,
+      "conformant": 8,
       "not_applicable": 0,
-      "partial": 213,
+      "partial": 211,
       "unresolved": 1280
     },
     "canonical_by_residual_disposition": {
       "doctrine_source": 0,
       "invariant": 0,
       "not_applicable": 0,
-      "numeric": 6,
+      "numeric": 8,
       "regression_parity": 0,
-      "unresolved": 1489
+      "unresolved": 1487
     },
     "canonical_by_status": {
-      "conformant": 6,
+      "conformant": 8,
       "not_applicable": 0,
-      "partial": 213,
+      "partial": 211,
       "unresolved": 1276
     },
     "canonical_entries": 1495,

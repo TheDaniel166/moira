@@ -27,8 +27,8 @@ A family disposition is not a conformance score. `Strong exemplar` means a patte
 
 | Per-surface conformance | Canonical surfaces |
 |---|---:|
-| `conformant` | 6 |
-| `partial` | 213 |
+| `conformant` | 8 |
+| `partial` | 211 |
 | `not_applicable` | 0 |
 | `unresolved` | 1276 |
 
@@ -57,7 +57,7 @@ A family disposition is not a conformance score. `Strong exemplar` means a patte
 | `circumambulations` | `specialist-and-compositional` | `partial` | `stage_5_remaining_tail` | 1 | 0 | 0 | 1 | 0 | 0 |
 | `classical-perfection` | `specialist-and-compositional` | `partial` | `stage_5_remaining_tail` | 2 | 0 | 0 | 2 | 1 | 0 |
 | `comets` | `specialist-and-compositional` | `partial` | `stage_3_product_use,stage_5_remaining_tail` | 4 | 3 | 3 | 1 | 0 | 0 |
-| `coordinates` | `astronomy-and-chart-core` | `partial` | `stage_3_product_use,stage_5_remaining_tail` | 14 | 2 | 1 | 10 | 0 | 0 |
+| `coordinates` | `astronomy-and-chart-core` | `partial` | `stage_3_product_use,stage_5_remaining_tail` | 14 | 2 | 0 | 10 | 0 | 0 |
 | `cosmic-references` | `specialist-and-compositional` | `partial` | `stage_5_remaining_tail` | 3 | 0 | 0 | 3 | 0 | 0 |
 | `cycles` | `predictive-and-time` | `partial` | `stage_3_product_use,stage_5_remaining_tail` | 12 | 1 | 1 | 11 | 0 | 0 |
 | `daily-panchanga` | `specialist-and-compositional` | `partial` | `stage_5_remaining_tail` | 1 | 0 | 0 | 1 | 0 | 0 |
@@ -108,7 +108,7 @@ A family disposition is not a conformance score. `Strong exemplar` means a patte
 | `hyleg` | `traditional-western` | `partial` | `stage_5_remaining_tail` | 2 | 0 | 0 | 2 | 0 | 0 |
 | `hypothetical` | `specialist-and-compositional` | `partial` | `stage_5_remaining_tail` | 17 | 0 | 0 | 17 | 5 | 0 |
 | `jaimini` | `vedic-and-electional` | `major_gap` | `stage_5_remaining_tail` | 27 | 0 | 0 | 27 | 2 | 0 |
-| `julian` | `astronomy-and-chart-core` | `partial` | `stage_3_product_use,stage_5_remaining_tail` | 21 | 6 | 11 | 9 | 0 | 0 |
+| `julian` | `astronomy-and-chart-core` | `partial` | `stage_3_product_use,stage_5_remaining_tail` | 21 | 6 | 10 | 9 | 0 | 0 |
 | `kalachakra` | `specialist-and-compositional` | `partial` | `stage_5_remaining_tail` | 4 | 0 | 0 | 4 | 0 | 0 |
 | `kalachakra-dasha` | `specialist-and-compositional` | `partial` | `stage_5_remaining_tail` | 4 | 0 | 0 | 4 | 0 | 3 |
 | `kalachakra-policy` | `specialist-and-compositional` | `partial` | `stage_5_remaining_tail` | 1 | 0 | 0 | 1 | 0 | 0 |
