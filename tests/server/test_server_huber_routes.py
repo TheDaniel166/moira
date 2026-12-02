@@ -91,6 +91,24 @@ def test_huber_house_chart_route_rejects_fallback(client: TestClient) -> None:
     _assert_validation_envelope(response, message_fragment="requires a Koch house frame without fallback")
 
 
+@pytest.mark.parametrize("route", ["house-chart", "lifeclock"])
+@pytest.mark.parametrize(("overrides", "message"), [
+    ({"mc": 280.0}, "tenth Koch cusp must be the natal Midheaven"),
+    ({"cusps": [0, 30, 60, 90, 120, 150, 185, 210, 240, 270, 300, 330]}, "antipodal Koch house cusps"),
+])
+def test_huber_routes_reject_contradictory_koch_frames(
+    client: TestClient, route: str, overrides: dict[str, object], message: str,
+) -> None:
+    response = client.post(
+        f"/v1/huber/{route}",
+        json={
+            "house_frame": {"source": "direct_cusps", "direct": {**_frame_payload(), **overrides}},
+            "points": {"Sun": 15},
+        },
+    )
+    _assert_validation_envelope(response, message_fragment=message)
+
+
 def test_huber_moon_node_chart_route_replaces_natal_node(client: TestClient) -> None:
     request = {"natal_ascendant_deg": 60, "true_north_node_deg": 0, "points": {"Sun": 0}}
     response = client.post("/v1/huber/moon-node-chart", json=request)
@@ -105,6 +123,41 @@ def test_huber_moon_node_chart_route_replaces_natal_node(client: TestClient) -> 
     assert payload["aspects"][0]["state"] == "full"
     invalid = client.post("/v1/huber/moon-node-chart", json={**request, "true_north_node_deg": "NaN"})
     _assert_validation_envelope(invalid, message_fragment="true_north_node_deg must be finite")
+
+
+def test_click_horoscope_route_returns_endpoint_orbs_and_frame_provenance(client: TestClient) -> None:
+    response = client.post("/v1/huber/click-horoscope", json={
+        "first": {"house_frame": _house_frame(), "points": {"Sun": 0}},
+        "second": {"house_frame": _house_frame(), "points": {"Mars": 171}},
+    })
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["mode"] == "house_house"
+    assert payload["first_house_frame_provenance"]["house_frame_source"] == "caller_supplied"
+    assert payload["second_house_frame_provenance"]["is_koch_effective"]
+    assert payload["first_chart"]["positions"][0]["point"] == "Sun"
+    assert payload["second_chart"]["positions"][0]["chart_degree"] == 171
+    (click,) = payload["contacts"]
+    assert click == {
+        "first_point": "Sun", "second_point": "Mars", "angle_deg": 180,
+        "separation_deg": 171, "orb_deg": 9, "first_limit_deg": 9, "second_limit_deg": 6,
+        "state": "one_way", "one_way_from": "first",
+    }
+
+
+def test_click_horoscope_route_validates_mode_requirements(client: TestClient) -> None:
+    first = {"house_frame": _house_frame(), "points": {"Sun": 20, "True Node": 40}}
+    result = client.post("/v1/huber/click-horoscope", json={"mode": "individual", "first": first})
+    assert result.status_code == 200
+    assert result.json()["second_chart"]["kind"] == "moon_node"
+    assert result.json()["second_house_frame_provenance"] is None
+    missing_second = client.post("/v1/huber/click-horoscope", json={"first": first})
+    _assert_validation_envelope(missing_second, message_fragment="require a second natal chart")
+    missing_node = client.post("/v1/huber/click-horoscope", json={
+        "mode": "house_moon_node", "first": first,
+        "second": {"house_frame": _house_frame(), "points": {"Moon": 50}},
+    })
+    _assert_validation_envelope(missing_node, message_fragment="second Moon Node layer requires a natal True North Node")
 
 
 def test_lifeclock_route_returns_exact_events_and_positions(client: TestClient) -> None:
@@ -132,6 +185,48 @@ def test_lifeclock_route_validates_frames_and_windows(client: TestClient) -> Non
     _assert_validation_envelope(result, message_fragment="span may not exceed 144 years")
     result = client.post("/v1/huber/lifeclock", json={"house_frame": _house_frame(system="P")})
     _assert_validation_envelope(result, message_fragment="requires a Koch house frame without fallback")
+
+
+def test_dynamic_counting_route_returns_tallies_and_contributions(client: TestClient) -> None:
+    response = client.post("/v1/huber/dynamic-counting", json={
+        "house_frame": _house_frame(), "points": {"Sun": 359, "True Node": 42},
+    })
+    assert response.status_code == 200
+    result = response.json()
+    assert result["house_frame_provenance"]["house_frame_source"] == "caller_supplied"
+    assert result["signs"]["total"] == 20
+    assert result["houses"]["total"] == 21
+    assert result["difference"]["total"] == 1
+    sun, node = result["contributions"]
+    assert (sun["natal_house"], sun["scoring_house"], sun["house_zone"]) == (12, 1, 1)
+    assert (sun["adjacent_sign"], sun["adjacent_sign_points"]) == ("Aries", 4)
+    assert node["point"] == "True Node"
+
+
+def test_dynamic_quadrants_route_returns_overlay_and_frame_provenance(client: TestClient) -> None:
+    response = client.post("/v1/huber/dynamic-quadrants", json={
+        "house_frame": _house_frame(), "points": {"Sun": 330, "Moon": 90},
+    })
+    assert response.status_code == 200
+    result = response.json()
+    assert result["house_frame_provenance"]["is_koch_effective"]
+    assert [row["opening_fixed_house"] for row in result["quadrants"]] == [11, 2, 5, 8]
+    assert [(row["point"], row["quadrant"], row["phase"]) for row in result["sequence"]] == [
+        ("Sun", 1, 2), ("Moon", 2, 5),
+    ]
+    assert result["sequence"][0]["sequence_degree"] < result["sequence"][1]["sequence_degree"]
+
+
+@pytest.mark.parametrize("route", ["dynamic-counting", "dynamic-quadrants"])
+def test_dynamic_methods_reject_non_koch_and_unrecognized_points(client: TestClient, route: str) -> None:
+    invalid_frame = client.post(f"/v1/huber/{route}", json={
+        "house_frame": _house_frame(system="P"), "points": {"Sun": 0},
+    })
+    _assert_validation_envelope(invalid_frame, message_fragment="requires a Koch house frame without fallback")
+    invalid_points = client.post(f"/v1/huber/{route}", json={
+        "house_frame": _house_frame(), "points": {"Mean Node": 0, "Chiron": 0},
+    })
+    _assert_validation_envelope(invalid_points, message_fragment="natal planet or True North Node")
 
 
 def test_dynamic_intensity_route_preserves_curve_values(client: TestClient) -> None:
@@ -390,6 +485,9 @@ def test_huber_routes_are_registered(client: TestClient) -> None:
         "/v1/huber/lifeclock",
         "/v1/huber/house-chart",
         "/v1/huber/moon-node-chart",
+        "/v1/huber/click-horoscope",
+        "/v1/huber/dynamic-counting",
+        "/v1/huber/dynamic-quadrants",
         "/v1/huber/dynamic-intensity",
         "/v1/huber/house-zones",
         "/v1/huber/age-point",

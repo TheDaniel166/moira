@@ -10,6 +10,9 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from moira.constants import HouseSystem
 from moira.huber import CYCLE_YEARS, AgePointPosition
+from moira.huber_charts import HuberChart
+from moira.huber_clicks import HuberClickContact, HuberClickMode
+from moira.huber_dynamics import HuberCountingContribution, HuberCountingTotals, HuberQuadrant, HuberQuadrantPosition
 from moira.lifeclock import LifeClockEvent
 
 from .relationship import HuberAspectLinkResponse
@@ -180,6 +183,16 @@ class HuberHouseChartRequest(HuberChartIntensityProfileRequest):
     """The direct Koch frame and tropical natal planet and optional node positions."""
 
 
+class HuberDynamicsRequest(HuberChartIntensityProfileRequest):
+    """The direct Koch frame and tropical natal planets or True North Node."""
+
+
+class HuberClickHoroscopeRequest(_StrictModel):
+    first: HuberHouseChartRequest
+    second: HuberHouseChartRequest | None = None
+    mode: HuberClickMode = "house_house"
+
+
 class HuberLifeClockRequest(HuberHouseZonesRequest):
     points: dict[str, float] = Field(default_factory=dict)
     start_age: float = Field(default=0.0, ge=0.0)
@@ -328,6 +341,17 @@ class HuberChartResponse(_StrictModel):
     house_frame_provenance: HuberHouseFrameProvenanceResponse | None = None
 
 
+class HuberClickHoroscopeResponse(_StrictModel):
+    mode: HuberClickMode
+    first_chart: HuberChart
+    second_chart: HuberChart
+    contacts: tuple[HuberClickContact, ...]
+    sources: tuple[str, ...]
+    orb_source: str
+    first_house_frame_provenance: HuberHouseFrameProvenanceResponse
+    second_house_frame_provenance: HuberHouseFrameProvenanceResponse | None
+
+
 class HuberLifeClockResponse(_StrictModel):
     start_age: float
     end_age: float
@@ -348,6 +372,24 @@ class HuberHouseZonesResponse(_StrictModel):
     house_frame_provenance: HuberHouseFrameProvenanceResponse
     huber_doctrine: str
     provenance: HuberProvenanceResponse
+
+
+class HuberDynamicCountingResponse(_StrictModel):
+    signs: HuberCountingTotals
+    houses: HuberCountingTotals
+    difference: HuberCountingTotals
+    plus_houses: tuple[int, ...]
+    minus_houses: tuple[int, ...]
+    contributions: tuple[HuberCountingContribution, ...]
+    sources: tuple[str, ...]
+    house_frame_provenance: HuberHouseFrameProvenanceResponse
+
+
+class HuberDynamicQuadrantsResponse(_StrictModel):
+    quadrants: tuple[HuberQuadrant, ...]
+    sequence: tuple[HuberQuadrantPosition, ...]
+    source: str
+    house_frame_provenance: HuberHouseFrameProvenanceResponse
 
 
 class HuberAgePointResponse(_StrictModel):

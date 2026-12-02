@@ -74,7 +74,7 @@ class HuberFigureTruth:
 
 @dataclass(frozen=True, slots=True)
 class _Diagram:
-    """Printed page and ideal oriented phases with exceptions to the pair set."""
+    """Printed page and ideal phases with intentionally open and optional sides."""
 
     page: int
     phases: tuple[int, ...]
@@ -228,6 +228,12 @@ def _match_diagram(diagram, bodies, longitudes, edges):
     diagonals = frozenset(((0, 2), (1, 3))) if quadrilateral else frozenset()
     candidates = []
     for assigned, direction, orientation in _assignments(tuple((body,) for body in bodies)):
+        if any(
+            edges[assigned[i][0], assigned[j][0], angle].state != "absent"
+            for i, j in diagram.omitted
+            for angle in _ANGLES
+        ):
+            continue
         links = []
         variant = None
         for i, j in diagram_edges:

@@ -21,6 +21,8 @@ from moira.huber import (
     huber_moon_node_chart,
     intensity_at,
 )
+from moira.huber_clicks import huber_click_horoscope
+from moira.huber_dynamics import huber_dynamic_counting, huber_dynamic_quadrants
 from moira.lifeclock import huber_lifeclock
 
 from ..models.huber import (
@@ -32,9 +34,14 @@ from ..models.huber import (
     HuberChartIntensityProfileRequest,
     HuberChartIntensityProfileResponse,
     HuberChartResponse,
+    HuberClickHoroscopeRequest,
+    HuberClickHoroscopeResponse,
     HuberDirectHouseFrameRequest,
+    HuberDynamicCountingResponse,
     HuberDynamicIntensityRequest,
     HuberDynamicIntensityResponse,
+    HuberDynamicQuadrantsResponse,
+    HuberDynamicsRequest,
     HuberHouseChartRequest,
     HuberHouseFrameProvenanceResponse,
     HuberHouseFrameRequest,
@@ -241,6 +248,22 @@ def compute_huber_moon_node_chart(request: HuberMoonNodeChartRequest) -> HuberCh
     return HuberChartResponse.model_validate(asdict(chart))
 
 
+def compute_huber_click_horoscope(request: HuberClickHoroscopeRequest) -> HuberClickHoroscopeResponse:
+    first_frame = _direct_frame(request.first.house_frame)
+    second_frame = _direct_frame(request.second.house_frame) if request.second is not None else None
+    result = huber_click_horoscope(
+        _house_cusps_from_direct_frame(first_frame), request.first.points,
+        _house_cusps_from_direct_frame(second_frame) if second_frame is not None else None,
+        request.second.points if request.second is not None else None,
+        mode=request.mode,
+    )
+    return HuberClickHoroscopeResponse(
+        **asdict(result),
+        first_house_frame_provenance=_house_frame_provenance(first_frame),
+        second_house_frame_provenance=_house_frame_provenance(second_frame) if second_frame is not None else None,
+    )
+
+
 def compute_huber_lifeclock(request: HuberLifeClockRequest) -> HuberLifeClockResponse:
     frame = _direct_frame(request.house_frame)
     result = huber_lifeclock(
@@ -249,6 +272,22 @@ def compute_huber_lifeclock(request: HuberLifeClockRequest) -> HuberLifeClockRes
         age_years=request.age_years, birth_date=request.birth_date,
     )
     return HuberLifeClockResponse(
+        **asdict(result), house_frame_provenance=_house_frame_provenance(frame),
+    )
+
+
+def compute_huber_dynamic_counting(request: HuberDynamicsRequest) -> HuberDynamicCountingResponse:
+    frame = _direct_frame(request.house_frame)
+    result = huber_dynamic_counting(_house_cusps_from_direct_frame(frame), request.points)
+    return HuberDynamicCountingResponse(
+        **asdict(result), house_frame_provenance=_house_frame_provenance(frame),
+    )
+
+
+def compute_huber_dynamic_quadrants(request: HuberDynamicsRequest) -> HuberDynamicQuadrantsResponse:
+    frame = _direct_frame(request.house_frame)
+    result = huber_dynamic_quadrants(_house_cusps_from_direct_frame(frame), request.points)
+    return HuberDynamicQuadrantsResponse(
         **asdict(result), house_frame_provenance=_house_frame_provenance(frame),
     )
 

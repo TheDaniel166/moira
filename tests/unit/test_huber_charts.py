@@ -113,7 +113,10 @@ def test_house_chart_rejects_non_koch_and_bad_cusp_order(koch_cusps):
     planets = {Body.SUN: 10}
     with pytest.raises(ValueError, match="Koch house frame without fallback"):
         huber_house_chart(replace(koch_cusps, system=HouseSystem.PLACIDUS), planets)
+    unordered_cusps = list(koch_cusps.cusps)
+    for first in (1, 7):
+        unordered_cusps[first:first + 2] = reversed(unordered_cusps[first:first + 2])
     with pytest.raises(ValueError, match="distinct and ordered"):
-        huber_house_chart(replace(koch_cusps, cusps=(350, 55, 32, *koch_cusps.cusps[3:])), planets)
+        huber_house_chart(replace(koch_cusps, cusps=tuple(unordered_cusps)), planets)
     with pytest.raises(ValueError, match="finite"):
         huber_house_chart(koch_cusps, {Body.SUN: float("nan")})

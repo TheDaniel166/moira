@@ -16,6 +16,8 @@ from .dasha import VimshottariNakshatraTimeResult, vimshottari_by_nakshatra_time
 from .houses import HouseCusps
 from .huber import CYCLE_YEARS, AgePointPosition
 from .huber_charts import HuberChart
+from .huber_clicks import HuberClickHoroscope, HuberClickMode
+from .huber_dynamics import HuberDynamicCounting, HuberDynamicQuadrants
 from .lifeclock import LifeClockResult
 
 _nine_parts = importlib.import_module("moira.nine_parts")
@@ -84,7 +86,7 @@ Canon: Moira Sovereign Facade Architecture; Hellenistic and medieval
     "scope": "class",
     "id": "moira._facade_classical.ClassicalFacadeMixin",
     "risk": "medium",
-    "api": {"frozen": ["lots", "evaluate_lots", "hellenistic_chart_profile", "horary_evidence_at", "dignities", "solar_proximity_truth", "planetary_solar_phase_truth", "besieging_truth", "mutual_receptions", "astrodynes", "astrodynes_from_geometry", "normal_progressed_astrodynes", "practical_progressed_astrodynes", "progressed_astrodynes_geometry", "progressed_astrodynes_chart", "progressed_astrodyne_dated_aspect", "progressed_astrodyne_major_relation", "progressed_astrodyne_accessory_relation", "progressed_astrodyne_reenforcement", "progressed_astrodyne_total_influence", "progressed_astrodyne_compound_total_influence", "midpoints", "midpoints_to_point", "harmonic", "harmonic_transit_forecast", "profection", "profection_activation_truth", "firdaria", "decennials", "decennial_sequence_truth", "current_decennials", "zodiacal_releasing", "zr_fortune_angularity_truth", "vimshottari_dasha", "vimshottari_dasha_by_nakshatra_time", "almuten_of_degree", "almuten_figuris", "huber_house_chart", "huber_moon_node_chart", "huber_lifeclock", "huber_nodal_age_point", "huber_temperament_age_point", "huber_house_zones", "huber_age_point", "huber_age_point_contacts", "huber_dynamic_intensity", "huber_intensity_at", "huber_chart_intensity_profile", "nine_parts"], "internal": []},
+    "api": {"frozen": ["lots", "evaluate_lots", "hellenistic_chart_profile", "horary_evidence_at", "dignities", "solar_proximity_truth", "planetary_solar_phase_truth", "besieging_truth", "mutual_receptions", "astrodynes", "astrodynes_from_geometry", "normal_progressed_astrodynes", "practical_progressed_astrodynes", "progressed_astrodynes_geometry", "progressed_astrodynes_chart", "progressed_astrodyne_dated_aspect", "progressed_astrodyne_major_relation", "progressed_astrodyne_accessory_relation", "progressed_astrodyne_reenforcement", "progressed_astrodyne_total_influence", "progressed_astrodyne_compound_total_influence", "midpoints", "midpoints_to_point", "harmonic", "harmonic_transit_forecast", "profection", "profection_activation_truth", "firdaria", "decennials", "decennial_sequence_truth", "current_decennials", "zodiacal_releasing", "zr_fortune_angularity_truth", "vimshottari_dasha", "vimshottari_dasha_by_nakshatra_time", "almuten_of_degree", "almuten_figuris", "huber_house_chart", "huber_moon_node_chart", "huber_click_horoscope", "huber_dynamic_counting", "huber_dynamic_quadrants", "huber_lifeclock", "huber_nodal_age_point", "huber_temperament_age_point", "huber_house_zones", "huber_age_point", "huber_age_point_contacts", "huber_dynamic_intensity", "huber_intensity_at", "huber_chart_intensity_profile", "nine_parts"], "internal": []},
     "state": {"mutable": false, "owners": []},
     "effects": {"signals_emitted": [], "io": [], "mutation": "none"},
     "concurrency": {"thread": "pure_computation", "cross_thread_calls": "safe_read_only"},
@@ -996,9 +998,33 @@ Canon: Moira Sovereign Facade Architecture; Hellenistic and medieval
             natal_ascendant_deg, true_north_node_deg, planet_longitudes,
         )
 
+    def huber_click_horoscope(
+        self, first_house_cusps: HouseCusps, first_planet_longitudes: Mapping[str, float],
+        second_house_cusps: HouseCusps | None = None,
+        second_planet_longitudes: Mapping[str, float] | None = None,
+        *, mode: HuberClickMode = "house_house",
+    ) -> HuberClickHoroscope:
+        """Find conjunction and opposition clicks between aligned Huber chart layers."""
+        return _facade_module().huber_click_horoscope(
+            first_house_cusps, first_planet_longitudes,
+            second_house_cusps, second_planet_longitudes, mode=mode,
+        )
+
     def huber_house_zones(self, house_cusps):
         """Compute Huber golden-section zone boundaries for a house frame."""
         return _facade_module().house_zones(house_cusps)
+
+    def huber_dynamic_counting(
+        self, house_cusps: HouseCusps, planet_longitudes: Mapping[str, float],
+    ) -> HuberDynamicCounting:
+        """Tally the Huber sign and house scores for a tropical Koch chart."""
+        return _facade_module().huber_dynamic_counting(house_cusps, planet_longitudes)
+
+    def huber_dynamic_quadrants(
+        self, house_cusps: HouseCusps, planet_longitudes: Mapping[str, float],
+    ) -> HuberDynamicQuadrants:
+        """Overlay the four Huber dynamic quadrants to obtain the planetary sequence."""
+        return _facade_module().huber_dynamic_quadrants(house_cusps, planet_longitudes)
 
     def huber_lifeclock(
         self, house_cusps: HouseCusps, planet_longitudes: Mapping[str, float],

@@ -412,7 +412,8 @@ figure classification. Goodwill aspects involve a discretionary judgement
 in the source. Moira applies the published orb table without an added
 numerical margin.
 
-The sparse Butterfly, Runner, and Buffer require their four drawn edges.
+The Butterfly, Runner, and Buffer require their four drawn links and two
+opposite open sides. A full or one-way aspect closes a side (p. 372).
 Diamond requires every pair among eight or more distinct vertices on the
 30° lattice and reports maximal sets. Tele-Microscope preserves one
 longitude figure. Its telescope or microscope orientation requires a house

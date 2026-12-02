@@ -88,8 +88,13 @@ def _koch_cusps(house_cusps: HouseCusps, method: str) -> tuple[float, ...]:
             or (house_cusps.effective_system or house_cusps.system) != HouseSystem.KOCH):
         raise ValueError(f"{method} requires a Koch house frame without fallback")
     cusps = tuple(_longitude(cusp, "Koch cusp") for cusp in house_cusps.cusps)
-    if angular_distance(cusps[0], _longitude(house_cusps.asc, "natal Ascendant")) > 1e-9:
+    tolerance = 1e-9
+    if angular_distance(cusps[0], _longitude(house_cusps.asc, "natal Ascendant")) > tolerance:
         raise ValueError("The first Koch cusp must be the natal Ascendant")
+    if angular_distance(cusps[9], _longitude(house_cusps.mc, "natal Midheaven")) > tolerance:
+        raise ValueError("The tenth Koch cusp must be the natal Midheaven")
+    if any(angular_distance(a, b) < 180.0 - tolerance for a, b in zip(cusps[:6], cusps[6:])):
+        raise ValueError(f"{method} requires antipodal Koch house cusps")
     return cusps
 
 

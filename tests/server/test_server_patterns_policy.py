@@ -84,6 +84,15 @@ def test_rest_huber_catalogue_uses_the_source_name_and_marks_incomplete_figures(
         SuppliedPatternRequest(longitudes=positions, huber_catalogue="true")
 
 
+def test_rest_huber_catalogue_excludes_closed_buffer() -> None:
+    positions = {"Sun": 0, "Moon": 30, "Mercury": 90, "Venus": 120}
+    request = SuppliedPatternRequest(longitudes=positions, include=["Buffer", "Shield"], huber_catalogue=True)
+    result = relationship_router_module.supplied_patterns_route(request)
+    shield, = result.events
+    assert shield.name == "Shield"
+    assert shield.huber.completeness == "complete"
+
+
 @pytest.mark.parametrize(
     "orb_factor",
     [True, "1.0", 0.0, -1.0, float("nan"), float("inf"), 10.1],

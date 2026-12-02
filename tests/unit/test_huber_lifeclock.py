@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from datetime import date, datetime, timezone
+from math import nextafter
 
 import pytest
 
@@ -143,6 +144,22 @@ def test_civil_anniversaries_and_half_open_cycles(koch):
     cycle = huber_lifeclock(koch, {Body.SUN: koch.asc}, start_age=72, end_age=73)
     at_birth_degrees = [e.age_years for e in cycle.events if e.aspect_angle_deg == 0]
     assert at_birth_degrees == [72]
+
+
+@pytest.mark.parametrize("start_age", [0, 72, 144])
+def test_lifeclock_rounding_keeps_pre_ascendant_contact_in_its_cycle(start_age):
+    koch = _koch((0, 30, 60, 90, 120, 150))
+    end_age = start_age + 72
+    timeline = huber_lifeclock(
+        koch, {Body.SUN: nextafter(360.0, 0.0)}, start_age=start_age,
+        end_age=end_age, birth_date=date(1900, 1, 1),
+    )
+    contacts = [event for event in timeline.events if event.target == Body.SUN]
+    assert len(contacts) == 12
+    conjunction, = [event for event in contacts if event.aspect_angle_deg == 0]
+    assert conjunction.age_years == nextafter(end_age, start_age)
+    assert conjunction.house == 12
+    assert conjunction.event_date == date(1900 + end_age - 1, 12, 31)
 
 
 @pytest.mark.requires_ephemeris(content_identity="DE441")

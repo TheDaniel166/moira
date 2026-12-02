@@ -12,8 +12,13 @@ from ..models.huber import (
     HuberChartIntensityProfileRequest,
     HuberChartIntensityProfileResponse,
     HuberChartResponse,
+    HuberClickHoroscopeRequest,
+    HuberClickHoroscopeResponse,
+    HuberDynamicCountingResponse,
     HuberDynamicIntensityRequest,
     HuberDynamicIntensityResponse,
+    HuberDynamicQuadrantsResponse,
+    HuberDynamicsRequest,
     HuberHouseChartRequest,
     HuberHouseZonesRequest,
     HuberHouseZonesResponse,
@@ -27,7 +32,10 @@ from ..services.huber import (
     compute_huber_age_point,
     compute_huber_age_point_contacts,
     compute_huber_chart_intensity_profile,
+    compute_huber_click_horoscope,
+    compute_huber_dynamic_counting,
     compute_huber_dynamic_intensity,
+    compute_huber_dynamic_quadrants,
     compute_huber_house_chart,
     compute_huber_house_zones,
     compute_huber_intensity_at,
@@ -57,12 +65,30 @@ def huber_moon_node_chart_route(request: HuberMoonNodeChartRequest) -> HuberChar
     return compute_huber_moon_node_chart(request)
 
 
+@router.post("/click-horoscope", response_model=HuberClickHoroscopeResponse)
+def huber_click_horoscope_route(request: HuberClickHoroscopeRequest) -> HuberClickHoroscopeResponse:
+    """Calculate the primary clicks between two aligned Huber chart layers."""
+    return compute_huber_click_horoscope(request)
+
+
 @router.post("/dynamic-intensity", response_model=HuberDynamicIntensityResponse)
 def huber_dynamic_intensity_route(
     request: HuberDynamicIntensityRequest,
 ) -> HuberDynamicIntensityResponse:
     """Evaluate the Huber Dynamic Intensity Curve at a house fraction."""
     return compute_huber_dynamic_intensity(request)
+
+
+@router.post("/dynamic-counting", response_model=HuberDynamicCountingResponse)
+def huber_dynamic_counting_route(request: HuberDynamicsRequest) -> HuberDynamicCountingResponse:
+    """Tally Huber sign and house scores and calculate their differences."""
+    return compute_huber_dynamic_counting(request)
+
+
+@router.post("/dynamic-quadrants", response_model=HuberDynamicQuadrantsResponse)
+def huber_dynamic_quadrants_route(request: HuberDynamicsRequest) -> HuberDynamicQuadrantsResponse:
+    """Overlay the four Huber dynamic quadrants to obtain the planetary sequence."""
+    return compute_huber_dynamic_quadrants(request)
 
 
 @router.post("/house-zones", response_model=HuberHouseZonesResponse)

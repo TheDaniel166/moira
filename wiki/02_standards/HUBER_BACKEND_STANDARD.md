@@ -9,6 +9,8 @@ Status: backend standard for Phase 12 evaluation
 This standard governs the Huber Astrological Psychology engine surface:
 
 - `moira.huber`
+- `moira.huber_clicks`
+- `moira.huber_dynamics`
 
 It covers:
 
@@ -19,7 +21,9 @@ It covers:
 - intensity at a longitude inside a house frame
 - chart-wide intensity profile
 - House Chart and Moon Node Chart construction
+- individual and partner Click Horoscopes
 - exact LifeClock timing and Age Point comparisons
+- Dynamic Counting and Dynamic Quadrants
 
 It does not govern:
 
@@ -39,8 +43,11 @@ The engine documents the Huber method through:
 - Astrological Psychology Institute tradition
 
 Huber doctrine prescribes Koch houses. The house-zone, timing and intensity
-functions accept caller-supplied house frames. House Chart construction requires
-a Koch frame without fallback.
+functions accept caller-supplied house frames. House Chart construction,
+LifeClock, the Temperament Age Point, Dynamic Counting, Dynamic Quadrants, and
+Click Horoscopes require a Koch frame without fallback.
+The first and tenth cusps must match the Ascendant and Midheaven, respectively,
+and each of the six opposite cusp pairs must be 180° apart.
 
 ### Derived charts
 
@@ -73,6 +80,48 @@ The Herisau replay uses the town centre and CET.
 [Herisau case, Figure 1 and discussion](https://www.scribd.com/document/1073403690/Astrology-and-the-Spiritual-Path-Bruno-Huber-Louise-Huber)
 · [Anna's chart plate and discussion, pp. 310–311](https://neoastrologia.es/wp-content/uploads/2021/11/Astrologia-del-Nodo-Lunar-Huber.pdf#page=311)
 
+### Click Horoscopes
+
+`huber_click_horoscope(first_house_cusps, first_planet_longitudes, ...)`
+overlays two chart layers by house number and equalized house degree. A
+House layer maps each tropical planet's fraction through its own Koch house
+to 30 house degrees. A Moon Node layer uses the existing retrograde
+30-degree projection from that subject's natal True North Node. The
+Ascendant supplies the named North Node point in the Moon Node layer.
+
+| Mode | First layer | Second layer |
+| --- | --- | --- |
+| `house_house` | First subject's House | Second subject's House |
+| `moon_node_moon_node` | First subject's Moon Node | Second subject's Moon Node |
+| `house_moon_node` | First subject's House | Second subject's Moon Node |
+| `moon_node_house` | First subject's Moon Node | Second subject's House |
+| `individual` | One subject's House | The same subject's Moon Node |
+
+The click ledger contains cross-layer conjunctions and oppositions. Each
+planet uses its published Huber allowance independently. A contact is full
+when both admit it and one-way when just one does. A Node receives the other
+endpoint's planetary allowance. The result preserves both component charts,
+each contact's measured orb and endpoint limits, and the admitting side of
+one-way contacts.
+
+The DE441 replay uses the printed civil times for Louise Huber in Bamberg
+and Bruno Huber in Zurich. It reproduces the documented double Moon–Saturn
+opposition in the House comparison, multiple Moon Node contacts, contacts
+in both Bridge directions, and the Saturn–Mercury opposition in Bruno's
+individual plate. The seminar also describes a Bridge Saturn–Saturn
+conjunction. The replay places that pair 6.37 house degrees apart, beyond
+the published 6° endpoint limit. The comparisons use the supplied geometry
+and the published orb table.
+[Louise and Michael Huber, 2005 API seminar, pp. 152–157 and 211–217](https://es.scribd.com/document/444758374/Huber-Astrologia) ·
+[The Hubers’ individual chart, *Transformaciones*, pp. 285–287](https://neoastrologia.es/assets/biblioteca/Transformaciones-Huber.pdf#page=291) ·
+[Wenk, primary aspects and usual orbs](https://astrologicalpsychology.org/wp-content/uploads/2023/12/62cc1-click_horoscopes.pdf#page=7)
+
+The methods are available on the `Moira` facade and through
+`POST /v1/huber/click-horoscope`. The request uses `mode`, `first`, and
+`second` for partner comparisons. Individual mode uses `first` only. Each
+subject supplies `house_frame` and `points`; a Moon Node layer requires that
+subject's `True Node`.
+
 ### LifeClock
 
 - **Natal Age Point** advances from the Ascendant through the tropical Koch
@@ -98,7 +147,9 @@ The Herisau replay uses the town centre and CET.
   [Temperament spiral, plate 224A](https://neoastrologia.es/assets/biblioteca/Transformaciones-Huber.pdf#page=228)
 
 Timing uses a half-open age window `[start_age, end_age)` with a maximum
-span of 144 years. Cusp ties belong to the opening house. `phase_deg`
+span of 144 years. Cusp ties belong to the opening house. Repeated contacts
+round down to the nearest representable age so they stay within their
+original half-open windows. `phase_deg`
 counts from conjunction along the clock's direction of travel, while
 `aspect_angle_deg` is the unsigned aspect angle. If a civil birth date is
 supplied, date display interpolates fractional ages between consecutive
@@ -118,6 +169,57 @@ earlier with this replay.
 [Jung's timing table](https://www.astrologiaespecial.com/wp-content/uploads/2016/10/El_reloj_de_la_vida-Huber.pdf#page=343) ·
 [Susanne's chart](https://neoastrologia.es/wp-content/uploads/2021/11/Astrologia-del-Nodo-Lunar-Huber.pdf#page=276) ·
 [Mars control calculation](https://astrologicalpsychology.org/wp-content/uploads/2023/12/34cd8-michael_huber_rectification.pdf#page=9)
+
+### Dynamic Counting
+
+`huber_dynamic_counting(house_cusps, planet_longitudes)` calculates the sign
+and house scores of the supplied tropical planets and optional True North
+Node. It returns both tally rows, the house-minus-sign row, and a ledger of
+each contribution. Mode and element totals each partition the same complete
+tally. The strongest positive and negative cross and element combinations
+identify the corresponding houses, retaining ties and requiring at least
+five points in both categories.
+
+The English Huber School calculation worksheet gives the base weights, sign
+regions and rounding, Ascendant sign bonuses, and scoring for six house
+zones. The adjacent-sign amount uses the cusp-adjusted base score before the
+Ascendant bonus. The house zone boundaries use exact golden-section thirds,
+with the fourth zone opening two house degrees after the Low Point. The
+final house degree before a cusp belongs only to the next scoring house.
+Zones 4–6 add their score to both the current and next house. A strong zone
+next to an angular cusp adds five points for any admitted point. The
+worksheet's Neptune example gives 11 points from a base of six, following
+the prose rule where the summary table prints 13 for that category.
+[Huber and Huber, *Transformaciones*, pp. 209–211](https://neoastrologia.es/assets/biblioteca/Transformaciones-Huber.pdf#page=212) ·
+[Jerram, calculation rules and completed Subject C worksheet](https://astrologicalpsychology.org/wp-content/uploads/2023/12/c02f6-beth-jerram-chart-dynamics.pdf)
+
+### Dynamic Quadrants
+
+`huber_dynamic_quadrants(house_cusps, planet_longitudes)` reports the four
+ecliptic ranges starting at the Low Points of houses 11, 2, 5, and 8.
+Each range opens at the Low Point and excludes the next range's Low Point.
+For the overlaid sequence, each natal Koch house scales to 30 house degrees.
+The four ranges share a 90-house-degree axis starting at the opening Low
+Point. Each point retains its actual row, phase, and left-to-right coordinate.
+The nine phases are delimited by cusps, Balance Points, and Low Points.
+`closed_circuit` marks a point less than one house degree on either side of
+a fixed-house Low Point. It participates at both ends of the sequence and
+can be drawn once at the shared boundary.
+
+DE441 replays using the printed civil times and city-center coordinates
+reproduce the sequences in examples 2 and 3. In example 1, the same procedure
+puts Jupiter 1.127 house degrees after the Low Point and orders Neptune before
+Mercury. The printed example calls Jupiter a closed-circuit point and places
+Mercury first in that pair. Moira uses the supplied geometry and the published
+one-degree criterion.
+
+[Huber and Huber, *Transformaciones*, pp. 36–50](https://neoastrologia.es/assets/biblioteca/Transformaciones-Huber.pdf#page=37) ·
+[Worked examples, pp. 57–67](https://neoastrologia.es/assets/biblioteca/Transformaciones-Huber.pdf#page=58)
+
+Both methods are also available on the `Moira` facade and through
+`POST /v1/huber/dynamic-counting` and `POST /v1/huber/dynamic-quadrants`.
+Each route accepts `house_frame` with a caller-supplied Koch frame and
+`points` with tropical ecliptic longitudes in degrees.
 
 ### Dynamic Intensity Curve
 

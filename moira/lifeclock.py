@@ -17,7 +17,7 @@ from datetime import date, timedelta
 from typing import Literal
 
 from .constants import SIGNS, Body
-from .coordinates import angular_distance, normalize_degrees
+from .coordinates import normalize_degrees
 from .houses import HouseCusps
 from .huber import (
     CYCLE_YEARS, PHI, PHI_COMPLEMENT, YEARS_PER_HOUSE, AgePointPosition,
@@ -231,8 +231,6 @@ def huber_lifeclock(
         raise ValueError("LifeClock date window exceeds the supported civil calendar")
 
     cusps = _koch_cusps(house_cusps, "LifeClock")
-    if any(angular_distance(a, b) < 180.0 - 1e-9 for a, b in zip(cusps[:6], cusps[6:])):
-        raise ValueError("LifeClock requires antipodal Koch house cusps")
     boundaries = _cusp_offsets(cusps, 1)
     planets = {
         name: _longitude(planet_longitudes[name], name)
@@ -257,8 +255,13 @@ def huber_lifeclock(
 
     events = []
     for cycle in range(int(start_age // CYCLE_YEARS), int(end_age // CYCLE_YEARS) + 1):
+        cycle_start = cycle * CYCLE_YEARS
         for event in base_events:
-            age = event.age_years + cycle * CYCLE_YEARS
+            age = cycle_start + event.age_years
+            # The subtraction is exact within the cycle. Round a lifted age
+            # down if nearest rounding could move a contact across a cutoff.
+            if age - cycle_start > event.age_years:
+                age = math.nextafter(age, cycle_start)
             if start_age <= age < end_age:
                 day = _date_at_age(birth_date, age) if birth_date is not None else None
                 events.append(replace(event, age_years=age, event_date=day))

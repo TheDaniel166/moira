@@ -80,12 +80,9 @@ def test_original_catalogue_requires_each_drawn_pair(name, page, degrees):
 @pytest.mark.parametrize(("name", "positions", "count_by_angle", "printed_page"), [
     (BOX_NAME, (0, 60, 150, 210, 300), {60: 3, 90: 2, 120: 1, 150: 4}, 349),
     ("Bathtub", (90, 150, 240, 300), {60: 2, 90: 1, 150: 3}, 352),
-    ("Butterfly", (0, 120, 210, 330), {120: 2, 150: 2}, 354),
     ("Trawler", (60, 90, 210, 300), {30: 1, 90: 1, 120: 2, 150: 2}, 355),
     ("Trampoline", (120, 150, 240, 270), {30: 2, 90: 1, 120: 2, 150: 1}, 356),
-    ("Runner", (30, 60, 150, 300), {90: 2, 120: 2}, 358),
     ("Tele-Microscope", (30, 120, 150, 240), {30: 1, 90: 2, 120: 2, 150: 1}, 359),
-    ("Buffer", (180, 210, 270, 300), {60: 1, 90: 2, 120: 1}, 361),
     ("Shield", (0, 30, 90, 120), {30: 2, 60: 1, 90: 2, 120: 1}, 362),
     ("Diamond", tuple(range(0, 330, 30)), {30: 10, 60: 10, 90: 10, 120: 10, 150: 10, 180: 5}, 363),
 ])
@@ -105,6 +102,34 @@ def test_printed_diagram_links_survive_rotation_and_reflection(name, positions, 
         first, *following = truth.vertex_bodies
         sign = 1 if truth.orientation == "forward" else -1
         assert tuple((sign * (chart[body] - chart[first])) % 360 for body in following) == truth.phases_deg[1:]
+
+
+@pytest.mark.parametrize(("name", "closed", "opened", "count_by_angle", "printed_page"), [
+    ("Butterfly", (0, 30, 150, 240), (0, 34, 150, 245.5), {120: 2, 150: 2}, 354),
+    ("Runner", (0, 30, 120, 270), (0, 34, 120, 274.5), {90: 2, 120: 2}, 358),
+    ("Buffer", (0, 30, 90, 120), (0, 33.5, 90, 123.5), {60: 1, 90: 2, 120: 1}, 361),
+])
+def test_huber_pulsars_require_both_open_sides(name, closed, opened, count_by_angle, printed_page):
+    one_open_side = (*opened[:3], closed[3])
+    for direction, origin in ((1, 0), (1, 347.5), (-1, 17.25)):
+        for positions in (closed, one_open_side):
+            chart = {body: origin + direction * angle for body, angle in zip(PLANETS, positions)}
+            assert not find_huber_patterns(chart, include=[name])
+        chart = {body: origin + direction * angle for body, angle in zip(PLANETS, opened)}
+        figure, = find_huber_patterns(chart, include=[name])
+        assert figure.huber.status == "full"
+        assert figure.huber.source.endswith(f"#page={printed_page - 1}")
+        assert Counter(edge.angle_deg for edge in figure.huber.links) == count_by_angle
+
+
+def test_huber_pulsar_open_side_cannot_have_a_one_way_aspect():
+    chart = {"Sun": 0, "Moon": 33.5, "Mercury": 90, "Neptune": 121.5}
+    shield, = find_huber_patterns(chart, include=["Shield", "Buffer"])
+    assert shield.name == "Shield"
+    assert shield.huber.completeness == "incomplete"
+    one_way, = [link for link in shield.huber.links if link.state == "one_way"]
+    assert {one_way.body1, one_way.body2} == {"Mercury", "Neptune"}
+    assert one_way.one_way_from == "Mercury"
 
 
 def test_pandora_exact_orb_boundary_and_named_opt_in():
@@ -191,8 +216,10 @@ def test_diamond_reports_every_column_of_the_printed_planet_orb_table():
 def test_huber_selector_exposes_the_chapter_and_runner_aliases():
     assert len(set(HUBER_FIGURE_NAMES)) == 46
     assert package_find_huber_patterns is facade_find_huber_patterns is find_huber_patterns
-    runner = {"Sun": 30, "Moon": 60, "Mercury": 150, "Venus": 300}
-    assert find_huber_patterns(runner, include=["Jumper"]) == find_huber_patterns(runner, include=["Dancing Figure"])
+    runner = {"Sun": 0, "Moon": 34, "Mercury": 120, "Venus": 274.5}
+    found, = find_huber_patterns(runner, include=["Jumper"])
+    assert found.name == "Runner"
+    assert [found] == find_huber_patterns(runner, include=["Dancing Figure"])
 
 
 def test_huber_policy_leaves_the_ordinary_large_learning_triangle_available():

@@ -20,6 +20,12 @@ from .patterns import (
     PatternCoherenceBand, PatternCoherenceResult, PatternMotionQualifier, PatternRequiredAspectLedger,
 )
 from .huber_charts import HuberChart, HuberChartPosition, huber_house_chart, huber_moon_node_chart
+from .huber_clicks import HuberClickContact, HuberClickHoroscope, HuberClickMode, huber_click_horoscope
+from .huber_dynamics import (
+    HuberCountingContribution, HuberCountingTotals, HuberDynamicCounting,
+    HuberDynamicQuadrants, HuberQuadrant, HuberQuadrantPosition,
+    huber_dynamic_counting, huber_dynamic_quadrants,
+)
 from .lifeclock import (
     LifeClockEvent, LifeClockResult, huber_lifeclock, huber_nodal_age_point, huber_temperament_age_point,
 )
@@ -1724,6 +1730,10 @@ __all__ = [
     "MATHEMATICAL_PATTERN_TEMPLATES", "find_mathematical_patterns",
     "HUBER_FIGURE_NAMES", "HuberAspectLink", "HuberFigureTruth", "find_huber_patterns",
     "HuberChart", "HuberChartPosition", "huber_house_chart", "huber_moon_node_chart",
+    "HuberClickContact", "HuberClickHoroscope", "HuberClickMode", "huber_click_horoscope",
+    "HuberCountingContribution", "HuberCountingTotals", "HuberDynamicCounting",
+    "HuberDynamicQuadrants", "HuberQuadrant", "HuberQuadrantPosition",
+    "huber_dynamic_counting", "huber_dynamic_quadrants",
     "LifeClockEvent", "LifeClockResult", "huber_lifeclock", "huber_nodal_age_point", "huber_temperament_age_point",
     "pattern_default_orbs", "evaluate_pattern_coherence", "FROZEN_REFERENCE_ORBS", "PATTERN_COHERENCE_POLICY_ID",
     "PatternCoherenceBand", "PatternCoherenceResult", "PatternMotionQualifier", "PatternRequiredAspectLedger",
