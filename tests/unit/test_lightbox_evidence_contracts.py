@@ -157,6 +157,54 @@ def test_passed_count_uses_terminal_pytest_summary() -> None:
     assert replay._passed_count("." * 72 + " [ 67%]\ninterrupted") == 0
 
 
+@pytest.mark.parametrize(
+    ("change", "error"),
+    [
+        ("missing", "every reviewed case and epoch"),
+        ("duplicate", "duplicate or unexpected case"),
+        ("at_tolerance", "exceeds its strict tolerance"),
+        ("nonfinite", "invalid sidereal residual sample residual_arcsec"),
+    ],
+)
+def test_sidereal_measurement_requires_a_complete_in_tolerance_corpus(change: str, error: str) -> None:
+    replay = _module()
+    samples = [
+        {"mode": mode, "tt_source": tt, "corrections": corrections,
+         "jd_ut1": jd, "jd_tt": jd + (replay.SIDEREAL_EXPLICIT_TT_OFFSET_DAYS if tt == "explicit" else 0.001),
+         "longitude_deg_east": replay.SIDEREAL_LONGITUDES_DEG_EAST[jd],
+         "residual_arcsec": 0.0, "pyerfa_version": "test"}
+        for mode, tt, corrections in replay.SIDEREAL_CASES
+        for jd in replay.SIDEREAL_JD_UT1
+    ]
+    if change == "missing":
+        samples.pop()
+    elif change == "duplicate":
+        samples[0] = samples[1]
+    elif change == "at_tolerance":
+        samples[0]["residual_arcsec"] = replay.SIDEREAL_TOLERANCE_ARCSEC
+    else:
+        samples[0]["residual_arcsec"] = float("nan")
+    with pytest.raises(replay.ReceiptReplayError, match=error):
+        replay.sidereal_residual_measurement(samples)
+
+
+def test_horizontal_measurement_keeps_undefined_azimuth_out_of_numeric_residuals() -> None:
+    replay = _module()
+    samples = [
+        {"case": case, "altitude_residual_arcsec": 0.0001,
+         "azimuth_residual_arcsec": 0.0002 if fixture[-1] is None else None,
+         "pyerfa_version": "test"}
+        for case, fixture in replay.HORIZONTAL_CASES.items()
+    ]
+    measurement = replay.horizontal_residual_measurement(samples)
+    assert measurement["max_abs_azimuth_arcsec"] == 0.0002
+    assert sum(not row["azimuth_defined"] for row in measurement["samples"]) == 4
+    assert replay.horizontal_residual_measurement(measurement["samples"]) == measurement
+    samples[-1]["azimuth_residual_arcsec"] = 0.0
+    with pytest.raises(replay.ReceiptReplayError, match="singularity policy"):
+        replay.horizontal_residual_measurement(samples)
+
+
 def test_r2b_foundation_truth_contracts_are_bounded() -> None:
     replay = _module()
     contracts, _ = replay.load_contracts()
@@ -170,7 +218,7 @@ def test_r2b_foundation_truth_contracts_are_bounded() -> None:
         "regression",
         "release",
     }
-    assert time["minimum_tests"] == 17
+    assert time["minimum_tests"] == 70
     assert "future Delta-T scenario" in time["exclusions"][0]
 
     frame = by_id["LB-FOUNDATION-FRAME-SINGULARITY-TRUTH"]
@@ -181,7 +229,7 @@ def test_r2b_foundation_truth_contracts_are_bounded() -> None:
         "regression",
         "release",
     }
-    assert frame["minimum_tests"] == 14
+    assert frame["minimum_tests"] == 28
     assert "refraction" in frame["exclusions"][0]
 
     kernel = by_id["LB-FOUNDATION-KERNEL-RELATIVE-TRUTH"]

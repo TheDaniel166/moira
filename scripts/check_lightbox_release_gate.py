@@ -32,10 +32,24 @@ EVIDENCE_PATHS = frozenset(
     }
 )
 WIKI_GITLINK_PATH = "moira.wiki"
-ATTESTATION_PATHS = EVIDENCE_PATHS | {WIKI_GITLINK_PATH}
+MANIFEST_EVIDENCE_PATHS = frozenset(
+    {
+        "wiki/03_validation/LIGHT_BOX_CONFORMANCE_MANIFEST.generated.json",
+        "wiki/03_validation/LIGHT_BOX_CONFORMANCE_MANIFEST.generated.md",
+    }
+)
+FAMILY_EVIDENCE_PATHS = frozenset(
+    {
+        "wiki/03_validation/LIGHT_BOX_FAMILY_ASSESSMENT.generated.json",
+        "wiki/03_validation/LIGHT_BOX_FAMILY_ASSESSMENT.generated.md",
+    }
+)
+ATTESTATION_PATHS = EVIDENCE_PATHS | MANIFEST_EVIDENCE_PATHS | FAMILY_EVIDENCE_PATHS | {WIKI_GITLINK_PATH}
 NESTED_WIKI_ATTESTATION_PATHS = frozenset(
     {
         "LIGHT_BOX_ASSURANCE_MATRIX.generated.md",
+        "LIGHT_BOX_CONFORMANCE_MANIFEST.generated.md",
+        "LIGHT_BOX_FAMILY_ASSESSMENT.generated.md",
         "LIGHT_BOX_CURRENT_STATUS.generated.md",
     }
 )
@@ -157,6 +171,16 @@ def _receipt_errors(receipts: dict[str, Any], matrix: dict[str, Any]) -> list[st
     return errors
 
 
+def is_attestation_change(changed: set[str] | frozenset[str]) -> bool:
+    """Require replay outputs and permit complete derived report pairs and the wiki gitlink."""
+    evidence = changed - {WIKI_GITLINK_PATH}
+    return evidence in (
+        EVIDENCE_PATHS,
+        EVIDENCE_PATHS | MANIFEST_EVIDENCE_PATHS,
+        EVIDENCE_PATHS | MANIFEST_EVIDENCE_PATHS | FAMILY_EVIDENCE_PATHS,
+    )
+
+
 def _exact_binding_errors(source_revision: str) -> list[str]:
     errors: list[str] = []
     head = _git_head()
@@ -167,9 +191,9 @@ def _exact_binding_errors(source_revision: str) -> list[str]:
         return errors
 
     if source_revision == head:
-        if changed == EVIDENCE_PATHS:
-            return errors
-        if changed == ATTESTATION_PATHS:
+        if is_attestation_change(changed):
+            if WIKI_GITLINK_PATH not in changed:
+                return errors
             old_wiki_revision = _gitlink_revision(source_revision)
             new_wiki_revision = _git(
                 ["rev-parse", "HEAD"], cwd=REPO_ROOT / WIKI_GITLINK_PATH
@@ -177,7 +201,7 @@ def _exact_binding_errors(source_revision: str) -> list[str]:
             errors.extend(_nested_wiki_errors(old_wiki_revision, new_wiki_revision))
             return errors
         errors.append(
-            "exact release: pre-attestation worktree must contain exactly the five generated evidence files, optionally plus the nested wiki gitlink"
+            "exact release: pre-attestation worktree must contain the generated replay evidence, with optional complete conformance reports and the nested wiki gitlink"
         )
         return errors
 
@@ -221,8 +245,8 @@ def evaluate(
     status_counts = Counter(str(row["conformance_status"]) for row in canonical)
     if len(canonical) != baseline.get("canonical_entries"):
         errors.append("manifest: canonical calculation denominator changed")
-    if status_counts["partial"] < int(baseline["minimum_partial"]):
-        errors.append("manifest: partial admissions regressed")
+    if status_counts["partial"] + status_counts["conformant"] < int(baseline["minimum_partial"]):
+        errors.append("manifest: reviewed admissions regressed")
     if status_counts["unresolved"] > int(baseline["maximum_unresolved"]):
         errors.append("manifest: unresolved calculations increased")
     manifest_by_id = {str(row["surface_id"]): row for row in canonical}

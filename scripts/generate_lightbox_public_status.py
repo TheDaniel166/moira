@@ -76,6 +76,7 @@ def build_status(
     status_counts = Counter(str(row["conformance_status"]) for row in canonical)
     universal_supported = (
         status_counts["unresolved"] == 0
+        and status_counts["partial"] == 0
         and matrix["summary"]["surfaces_without_contracts"] == 0
         and matrix["receipt_artifact_status"] == "exact_source_revision"
     )

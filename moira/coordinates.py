@@ -444,55 +444,32 @@ def equatorial_to_horizontal_with_truth(
     lst_deg = _require_finite_coordinate("lst_deg", lst_deg)
     lat_deg = _require_latitude("lat_deg", lat_deg)
 
-    ha = (lst_deg - ra_deg) % 360.0   # Hour Angle
-    ha_r  = ha  * DEG2RAD
-    dec_r = dec_deg * DEG2RAD
-    lat_r = lat_deg * DEG2RAD
-
-    sin_alt = (math.sin(dec_r) * math.sin(lat_r)
-               + math.cos(dec_r) * math.cos(lat_r) * math.cos(ha_r))
-    alt = math.asin(max(-1.0, min(1.0, sin_alt))) * RAD2DEG
-
-    # Resolve the singularity from the horizontal projection itself.  Testing
-    # ``cos(alt)`` after ``asin`` is too noisy near an exact zenith and can
-    # manufacture a plausible-looking azimuth for a direction that has none.
-    east = -math.cos(dec_r) * math.sin(ha_r)
-    north = (
-        math.sin(dec_r) * math.cos(lat_r)
-        - math.cos(dec_r) * math.sin(lat_r) * math.cos(ha_r)
+    # Keep the signed angle for trigonometry and normalize the public angle.
+    signed_hour_angle = math.remainder(
+        math.remainder(lst_deg, 360.0) - math.remainder(ra_deg, 360.0), 360.0
     )
+    ha = signed_hour_angle % 360.0
+    sin_lat, cos_lat = math.sin(math.radians(lat_deg)), math.cos(math.radians(lat_deg))
+    sin_dec, cos_dec = math.sin(math.radians(dec_deg)), math.cos(math.radians(dec_deg))
+    meridian = cos_dec * math.cos(math.radians(signed_hour_angle))
+    east = -cos_dec * math.sin(math.radians(signed_hour_angle))
+    north = sin_dec * cos_lat - meridian * sin_lat
+    up = sin_dec * sin_lat + meridian * cos_lat
     horizontal_norm = math.hypot(east, north)
-    if abs(math.cos(lat_r)) < 1e-12 or horizontal_norm < 1e-12:
-        # Object is at the zenith or the observer is at a geographic pole.
-        # Azimuth is undefined; return 0.0 by convention.
-        return HorizontalCoordinatesTruth(
-            right_ascension_deg=ra_deg,
-            declination_deg=dec_deg,
-            local_sidereal_time_deg=lst_deg,
-            observer_latitude_deg=lat_deg,
-            hour_angle_deg=ha,
-            azimuth_deg=0.0,
-            altitude_deg=alt,
-            azimuth_defined=False,
-        )
-    denom_az = math.cos(lat_r) * math.cos(alt * DEG2RAD)
-    cos_az = (math.sin(dec_r) - math.sin(lat_r) * sin_alt) / denom_az
-    # clamp for numerical safety
-    cos_az = max(-1.0, min(1.0, cos_az))
-    az = math.acos(cos_az) * RAD2DEG
-
-    if math.sin(ha_r) > 0:
-        az = 360.0 - az
+    # Recover both angles from the projection, including near the vertical.
+    alt = math.degrees(math.atan2(up, horizontal_norm))
+    azimuth_defined = abs(cos_lat) >= 1e-12 and horizontal_norm >= 1e-12
+    az = math.degrees(math.atan2(east, north)) % 360.0 if azimuth_defined else 0.0
 
     return HorizontalCoordinatesTruth(
         right_ascension_deg=ra_deg,
         declination_deg=dec_deg,
         local_sidereal_time_deg=lst_deg,
         observer_latitude_deg=lat_deg,
-        hour_angle_deg=ha,
-        azimuth_deg=az,
+        hour_angle_deg=0.0 if ha == 360.0 else ha,
+        azimuth_deg=0.0 if az == 360.0 else az,
         altitude_deg=alt,
-        azimuth_defined=True,
+        azimuth_defined=azimuth_defined,
     )
 
 

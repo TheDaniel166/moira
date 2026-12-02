@@ -111,18 +111,26 @@ def test_unadmitted_seed_keeps_every_disposition_visibly_unresolved(
 ) -> None:
     admissions = set(generator.load_admissions(inventory))
     summary = manifest["summary"]
+    verified = {row["surface_id"] for row in manifest["entries"] if row["conformance_status"] == "conformant"}
+    measured_surfaces = {generator.replay.SIDEREAL_SURFACE_ID, generator.replay.HORIZONTAL_SURFACE_ID}
+    assert verified <= measured_surfaces
     assert summary["canonical_by_status"] == {
-        "conformant": 0,
-        "partial": len(admissions),
+        "conformant": len(verified),
+        "partial": len(admissions) - len(verified),
         "not_applicable": 0,
         "unresolved": summary["canonical_entries"] - len(admissions),
     }
     for row in manifest["entries"]:
+        if row["surface_id"] in verified:
+            assert row["release_identity"]["verification_status"] == "verified"
+            assert row["residual"]["disposition"] == "numeric"
+            continue
         if row["surface_id"] in admissions:
             assert row["conformance_status"] == "partial"
             assert row["stage_derivation"]["disposition"] == "documented"
             assert row["evidence"]["disposition"] == "partial"
-            assert row["residual"]["disposition"] == "unresolved"
+            if row["surface_id"] not in measured_surfaces:
+                assert row["residual"]["disposition"] == "unresolved"
             assert row["release_identity"]["verification_status"] == "not_verified"
             assert row["public_exposure"]["disposition"] == "partial"
             continue
@@ -142,14 +150,94 @@ def test_structural_admissions_are_bounded_and_not_release_certificates(
     admissions = generator.load_admissions(inventory)
     assert len(admissions) == 219
     rows = {row["surface_id"]: row for row in manifest["entries"]}
+    measured_surfaces = {generator.replay.SIDEREAL_SURFACE_ID, generator.replay.HORIZONTAL_SURFACE_ID}
     for surface_id in admissions:
         row = rows[surface_id]
         assert row["entry_role"] == "canonical"
+        if surface_id in measured_surfaces and row["conformance_status"] == "conformant":
+            assert row["release_identity"]["source_revision"]
+            assert row["release_identity"]["receipt_references"]
+            continue
         assert row["conformance_status"] == "partial"
-        assert row["residual"]["disposition"] == "unresolved"
         assert row["release_identity"]["source_revision"] is None
         assert row["release_identity"]["verification_status"] == "not_verified"
-        assert not row["evidence"]["receipts"]
+        if surface_id not in measured_surfaces:
+            assert row["residual"]["disposition"] == "unresolved"
+            assert not row["evidence"]["receipts"]
+
+
+@pytest.mark.parametrize(
+    ("exact", "matches", "status"),
+    [(False, True, "partial"), (True, False, "partial"), (True, True, "conformant")],
+    ids=["local", "historical-source", "exact-source"],
+)
+def test_sidereal_measurement_requires_matching_exact_source_for_conformance(
+    generator, schema, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    exact: bool, matches: bool, status: str,
+) -> None:
+    replay = generator.replay
+    monkeypatch.setattr(generator, "_measured_source_matches", lambda source: matches)
+    contracts, saved_inventory = replay.load_contracts()
+    contract = next(row for row in contracts["contracts"] if row["claim_id"] == replay.SIDEREAL_CLAIM_ID)
+    samples = [
+        {"mode": mode, "tt_source": tt, "corrections": corrections,
+         "jd_ut1": jd, "jd_tt": jd + (replay.SIDEREAL_EXPLICIT_TT_OFFSET_DAYS if tt == "explicit" else 0.001),
+         "longitude_deg_east": replay.SIDEREAL_LONGITUDES_DEG_EAST[jd],
+         "residual_arcsec": -0.00007, "pyerfa_version": "test"}
+        for mode, tt, corrections in replay.SIDEREAL_CASES
+        for jd in replay.SIDEREAL_JD_UT1
+    ]
+    binding = {
+        "engine_version": saved_inventory["engine_version"],
+        "inventory_fingerprint_sha256": saved_inventory["structural_fingerprint_sha256"],
+        "source_revision": "a" * 40,
+        "artifact_status": "exact_source_revision" if exact else "local_unreleased_worktree",
+        "working_tree_clean": exact,
+    }
+    receipt = {
+        **binding,
+        "claim_id": replay.SIDEREAL_CLAIM_ID,
+        "surface_ids": contract["surface_ids"],
+        "contract_sha256": replay._sha(contract),
+        "status": "passed",
+        "exit_code": 0,
+        "executed_at_utc": "2026-12-01T12:00:00Z",
+        "passed_tests": contract["minimum_tests"],
+        "sidereal_residual": replay.sidereal_residual_measurement(samples),
+    }
+    receipt_set = {
+        **binding,
+        "schema_version": replay.SCHEMA_VERSION,
+        "contracts_sha256": replay._sha(contracts),
+        "receipts": [{**receipt, "receipt_id": replay._sha(receipt)}],
+    }
+    receipt_path = tmp_path / "receipts.json"
+    receipt_path.write_text(json.dumps(receipt_set), encoding="utf-8")
+    manifest = generator.build_manifest(saved_inventory, receipt_path=receipt_path)
+    assert generator.validate_manifest(manifest, saved_inventory, schema) == []
+    row = next(row for row in manifest["entries"] if row["surface_id"] == replay.SIDEREAL_SURFACE_ID)
+    assert row["conformance_status"] == status
+    assert row["release_identity"]["verification_status"] == ("verified" if status == "conformant" else "not_verified")
+    assert row["residual"]["observed_result"] == "0.0000700000 arcsec across 50 cases"
+    assert row["residual"]["receipt_references"][0]["label"] == ("Exact-source replay" if exact else "Local replay")
+    assert "mean mode" in row["residual"]["rationale"]
+    assert "0.0000700000 arcsec" in generator.render_markdown(manifest)
+
+    stale_inventory = {**saved_inventory, "structural_fingerprint_sha256": "b" * 64}
+    stale_manifest = generator.build_manifest(stale_inventory, receipt_path=receipt_path)
+    stale_row = next(row for row in stale_manifest["entries"] if row["surface_id"] == replay.SIDEREAL_SURFACE_ID)
+    assert stale_row["conformance_status"] == "partial"
+    assert stale_row["residual"]["disposition"] == "unresolved"
+
+    row["conformance_status"] = "conformant"
+    manifest["summary"] = generator._summary(manifest["entries"])
+    if status == "partial":
+        assert any("measured conformance requires verified evidence" in error for error in generator.validate_manifest_semantics(manifest, saved_inventory))
+
+    receipt_set["receipts"][0]["sidereal_residual"]["max_abs_residual_arcsec"] = 0.0
+    receipt_path.write_text(json.dumps(receipt_set), encoding="utf-8")
+    with pytest.raises(generator.LightBoxConformanceError, match="receipt digest mismatch"):
+        generator.build_manifest(saved_inventory, receipt_path=receipt_path)
 
 
 @pytest.mark.parametrize(

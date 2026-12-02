@@ -15,10 +15,17 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from scripts import check_lightbox_release_gate as release_gate  # noqa: E402
+from scripts import replay_lightbox_receipts as replay  # noqa: E402
+
+
 INVENTORY_PATH = (
     REPO_ROOT
     / "wiki"
@@ -2427,7 +2434,10 @@ class LightBoxConformanceError(RuntimeError):
 
 
 def _relative(path: Path) -> str:
-    return path.resolve().relative_to(REPO_ROOT).as_posix()
+    resolved = path.resolve()
+    if resolved.is_relative_to(REPO_ROOT):
+        return resolved.relative_to(REPO_ROOT).as_posix()
+    return resolved.as_posix()
 
 
 def _load_json(path: Path) -> dict[str, Any]:
@@ -2906,7 +2916,235 @@ def _summary(entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     }
 
 
-def build_manifest(inventory: Mapping[str, Any]) -> dict[str, Any]:
+def _measured_source_matches(source: str) -> bool:
+    try:
+        replay._git(["merge-base", "--is-ancestor", source, "HEAD"])
+        tracked = replay._git(["diff", "--name-only", "-z", source, "--"])
+        untracked = replay._git(["ls-files", "--others", "--exclude-standard", "-z"])
+    except replay.ReceiptReplayError:
+        return False
+    changed = {path for path in tracked.split("\0") + untracked.split("\0") if path}
+    return changed <= release_gate.ATTESTATION_PATHS
+
+
+def _measured_receipt(
+    entry: dict[str, Any], receipt_path: Path, *, claim_id: str, field: str,
+    schema_version: str, summarize: Callable[[Any], dict[str, Any]],
+) -> dict[str, Any] | None:
+    if not receipt_path.is_file():
+        return
+    receipt_set = _load_json(receipt_path)
+    identity = entry["release_identity"]
+    fingerprint = identity["inventory_fingerprint_sha256"]
+    if (
+        receipt_set.get("inventory_fingerprint_sha256") != fingerprint
+        or receipt_set.get("engine_version") != identity["engine_version"]
+        or receipt_set.get("binding_migration") is not None
+    ):
+        return
+    candidates = [
+        row for row in receipt_set.get("receipts", [])
+        if row.get("claim_id") == claim_id
+    ]
+    if len(candidates) > 1:
+        raise LightBoxConformanceError(f"duplicate replay receipt for {claim_id}")
+    if not candidates or field not in candidates[0]:
+        return  # Historical receipts predate per-case measurements.
+    receipt = candidates[0]
+    measurement = receipt[field]
+    if not isinstance(measurement, dict):
+        raise LightBoxConformanceError(f"{claim_id} receipt measurement must be an object")
+    if measurement.get("schema_version") != schema_version:
+        return  # An older measurement cannot establish the reviewed current coverage.
+    contracts = _load_json(replay.CONTRACTS_PATH)
+    contract = next(
+        (row for row in contracts["contracts"] if row["claim_id"] == claim_id),
+        None,
+    )
+    if (
+        contract is None
+        or entry["surface_id"] not in contract["surface_ids"]
+        or receipt_set.get("contracts_sha256") != replay._sha(contracts)
+        or receipt.get("contract_sha256") != replay._sha(contract)
+        or receipt.get("status") != "passed"
+    ):
+        return
+    try:
+        replay.validate_receipt_binding(receipt_set, fingerprint)
+        if (
+            receipt.get("exit_code") != 0
+            or type(receipt.get("passed_tests")) is not int
+            or receipt["passed_tests"] < contract["minimum_tests"]
+            or receipt.get("measurement_error")
+        ):
+            raise replay.ReceiptReplayError(f"{claim_id} receipt does not record a complete passing replay")
+        if summarize(measurement.get("samples")) != measurement:
+            raise replay.ReceiptReplayError(f"{claim_id} measurement differs from the reviewed comparison")
+    except replay.ReceiptReplayError as exc:
+        raise LightBoxConformanceError(str(exc)) from exc
+    scope = receipt_set.get("artifact_status")
+    source = receipt_set.get("source_revision")
+    if (
+        scope not in {"exact_source_revision", "local_unreleased_worktree"}
+        or not isinstance(source, str)
+        or not re.fullmatch(r"[0-9a-f]{40}", source)
+        or receipt.get("source_revision") != source
+        or receipt.get("artifact_status") != scope
+        or receipt_set.get("working_tree_clean") is not (scope == "exact_source_revision")
+        or receipt.get("working_tree_clean") is not receipt_set["working_tree_clean"]
+        or receipt.get("engine_version") != identity["engine_version"]
+        or receipt.get("surface_ids") != contract["surface_ids"]
+    ):
+        raise LightBoxConformanceError(f"{claim_id} receipt source identity differs from its set")
+    return receipt
+
+
+def _measured_reference(receipt_path: Path, receipt: Mapping[str, Any]) -> dict[str, Any]:
+    label = "Exact-source replay" if receipt["artifact_status"] == "exact_source_revision" else "Local replay"
+    return _reference("receipt", f"{_relative(receipt_path)}#{receipt['receipt_id']}", label, receipt["source_revision"])
+
+
+def _verify_measured_entry(entry: dict[str, Any], receipt: Mapping[str, Any], reference: Mapping[str, Any]) -> None:
+    if receipt["artifact_status"] != "exact_source_revision" or not _measured_source_matches(receipt["source_revision"]):
+        return
+    execution_time = receipt.get("executed_at_utc", "")
+    if not isinstance(execution_time, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T.+Z", execution_time):
+        raise LightBoxConformanceError("exact-source measurement lacks its UTC execution timestamp")
+    entry["conformance_status"] = "conformant"
+    entry["evidence"]["disposition"] = "verified"
+    entry["evidence"]["classes"].append("release")
+    entry["release_identity"].update(
+        source_revision=receipt["source_revision"], verification_status="verified",
+        last_verified_on=execution_time[:10], receipt_references=[reference],
+    )
+    entry["public_exposure"].update(
+        disposition="verified",
+        notes="The public Python facade and its truth vessel were exercised by the exact-source replay.",
+    )
+
+
+def _attach_sidereal_residual(entry: dict[str, Any], receipt_path: Path) -> None:
+    receipt = _measured_receipt(
+        entry, receipt_path, claim_id=replay.SIDEREAL_CLAIM_ID, field="sidereal_residual",
+        schema_version=replay.SIDEREAL_MEASUREMENT_SCHEMA, summarize=replay.sidereal_residual_measurement,
+    )
+    if receipt is None:
+        return
+    measurement = receipt["sidereal_residual"]
+
+    samples = measurement["samples"]
+    tolerance = f"Absolute residual strictly below {measurement['tolerance_arcsec']:g} arcsec per case."
+    metric = "Maximum absolute wrapped angular residual"
+    observed = f"{measurement['max_abs_residual_arcsec']:.10f} arcsec across {len(samples)} cases"
+    reference = _measured_reference(receipt_path, receipt)
+    derivation = entry["stage_derivation"]
+    derivation["derivation_summary"] = "Resolve UT1 and TT, calculate Greenwich mean sidereal time, apply the selected equinox terms, then add east longitude."
+    derivation["stages"] = [
+        {
+            "stage_id": stage_id, "label": label, "operation": operation,
+            "inputs": inputs, "outputs": outputs, "corrections": corrections,
+            "references": derivation["references"],
+        }
+        for stage_id, label, operation, inputs, outputs, corrections in (
+            ("epochs", "Resolve time coordinates", "Use caller UT1 and explicit TT or derive TT with the default Delta T policy.",
+             ["JD UT1", "optional JD TT"], ["UT1 and TT Julian dates"], ["Delta T when TT is omitted"]),
+            ("gmst", "Greenwich mean sidereal time", "Add the IAU 2006 precession polynomial at TT to the Earth rotation angle at UT1.",
+             ["UT1 and TT Julian dates"], ["GMST in degrees"], []),
+            ("equinoxes", "Equation of the equinoxes", "In apparent mode combine nutation in longitude, mean obliquity, and TT complementary terms. Mean mode applies zero.",
+             ["JD TT", "mode", "optional correction operands in degrees"],
+             ["equation of the equinoxes in degrees", "applied operands and provenance"],
+             ["IAU 2000A/2006 nutation", "IAU 2006 mean obliquity", "truncated complementary terms"]),
+            ("longitude", "Local sidereal angle", "Add east-positive longitude and wrap to [0, 360) degrees.",
+             ["GMST", "equation of the equinoxes", "east longitude"], ["local sidereal angle in degrees"], []),
+        )
+    ]
+    limitation = (
+        "The sampled cases cover mean mode and all apparent correction combinations at five epochs "
+        "with derived and explicit TT. Both sides use the same TT coordinate. The explicit TT offsets "
+        "and caller corrections exercise routing with synthetic inputs. The experiment does not establish "
+        "the physical accuracy of Delta T or of caller-supplied corrections outside those inputs."
+    )
+    for field, values in {
+        "authority_comparator": [
+            f"PyERFA {samples[0]['pyerfa_version']}: gmst06 for mean mode, gst06a for derived apparent mode, "
+            "and gmst06 plus ee00 with nut06a or obl06 for any missing correction."
+        ],
+        "corpus": [
+            f"{sample['mode']}, {sample['tt_source']} TT, corrections {sample['corrections']}: "
+            f"JD UT1 {sample['jd_ut1']}, JD TT {sample['jd_tt']:.10f}, longitude {sample['longitude_deg_east']:g}° east"
+            for sample in samples
+        ],
+        "metric": [metric],
+        "tolerance_or_invariant": [tolerance],
+        "observed_result": [observed],
+        "exclusions": [limitation],
+    }.items():
+        entry["evidence"][field] = {
+            "disposition": "documented", "values": values,
+            "references": [reference], "notes": f"{reference['label']} of the bounded sidereal corpus.",
+        }
+    entry["evidence"].update(receipts=[reference], notes=limitation)
+    entry["residual"] = {
+        "disposition": "numeric",
+        "metric": metric,
+        "unit": "arcsec",
+        "observed_result": observed,
+        "tolerance_or_invariant": tolerance,
+        "rationale": limitation,
+        "receipt_references": [reference],
+    }
+    entry["notes"] = [limitation]
+    _verify_measured_entry(entry, receipt, reference)
+
+
+def _attach_horizontal_residual(entry: dict[str, Any], receipt_path: Path) -> None:
+    receipt = _measured_receipt(
+        entry, receipt_path, claim_id=replay.HORIZONTAL_CLAIM_ID, field="horizontal_residual",
+        schema_version=replay.HORIZONTAL_MEASUREMENT_SCHEMA, summarize=replay.horizontal_residual_measurement,
+    )
+    if receipt is None:
+        return
+    measurement = receipt["horizontal_residual"]
+    samples = measurement["samples"]
+    defined = sum(sample["azimuth_defined"] for sample in samples)
+    reference = _measured_reference(receipt_path, receipt)
+    metric = "Maximum absolute altitude residual and wrapped azimuth residual"
+    tolerance = f"Each numeric residual is strictly below {measurement['tolerance_arcsec']:g} arcsec. Undefined azimuth uses a zero placeholder with azimuth_defined false."
+    observed = (
+        f"{measurement['max_abs_altitude_arcsec']:.10g} arcsec altitude across {len(samples)} cases and "
+        f"{measurement['max_abs_azimuth_arcsec']:.10g} arcsec azimuth across {defined} defined cases"
+    )
+    limitation = "Geometric horizontal reduction at supplied coordinates and local sidereal time. The corpus excludes refraction, polar motion, epoch or frame inference, and ephemeris accuracy."
+    derivation = entry["stage_derivation"]
+    derivation["derivation_summary"] = "Validate the angles, project the equatorial direction onto east, north and up, then recover altitude and any defined azimuth from those components."
+    stage_references = derivation["references"]
+    derivation["stages"] = [
+        {"stage_id": "projection", "label": "Project to local horizon", "operation": "Form signed hour angle from local sidereal time minus right ascension. Rotate by observer latitude to get east, north and up.",
+         "inputs": ["RA", "declination", "LST", "observer latitude"], "outputs": ["hour angle", "east, north and up components"], "corrections": [], "references": stage_references},
+        {"stage_id": "angles", "label": "Recover angles and singularity", "operation": "Use atan2 for altitude and north-through-east azimuth. Azimuth is undefined when the horizontal norm or absolute latitude cosine falls below 1e-12.",
+         "inputs": ["east, north and up components", "observer latitude"], "outputs": ["altitude", "azimuth", "azimuth_defined"], "corrections": [], "references": stage_references},
+    ]
+    for field, values in {
+        "authority_comparator": [f"PyERFA {samples[0]['pyerfa_version']} hd2ae for defined cases and analytic altitude at exact vertical directions and geographic poles."],
+        "corpus": [f"{sample['case']}: RA {sample['ra_deg']}°, Dec {sample['dec_deg']}°, LST {sample['lst_deg']}°, latitude {sample['latitude_deg']}°" for sample in samples],
+        "metric": [metric], "tolerance_or_invariant": [tolerance], "observed_result": [observed], "exclusions": [limitation],
+    }.items():
+        entry["evidence"][field] = {
+            "disposition": "documented", "values": values,
+            "references": [reference], "notes": f"{reference['label']} of the bounded horizontal corpus.",
+        }
+    entry["evidence"].update(receipts=[reference], notes=limitation)
+    entry["residual"] = {
+        "disposition": "numeric", "metric": metric, "unit": "arcsec", "observed_result": observed,
+        "tolerance_or_invariant": tolerance, "rationale": limitation, "receipt_references": [reference],
+    }
+    entry["notes"] = [limitation]
+    _verify_measured_entry(entry, receipt, reference)
+
+
+def build_manifest(
+    inventory: Mapping[str, Any], *, receipt_path: Path = replay.DEFAULT_RECEIPT_PATH,
+) -> dict[str, Any]:
     if inventory.get("schema_version") != "moira.lightbox-calculation-inventory/v2":
         raise LightBoxConformanceError("unsupported inventory schema; regenerate v2 structural bindings")
     engine_version = str(inventory["engine_version"])
@@ -2934,6 +3172,10 @@ def build_manifest(inventory: Mapping[str, Any]) -> dict[str, Any]:
                 engine_version=engine_version,
                 inventory_fingerprint=fingerprint,
             )
+            if row["surface_id"] == replay.SIDEREAL_SURFACE_ID:
+                _attach_sidereal_residual(entry, receipt_path)
+            elif row["surface_id"] == replay.HORIZONTAL_SURFACE_ID:
+                _attach_horizontal_residual(entry, receipt_path)
         entries.append(entry)
     entries.sort(key=lambda row: row["surface_id"])
     return {
@@ -2949,7 +3191,7 @@ def build_manifest(inventory: Mapping[str, Any]) -> dict[str, Any]:
             "visible but only canonical rows contribute to conformance totals."
         ),
         "limitations": [
-            "The schema baseline admits no calculation as conformant; bounded structural exemplars may be partial only.",
+            "A conformant calculation requires complete reviewed evidence and exact-source verification within its stated scope.",
             "A source pointer establishes ownership only, not stage transparency, numerical validation, or documentation sufficiency.",
             "Unresolved is an explicit visible state and must never be aggregated as conformant, partial, or not applicable.",
             "A partial structural admission is not an exact-release verification and cannot supply a missing residual, authority, or corpus result.",
@@ -3082,6 +3324,12 @@ def validate_manifest_semantics(
 
         status = entry.get("conformance_status")
         if status == "conformant":
+            if surface_id in {replay.SIDEREAL_SURFACE_ID, replay.HORIZONTAL_SURFACE_ID} and (
+                evidence.get("disposition") != "verified"
+                or residual.get("disposition") != "numeric"
+                or exposure.get("disposition") != "verified"
+            ):
+                errors.append(f"{path}: measured conformance requires verified evidence, residual, and exposure")
             unresolved_markers = (
                 entry.get("stage_derivation", {}).get("disposition") == "unresolved",
                 entry.get("evidence", {}).get("disposition") == "unresolved",
@@ -3166,6 +3414,26 @@ def render_markdown(manifest: Mapping[str, Any]) -> str:
     for name in RESIDUAL_DISPOSITIONS:
         lines.append(f"| `{name}` | {residual[name]} |")
 
+    measured_labels = {
+        replay.SIDEREAL_SURFACE_ID: "Local sidereal time",
+        replay.HORIZONTAL_SURFACE_ID: "Equatorial to horizontal coordinates",
+    }
+    for entry in manifest["entries"]:
+        label = measured_labels.get(entry["surface_id"])
+        measurement = entry["residual"]
+        if label is None or measurement["disposition"] != "numeric":
+            continue
+        evidence_scope = measurement["receipt_references"][0]["label"]
+        lines.extend([
+            "",
+            f"### {label}",
+            "",
+            f"{evidence_scope} measured a {measurement['metric'].lower()} of {measurement['observed_result']}. "
+            f"{measurement['tolerance_or_invariant']}",
+            "",
+            measurement["rationale"],
+        ])
+
     lines.extend(
         [
             "",
@@ -3237,12 +3505,16 @@ def main() -> int:
         action="store_true",
         help="fail when the generated conformance artifacts are stale",
     )
+    parser.add_argument(
+        "--receipts", type=Path, default=replay.DEFAULT_RECEIPT_PATH,
+        help="read measured evidence from this receipt set",
+    )
     args = parser.parse_args()
 
     try:
         inventory = load_current_inventory()
         schema = _load_json(SCHEMA_PATH)
-        manifest = build_manifest(inventory)
+        manifest = build_manifest(inventory, receipt_path=args.receipts)
         errors = validate_manifest(manifest, inventory, schema)
         if errors:
             raise LightBoxConformanceError(

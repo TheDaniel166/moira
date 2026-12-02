@@ -176,5 +176,52 @@ The generated current-status artifacts are source-tree truth until an exact rele
 Exact evidence binds receipts to the inventory fingerprint and contract digest:
 
 1. `scripts/replay_lightbox_receipts.py --require-exact-source` records the clean source revision when `HEAD` and the clean worktree remain unchanged from the beginning through the end of the replay. `--reclassify-existing` only re-evaluates retained results under the same structural binding; it cannot update their execution identity or supply fresh release evidence.
-2. The assurance matrix and current status are regenerated from those receipts and synchronized to `moira.wiki` via `scripts/sync_git_wiki.py`.
+2. The manifest, assurance matrix, and current status are regenerated from the applicable receipts and synchronized to `moira.wiki` via `scripts/sync_git_wiki.py`.
 3. `scripts/check_lightbox_release_gate.py --exact-release` accepts either the bounded pre-commit worktree (containing only the approved generated evidence paths and optional `moira.wiki` gitlink) or any clean committed worktree whose nested `moira.wiki` checkout is clean and matches the gitlink. It does not require a separate two-commit parent-SHA ceremony.
+
+### Local sidereal time
+
+The `LB-FOUNDATION-TIME-TRUTH` replay records 50 signed angular residuals for
+`local_sidereal_time_with_truth`. Five UT1 epochs from J1500 to J2100 each cover
+both TT sources in mean mode and in the four apparent correction combinations.
+The fixture uses five east-positive longitudes from −180° to +180°. Both sides
+use identical time coordinates. Explicit TT is deliberately displaced by two
+days from UT1 to detect accidental substitution, and caller corrections are
+synthetic operands chosen to distinguish their source from derived values.
+
+PyERFA `gmst06` supplies Greenwich mean sidereal time and `gst06a` supplies
+Greenwich apparent sidereal time for the derived path. For caller corrections,
+`ee00` evaluates the equation of the equinoxes using the supplied inputs plus
+`nut06a` or `obl06` where a correction is absent. The comparison adds the same
+longitude and wraps the angular residual to ±180°. Its absolute value must be
+below 0.001 arcseconds for every case. The contract also checks the reported
+time and correction operands, source labels, normalization, and invalid-input
+refusals. The receipt records the epoch pairs, scenario labels, longitude,
+PyERFA version, and per-case residual. The comparison measures the sidereal
+reduction under those operands. The underlying Delta T model and physical
+accuracy of user-supplied corrections are outside the corpus.
+
+The manifest keeps the row Partial for local, historical-source, or earlier
+apparent-only evidence. It marks the row Conformant when the complete measured
+corpus passed from a clean exact source and the engine source still matches
+that receipt. Generated attestation reports can change after replay while
+retaining that source binding.
+
+### Geometric horizontal coordinates
+
+The `LB-FOUNDATION-FRAME-SINGULARITY-TRUTH` replay measures
+`equatorial_to_horizontal_with_truth` against PyERFA `hd2ae` for ten defined
+cases. The corpus includes both hemispheres, the horizon, the azimuth wrap,
+and directions close to the vertical and to the geographic pole. Recovering
+altitude and azimuth from the east, north and up components keeps the angles
+stable near the vertical. Azimuth increases clockwise from north.
+
+Four separate cases verify the analytic altitude at the zenith, nadir and both
+geographic poles. These cases require `azimuth_defined=False` with the legacy
+zero placeholder. They carry an unavailable azimuth residual in the receipt.
+Every defined angle comparison uses a strict 0.001 arcsecond limit. The
+contract also verifies input refusals and canonical angle ranges. Refraction,
+polar motion, epoch inference and body ephemerides are outside this admission.
+
+The manifest records the altitude and azimuth residuals and the singular-case
+invariant. A matching clean exact-source replay is required for Conformant.

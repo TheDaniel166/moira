@@ -5,14 +5,18 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import platform
 import re
 import subprocess
 import sys
+from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any, Mapping, Sequence
+from xml.etree import ElementTree
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +33,43 @@ DEFAULT_RECEIPT_PATH = (
 SCHEMA_VERSION = "moira.lightbox-evidence-receipts/v2"
 PYTEST_SUMMARY_RE = re.compile(r"(?:^|\s)(\d+) passed(?:,|\s|$)")
 PYTEST_PROGRESS_RE = re.compile(r"^([.sxXFE]+)\s+\[\s*\d+%\]\s*$", re.M)
+SIDEREAL_CLAIM_ID = "LB-FOUNDATION-TIME-TRUTH"
+SIDEREAL_SURFACE_ID = "python:moira.facade:local_sidereal_time_with_truth"
+SIDEREAL_SAMPLE_PROPERTY = "lightbox_local_sidereal_time"
+SIDEREAL_MEASUREMENT_SCHEMA = "moira.lightbox-sidereal-residual/v2"
+SIDEREAL_JD_UT1 = (2268923.5, 2378496.5, 2451545.0, 2460310.5, 2488069.5)
+SIDEREAL_LONGITUDES_DEG_EAST = dict(zip(SIDEREAL_JD_UT1, (-75.0, 0.0, 151.2, 180.0, -180.0), strict=True))
+SIDEREAL_EXPLICIT_TT_OFFSET_DAYS = 2.0
+SIDEREAL_TOLERANCE_ARCSEC = 0.001
+SIDEREAL_CASES = (
+    ("mean", "derived", "none"),
+    ("mean", "explicit", "none"),
+    *(("apparent", tt_source, corrections)
+      for tt_source in ("derived", "explicit")
+      for corrections in ("derived", "nutation_only", "obliquity_only", "both_supplied")),
+)
+HORIZONTAL_CLAIM_ID = "LB-FOUNDATION-FRAME-SINGULARITY-TRUTH"
+HORIZONTAL_SURFACE_ID = "python:moira.facade:equatorial_to_horizontal_with_truth"
+HORIZONTAL_SAMPLE_PROPERTY = "lightbox_horizontal_coordinates"
+HORIZONTAL_MEASUREMENT_SCHEMA = "moira.lightbox-horizontal-residual/v1"
+HORIZONTAL_TOLERANCE_ARCSEC = 0.001
+# RA, declination, LST, observer latitude, and analytic altitude for singular cases.
+HORIZONTAL_CASES = {
+    "ordinary-north": (10.0, 20.0, 50.0, 30.0, None),
+    "wrap-south": (355.0, -40.0, 5.0, -20.0, None),
+    "near-celestial-pole": (120.0, 89.0, 210.0, 45.0, None),
+    "north-horizon": (0.0, 90.0, 0.0, 0.0, None),
+    "east-horizon": (90.0, 0.0, 0.0, 0.0, None),
+    "near-zenith": (0.0, 40.00001, 0.00001, 40.0, None),
+    "near-nadir": (0.0, -40.00001, 179.99999, 40.0, None),
+    "near-observer-pole": (0.0, 25.0, 0.00001, 89.999999, None),
+    "west-of-north": (0.0, 80.0, 0.00000001, 0.0, None),
+    "east-of-zenith": (0.000001, 40.000001, 0.0, 40.0, None),
+    "zenith": (10.0, 40.0, 10.0, 40.0, 90.0),
+    "nadir": (190.0, -40.0, 10.0, 40.0, -90.0),
+    "north-observer-pole": (10.0, 28.0, 10.0, 90.0, 28.0),
+    "south-observer-pole": (10.0, 28.0, 10.0, -90.0, -28.0),
+}
 
 
 class ReceiptReplayError(RuntimeError):
@@ -128,6 +169,104 @@ def _passed_count(output: str) -> int:
     return sum(row.count(".") for row in rows)
 
 
+def sidereal_residual_measurement(samples: Any) -> dict[str, Any]:
+    """Validate the full reviewed sidereal case matrix and summarize its residual."""
+    case_fields = ("mode", "tt_source", "corrections")
+    numeric_fields = ("jd_ut1", "jd_tt", "longitude_deg_east", "residual_arcsec")
+    keys = {*case_fields, *numeric_fields, "pyerfa_version"}
+    expected = {(*case, jd) for case in SIDEREAL_CASES for jd in SIDEREAL_JD_UT1}
+    if not isinstance(samples, list) or len(samples) != len(expected):
+        raise ReceiptReplayError("sidereal residual requires every reviewed case and epoch")
+    observed = set()
+    for sample in samples:
+        if not isinstance(sample, dict) or sample.keys() != keys:
+            raise ReceiptReplayError("invalid sidereal residual sample fields")
+        if any(not isinstance(sample[field], str) for field in case_fields):
+            raise ReceiptReplayError("invalid sidereal residual case labels")
+        for field in numeric_fields:
+            value = sample[field]
+            if type(value) not in (int, float) or not -math.inf < value < math.inf:
+                raise ReceiptReplayError(f"invalid sidereal residual sample {field}")
+        seen = (sample["mode"], sample["tt_source"], sample["corrections"], sample["jd_ut1"])
+        if seen not in expected or seen in observed:
+            raise ReceiptReplayError("sidereal residual has a duplicate or unexpected case")
+        observed.add(seen)
+        if sample["longitude_deg_east"] != SIDEREAL_LONGITUDES_DEG_EAST[sample["jd_ut1"]]:
+            raise ReceiptReplayError("sidereal residual longitude differs from its reviewed case")
+        if sample["tt_source"] == "explicit" and sample["jd_tt"] != sample["jd_ut1"] + SIDEREAL_EXPLICIT_TT_OFFSET_DAYS:
+            raise ReceiptReplayError("sidereal residual TT differs from its explicit fixture")
+        if abs(sample["residual_arcsec"]) >= SIDEREAL_TOLERANCE_ARCSEC:
+            raise ReceiptReplayError("sidereal residual exceeds its strict tolerance")
+        if not isinstance(sample["pyerfa_version"], str) or not sample["pyerfa_version"].strip():
+            raise ReceiptReplayError("sidereal residual requires the PyERFA version")
+    ordered = sorted(samples, key=lambda sample: (sample["mode"], sample["tt_source"], sample["corrections"], sample["jd_ut1"]))
+    if len({sample["pyerfa_version"] for sample in ordered}) != 1:
+        raise ReceiptReplayError("sidereal residual samples used different PyERFA versions")
+    return {
+        "schema_version": SIDEREAL_MEASUREMENT_SCHEMA,
+        "surface_id": SIDEREAL_SURFACE_ID,
+        "tolerance_arcsec": SIDEREAL_TOLERANCE_ARCSEC,
+        "max_abs_residual_arcsec": max(abs(sample["residual_arcsec"]) for sample in ordered),
+        "samples": ordered,
+    }
+
+
+def horizontal_residual_measurement(samples: Any) -> dict[str, Any]:
+    """Check coverage, distinct azimuth states, and bounded horizontal residuals."""
+    if not isinstance(samples, list) or len(samples) != len(HORIZONTAL_CASES):
+        raise ReceiptReplayError("horizontal residual requires every reviewed case")
+    keys = {"case", "altitude_residual_arcsec", "azimuth_residual_arcsec", "pyerfa_version"}
+    measurements = {}
+    for sample in samples:
+        if not isinstance(sample, dict) or not keys <= sample.keys():
+            raise ReceiptReplayError("invalid horizontal residual sample fields")
+        case = sample["case"]
+        if not isinstance(case, str) or case not in HORIZONTAL_CASES or case in measurements:
+            raise ReceiptReplayError("horizontal residual has a duplicate or unexpected case")
+        ra, dec, lst, latitude, singular_altitude = HORIZONTAL_CASES[case]
+        azimuth = sample["azimuth_residual_arcsec"]
+        if (azimuth is None) != (singular_altitude is not None):
+            raise ReceiptReplayError("horizontal azimuth residual disagrees with the singularity policy")
+        residuals = [sample["altitude_residual_arcsec"]]
+        if azimuth is not None:
+            residuals.append(azimuth)
+        if any(type(value) not in (int, float) or not abs(value) < HORIZONTAL_TOLERANCE_ARCSEC for value in residuals):
+            raise ReceiptReplayError("horizontal residual exceeds its strict tolerance")
+        if not isinstance(sample["pyerfa_version"], str) or not sample["pyerfa_version"].strip():
+            raise ReceiptReplayError("horizontal residual requires the PyERFA version")
+        measurements[case] = {
+            **{key: sample[key] for key in keys},
+            "ra_deg": ra, "dec_deg": dec, "lst_deg": lst, "latitude_deg": latitude,
+            "azimuth_defined": singular_altitude is None, "analytic_altitude_deg": singular_altitude,
+        }
+    ordered = [measurements[case] for case in HORIZONTAL_CASES]
+    if len({sample["pyerfa_version"] for sample in ordered}) != 1:
+        raise ReceiptReplayError("horizontal residual samples used different PyERFA versions")
+    return {
+        "schema_version": HORIZONTAL_MEASUREMENT_SCHEMA,
+        "surface_id": HORIZONTAL_SURFACE_ID,
+        "tolerance_arcsec": HORIZONTAL_TOLERANCE_ARCSEC,
+        "max_abs_altitude_arcsec": max(abs(sample["altitude_residual_arcsec"]) for sample in ordered),
+        "max_abs_azimuth_arcsec": max(abs(sample["azimuth_residual_arcsec"]) for sample in ordered if sample["azimuth_defined"]),
+        "samples": ordered,
+    }
+
+
+def _read_measurement_samples(report: Path, property_name: str) -> list[dict[str, Any]]:
+    try:
+        root = ElementTree.parse(report).getroot()
+        samples = [
+            json.loads(prop.get("value", ""))
+            for case in root.iter("testcase")
+            if not any(case.find(tag) is not None for tag in ("failure", "error", "skipped"))
+            for prop in case.findall("properties/property")
+            if prop.get("name") == property_name
+        ]
+    except (OSError, ElementTree.ParseError, ValueError) as exc:
+        raise ReceiptReplayError(f"cannot read {property_name} measurements from pytest report") from exc
+    return samples
+
+
 def validate_receipt_binding(receipt_set: Mapping[str, Any], fingerprint: str) -> None:
     """Reject mixed bindings and retain an auditable legacy migration boundary."""
     if receipt_set.get("schema_version") != SCHEMA_VERSION:
@@ -213,6 +352,7 @@ def reclassify_existing(receipt_set: Mapping[str, Any]) -> dict[str, Any]:
             "passed"
             if receipt.get("exit_code") == 0
             and passed >= int(receipt.get("minimum_tests", 1))
+            and not receipt.get("measurement_error")
             else "failed"
         )
         receipt.pop("receipt_id", None)
@@ -250,20 +390,39 @@ def replay_contract(
             "MOIRA_NO_DOWNLOAD": "1",
         }
     )
+    measurement_contracts = {
+        SIDEREAL_CLAIM_ID: ("sidereal_residual", SIDEREAL_SAMPLE_PROPERTY, sidereal_residual_measurement),
+        HORIZONTAL_CLAIM_ID: ("horizontal_residual", HORIZONTAL_SAMPLE_PROPERTY, horizontal_residual_measurement),
+    }
+    measured_contract = measurement_contracts.get(contract["claim_id"])
     started = datetime.now(timezone.utc)
-    process = subprocess.run(
-        command,
-        cwd=REPO_ROOT,
-        env=environment,
-        check=False,
-        capture_output=True,
-        text=True,
-    )
+    measurement = None
+    measurement_error = None
+    with ExitStack() as stack:
+        report = None
+        report_args: list[str] = []
+        if measured_contract:
+            report = Path(stack.enter_context(TemporaryDirectory())) / "pytest.xml"
+            report_args = [f"--junitxml={report}", "-o", "junit_family=xunit1"]
+        process = subprocess.run(
+            [*command, *report_args],
+            cwd=REPO_ROOT,
+            env=environment,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        if report is not None and process.returncode == 0:
+            measurement_field, property_name, summarize = measured_contract
+            try:
+                measurement = summarize(_read_measurement_samples(report, property_name))
+            except ReceiptReplayError as exc:
+                measurement_error = str(exc)
     completed = datetime.now(timezone.utc)
     combined = process.stdout + ("\n" + process.stderr if process.stderr else "")
     passed = _passed_count(combined)
     minimum = int(contract["minimum_tests"])
-    status = "passed" if process.returncode == 0 and passed >= minimum else "failed"
+    status = "passed" if process.returncode == 0 and passed >= minimum and not measurement_error else "failed"
     receipt_core = {
         "claim_id": contract["claim_id"],
         "surface_ids": list(contract["surface_ids"]),
@@ -296,6 +455,12 @@ def replay_contract(
         "output_sha256": hashlib.sha256(combined.encode("utf-8")).hexdigest(),
         "output_tail": combined.splitlines()[-80:],
     }
+    if measurement is not None:
+        receipt_core[measurement_field] = measurement
+    if measured_contract:
+        receipt_core["command"].extend(["--junitxml=<temporary>/pytest.xml", "-o", "junit_family=xunit1"])
+    if measurement_error is not None:
+        receipt_core["measurement_error"] = measurement_error
     return {"receipt_id": _sha(receipt_core), **receipt_core}
 
 

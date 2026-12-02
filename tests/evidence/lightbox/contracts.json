@@ -240,10 +240,11 @@
       "pytest_targets": [
         "tests/integration/test_r2b_truth_evidence.py::TestR2BTimeTruthEvidence"
       ],
-      "minimum_tests": 17,
-      "claim_scope": "The additive time truth surfaces retain legacy results while naming civil normalization, caller-labelled calendar decomposition, admitted Delta-T source branches, UTC-to-UT1/TT policy, and mean/apparent sidereal semantics. ERFA/SOFA comparisons cover three modern civil/atomic epochs and five J1500-J2100 apparent-sidereal epochs at the stated test tolerances.",
+      "minimum_tests": 70,
+      "claim_scope": "The additive time truth surfaces retain legacy results while naming civil normalization, caller-labelled calendar decomposition, admitted Delta-T source branches, and UTC-to-UT1/TT policy. The local sidereal truth corpus compares mean mode and all four apparent correction combinations for derived and explicit TT at five epochs. It checks the returned terms, provenance, normalization, and invalid-input refusals.",
       "exclusions": [
-        "The replay does not validate bundled DUT1 or historical Delta-T values against a separately acquired IERS/HMNAO corpus, does not make the future Delta-T scenario predictive, and does not claim pre-1972 civil UTC authority beyond Moira's disclosed proxy/handoff policy."
+        "The replay does not validate bundled DUT1 or historical Delta-T values against a separately acquired IERS/HMNAO corpus, does not make the future Delta-T scenario predictive, and does not claim pre-1972 civil UTC authority beyond Moira's disclosed proxy/handoff policy.",
+        "The sidereal comparison uses shared TT operands and a finite corpus. The explicit TT offsets are synthetic routing probes, and the supplied corrections test operand handling rather than their physical accuracy."
       ]
     },
     {
@@ -260,8 +261,8 @@
       "pytest_targets": [
         "tests/integration/test_r2b_truth_evidence.py::TestR2BFrameTruthEvidence"
       ],
-      "minimum_tests": 14,
-      "claim_scope": "The additive frame truth surfaces retain legacy coordinate/obliquity results, match ERFA/SOFA for five true-obliquity epochs and three ordinary horizontal reductions, preserve independent unit-vector rotation invariants, and expose undefined azimuth at sampled zenith, nadir, and geographic-pole singularities.",
+      "minimum_tests": 28,
+      "claim_scope": "The additive frame truth surfaces retain legacy coordinate/obliquity results, preserve independent vector rotation invariants, and match ERFA/SOFA for five true-obliquity epochs and ten defined horizontal reductions including the near-vertical, near-pole and wrap cases. The horizontal corpus also verifies altitude and undefined azimuth at both vertical directions and both geographic poles, and refuses invalid inputs.",
       "exclusions": [
         "The replay does not infer an epoch or celestial frame not supplied by the caller, does not include refraction or polar motion, and does not make body-ephemeris accuracy claims."
       ]

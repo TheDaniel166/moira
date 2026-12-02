@@ -105,13 +105,17 @@ def test_exact_release_gate_refuses_local_unreleased_receipts(
     )
 
 
+@pytest.mark.parametrize("include_manifest", [False, True])
 def test_exact_release_gate_accepts_pre_attestation_evidence_only_worktree(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, include_manifest: bool,
 ) -> None:
     gate = _module()
     source = "1" * 40
     matrix_path, receipt_path = _exact_artifacts(gate, tmp_path, source)
-    _patch_git(gate, monkeypatch, head=source, changed=gate.EVIDENCE_PATHS)
+    changed = gate.EVIDENCE_PATHS
+    if include_manifest:
+        changed |= gate.MANIFEST_EVIDENCE_PATHS
+    _patch_git(gate, monkeypatch, head=source, changed=changed)
     assert (
         gate.evaluate(
             exact_release=True,
@@ -145,14 +149,17 @@ def test_exact_release_gate_accepts_clean_committed_worktree_without_parent_sha_
     )
 
 
+@pytest.mark.parametrize("only_one_manifest_file", [False, True])
 def test_exact_release_gate_rejects_extra_pre_attestation_paths(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    only_one_manifest_file: bool,
 ) -> None:
     gate = _module()
     source = "1" * 40
     matrix_path, receipt_path = _exact_artifacts(gate, tmp_path, source)
-    changed = gate.EVIDENCE_PATHS | {"src/moira/example.py"}
+    extra = min(gate.MANIFEST_EVIDENCE_PATHS) if only_one_manifest_file else "src/moira/example.py"
+    changed = gate.EVIDENCE_PATHS | {extra}
     _patch_git(gate, monkeypatch, head=source, changed=changed)
     errors = gate.evaluate(
         exact_release=True,
@@ -160,7 +167,7 @@ def test_exact_release_gate_rejects_extra_pre_attestation_paths(
         receipts_path=receipt_path,
     )
     assert any(
-        "must contain exactly the five generated evidence files" in error
+        "must contain the generated replay evidence" in error
         for error in errors
     )
 

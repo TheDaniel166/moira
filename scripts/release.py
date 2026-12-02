@@ -48,7 +48,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts import check_release_identity  # noqa: E402
-from scripts.check_lightbox_release_gate import ATTESTATION_PATHS, EVIDENCE_PATHS, WIKI_GITLINK_PATH  # noqa: E402
+from scripts.check_lightbox_release_gate import (  # noqa: E402
+    ATTESTATION_PATHS,
+    WIKI_GITLINK_PATH,
+    is_attestation_change,
+)
 
 
 VALIDATION = "wiki/03_validation"
@@ -479,10 +483,10 @@ def attest(version: str, trailers: Sequence[str]) -> None:
             git("stash", "drop", "-q", entry.split()[0], cwd=wiki)
             break
     changed = changed_paths()
-    if changed not in (set(EVIDENCE_PATHS), set(ATTESTATION_PATHS)):
+    if not is_attestation_change(changed):
         raise ReleaseError(
-            "The attestation may contain only the five evidence files and the wiki gitlink. Also changed:\n  "
-            + "\n  ".join(sorted(changed - set(ATTESTATION_PATHS)) or sorted(set(EVIDENCE_PATHS) - changed))
+            "The attestation needs the generated replay evidence and may include complete conformance reports and the wiki gitlink. Changed paths:\n  "
+            + "\n  ".join(sorted(changed))
         )
     git("add", "--", *sorted(changed))
     commit(f"Attest exact-source {version} release verification", trailers)
