@@ -1,7 +1,7 @@
 """Huber Dynamic Counting and Dynamic Quadrants for tropical Koch frames.
 
 Bruno and Louise Huber, *Transformaciones* (API Ediciones España, 2004),
-pp. 32–66 and 209–211, gives the dynamic quadrant construction and counting
+pp. 32–71 and 209–211, gives the dynamic quadrant construction and counting
 totals. The counting arithmetic follows Beth Jerram's published English
 Huber School worksheet based on Michael Huber's *Dynamische Auszählung*.
 """
@@ -12,6 +12,7 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 from fractions import Fraction
+from typing import Literal
 
 from .constants import SIGNS, Body
 from .coordinates import normalize_degrees
@@ -22,6 +23,7 @@ from .huber_charts import _cusp_offsets, _exact_cusp_ring, _exact_house_arc, _ko
 __all__ = [
     "HuberCountingContribution", "HuberCountingTotals", "HuberDynamicCounting",
     "HuberDynamicQuadrants", "HuberQuadrant", "HuberQuadrantPosition",
+    "HuberPartnerDynamicQuadrants", "HuberPartnerQuadrantPhase", "huber_partner_dynamic_quadrants",
     "huber_dynamic_counting", "huber_dynamic_quadrants",
 ]
 
@@ -31,6 +33,7 @@ _COUNTING_SOURCES = (
     "https://astrologicalpsychology.org/wp-content/uploads/2023/12/c02f6-beth-jerram-chart-dynamics.pdf",
 )
 _QUADRANT_SOURCE = _TRANSFORMACIONES + "#page=37"
+_PARTNER_QUADRANT_SOURCE = _TRANSFORMACIONES + "#page=71"
 _BASE_POINTS = {
     Body.SUN: 12, Body.MOON: 12, Body.MERCURY: 8, Body.VENUS: 8, Body.MARS: 8,
     Body.JUPITER: 8, Body.SATURN: 12, Body.URANUS: 6, Body.NEPTUNE: 6,
@@ -129,6 +132,33 @@ class HuberDynamicQuadrants:
     quadrants: tuple[HuberQuadrant, ...]
     sequence: tuple[HuberQuadrantPosition, ...]
     source: str
+
+
+@dataclass(frozen=True, slots=True)
+class HuberPartnerQuadrantPhase:
+    """Occupancy of one phase in both sequences on the common 90-degree axis."""
+
+    phase: int
+    phase_name: str
+    first_positions: tuple[HuberQuadrantPosition, ...]
+    second_positions: tuple[HuberQuadrantPosition, ...]
+
+    @property
+    def occupancy(self) -> Literal["both", "first_only", "second_only", "empty"]:
+        """Identify shared occupancy, a one-sided gap, or a shared gap."""
+        if self.first_positions:
+            return "both" if self.second_positions else "first_only"
+        return "second_only" if self.second_positions else "empty"
+
+
+@dataclass(frozen=True, slots=True)
+class HuberPartnerDynamicQuadrants:
+    """Two complete Dynamic Quadrants results and their nine aligned phases."""
+
+    first: HuberDynamicQuadrants
+    second: HuberDynamicQuadrants
+    phases: tuple[HuberPartnerQuadrantPhase, ...]
+    source: str = _PARTNER_QUADRANT_SOURCE
 
 
 def _dynamics_geometry(
@@ -291,3 +321,26 @@ def huber_dynamic_quadrants(
         ))
     sequence.sort(key=lambda position: position.sequence_degree)
     return HuberDynamicQuadrants(quadrants, tuple(sequence), _QUADRANT_SOURCE)
+
+
+def huber_partner_dynamic_quadrants(
+    first_house_cusps: HouseCusps, first_planet_longitudes: Mapping[str, float],
+    second_house_cusps: HouseCusps, second_planet_longitudes: Mapping[str, float],
+) -> HuberPartnerDynamicQuadrants:
+    """Put both Koch sequences on the published nine-phase comparison form.
+
+    Phase occupancy is across all four rows. Each position keeps its row and
+    coordinate, and a closed-circuit point is counted once in its actual phase.
+    Its closed-circuit flag records its participation at both ends of the cycle.
+    """
+    first = huber_dynamic_quadrants(first_house_cusps, first_planet_longitudes)
+    second = huber_dynamic_quadrants(second_house_cusps, second_planet_longitudes)
+    phases = tuple(
+        HuberPartnerQuadrantPhase(
+            phase, name,
+            tuple(position for position in first.sequence if position.phase == phase),
+            tuple(position for position in second.sequence if position.phase == phase),
+        )
+        for phase, name in enumerate(_QUADRANT_PHASES, 1)
+    )
+    return HuberPartnerDynamicQuadrants(first, second, phases)

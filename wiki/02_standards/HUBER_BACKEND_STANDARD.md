@@ -11,6 +11,8 @@ This standard governs the Huber Astrological Psychology engine surface:
 - `moira.huber`
 - `moira.huber_clicks`
 - `moira.huber_dynamics`
+- `moira.huber_local`
+- `moira.huber_rays`
 
 It covers:
 
@@ -220,6 +222,82 @@ Both methods are also available on the `Moira` facade and through
 `POST /v1/huber/dynamic-counting` and `POST /v1/huber/dynamic-quadrants`.
 Each route accepts `house_frame` with a caller-supplied Koch frame and
 `points` with tropical ecliptic longitudes in degrees.
+
+### Local Horoscope and Local Age Point
+
+`huber_local_horoscope(natal_chart, latitude, longitude)` takes a geocentric
+`ChartContext` with natal tropical Koch houses and returns a
+`HuberLocalHoroscope`. It overlays the same planets, zodiac and Huber
+planetary aspects on the destination's Greenwich-anchored Koch houses. East
+longitude fixes the destination's tropical Midheaven, and the natal TT epoch
+supplies obliquity. The result carries the natal snapshot, the destination
+frame, and each point's house in both. Both house frames require Koch
+without fallback. [Huber and Huber, *Transformaciones*, pp. 168–172](https://neoastrologia.es/assets/biblioteca/Transformaciones-Huber.pdf#page=171)
+
+`huber_local_age_point(horoscope, age_years=None, *, start_age=0, end_age=72,
+birth_date=None)` runs the ordinary LifeClock on the two house frames from
+their respective Ascendants. Both use age from birth and the same half-open
+window. The `HuberLocalAgePoint` result carries optional same-age positions
+and the two ordinary Age Point event sequences. Use equal window bounds for
+a position-only query. Set `start_age` to the age at arrival to restrict the
+comparison to the period of residence. [*Transformaciones*, pp. 173–174](https://neoastrologia.es/assets/biblioteca/Transformaciones-Huber.pdf#page=176)
+
+The DE441 replay uses Bamberg civil time (CET) and city-centre coordinates.
+It reproduces the printed Sun, Moon and Saturn house changes and reaches
+within one degree of the stated local Age Point position for September 1952.
+The exact natal conjunction to Neptune falls in March 1953 as described in
+the book. The local conjunction to Mars falls on 22 October 1962, after the
+book's September return to Zürich.
+
+### Partner Dynamic Quadrants
+
+`huber_partner_dynamic_quadrants(first_house_cusps, first_planet_longitudes,
+second_house_cusps, second_planet_longitudes)` returns both Dynamic Quadrants
+results and a comparison of the nine phases. Each phase exposes each
+subject's placements, including the original row and sequence coordinate.
+`occupancy` reports `both`, `first_only`, `second_only`, or `empty` across
+the four rows. A closed-circuit point counts in its geometric phase and
+retains its closed-circuit flag for display at the join. Verification uses
+representative positions transcribed from the printed pair's two worksheets.
+[Huber and Huber, *Transformaciones*, pp. 69–71](https://neoastrologia.es/assets/biblioteca/Transformaciones-Huber.pdf#page=71)
+
+All three workflows are available as package functions and `Moira` methods.
+
+### Seven Rays
+
+`huber_seven_rays(natal_ascendant_deg, natal_midheaven_deg, planet_longitudes)`
+takes tropical ecliptic longitudes for the two angles, Sun, Moon, Saturn,
+Uranus, Neptune, Pluto and the True North Node. It is available as a package
+function and a `Moira` method. The frozen `HuberSevenRays` result carries the
+eight assignments, with the signs and factors that determine each ray.
+`notation` formats the result in the order of the published chart examples.
+
+- The Personality Ray uses the modalities of the ASC–DSC and MC–IC axes.
+  The shared modalities cardinal, mutable and fixed give rays 1, 2 and 3.
+  Cardinal–fixed, fixed–mutable and mutable–cardinal give rays 4, 5 and 6.
+  Either angle less than one degree from a sign boundary gives ray 7.
+  Exactly 29°00′ or 1°00′ within a sign uses the modality rule, as in
+  Astro-Nex 1.2.3.
+- The six planets each use their sign's modality if that sign holds any
+  of the four angles. Otherwise their sign's element gives water 4, air 5,
+  fire 6 or earth 7. The North Node always uses its sign modality.
+
+The rule table and worked examples govern where the Spanish prose swaps the
+fixed and mutable ray numbers. The source describes the Soul Ray separately
+as an interpretation of the whole aspect drawing.
+[Huber and Huber, *La astrología y los siete rayos*, pp. 74–80, 88–89 and 94–97](https://www.astrologiaespecial.com/wp-content/uploads/2016/10/La_astrologia_y_los_siete_rayos-Huber.pdf#page=75) ·
+[Soul Ray and software scope, pp. 101–110](https://www.astrologiaespecial.com/wp-content/uploads/2016/10/La_astrologia_y_los_siete_rayos-Huber.pdf#page=103) ·
+[Astro-Nex 1.2.3](https://www.astro-nex.net/releases/Astro-Nex-1.2.3.tar.gz)
+
+DE441 replays reproduce Bruno Huber `7 227 (624) 1`, Albert Einstein
+`6 266 (277) 3`, and Carl Gustav Jung `7 333 (333) 1`. Einstein uses the Ulm
+birth register's 11:30 local mean time, which reproduces the printed angles.
+The plate's 14:30 caption gives different angles. Jung's 19:32 is interpreted
+as Kesswil local mean time for the plate.
+[Bruno, p. 78](https://www.astrologiaespecial.com/wp-content/uploads/2016/10/La_astrologia_y_los_siete_rayos-Huber.pdf#page=79) ·
+[Einstein, p. 90](https://www.astrologiaespecial.com/wp-content/uploads/2016/10/La_astrologia_y_los_siete_rayos-Huber.pdf#page=91) ·
+[Ulm birth register](https://commons.wikimedia.org/wiki/File:Albert_Einstein_02_1879_S0564_2015_Geburtshauptregister.jpg) ·
+[Jung, p. 112](https://www.astrologiaespecial.com/wp-content/uploads/2016/10/La_astrologia_y_los_siete_rayos-Huber.pdf#page=113)
 
 ### Dynamic Intensity Curve
 

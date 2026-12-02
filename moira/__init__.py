@@ -24,7 +24,15 @@ from .huber_clicks import HuberClickContact, HuberClickHoroscope, HuberClickMode
 from .huber_dynamics import (
     HuberCountingContribution, HuberCountingTotals, HuberDynamicCounting,
     HuberDynamicQuadrants, HuberQuadrant, HuberQuadrantPosition,
-    huber_dynamic_counting, huber_dynamic_quadrants,
+    HuberPartnerDynamicQuadrants, HuberPartnerQuadrantPhase,
+    huber_dynamic_counting, huber_dynamic_quadrants, huber_partner_dynamic_quadrants,
+)
+from .huber_local import (
+    HuberLocalAgePoint, HuberLocalHoroscope, HuberLocalPlacement,
+    huber_local_age_point, huber_local_horoscope,
+)
+from .huber_rays import (
+    HuberPersonalityRay, HuberPointRay, HuberRayAngle, HuberSevenRays, huber_seven_rays,
 )
 from .lifeclock import (
     LifeClockEvent, LifeClockResult, huber_lifeclock, huber_nodal_age_point, huber_temperament_age_point,
@@ -1734,6 +1742,10 @@ __all__ = [
     "HuberCountingContribution", "HuberCountingTotals", "HuberDynamicCounting",
     "HuberDynamicQuadrants", "HuberQuadrant", "HuberQuadrantPosition",
     "huber_dynamic_counting", "huber_dynamic_quadrants",
+    "HuberPartnerDynamicQuadrants", "HuberPartnerQuadrantPhase", "huber_partner_dynamic_quadrants",
+    "HuberLocalAgePoint", "HuberLocalHoroscope", "HuberLocalPlacement",
+    "huber_local_age_point", "huber_local_horoscope",
+    "HuberPersonalityRay", "HuberPointRay", "HuberRayAngle", "HuberSevenRays", "huber_seven_rays",
     "LifeClockEvent", "LifeClockResult", "huber_lifeclock", "huber_nodal_age_point", "huber_temperament_age_point",
     "pattern_default_orbs", "evaluate_pattern_coherence", "FROZEN_REFERENCE_ORBS", "PATTERN_COHERENCE_POLICY_ID",
     "PatternCoherenceBand", "PatternCoherenceResult", "PatternMotionQualifier", "PatternRequiredAspectLedger",

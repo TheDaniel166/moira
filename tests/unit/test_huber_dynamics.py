@@ -7,7 +7,9 @@ from math import inf, nextafter, sqrt
 
 import pytest
 
-from moira import Body, HouseSystem, huber_dynamic_counting, huber_dynamic_quadrants
+from moira import (
+    Body, HouseSystem, huber_dynamic_counting, huber_dynamic_quadrants, huber_partner_dynamic_quadrants,
+)
 from moira.houses import HouseCusps
 
 
@@ -182,3 +184,42 @@ def test_dynamics_validate_frame_and_include_only_huber_points(equal_koch, calcu
         calculation(equal_koch, {Body.SUN: float("nan")})
     reference = calculation(equal_koch, {Body.TRUE_NODE: 42})
     assert reference == calculation(equal_koch, {Body.TRUE_NODE: 42, Body.MEAN_NODE: 44, Body.CHIRON: 17})
+
+
+def test_partner_quadrants_reproduce_the_printed_comparison(equal_koch):
+    # Transformaciones pp. 70–71. Use representative degrees inside the
+    # nine cells read from the printed worksheets, which omit birthplaces.
+    first = {
+        Body.URANUS: 64, Body.MOON: 66, Body.MARS: 68, Body.NEPTUNE: 167,
+        Body.JUPITER: 205, Body.MERCURY: 116, Body.TRUE_NODE: 29,
+        Body.PLUTO: 121, Body.VENUS: 124, Body.SATURN: 127, Body.SUN: 130,
+    }
+    second = {
+        Body.SUN: 164, Body.VENUS: 167, Body.URANUS: 84, Body.MERCURY: 177,
+        Body.JUPITER: 272, Body.MOON: 94, Body.MARS: 17, Body.PLUTO: 287,
+        Body.SATURN: 116, Body.TRUE_NODE: 213, Body.NEPTUNE: 123,
+    }
+    result = huber_partner_dynamic_quadrants(equal_koch, first, equal_koch, second)
+    assert [phase.phase for phase in result.phases] == list(range(1, 10))
+    assert [phase.occupancy for phase in result.phases] == [
+        "empty", "first_only", "both", "second_only", "second_only", "second_only", "both", "both", "empty",
+    ]
+    assert [position.point for position in result.phases[1].first_positions] == [Body.URANUS, Body.MOON, Body.MARS]
+    assert [position.point for position in result.phases[3].second_positions] == [Body.URANUS, Body.MERCURY]
+    assert [position.point for position in result.phases[4].second_positions] == [Body.JUPITER, Body.MOON]
+    assert result.first == huber_dynamic_quadrants(equal_koch, first)
+    assert result.second == huber_dynamic_quadrants(equal_koch, second)
+
+
+def test_partner_quadrants_preserve_closed_circuit_positions_and_side_order(equal_koch):
+    low = 30 + 15 * (sqrt(5) - 1)
+    first = {Body.SUN: low - 0.5}
+    second = {Body.MOON: low + 0.5}
+    result = huber_partner_dynamic_quadrants(equal_koch, first, equal_koch, second)
+    reverse = huber_partner_dynamic_quadrants(equal_koch, second, equal_koch, first)
+    first_position, = result.phases[-1].first_positions
+    second_position, = result.phases[0].second_positions
+    assert first_position.closed_circuit and second_position.closed_circuit
+    assert (result.phases[-1].occupancy, result.phases[0].occupancy) == ("first_only", "second_only")
+    for original, swapped in zip(result.phases, reverse.phases, strict=True):
+        assert (original.first_positions, original.second_positions) == (swapped.second_positions, swapped.first_positions)
