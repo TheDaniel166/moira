@@ -1,22 +1,22 @@
 {
   "schema_version": "moira.lightbox-release-baseline/v2",
   "baseline_date": "2026-12-02",
-  "source_parent_revision": "5f9227ce6d7b1b08e25032a8a892791f95dd4e75",
+  "source_parent_revision": "fa2868cc0d58d8b43ef5b41a66fa84e13d5d4c0c",
   "engine_version": "7.0.0",
-  "inventory_fingerprint_sha256": "e0b0c9e49f69f3a76c50ce0ca1611f8aae786eef8ec0057af0e64e90a78f3048",
-  "canonical_entries": 1491,
+  "inventory_fingerprint_sha256": "2259acd680641c07d6d72ef30b954a207e607005ec0ed6a6c0d5d6104914c41e",
+  "canonical_entries": 1495,
   "minimum_partial": 219,
-  "maximum_unresolved": 1272,
+  "maximum_unresolved": 1276,
   "production_user_entries": 181,
   "maximum_production_user_unresolved": 0,
-  "reviewed_families": 182,
+  "reviewed_families": 184,
   "minimum_replayed_contracts": 69,
   "boundary": "This baseline prevents public-surface drift and silent regression of reviewed coverage. It is not an accuracy baseline and does not certify unresolved calculations. Updating it requires a deliberate regenerated inventory and review.",
   "review": {
-    "from_baseline_date": "2026-12-01",
-    "surface_change": "Current Moira main adds 25 Python exports and 6 REST operations, with 4 changed Python contracts and 5 changed REST contracts. There are no removed or reclassified surfaces. The additional canonical calculations are Huber operations.",
+    "from_baseline_date": "2026-12-02",
+    "surface_change": "Current Moira main adds 13 Python exports and 0 REST operations, with 0 changed Python contracts and 0 changed REST contracts. There are no removed or reclassified surfaces. The additional canonical calculations are Huber operations.",
     "product_use": "Reviewed rebind of the October 31 audit. The consumer revisions, callsites, audit date and 181 production-user calculations are preserved. The additional Huber operations have no reviewed product usage.",
-    "admissions": "The canonical denominator rises from 1,476 to 1,491. All 15 new rows enter unresolved. Existing reviewed calculations retain their requirements. The sidereal and horizontal rows advance only on their matching exact-source receipts. New structural families are huber-charts, huber-clicks, huber-dynamics, lifeclock.",
+    "admissions": "The canonical denominator rises from 1,491 to 1,495. All 4 new rows enter unresolved. Existing reviewed calculations retain their requirements. Measured rows advance only on their matching exact-source receipts. New structural families are huber-local, huber-rays.",
     "unchanged": "The floor of 219 reviewed admissions, 181 production-user calculations, zero unresolved production-user calculations, and a minimum of 69 passing replay contracts carry forward."
   }
 }

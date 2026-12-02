@@ -1121,9 +1121,9 @@
       "canonical_surface_count": 14,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
-        "conformant": 1,
+        "conformant": 0,
         "not_applicable": 0,
-        "partial": 3,
+        "partial": 4,
         "unresolved": 10
       },
       "documentation_leads": [
@@ -3446,13 +3446,13 @@
     },
     {
       "assessment_status": "partial",
-      "canonical_surface_count": 2,
+      "canonical_surface_count": 3,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 0,
-        "unresolved": 2
+        "unresolved": 3
       },
       "documentation_leads": [
         "wiki/02_standards/HUBER_BACKEND_STANDARD.md"
@@ -3468,7 +3468,7 @@
       ],
       "production_user_surface_count": 0,
       "production_user_surface_ids": [],
-      "python_surface_count": 2,
+      "python_surface_count": 3,
       "rest_surface_count": 0,
       "review_stages": [
         "stage_5_remaining_tail"
@@ -3476,6 +3476,74 @@
       "review_state": "reviewed",
       "test_leads": [
         "tests/unit/test_huber_dynamics.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
+      "canonical_surface_count": 2,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 2
+      },
+      "documentation_leads": [
+        "wiki/02_standards/HUBER_BACKEND_STANDARD.md"
+      ],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "huber-local",
+      "family_label": "Huber Local",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/huber_local.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 2,
+      "rest_surface_count": 0,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/unit/test_huber_local.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
+      "canonical_surface_count": 1,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 1
+      },
+      "documentation_leads": [
+        "wiki/02_standards/HUBER_BACKEND_STANDARD.md"
+      ],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "huber-rays",
+      "family_label": "Huber Rays",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/huber_rays.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 1,
+      "rest_surface_count": 0,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/unit/test_huber_rays.py"
       ]
     },
     {
@@ -3634,9 +3702,9 @@
       "canonical_surface_count": 21,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
-        "conformant": 1,
+        "conformant": 0,
         "not_applicable": 0,
-        "partial": 11,
+        "partial": 12,
         "unresolved": 9
       },
       "documentation_leads": [
@@ -5573,6 +5641,7 @@
         "wiki/03_validation/APPARENT_CHART_BENCHMARK_2026-11-10.md",
         "wiki/03_validation/GOCHARA_DATE_DERIVED_VALIDATION_2026-10-06.md",
         "wiki/03_validation/GOCHARA_WINDOWS_VALIDATION_2026-10-11.md",
+        "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
         "wiki/03_validation/MARRIAGE_ELECTION_PERFORMANCE_2026-10-10.md",
         "wiki/03_validation/MARRIAGE_ELECTION_REUSE_2026-10-10.md",
         "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
@@ -9762,7 +9831,7 @@
     }
   ],
   "generated_by": "scripts/generate_lightbox_family_assessment.py",
-  "inventory_fingerprint_sha256": "e0b0c9e49f69f3a76c50ce0ca1611f8aae786eef8ec0057af0e64e90a78f3048",
+  "inventory_fingerprint_sha256": "2259acd680641c07d6d72ef30b954a207e607005ec0ed6a6c0d5d6104914c41e",
   "limitations": [
     "Family status guides remediation and cannot be aggregated into an accuracy or conformance percentage.",
     "A family can be reviewed while every member remains unresolved in the per-surface manifest.",
@@ -9774,30 +9843,30 @@
   "review_date": "2026-10-12",
   "schema_version": "moira.lightbox-family-assessment/v2",
   "summary": {
-    "canonical_surface_count": 1491,
+    "canonical_surface_count": 1495,
     "families_by_review_stage": {
       "stage_2_exemplars": 11,
       "stage_3_product_use": 46,
       "stage_4_phenomena_relationships": 9,
-      "stage_5_remaining_tail": 160
+      "stage_5_remaining_tail": 162
     },
     "families_by_status": {
       "major_gap": 11,
       "mixed": 3,
-      "partial": 164,
+      "partial": 166,
       "strong_exemplar": 4,
       "unresolved": 0
     },
     "families_with_missing_documentation": 29,
     "families_with_missing_tests": 5,
-    "family_count": 182,
+    "family_count": 184,
     "production_user_surface_count": 181,
-    "reviewed_families": 182,
+    "reviewed_families": 184,
     "surface_conformance_counts": {
-      "conformant": 2,
+      "conformant": 0,
       "not_applicable": 0,
-      "partial": 217,
-      "unresolved": 1272
+      "partial": 219,
+      "unresolved": 1276
     }
   }
 }

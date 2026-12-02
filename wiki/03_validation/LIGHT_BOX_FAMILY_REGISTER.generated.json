@@ -1244,7 +1244,7 @@
       "family_id": "coordinates",
       "family_label": "Coordinates",
       "ownership": {
-        "source_line": 676,
+        "source_line": 675,
         "source_path": "moira/coordinates.py"
       },
       "priority": "P2",
@@ -2252,7 +2252,7 @@
       "family_id": "coordinates",
       "family_label": "Coordinates",
       "ownership": {
-        "source_line": 903,
+        "source_line": 902,
         "source_path": "moira/coordinates.py"
       },
       "priority": "P2",
@@ -2277,7 +2277,7 @@
       "family_id": "coordinates",
       "family_label": "Coordinates",
       "ownership": {
-        "source_line": 942,
+        "source_line": 941,
         "source_path": "moira/coordinates.py"
       },
       "priority": "P2",
@@ -4828,7 +4828,7 @@
       "family_id": "coordinates",
       "family_label": "Coordinates",
       "ownership": {
-        "source_line": 811,
+        "source_line": 810,
         "source_path": "moira/coordinates.py"
       },
       "priority": "P2",
@@ -6684,7 +6684,7 @@
       "family_id": "coordinates",
       "family_label": "Coordinates",
       "ownership": {
-        "source_line": 496,
+        "source_line": 499,
         "source_path": "moira/coordinates.py"
       },
       "priority": "P2",
@@ -6759,7 +6759,7 @@
       "family_id": "coordinates",
       "family_label": "Coordinates",
       "ownership": {
-        "source_line": 1007,
+        "source_line": 1006,
         "source_path": "moira/coordinates.py"
       },
       "priority": "P2",
@@ -10444,7 +10444,7 @@
       "family_id": "coordinates",
       "family_label": "Coordinates",
       "ownership": {
-        "source_line": 699,
+        "source_line": 698,
         "source_path": "moira/coordinates.py"
       },
       "priority": "P2",
@@ -10644,7 +10644,7 @@
       "family_id": "huber-dynamics",
       "family_label": "Huber Dynamics",
       "ownership": {
-        "source_line": 169,
+        "source_line": 199,
         "source_path": "moira/huber_dynamics.py"
       },
       "priority": "P2",
@@ -10669,7 +10669,7 @@
       "family_id": "huber-dynamics",
       "family_label": "Huber Dynamics",
       "ownership": {
-        "source_line": 245,
+        "source_line": 275,
         "source_path": "moira/huber_dynamics.py"
       },
       "priority": "P2",
@@ -10736,6 +10736,56 @@
     },
     {
       "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.huber_local",
+      "canonical_surface_id": "python:moira.facade:huber_local_age_point",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "huber-local",
+      "family_label": "Huber Local",
+      "ownership": {
+        "source_line": 103,
+        "source_path": "moira/huber_local.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:huber_local_age_point",
+      "surface_kind": "calculation",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.huber_local",
+      "canonical_surface_id": "python:moira.facade:huber_local_horoscope",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "huber-local",
+      "family_label": "Huber Local",
+      "ownership": {
+        "source_line": 69,
+        "source_path": "moira/huber_local.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:huber_local_horoscope",
+      "surface_kind": "calculation",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
       "assignment_basis": "python owner module moira.huber_charts",
       "canonical_surface_id": "python:moira.facade:huber_moon_node_chart",
       "domain_group": "specialist-and-compositional",
@@ -10781,6 +10831,56 @@
       "review_stage": "stage_5_remaining_tail",
       "review_state": "reviewed",
       "surface_id": "python:moira.facade:huber_nodal_age_point",
+      "surface_kind": "calculation",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.huber_dynamics",
+      "canonical_surface_id": "python:moira.facade:huber_partner_dynamic_quadrants",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "huber-dynamics",
+      "family_label": "Huber Dynamics",
+      "ownership": {
+        "source_line": 326,
+        "source_path": "moira/huber_dynamics.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:huber_partner_dynamic_quadrants",
+      "surface_kind": "calculation",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.huber_rays",
+      "canonical_surface_id": "python:moira.facade:huber_seven_rays",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "huber-rays",
+      "family_label": "Huber Rays",
+      "ownership": {
+        "source_line": 147,
+        "source_path": "moira/huber_rays.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:huber_seven_rays",
       "surface_kind": "calculation",
       "transport": "python"
     },
@@ -15052,7 +15152,7 @@
       "family_id": "coordinates",
       "family_label": "Coordinates",
       "ownership": {
-        "source_line": 668,
+        "source_line": 667,
         "source_path": "moira/coordinates.py"
       },
       "priority": "P2",
@@ -37758,7 +37858,7 @@
     }
   ],
   "generated_by": "scripts/generate_lightbox_family_register.py",
-  "inventory_fingerprint_sha256": "e0b0c9e49f69f3a76c50ce0ca1611f8aae786eef8ec0057af0e64e90a78f3048",
+  "inventory_fingerprint_sha256": "2259acd680641c07d6d72ef30b954a207e607005ec0ed6a6c0d5d6104914c41e",
   "inventory_schema_version": "moira.lightbox-calculation-inventory/v2",
   "limitations": [
     "Family membership and reviewed structural disposition are not correctness or conformance evidence.",
@@ -37804,28 +37904,28 @@
       "phenomena-and-visibility": 137,
       "predictive-and-time": 170,
       "relationship": 45,
-      "specialist-and-compositional": 470,
+      "specialist-and-compositional": 474,
       "traditional-western": 136,
       "vedic-and-electional": 308
     },
     "canonical_by_exposure": {
       "production_user": 181,
       "public_api": 475,
-      "source_only": 835
+      "source_only": 839
     },
     "canonical_by_priority": {
       "P0": 181,
       "P1": 475,
-      "P2": 835
+      "P2": 839
     },
     "canonical_by_review_state": {
       "blocked": 0,
-      "reviewed": 1491,
+      "reviewed": 1495,
       "seeded": 0
     },
-    "canonical_entries": 1491,
+    "canonical_entries": 1495,
     "cross_transport_families": 60,
-    "entries_total": 1495,
-    "family_count": 182
+    "entries_total": 1499,
+    "family_count": 184
   }
 }
