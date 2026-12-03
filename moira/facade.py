@@ -371,6 +371,7 @@ from .huber_dynamics import (
     HuberPartnerDynamicQuadrants, HuberPartnerQuadrantPhase,
     huber_dynamic_counting, huber_dynamic_quadrants, huber_partner_dynamic_quadrants,
 )
+from .huber_family import HuberFamilyModel, HuberFamilyPlacement, HuberFamilyRelationship, huber_family_model
 from .huber_integration import HuberIntegrationChart, huber_integration_chart
 from .huber_local import (
     HuberLocalAgePoint, HuberLocalHoroscope, HuberLocalPlacement,
@@ -2620,6 +2621,7 @@ __all__ = [
     "HuberChart", "HuberChartPosition", "huber_house_chart", "huber_moon_node_chart",
     "HuberClickContact", "HuberClickHoroscope", "HuberClickMode", "huber_click_horoscope",
     "HuberIntegrationChart", "huber_integration_chart",
+    "HuberFamilyModel", "HuberFamilyPlacement", "HuberFamilyRelationship", "huber_family_model",
     "HuberCountingContribution", "HuberCountingTotals", "HuberDynamicCounting",
     "HuberDynamicQuadrants", "HuberQuadrant", "HuberQuadrantPosition",
     "huber_dynamic_counting", "huber_dynamic_quadrants",

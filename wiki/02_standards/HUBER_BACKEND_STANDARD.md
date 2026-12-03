@@ -10,6 +10,7 @@ This standard governs the Huber Astrological Psychology engine surface:
 
 - `moira.huber`
 - `moira.huber_clicks`
+- `moira.huber_family`
 - `moira.huber_integration`
 - `moira.huber_dynamics`
 - `moira.huber_local`
@@ -25,6 +26,7 @@ It covers:
 - chart-wide intensity profile
 - House Chart and Moon Node Chart construction
 - individual and partner Click Horoscopes
+- the Family Model's role placements and natal aspect paths
 - exact LifeClock timing and Age Point comparisons
 - Dynamic Counting and Dynamic Quadrants
 
@@ -164,6 +166,40 @@ the orb is 8.9989° and the Sun admits it one-way. The prose's Moon–Saturn
 sextile is drawn as a square, consistent with the computed geometry.
 [The Zürich plate, p. 287](https://neoastrologia.es/assets/biblioteca/Transformaciones-Huber.pdf#page=292) ·
 [Discussion of the aspects, pp. 297–298](https://neoastrologia.es/assets/biblioteca/Transformaciones-Huber.pdf#page=302)
+
+### Family Model
+
+`huber_family_model(house_cusps, planet_longitudes)` returns a frozen
+`HuberFamilyModel` from a tropical Koch frame without fallback and all ten
+natal planets. Both the direct Python function and the `Moira` facade expose
+the same result. The Sun represents the father role, Saturn the mother role,
+and the Moon the child role. These are symbolic roles in the chart. Each
+placement includes its sign, house, fraction through the house, and signed
+distance in ecliptic degrees from the golden-section Low Point.
+
+The six house-height tiers rise from the IC to the MC in this order
+`(3, 4)`, `(2, 5)`, `(1, 6)`, `(7, 12)`, `(8, 11)`, `(9, 10)`.
+`higher_parent` gives the higher role planet in that ordering. Equal tiers
+yield `None`.
+
+The result describes the father–child, mother–child, and father–mother pairs.
+A direct pair has an admitted natal aspect. An indirect pair is linked
+through one or more intervening planets. An unconnected pair has no path
+through the ten planets. A shortest path is returned as ordered
+`HuberAspectLink` records, with equally short alternatives resolved by the
+standard planet order. All ten longitudes are required to establish whether a
+path is absent. The seven Huber angles and inclusive planet-specific limits
+apply to the exact natal ecliptic separations. A one-way aspect is a link in
+the path and retains its admitting endpoint.
+[Bruno Huber’s Family Model talk](https://astrologicalpsychology.org/wp-content/uploads/2023/12/195a8-family_model.pdf#page=4) ·
+[Bruno Huber’s *Astroglossarium* entry](https://escuelahuber.wordpress.com/2012/01/28/el-modelo-de-familia/) ·
+[Bruno and Louise Huber’s Family Model diagrams](https://www.astrologiaespecial.com/wp-content/uploads/2016/10/Los_planetas-Huber.pdf#page=419)
+
+The DE441 replay of Bruno Huber's Zürich chart recovers the Sun in House 9,
+Saturn in House 11, and Moon in House 1. Both child–parent pairs link through
+Mercury, Mars and Uranus. The talk describes the Sun as exactly on the Low
+Point. The replay puts it 64.0% through House 9, compared with 61.8% at the
+Low Point. [Zürich plate and discussion](https://astrologicalpsychology.org/wp-content/uploads/2023/12/195a8-family_model.pdf#page=4)
 
 ### LifeClock
 
