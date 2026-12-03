@@ -179,6 +179,32 @@ Exact evidence binds receipts to the inventory fingerprint and contract digest:
 2. The manifest, assurance matrix, and current status are regenerated from the applicable receipts and synchronized to `moira.wiki` via `scripts/sync_git_wiki.py`.
 3. `scripts/check_lightbox_release_gate.py --exact-release` accepts either the bounded pre-commit worktree (containing only the approved generated evidence paths and optional `moira.wiki` gitlink) or any clean committed worktree whose nested `moira.wiki` checkout is clean and matches the gitlink. It does not require a separate two-commit parent-SHA ceremony.
 
+### Civil calendar conversion
+
+The `LB-FOUNDATION-TIME-TRUTH` replay directly measures `jd_from_datetime` and
+`datetime_from_jd`. Each direction exercises 14 cases with both the Python and
+native calendar implementations. The corpus covers years 1 and 9999, dates
+around the Gregorian reform, century leap rules, fractional seconds, and
+midnight boundaries. Forward cases include east and west offsets that cross
+a UTC date boundary and a fractional-hour offset. The comparison uses the
+proleptic Gregorian calendar throughout. [ERFA cal2jd](https://raw.githubusercontent.com/liberfa/erfa/master/src/cal2jd.c)
+and [ERFA jd2cal](https://raw.githubusercontent.com/liberfa/erfa/master/src/jd2cal.c).
+
+The forward oracle combines ERFA's two-part midnight JD with independently
+normalized UTC clock time. The measured residual must be less than 50
+microseconds in absolute value, allowing for binary64 JD rounding. The final
+microsecond of year 9999 can round to the first Julian date of year 10000.
+The inverse oracle decomposes the same binary64 JD with ERFA and checks the
+calendar date, UTC label, and an absolute fraction-of-day residual below one
+microsecond.
+
+The contract also checks refusal of datetimes without a defined UTC offset,
+UTC normalization outside the Python datetime range, nonfinite and
+unrepresentable Julian dates, and inverse results outside years 1–9999.
+Leap-second representation, historical calendar adoption, and UTC-to-UT1 or
+UTC-to-TT conversion are outside this comparison. Each row has its own
+measurement and requires a matching exact-source receipt for Conformant.
+
 ### Local sidereal time
 
 The `LB-FOUNDATION-TIME-TRUTH` replay records 50 signed angular residuals for

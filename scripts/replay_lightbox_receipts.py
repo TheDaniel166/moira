@@ -34,6 +34,46 @@ SCHEMA_VERSION = "moira.lightbox-evidence-receipts/v2"
 PYTEST_SUMMARY_RE = re.compile(r"(?:^|\s)(\d+) passed(?:,|\s|$)")
 PYTEST_PROGRESS_RE = re.compile(r"^([.sxXFE]+)\s+\[\s*\d+%\]\s*$", re.M)
 SIDEREAL_CLAIM_ID = "LB-FOUNDATION-TIME-TRUTH"
+CALENDAR_FORWARD_SURFACE_ID = "python:moira.facade:jd_from_datetime"
+CALENDAR_INVERSE_SURFACE_ID = "python:moira.facade:datetime_from_jd"
+CALENDAR_FORWARD_SAMPLE_PROPERTY = "lightbox_jd_from_datetime"
+CALENDAR_INVERSE_SAMPLE_PROPERTY = "lightbox_datetime_from_jd"
+CALENDAR_MEASUREMENT_SCHEMA = "moira.lightbox-civil-calendar-residual/v1"
+CALENDAR_BACKENDS = ("python", "native")
+CALENDAR_FORWARD_TOLERANCE_SECONDS = 0.00005
+CALENDAR_INVERSE_TOLERANCE_SECONDS = 0.000001
+CALENDAR_FORWARD_CASES = {
+    "minimum-year": "0001-01-01T00:00:00+00:00",
+    "ancient-leap-day": "0004-02-29T23:59:59.123456+00:00",
+    "pre-reform": "1582-10-04T00:00:00+00:00",
+    "proleptic-reform-week": "1582-10-10T07:12:34+00:00",
+    "post-reform": "1582-10-15T00:00:00+00:00",
+    "century-nonleap": "1900-02-28T23:59:59.999900+00:00",
+    "utc-era-start": "1972-01-01T00:00:00+00:00",
+    "j2000-noon": "2000-01-01T12:00:00+00:00",
+    "century-leap": "2000-02-29T12:34:56.123456+00:00",
+    "offset-west-next-day": "2024-04-08T23:17:30.123456-04:00",
+    "offset-east-previous-day": "2024-03-01T00:05:00+14:00",
+    "offset-quarter-hour": "2024-03-01T09:15:30.654321+05:45",
+    "maximum-year": "9999-12-31T23:59:59.999900+00:00",
+    "maximum-instant": "9999-12-31T23:59:59.999999+00:00",
+}
+CALENDAR_INVERSE_CASES = {
+    "minimum-year": 1721425.5,
+    "ancient-leap-day": 1722579.75,
+    "pre-reform": 2299149.5,
+    "proleptic-reform-week": 2299155.8,
+    "post-reform": 2299160.5,
+    "before-nonleap-century-midnight": math.nextafter(2415079.5, -math.inf),
+    "nonleap-century-midnight": 2415079.5,
+    "after-nonleap-century-midnight": math.nextafter(2415079.5, math.inf),
+    "utc-era-start": 2441317.5,
+    "j2000-noon": 2451545.0,
+    "century-leap": 2451603.75,
+    "modern-fraction": 2460409.928821,
+    "maximum-year-midnight": 5373483.5,
+    "last-representable-jd": math.nextafter(5373484.5, -math.inf),
+}
 SIDEREAL_SURFACE_ID = "python:moira.facade:local_sidereal_time_with_truth"
 SIDEREAL_SAMPLE_PROPERTY = "lightbox_local_sidereal_time"
 SIDEREAL_MEASUREMENT_SCHEMA = "moira.lightbox-sidereal-residual/v2"
@@ -222,6 +262,59 @@ def _passed_count(output: str) -> int:
     if any(not set(row) <= {".", "s", "x", "X"} for row in rows):
         return 0
     return sum(row.count(".") for row in rows)
+
+
+def _calendar_measurement(
+    samples: Any, *, surface_id: str, cases: Mapping[str, Any], input_field: str, tolerance: float,
+) -> dict[str, Any]:
+    expected = {(case, backend) for case in cases for backend in CALENDAR_BACKENDS}
+    if not isinstance(samples, list) or len(samples) != len(expected):
+        raise ReceiptReplayError("calendar residual requires every reviewed case and backend")
+    fields = {"case", "backend", "residual_seconds", "pyerfa_version"}
+    measured = {}
+    for sample in samples:
+        if not isinstance(sample, dict) or sample.keys() not in (fields, fields | {input_field}):
+            raise ReceiptReplayError("invalid calendar residual sample fields")
+        case, backend = sample["case"], sample["backend"]
+        if not isinstance(case, str) or not isinstance(backend, str):
+            raise ReceiptReplayError("invalid calendar case or backend label")
+        key = (case, backend)
+        if key not in expected or key in measured:
+            raise ReceiptReplayError("calendar residual has a duplicate or unexpected case")
+        if input_field in sample and sample[input_field] != cases[case]:
+            raise ReceiptReplayError("calendar residual input differs from its reviewed case")
+        value = sample["residual_seconds"]
+        if type(value) not in (int, float) or not abs(value) < tolerance:
+            raise ReceiptReplayError("calendar residual exceeds its strict tolerance")
+        if not isinstance(sample["pyerfa_version"], str) or not sample["pyerfa_version"].strip():
+            raise ReceiptReplayError("calendar residual requires the PyERFA version")
+        measured[key] = {**sample, input_field: cases[case]}
+    ordered = [measured[case, backend] for case in cases for backend in CALENDAR_BACKENDS]
+    if len({sample["pyerfa_version"] for sample in ordered}) != 1:
+        raise ReceiptReplayError("calendar residual samples used different PyERFA versions")
+    return {
+        "schema_version": CALENDAR_MEASUREMENT_SCHEMA,
+        "surface_id": surface_id,
+        "tolerance_seconds": tolerance,
+        "max_abs_residual_seconds": max(abs(sample["residual_seconds"]) for sample in ordered),
+        "samples": ordered,
+    }
+
+
+def calendar_forward_residual_measurement(samples: Any) -> dict[str, Any]:
+    """Summarize direct civil datetime to Julian date measurements."""
+    return _calendar_measurement(
+        samples, surface_id=CALENDAR_FORWARD_SURFACE_ID, cases=CALENDAR_FORWARD_CASES,
+        input_field="input_datetime", tolerance=CALENDAR_FORWARD_TOLERANCE_SECONDS,
+    )
+
+
+def calendar_inverse_residual_measurement(samples: Any) -> dict[str, Any]:
+    """Summarize direct Julian date to civil datetime measurements."""
+    return _calendar_measurement(
+        samples, surface_id=CALENDAR_INVERSE_SURFACE_ID, cases=CALENDAR_INVERSE_CASES,
+        input_field="input_jd", tolerance=CALENDAR_INVERSE_TOLERANCE_SECONDS,
+    )
 
 
 def sidereal_residual_measurement(samples: Any) -> dict[str, Any]:
@@ -535,6 +628,8 @@ def replay_contract(
         SIDEREAL_CLAIM_ID: (
             ("sidereal_residual", SIDEREAL_SAMPLE_PROPERTY, sidereal_residual_measurement),
             ("sidereal_value_residual", SIDEREAL_VALUE_SAMPLE_PROPERTY, sidereal_value_residual_measurement),
+            ("calendar_forward_residual", CALENDAR_FORWARD_SAMPLE_PROPERTY, calendar_forward_residual_measurement),
+            ("calendar_inverse_residual", CALENDAR_INVERSE_SAMPLE_PROPERTY, calendar_inverse_residual_measurement),
         ),
         HORIZONTAL_CLAIM_ID: (
             ("horizontal_residual", HORIZONTAL_SAMPLE_PROPERTY, horizontal_residual_measurement),

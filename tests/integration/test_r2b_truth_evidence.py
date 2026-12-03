@@ -8,7 +8,7 @@ They are geometric invariants, not a second ephemeris or a Horizons residual.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
 from importlib import import_module
 import json
 import math
@@ -20,12 +20,14 @@ from moira.constants import Body, EARTH_ROUTE, NAIF_ROUTES
 from moira.coordinates import transform_ecliptic_equatorial_with_truth
 from moira.dispatch import MoiraBackend, settings
 from moira.facade import (
+    datetime_from_jd,
     datetime_from_jd_with_truth,
     delta_t_from_jd_with_truth,
     ecliptic_to_equatorial,
     ecliptic_to_equatorial_with_truth,
     equatorial_to_horizontal,
     equatorial_to_horizontal_with_truth,
+    jd_from_datetime,
     jd_from_datetime_with_truth,
     local_sidereal_time,
     local_sidereal_time_with_truth,
@@ -38,6 +40,13 @@ from moira.facade import (
 )
 from moira.julian import ut_to_tt
 from scripts.replay_lightbox_receipts import (
+    CALENDAR_BACKENDS,
+    CALENDAR_FORWARD_CASES,
+    CALENDAR_FORWARD_SAMPLE_PROPERTY,
+    CALENDAR_FORWARD_TOLERANCE_SECONDS,
+    CALENDAR_INVERSE_CASES,
+    CALENDAR_INVERSE_SAMPLE_PROPERTY,
+    CALENDAR_INVERSE_TOLERANCE_SECONDS,
     ECLIPTIC_CASES,
     ECLIPTIC_REGRESSION_CASES,
     ECLIPTIC_REGRESSION_TOLERANCE_ARCSEC,
@@ -177,9 +186,88 @@ def _true_lilith_longitude_from_state_erfa(reader, jd_tt: float) -> float:
     return longitude
 
 
+class _UnspecifiedUTCOffset(tzinfo):
+    """Represent a time zone that supplies no UTC offset."""
+
+    def utcoffset(self, _dt):
+        return None
+
+
 @pytest.mark.integration
 class TestR2BTimeTruthEvidence:
     """Authority and branch evidence for the additive civil/time truth APIs."""
+
+    @pytest.fixture(params=CALENDAR_BACKENDS)
+    def calendar_backend(self, request, monkeypatch) -> str:
+        monkeypatch.setattr(settings, "_default_backend", MoiraBackend(request.param))
+        return request.param
+
+    @pytest.mark.parametrize("case", CALENDAR_FORWARD_CASES)
+    def test_public_datetime_to_jd_matches_erfa(self, case, calendar_backend, monkeypatch, record_property) -> None:
+        source = datetime.fromisoformat(CALENDAR_FORWARD_CASES[case])
+        # Normalize via the explicit operand rather than the implementation's astimezone call.
+        civil_wall_clock = source.replace(tzinfo=None)
+        normalized = civil_wall_clock - source.utcoffset()
+        midnight = normalized.replace(hour=0, minute=0, second=0, microsecond=0)
+        elapsed = (normalized - midnight).total_seconds()
+        date1, date2 = erfa.cal2jd(normalized.year, normalized.month, normalized.day)
+
+        native = import_module("moira.moira_native")
+        native_jd = Mock(wraps=native.julian_day)
+        monkeypatch.setattr(native, "julian_day", native_jd)
+        observed = jd_from_datetime(source)
+        assert native_jd.called == (calendar_backend == "native")
+        assert type(observed) is float
+
+        residual = math.fsum([observed, -date1, -date2, -elapsed / SECONDS_PER_DAY]) * SECONDS_PER_DAY
+        assert abs(residual) < CALENDAR_FORWARD_TOLERANCE_SECONDS
+        record_property(CALENDAR_FORWARD_SAMPLE_PROPERTY, json.dumps({
+            "case": case, "backend": calendar_backend,
+            "residual_seconds": residual, "pyerfa_version": erfa.__version__,
+        }))
+
+    @pytest.mark.parametrize("case", CALENDAR_INVERSE_CASES)
+    def test_public_jd_to_datetime_matches_erfa(self, case, calendar_backend, monkeypatch, record_property) -> None:
+        jd = CALENDAR_INVERSE_CASES[case]
+        year, month, day, fraction = erfa.jd2cal(*_split_jd(jd))
+        midnight = datetime(int(year), int(month), int(day), tzinfo=timezone.utc)
+        native = import_module("moira.moira_native")
+        native_calendar = Mock(wraps=native.calendar_from_jd)
+        monkeypatch.setattr(native, "calendar_from_jd", native_calendar)
+        observed = datetime_from_jd(jd)
+        assert native_calendar.called == (calendar_backend == "native")
+        assert observed.tzinfo is timezone.utc
+        assert observed.date() == midnight.date()
+
+        residual = (observed - midnight).total_seconds() - float(fraction) * SECONDS_PER_DAY
+        assert abs(residual) < CALENDAR_INVERSE_TOLERANCE_SECONDS
+        record_property(CALENDAR_INVERSE_SAMPLE_PROPERTY, json.dumps({
+            "case": case, "backend": calendar_backend,
+            "residual_seconds": residual, "pyerfa_version": erfa.__version__,
+        }))
+
+    @pytest.mark.parametrize("zone", [None, _UnspecifiedUTCOffset()], ids=["naive", "undefined-offset"])
+    def test_public_datetime_to_jd_requires_defined_utc_offset(self, zone) -> None:
+        with pytest.raises(ValueError, match="requires a timezone-aware datetime"):
+            jd_from_datetime(datetime(2000, 1, 1, tzinfo=zone))
+
+    @pytest.mark.parametrize("source", [
+        datetime.fromisoformat("0001-01-01T00:00:00+01:00"),
+        datetime.fromisoformat("9999-12-31T23:59:59-01:00"),
+    ])
+    def test_public_datetime_to_jd_refuses_unrepresentable_utc_normalization(self, source) -> None:
+        with pytest.raises(OverflowError):
+            jd_from_datetime(source)
+
+    @pytest.mark.parametrize(("jd", "message"), [
+        (math.nan, "jd must be finite"), (math.inf, "jd must be finite"), (-math.inf, "jd must be finite"),
+        (1e300, "representable time-transform domain"), (-1e300, "representable time-transform domain"),
+        (math.nextafter(1721425.5, -math.inf), "astronomical year 0"),
+        (5373484.5, "astronomical year 10000"),
+    ])
+    def test_public_jd_to_datetime_refuses_invalid_dates(self, jd, message, calendar_backend) -> None:
+        with pytest.raises(ValueError, match=message):
+            datetime_from_jd(jd)
 
     @pytest.mark.parametrize(
         "source",

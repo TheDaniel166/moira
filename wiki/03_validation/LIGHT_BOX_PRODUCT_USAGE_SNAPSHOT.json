@@ -4204,7 +4204,7 @@
       "transport": "rest"
     }
   ],
-  "inventory_fingerprint_sha256": "2259acd680641c07d6d72ef30b954a207e607005ec0ed6a6c0d5d6104914c41e",
+  "inventory_fingerprint_sha256": "1d0c15b5621b4bf1546809cda423bf572da8a30b0060e46cca173c9ea16a9638",
   "limitations": [
     "Dynamic route construction and calls through engine-object methods require separate human review and are not guessed.",
     "A source callsite proves product use, not runtime reachability, correctness, frequency, or conformance.",
@@ -4219,7 +4219,8 @@
     "November 24, 2026 minor release 6.15.0: this is a reviewed inventory rebind. The October 31 audit date, callsites and product source revisions are retained. The five canonical surfaces added at 6.14.0 and ten new eclipse diagnostic endpoints carry no consumer attribution in this snapshot. Their current usage has not been audited.",
     "December 1, 2026 major release 7.0.0: this is a reviewed inventory rebind. The October 31 audit date, recorded callsites, and product source revisions are retained. The 120 newly inventoried canonical calculations carry no consumer attribution in this snapshot. Their current usage has not been audited.",
     "2026-12-02. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. Consumer coverage for the new Huber operations remains unaudited.",
-    "2026-12-02. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. Consumer coverage for the new Huber operations remains unaudited."
+    "2026-12-02. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. Consumer coverage for the new Huber operations remains unaudited.",
+    "2026-12-03. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. Consumer coverage for the new Huber and Uranian operations remains unaudited."
   ],
   "roots": [
     {

@@ -157,6 +157,27 @@ def test_passed_count_uses_terminal_pytest_summary() -> None:
     assert replay._passed_count("." * 72 + " [ 67%]\ninterrupted") == 0
 
 
+@pytest.mark.parametrize("direction", ["forward", "inverse"])
+def test_calendar_measurement_requires_complete_in_tolerance_backend_corpora(direction: str) -> None:
+    replay = _module()
+    cases = getattr(replay, f"CALENDAR_{direction.upper()}_CASES")
+    summarize = getattr(replay, f"calendar_{direction}_residual_measurement")
+    samples = [
+        {"case": case, "backend": backend, "residual_seconds": 0.0, "pyerfa_version": "test"}
+        for case in cases for backend in replay.CALENDAR_BACKENDS
+    ]
+    measurement = summarize(samples)
+    assert measurement["surface_id"] == getattr(replay, f"CALENDAR_{direction.upper()}_SURFACE_ID")
+    assert summarize(measurement["samples"]) == measurement
+    with pytest.raises(replay.ReceiptReplayError, match="every reviewed case and backend"):
+        summarize(samples[:-1])
+    with pytest.raises(replay.ReceiptReplayError, match="duplicate or unexpected"):
+        summarize([samples[1], *samples[1:]])
+    samples[0]["residual_seconds"] = measurement["tolerance_seconds"]
+    with pytest.raises(replay.ReceiptReplayError, match="strict tolerance"):
+        summarize(samples)
+
+
 @pytest.mark.parametrize(
     ("change", "error"),
     [
@@ -264,7 +285,7 @@ def test_r2b_foundation_truth_contracts_are_bounded() -> None:
         "regression",
         "release",
     }
-    assert time["minimum_tests"] == 135
+    assert time["minimum_tests"] == 209
     assert "future Delta-T scenario" in time["exclusions"][0]
 
     frame = by_id["LB-FOUNDATION-FRAME-SINGULARITY-TRUTH"]

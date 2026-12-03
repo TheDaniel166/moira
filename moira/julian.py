@@ -716,12 +716,13 @@ def jd_from_datetime(dt: datetime) -> float:
         UTC-coded civil Julian Day Number as a float.
 
     Raises:
-        ValueError: If ``dt`` is naive and therefore ambiguous.
+        ValueError: If ``dt`` does not provide a defined UTC offset.
+        OverflowError: If normalization to UTC falls outside years 1–9999.
 
     Side effects:
         None.
     """
-    if dt.tzinfo is None:
+    if dt.utcoffset() is None:
         raise ValueError(
             "jd_from_datetime requires a timezone-aware datetime; "
             "pass an explicit tzinfo instead of relying on an implicit UTC assumption."
@@ -883,11 +884,13 @@ def datetime_from_jd(jd: float) -> datetime:
         A timezone-aware UTC ``datetime``.
 
     Raises:
-        ValueError: If the JD maps to an astronomical year outside 1–9999.
+        ValueError: If the JD is nonfinite, outside the representable time
+            domain, or maps to an astronomical year outside 1–9999.
 
     Side effects:
         None.
     """
+    _require_representable_time_jd("jd", jd)
     dt = safe_datetime_from_jd(jd)
     if dt is None:
         cal = calendar_datetime_from_jd(jd)

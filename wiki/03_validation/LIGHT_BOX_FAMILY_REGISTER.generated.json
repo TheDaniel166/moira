@@ -111,7 +111,7 @@
       "family_id": "midpoints",
       "family_label": "Midpoints",
       "ownership": {
-        "source_line": 1005,
+        "source_line": 1001,
         "source_path": "moira/midpoints.py"
       },
       "priority": "P2",
@@ -1344,7 +1344,7 @@
       "family_id": "midpoints",
       "family_label": "Midpoints",
       "ownership": {
-        "source_line": 799,
+        "source_line": 803,
         "source_path": "moira/midpoints.py"
       },
       "priority": "P2",
@@ -1394,7 +1394,7 @@
       "family_id": "julian",
       "family_label": "Julian",
       "ownership": {
-        "source_line": 3268,
+        "source_line": 3271,
         "source_path": "moira/julian.py"
       },
       "priority": "P2",
@@ -3418,7 +3418,7 @@
       "family_id": "midpoints",
       "family_label": "Midpoints",
       "ownership": {
-        "source_line": 549,
+        "source_line": 553,
         "source_path": "moira/midpoints.py"
       },
       "priority": "P2",
@@ -3495,7 +3495,7 @@
       "family_id": "julian",
       "family_label": "Julian",
       "ownership": {
-        "source_line": 793,
+        "source_line": 794,
         "source_path": "moira/julian.py"
       },
       "priority": "P2",
@@ -4453,7 +4453,7 @@
       "family_id": "midpoints",
       "family_label": "Midpoints",
       "ownership": {
-        "source_line": 834,
+        "source_line": 838,
         "source_path": "moira/midpoints.py"
       },
       "priority": "P2",
@@ -5278,7 +5278,7 @@
       "family_id": "julian",
       "family_label": "Julian",
       "ownership": {
-        "source_line": 871,
+        "source_line": 872,
         "source_path": "moira/julian.py"
       },
       "priority": "P0",
@@ -5305,7 +5305,7 @@
       "family_id": "julian",
       "family_label": "Julian",
       "ownership": {
-        "source_line": 901,
+        "source_line": 904,
         "source_path": "moira/julian.py"
       },
       "priority": "P2",
@@ -5755,7 +5755,7 @@
       "family_id": "julian",
       "family_label": "Julian",
       "ownership": {
-        "source_line": 1377,
+        "source_line": 1380,
         "source_path": "moira/julian.py"
       },
       "priority": "P2",
@@ -5830,7 +5830,7 @@
       "family_id": "julian",
       "family_label": "Julian",
       "ownership": {
-        "source_line": 1468,
+        "source_line": 1471,
         "source_path": "moira/julian.py"
       },
       "priority": "P0",
@@ -5857,7 +5857,7 @@
       "family_id": "julian",
       "family_label": "Julian",
       "ownership": {
-        "source_line": 1493,
+        "source_line": 1496,
         "source_path": "moira/julian.py"
       },
       "priority": "P2",
@@ -6057,7 +6057,7 @@
       "family_id": "midpoints",
       "family_label": "Midpoints",
       "ownership": {
-        "source_line": 713,
+        "source_line": 717,
         "source_path": "moira/midpoints.py"
       },
       "priority": "P2",
@@ -6082,7 +6082,7 @@
       "family_id": "midpoints",
       "family_label": "Midpoints",
       "ownership": {
-        "source_line": 692,
+        "source_line": 696,
         "source_path": "moira/midpoints.py"
       },
       "priority": "P2",
@@ -6107,7 +6107,7 @@
       "family_id": "midpoints",
       "family_label": "Midpoints",
       "ownership": {
-        "source_line": 667,
+        "source_line": 671,
         "source_path": "moira/midpoints.py"
       },
       "priority": "P2",
@@ -9765,7 +9765,7 @@
       "family_id": "julian",
       "family_label": "Julian",
       "ownership": {
-        "source_line": 3084,
+        "source_line": 3087,
         "source_path": "moira/julian.py"
       },
       "priority": "P2",
@@ -10619,7 +10619,7 @@
       "family_id": "huber-clicks",
       "family_label": "Huber Clicks",
       "ownership": {
-        "source_line": 105,
+        "source_line": 116,
         "source_path": "moira/huber_clicks.py"
       },
       "priority": "P2",
@@ -10686,6 +10686,31 @@
     },
     {
       "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.huber_family",
+      "canonical_surface_id": "python:moira.facade:huber_family_model",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "huber-family",
+      "family_label": "Huber Family",
+      "ownership": {
+        "source_line": 142,
+        "source_path": "moira/huber_family.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:huber_family_model",
+      "surface_kind": "calculation",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
       "assignment_basis": "python owner module moira.huber_charts",
       "canonical_surface_id": "python:moira.facade:huber_house_chart",
       "domain_group": "specialist-and-compositional",
@@ -10694,7 +10719,7 @@
       "family_id": "huber-charts",
       "family_label": "Huber Charts",
       "ownership": {
-        "source_line": 173,
+        "source_line": 186,
         "source_path": "moira/huber_charts.py"
       },
       "priority": "P2",
@@ -10706,6 +10731,31 @@
       "review_stage": "stage_5_remaining_tail",
       "review_state": "reviewed",
       "surface_id": "python:moira.facade:huber_house_chart",
+      "surface_kind": "calculation",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.huber_integration",
+      "canonical_surface_id": "python:moira.facade:huber_integration_chart",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "huber-integration",
+      "family_label": "Huber Integration",
+      "ownership": {
+        "source_line": 48,
+        "source_path": "moira/huber_integration.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:huber_integration_chart",
       "surface_kind": "calculation",
       "transport": "python"
     },
@@ -10794,7 +10844,7 @@
       "family_id": "huber-charts",
       "family_label": "Huber Charts",
       "ownership": {
-        "source_line": 191,
+        "source_line": 204,
         "source_path": "moira/huber_charts.py"
       },
       "priority": "P2",
@@ -11546,7 +11596,7 @@
       "family_id": "julian",
       "family_label": "Julian",
       "ownership": {
-        "source_line": 735,
+        "source_line": 736,
         "source_path": "moira/julian.py"
       },
       "priority": "P2",
@@ -13100,7 +13150,7 @@
       "family_id": "julian",
       "family_label": "Julian",
       "ownership": {
-        "source_line": 3303,
+        "source_line": 3306,
         "source_path": "moira/julian.py"
       },
       "priority": "P0",
@@ -13127,7 +13177,7 @@
       "family_id": "julian",
       "family_label": "Julian",
       "ownership": {
-        "source_line": 3343,
+        "source_line": 3346,
         "source_path": "moira/julian.py"
       },
       "priority": "P2",
@@ -13727,7 +13777,7 @@
       "family_id": "midpoints",
       "family_label": "Midpoints",
       "ownership": {
-        "source_line": 1063,
+        "source_line": 1059,
         "source_path": "moira/midpoints.py"
       },
       "priority": "P2",
@@ -13752,7 +13802,7 @@
       "family_id": "midpoints",
       "family_label": "Midpoints",
       "ownership": {
-        "source_line": 734,
+        "source_line": 738,
         "source_path": "moira/midpoints.py"
       },
       "priority": "P2",
@@ -13777,7 +13827,7 @@
       "family_id": "midpoints",
       "family_label": "Midpoints",
       "ownership": {
-        "source_line": 942,
+        "source_line": 941,
         "source_path": "moira/midpoints.py"
       },
       "priority": "P2",
@@ -13802,7 +13852,7 @@
       "family_id": "midpoints",
       "family_label": "Midpoints",
       "ownership": {
-        "source_line": 564,
+        "source_line": 568,
         "source_path": "moira/midpoints.py"
       },
       "priority": "P2",
@@ -16956,7 +17006,7 @@
       "family_id": "midpoints",
       "family_label": "Midpoints",
       "ownership": {
-        "source_line": 871,
+        "source_line": 875,
         "source_path": "moira/midpoints.py"
       },
       "priority": "P2",
@@ -18285,7 +18335,7 @@
       "family_id": "julian",
       "family_label": "Julian",
       "ownership": {
-        "source_line": 838,
+        "source_line": 839,
         "source_path": "moira/julian.py"
       },
       "priority": "P2",
@@ -20239,7 +20289,7 @@
       "family_id": "midpoints",
       "family_label": "Midpoints",
       "ownership": {
-        "source_line": 578,
+        "source_line": 582,
         "source_path": "moira/midpoints.py"
       },
       "priority": "P2",
@@ -20264,7 +20314,7 @@
       "family_id": "midpoints",
       "family_label": "Midpoints",
       "ownership": {
-        "source_line": 654,
+        "source_line": 658,
         "source_path": "moira/midpoints.py"
       },
       "priority": "P2",
@@ -20289,7 +20339,7 @@
       "family_id": "midpoints",
       "family_label": "Midpoints",
       "ownership": {
-        "source_line": 640,
+        "source_line": 644,
         "source_path": "moira/midpoints.py"
       },
       "priority": "P2",
@@ -20314,7 +20364,7 @@
       "family_id": "midpoints",
       "family_label": "Midpoints",
       "ownership": {
-        "source_line": 626,
+        "source_line": 630,
         "source_path": "moira/midpoints.py"
       },
       "priority": "P2",
@@ -20962,6 +21012,56 @@
     },
     {
       "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.uranian_pictures",
+      "canonical_surface_id": "python:moira.facade:uranian_picture_profile",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "uranian-pictures",
+      "family_label": "Uranian Pictures",
+      "ownership": {
+        "source_line": 182,
+        "source_path": "moira/uranian_pictures.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:uranian_picture_profile",
+      "surface_kind": "composition_profile",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.uranian_pictures",
+      "canonical_surface_id": "python:moira.facade:uranian_sensitive_point",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "uranian-pictures",
+      "family_label": "Uranian Pictures",
+      "ownership": {
+        "source_line": 161,
+        "source_path": "moira/uranian_pictures.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:uranian_sensitive_point",
+      "surface_kind": "calculation",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
       "assignment_basis": "python owner module moira.julian",
       "canonical_surface_id": "python:moira.facade:ut_to_tt",
       "domain_group": "astronomy-and-chart-core",
@@ -20970,7 +21070,7 @@
       "family_id": "julian",
       "family_label": "Julian",
       "ownership": {
-        "source_line": 2578,
+        "source_line": 2581,
         "source_path": "moira/julian.py"
       },
       "priority": "P2",
@@ -20995,7 +21095,7 @@
       "family_id": "julian",
       "family_label": "Julian",
       "ownership": {
-        "source_line": 1827,
+        "source_line": 1830,
         "source_path": "moira/julian.py"
       },
       "priority": "P0",
@@ -21022,7 +21122,7 @@
       "family_id": "julian",
       "family_label": "Julian",
       "ownership": {
-        "source_line": 2376,
+        "source_line": 2379,
         "source_path": "moira/julian.py"
       },
       "priority": "P2",
@@ -21047,7 +21147,7 @@
       "family_id": "julian",
       "family_label": "Julian",
       "ownership": {
-        "source_line": 2293,
+        "source_line": 2296,
         "source_path": "moira/julian.py"
       },
       "priority": "P0",
@@ -21074,7 +21174,7 @@
       "family_id": "julian",
       "family_label": "Julian",
       "ownership": {
-        "source_line": 2331,
+        "source_line": 2334,
         "source_path": "moira/julian.py"
       },
       "priority": "P2",
@@ -37858,7 +37958,7 @@
     }
   ],
   "generated_by": "scripts/generate_lightbox_family_register.py",
-  "inventory_fingerprint_sha256": "2259acd680641c07d6d72ef30b954a207e607005ec0ed6a6c0d5d6104914c41e",
+  "inventory_fingerprint_sha256": "1d0c15b5621b4bf1546809cda423bf572da8a30b0060e46cca173c9ea16a9638",
   "inventory_schema_version": "moira.lightbox-calculation-inventory/v2",
   "limitations": [
     "Family membership and reviewed structural disposition are not correctness or conformance evidence.",
@@ -37904,28 +38004,28 @@
       "phenomena-and-visibility": 137,
       "predictive-and-time": 170,
       "relationship": 45,
-      "specialist-and-compositional": 474,
+      "specialist-and-compositional": 478,
       "traditional-western": 136,
       "vedic-and-electional": 308
     },
     "canonical_by_exposure": {
       "production_user": 181,
       "public_api": 475,
-      "source_only": 839
+      "source_only": 843
     },
     "canonical_by_priority": {
       "P0": 181,
       "P1": 475,
-      "P2": 839
+      "P2": 843
     },
     "canonical_by_review_state": {
       "blocked": 0,
-      "reviewed": 1495,
+      "reviewed": 1499,
       "seeded": 0
     },
-    "canonical_entries": 1495,
+    "canonical_entries": 1499,
     "cross_transport_families": 60,
-    "entries_total": 1499,
-    "family_count": 184
+    "entries_total": 1503,
+    "family_count": 187
   }
 }

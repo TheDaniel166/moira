@@ -3097,6 +3097,59 @@ def _attach_sidereal_residual(entry: dict[str, Any], receipt_path: Path) -> None
     _verify_measured_entry(entry, receipt, reference)
 
 
+def _attach_calendar_residual(entry: dict[str, Any], receipt_path: Path) -> None:
+    forward = entry["surface_id"] == replay.CALENDAR_FORWARD_SURFACE_ID
+    field = "calendar_forward_residual" if forward else "calendar_inverse_residual"
+    summarize = replay.calendar_forward_residual_measurement if forward else replay.calendar_inverse_residual_measurement
+    receipt = _measured_receipt(
+        entry, receipt_path, claim_id=replay.SIDEREAL_CLAIM_ID, field=field,
+        schema_version=replay.CALENDAR_MEASUREMENT_SCHEMA, summarize=summarize,
+    )
+    if receipt is None:
+        return
+    measurement = receipt[field]
+    samples = measurement["samples"]
+    derivation = entry["stage_derivation"]
+    references = derivation["references"]
+    if forward:
+        derivation["derivation_summary"] = "Normalize the civil datetime to UTC and evaluate the proleptic Gregorian Julian date."
+        stages = [
+            ("utc", "Normalize the time zone", "Require a defined UTC offset and convert the datetime to UTC.",
+             ["timezone-aware datetime"], ["civil datetime in UTC"]),
+            ("julian_date", "Compute the civil Julian date", "Evaluate the proleptic Gregorian date and fractional day as one binary64 JD.",
+             ["civil datetime in UTC"], ["UTC-coded civil JD"]),
+        ]
+        comparator = "cal2jd for Gregorian midnight plus elapsed UTC time from the explicit input offset"
+        input_field = "input_datetime"
+        scope = "The input must supply a UTC offset and normalize to a representable civil datetime. A binary64 JD rounds sub-ULP fractions and can round the last microsecond of year 9999 into the next day."
+    else:
+        derivation["derivation_summary"] = "Decompose the supplied Julian date into a UTC-labelled proleptic Gregorian datetime."
+        stages = [
+            ("validate", "Validate the time coordinate", "Reject nonfinite or unrepresentable Julian dates before dispatch.",
+             ["Julian date"], ["finite, bounded Julian date"]),
+            ("calendar", "Decompose the civil date", "Recover the proleptic Gregorian date and round the fractional day to microseconds. Require a Python datetime year in 1–9999.",
+             ["finite, bounded Julian date"], ["UTC-labelled datetime"]),
+        ]
+        comparator = "jd2cal with the same binary64 JD supplied as two parts"
+        input_field = "input_jd"
+        scope = "The output is limited to civil years 1–9999. The caller supplies the Julian coordinate and the conversion applies no change of time scale."
+    derivation["stages"] = [
+        {"stage_id": stage_id, "label": label, "operation": operation,
+         "inputs": inputs, "outputs": outputs, "corrections": [], "references": references}
+        for stage_id, label, operation, inputs, outputs in stages
+    ]
+    _finish_measured_admission(
+        entry, receipt, receipt_path,
+        comparator=f"PyERFA {samples[0]['pyerfa_version']} {comparator}.",
+        corpus=[f"{sample['case']} ({sample['backend']}): {sample[input_field]}" for sample in samples],
+        metric="Maximum absolute civil-time residual",
+        tolerance=f"Absolute residual strictly below {measurement['tolerance_seconds']:g} seconds per case.",
+        observed=f"{measurement['max_abs_residual_seconds']:.10g} seconds across {len(samples)} cases",
+        limitation=scope + " The sampled calendar comparisons exclude leap-second representation, UT1 and TT conversion, and historical calendar adoption rules.",
+        unit="seconds",
+    )
+
+
 def _attach_sidereal_value_residual(entry: dict[str, Any], receipt_path: Path) -> None:
     receipt = _measured_receipt(
         entry, receipt_path, claim_id=replay.SIDEREAL_CLAIM_ID, field="sidereal_value_residual",
@@ -3192,7 +3245,7 @@ def _attach_horizontal_residual(entry: dict[str, Any], receipt_path: Path) -> No
 
 def _finish_measured_admission(
     entry: dict[str, Any], receipt: Mapping[str, Any], receipt_path: Path, *,
-    comparator: str, corpus: list[str], metric: str, tolerance: str, observed: str, limitation: str,
+    comparator: str, corpus: list[str], metric: str, tolerance: str, observed: str, limitation: str, unit: str = "arcsec",
 ) -> None:
     reference = _measured_reference(receipt_path, receipt)
     for field, values in {
@@ -3205,7 +3258,7 @@ def _finish_measured_admission(
         }
     entry["evidence"].update(receipts=[reference], notes=limitation)
     entry["residual"] = {
-        "disposition": "numeric", "metric": metric, "unit": "arcsec", "observed_result": observed,
+        "disposition": "numeric", "metric": metric, "unit": unit, "observed_result": observed,
         "tolerance_or_invariant": tolerance, "rationale": limitation, "receipt_references": [reference],
     }
     entry["notes"] = [limitation]
@@ -3281,6 +3334,8 @@ def _attach_ecliptic_residual(entry: dict[str, Any], receipt_path: Path) -> None
 
 
 MEASURED_SURFACE_LABELS = {
+    replay.CALENDAR_FORWARD_SURFACE_ID: "Civil datetime to Julian date",
+    replay.CALENDAR_INVERSE_SURFACE_ID: "Julian date to civil datetime",
     replay.SIDEREAL_SURFACE_ID: "Local sidereal time",
     replay.SIDEREAL_VALUE_SURFACE_ID: "Local sidereal time angle",
     replay.HORIZONTAL_SURFACE_ID: "Equatorial to horizontal coordinates",
@@ -3324,6 +3379,8 @@ def build_manifest(
             )
             if row["surface_id"] == replay.SIDEREAL_SURFACE_ID:
                 _attach_sidereal_residual(entry, receipt_path)
+            elif row["surface_id"] in {replay.CALENDAR_FORWARD_SURFACE_ID, replay.CALENDAR_INVERSE_SURFACE_ID}:
+                _attach_calendar_residual(entry, receipt_path)
             elif row["surface_id"] == replay.SIDEREAL_VALUE_SURFACE_ID:
                 _attach_sidereal_value_residual(entry, receipt_path)
             elif row["surface_id"] in {replay.HORIZONTAL_SURFACE_ID, replay.HORIZONTAL_VALUE_SURFACE_ID}:

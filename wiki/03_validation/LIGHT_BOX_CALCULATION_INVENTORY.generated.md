@@ -5,8 +5,8 @@
 - Schema: `moira.lightbox-calculation-inventory/v2`
 - Classification: `moira.lightbox-surface-classification/v1`
 - Engine version: `7.0.0`
-- Surface fingerprint: `b77ccf189030ed46af7f742dc656a53dcebf5c36488e27a831feb57d6226dc37`
-- API structural fingerprint: `2259acd680641c07d6d72ef30b954a207e607005ec0ed6a6c0d5d6104914c41e`
+- Surface fingerprint: `69f0661451d1c731606afb538dfdebb7a2e3193d0f3f6e59ab24adc435866d89`
+- API structural fingerprint: `1d0c15b5621b4bf1546809cda423bf572da8a30b0060e46cca173c9ea16a9638`
 - Structural fingerprint schema: `moira.lightbox-structural-fingerprint/v1`
 - REST schema renderer: FastAPI `0.136.3`, Pydantic `2.14.3`
 - Python authority: `moira.facade.__all__` plus runtime source ownership
@@ -22,7 +22,7 @@ Conservative rule: an ambiguous public callable remains in calculation scope. Ty
 
 | Surface | Total | In calculation scope | Explicit aliases | In-scope without documentation mention | In-scope without test mention |
 |---|---:|---:|---:|---:|---:|
-| Python facade | 2729 | 885 | 2 | 72 | 2 |
+| Python facade | 2744 | 889 | 2 | 72 | 2 |
 | REST operations | 676 | 614 | 3 | 0 | 8 |
 
 ### Python export kinds
@@ -30,19 +30,19 @@ Conservative rule: an ambiguous public callable remains in calculation scope. Ty
 | Kind | Count |
 |---|---:|
 | `class` | 29 |
-| `dataclass` | 1284 |
+| `dataclass` | 1295 |
 | `enum` | 275 |
 | `exception` | 45 |
-| `function` | 928 |
+| `function` | 932 |
 | `value` | 168 |
 
 ### Python surface classifications
 
 | Classification | Count |
 |---|---:|
-| `calculation` | 800 |
-| `composition_profile` | 85 |
-| `excluded_type` | 1633 |
+| `calculation` | 803 |
+| `composition_profile` | 86 |
+| `excluded_type` | 1644 |
 | `excluded_value` | 168 |
 | `reference_query` | 31 |
 | `validation_helper` | 12 |
@@ -80,7 +80,7 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:abu_mashar_annual_revolution` | `abu_mashar_annual_revolution` | `calculation` | yes | `canonical` | `moira/western_revolutions.py:170` | `wiki/06_roadmap/WESTERN_TRACK_C_IMPLEMENTATION_PLAN_2026-11-28.md` | `tests/server/test_server_annual_revolution.py` +1 |
 | `python:moira.facade:acg_from_chart` | `acg_from_chart` | `calculation` | yes | `canonical` | `moira/astrocartography.py:749` | `docs/architecture/MOIRA_SERVER_PHASE10_LEDGER.md` +6 | `tests/integration/test_relationship_astrocartography_de441.py` +2 |
 | `python:moira.facade:acg_lines` | `acg_lines` | `calculation` | yes | `canonical` | `moira/astrocartography.py:665` | `docs/architecture/MOIRA_SERVER_PHASE10_LEDGER.md` +7 | `tests/integration/test_astrocartography_physical_horizon.py` +8 |
-| `python:moira.facade:activated_midpoints` | `activated_midpoints` | `calculation` | yes | `canonical` | `moira/midpoints.py:1005` | `wiki/02_standards/API_REFERENCE.md` | `tests/server/test_server_rest_capability_parity.py` +1 |
+| `python:moira.facade:activated_midpoints` | `activated_midpoints` | `calculation` | yes | `canonical` | `moira/midpoints.py:1001` | `wiki/02_standards/API_REFERENCE.md` | `tests/server/test_server_rest_capability_parity.py` +1 |
 | `python:moira.facade:active_mudda_dasha` | `active_mudda_dasha` | `calculation` | yes | `canonical` | `moira/varshaphal.py:2060` | `docs/architecture/MOIRA_SERVER_PHASE8_LEDGER.md` | `tests/server/test_server_phase8_varshaphal_routes.py` +1 |
 | `python:moira.facade:active_narayana` | `active_narayana` | `calculation` | yes | `canonical` | `moira/narayana.py:279` | — | `tests/unit/test_narayana.py` |
 | `python:moira.facade:active_tasira_period` | `active_tasira_period` | `calculation` | yes | `canonical` | `moira/varshaphal.py:2158` | `docs/architecture/MOIRA_SERVER_PHASE8_LEDGER.md` | `tests/server/test_server_phase8_varshaphal_routes.py` +1 |
@@ -125,13 +125,13 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:analyze_paran_field_structure` | `analyze_paran_field_structure` | `calculation` | yes | `canonical` | `moira/parans.py:1871` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/server/test_server_phenomena_routes.py` +2 |
 | `python:moira.facade:analyze_stelliums` | `analyze_stelliums` | `calculation` | yes | `canonical` | `moira/stelliums.py:550` | `CHANGELOG.md` +4 | `tests/server/test_server_stelliums.py` +3 |
 | `python:moira.facade:angular_diameter` | `angular_diameter` | `calculation` | yes | `canonical` | `moira/phase.py:206` | `docs/architecture/P12-03_PHASE_PHOTOMETRY_TRANSPORT_DESIGN.md` +3 | `tests/server/test_server_phase_routes.py` +1 |
-| `python:moira.facade:angular_distance` | `angular_distance` | `calculation` | yes | `canonical` | `moira/coordinates.py:675` | `docs/superpowers/plans/2026-05-20-adversarial-singularity-tests.md` +3 | `tests/integration/test_aspects_external_reference.py` +4 |
+| `python:moira.facade:angular_distance` | `angular_distance` | `calculation` | yes | `canonical` | `moira/coordinates.py:675` | `docs/superpowers/plans/2026-05-20-adversarial-singularity-tests.md` +3 | `tests/integration/test_aspects_external_reference.py` +5 |
 | `python:moira.facade:angular_separation_at` | `angular_separation_at` | `calculation` | yes | `canonical` | `moira/multiple_stars.py:559` | `docs/architecture/P11-03_MULTIPLE_STARS_TRANSPORT_DESIGN.md` +4 | `tests/integration/test_multiple_stars_external_reference.py` +2 |
 | `python:moira.facade:annual_profection` | `annual_profection` | `calculation` | yes | `canonical` | `moira/profections.py:1129` | `docs/architecture/MOIRA_SERVER_PHASE8_LEDGER.md` +4 | `tests/server/test_server_timelord_routes.py` +3 |
 | `python:moira.facade:antiscia_to_point` | `antiscia_to_point` | `calculation` | yes | `canonical` | `moira/antiscia.py:300` | `wiki/02_standards/ANTISCIA_BACKEND_STANDARD.md` +1 | `tests/server/test_server_antiscia_routes.py` +2 |
-| `python:moira.facade:antiscion` | `antiscion` | `calculation` | yes | `canonical` | `moira/midpoints.py:799` | `CHANGELOG.md` +15 | `tests/server/test_primary_directions_transport_contract.py` +9 |
+| `python:moira.facade:antiscion` | `antiscion` | `calculation` | yes | `canonical` | `moira/midpoints.py:803` | `CHANGELOG.md` +15 | `tests/server/test_primary_directions_transport_contract.py` +9 |
 | `python:moira.facade:aphelion` | `aphelion` | `calculation` | yes | `canonical` | `moira/phenomena.py:546` | `CHANGELOG.md` +27 | `tests/integration/test_geometric_nodes_full_catalog.py` +11 |
-| `python:moira.facade:apparent_sidereal_time_at` | `apparent_sidereal_time_at` | `calculation` | yes | `canonical` | `moira/julian.py:3268` | `docs/superpowers/plans/2026-05-20-adversarial-singularity-tests.md` +4 | `tests/integration/test_erfa_validation.py` +2 |
+| `python:moira.facade:apparent_sidereal_time_at` | `apparent_sidereal_time_at` | `calculation` | yes | `canonical` | `moira/julian.py:3271` | `docs/superpowers/plans/2026-05-20-adversarial-singularity-tests.md` +4 | `tests/integration/test_erfa_validation.py` +2 |
 | `python:moira.facade:apsidal_passages` | `apsidal_passages` | `calculation` | yes | `canonical` | `moira/orbits.py:2163` | `CHANGELOG.md` +8 | `tests/integration/test_apsidal_passages_kernels.py` +6 |
 | `python:moira.facade:argala` | `argala` | `calculation` | yes | `canonical` | `moira/jaimini_extended.py:399` | `CHANGELOG.md` +7 | `tests/server/test_server_jaimini_profiles.py` +8 |
 | `python:moira.facade:arta_four_points` | `arta_four_points` | `calculation` | yes | `canonical` | `moira/hypothetical.py:217` | `wiki/02_standards/HYPOTHETICAL_MODELS.md` | `tests/unit/test_hypothetical.py` |
@@ -214,11 +214,11 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:calculate_lot_condition_profiles` | `calculate_lot_condition_profiles` | `composition_profile` | yes | `canonical` | `moira/lots.py:3010` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/unit/test_lots_public_api.py` +1 |
 | `python:moira.facade:calculate_lot_dependencies` | `calculate_lot_dependencies` | `calculation` | yes | `canonical` | `moira/lots.py:2954` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/unit/test_lots_public_api.py` +1 |
 | `python:moira.facade:calculate_lots` | `calculate_lots` | `calculation` | yes | `canonical` | `moira/lots.py:2824` | `docs/architecture/DERIVED_CHART_POSITIONS_ANALYSIS_ARC.md` +3 | `tests/test_api_reference_validation.py` +8 |
-| `python:moira.facade:calculate_midpoints` | `calculate_midpoints` | `calculation` | yes | `canonical` | `moira/midpoints.py:549` | `docs/architecture/DERIVED_CHART_POSITIONS_ANALYSIS_ARC.md` +2 | `tests/server/test_server_relationship_routes.py` +3 |
+| `python:moira.facade:calculate_midpoints` | `calculate_midpoints` | `calculation` | yes | `canonical` | `moira/midpoints.py:553` | `docs/architecture/DERIVED_CHART_POSITIONS_ANALYSIS_ARC.md` +2 | `tests/server/test_server_relationship_routes.py` +3 |
 | `python:moira.facade:calculate_receptions` | `calculate_receptions` | `calculation` | yes | `canonical` | `moira/dignities.py:3448` | `docs/architecture/P9-04_CLASSICAL_DIGNITIES_TRANSPORT_DESIGN.md` +1 | `tests/test_api_reference_validation.py` +4 |
 | `python:moira.facade:calculate_varga` | `calculate_varga` | `calculation` | yes | `canonical` | `moira/varga.py:398` | `docs/architecture/MOIRA_SERVER_PHASE9_LEDGER.md` +10 | `tests/server/test_server_varga_routes.py` +6 |
-| `python:moira.facade:calendar_datetime_from_jd` | `calendar_datetime_from_jd` | `calculation` | yes | `canonical` | `moira/julian.py:793` | `docs/architecture/MOIRA_SERVER_IMPLEMENTATION_PLAN.md` +5 | `tests/integration/test_custom_type13_toutatis_kernel.py` +8 |
-| `python:moira.facade:calendar_from_jd` | `calendar_from_jd` | `calculation` | yes | `canonical` | `moira/dispatch.py:655` | `docs/architecture/MOIRA_NATIVE_MIGRATION_TRACKER.md` +7 | `tests/harness_meta/test_reference_epoch_policy.py` +8 |
+| `python:moira.facade:calendar_datetime_from_jd` | `calendar_datetime_from_jd` | `calculation` | yes | `canonical` | `moira/julian.py:794` | `docs/architecture/MOIRA_SERVER_IMPLEMENTATION_PLAN.md` +5 | `tests/integration/test_custom_type13_toutatis_kernel.py` +8 |
+| `python:moira.facade:calendar_from_jd` | `calendar_from_jd` | `calculation` | yes | `canonical` | `moira/dispatch.py:655` | `docs/architecture/MOIRA_NATIVE_MIGRATION_TRACKER.md` +7 | `tests/harness_meta/test_reference_epoch_policy.py` +9 |
 | `python:moira.facade:castor_separation_at` | `castor_separation_at` | `calculation` | yes | `canonical` | `moira/multiple_stars.py:1518` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/unit/test_multiple_stars.py` |
 | `python:moira.facade:catalog_profile` | `catalog_profile` | `composition_profile` | yes | `canonical` | `moira/variable_stars.py:1394` | `docs/architecture/P11-02_VARIABLE_STARS_TRANSPORT_DESIGN.md` +2 | `tests/server/test_server_stars_routes.py` +1 |
 | `python:moira.facade:chaldean_face` | `chaldean_face` | `calculation` | yes | `canonical` | `moira/decanates.py:255` | `docs/architecture/P9-12_DECANS_TRANSPORT_DESIGN.md` +2 | `tests/server/test_server_decans_routes.py` +2 |
@@ -255,7 +255,7 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:conjunctions_in_range` | `conjunctions_in_range` | `calculation` | yes | `canonical` | `moira/phenomena.py:1107` | `wiki/02_services/SERVICE_LAYER_GUIDE.md` +2 | `tests/server/test_server_rest_capability_parity.py` +2 |
 | `python:moira.facade:conjunctions_in_range_with_truth` | `conjunctions_in_range_with_truth` | `calculation` | yes | `canonical` | `moira/phenomena.py:1128` | `wiki/02_standards/API_REFERENCE.md` | `tests/integration/test_inpop19a_planetary.py` +3 |
 | `python:moira.facade:consolidate_paran_contours` | `consolidate_paran_contours` | `calculation` | yes | `canonical` | `moira/parans.py:1633` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/server/test_server_phenomena_routes.py` +2 |
-| `python:moira.facade:contra_antiscion` | `contra_antiscion` | `calculation` | yes | `canonical` | `moira/midpoints.py:834` | `docs/architecture/P12-04_ANTISCIA_TRANSPORT_DESIGN.md` +6 | `tests/server/test_primary_directions_transport_contract.py` +7 |
+| `python:moira.facade:contra_antiscion` | `contra_antiscion` | `calculation` | yes | `canonical` | `moira/midpoints.py:838` | `docs/architecture/P12-04_ANTISCIA_TRANSPORT_DESIGN.md` +6 | `tests/server/test_primary_directions_transport_contract.py` +7 |
 | `python:moira.facade:converse_duodenary_progression` | `converse_duodenary_progression` | `calculation` | yes | `canonical` | `moira/progressions.py:2956` | `docs/architecture/MOIRA_SERVER_PHASE8_LEDGER.md` +1 | `tests/unit/test_api_surface_adversarial_audit.py` +2 |
 | `python:moira.facade:converse_minor_progression` | `converse_minor_progression` | `calculation` | yes | `canonical` | `moira/progressions.py:2856` | `docs/architecture/MOIRA_SERVER_PHASE8_LEDGER.md` +1 | `tests/unit/test_api_surface_adversarial_audit.py` +2 |
 | `python:moira.facade:converse_naibod_longitude` | `converse_naibod_longitude` | `calculation` | yes | `canonical` | `moira/progressions.py:1763` | `docs/architecture/MOIRA_SERVER_PHASE8_LEDGER.md` +1 | `tests/unit/test_moira_progressions.py` +1 |
@@ -288,8 +288,8 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:dasha_sequence_profile` | `dasha_sequence_profile` | `composition_profile` | yes | `canonical` | `moira/dasha.py:704` | `docs/architecture/MOIRA_SERVER_PHASE8_LEDGER.md` +3 | `tests/server/test_server_phase8_dasha_routes.py` +1 |
 | `python:moira.facade:dashamansa` | `dashamansa` | `calculation` | yes | `canonical` | `moira/varga.py:433` | `docs/architecture/P9-11_VARGA_TRANSPORT_DESIGN.md` +3 | `tests/server/test_server_varga_routes.py` +2 |
 | `python:moira.facade:dated_aspect_from_major_relation` | `dated_aspect_from_major_relation` | `calculation` | yes | `canonical` | `moira/progressed_astrodynes.py:1715` | — | `tests/unit/test_api_surface_adversarial_audit.py` |
-| `python:moira.facade:datetime_from_jd` | `datetime_from_jd` | `calculation` | yes | `canonical` | `moira/julian.py:871` | `CHANGELOG.md` +9 | `tests/integration/test_diurnal_aberration_integration.py` +25 |
-| `python:moira.facade:datetime_from_jd_with_truth` | `datetime_from_jd_with_truth` | `calculation` | yes | `canonical` | `moira/julian.py:901` | `wiki/02_standards/API_REFERENCE.md` | `tests/integration/test_r2b_truth_evidence.py` +1 |
+| `python:moira.facade:datetime_from_jd` | `datetime_from_jd` | `calculation` | yes | `canonical` | `moira/julian.py:872` | `CHANGELOG.md` +10 | `tests/integration/test_diurnal_aberration_integration.py` +26 |
+| `python:moira.facade:datetime_from_jd_with_truth` | `datetime_from_jd_with_truth` | `calculation` | yes | `canonical` | `moira/julian.py:904` | `wiki/02_standards/API_REFERENCE.md` | `tests/integration/test_r2b_truth_evidence.py` +1 |
 | `python:moira.facade:davison_chart` | `davison_chart` | `calculation` | yes | `canonical` | `moira/synastry.py:3120` | `wiki/02_services/SERVICE_LAYER_GUIDE.md` +2 | `tests/server/test_server_relationship_routes.py` +3 |
 | `python:moira.facade:davison_chart_corrected` | `davison_chart_corrected` | `calculation` | yes | `canonical` | `moira/synastry.py:3365` | `wiki/02_services/SERVICE_LAYER_GUIDE.md` +2 | `tests/integration/test_relationship_astrocartography_de441.py` +3 |
 | `python:moira.facade:davison_chart_reference_place` | `davison_chart_reference_place` | `calculation` | yes | `canonical` | `moira/synastry.py:3284` | `wiki/02_services/SERVICE_LAYER_GUIDE.md` +2 | `tests/integration/test_relationship_astrocartography_de441.py` +3 |
@@ -307,11 +307,11 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:deep_sky_at` | `deep_sky_at` | `calculation` | yes | `canonical` | `moira/deep_sky.py:307` | `docs/architecture/ORBITAL_CORE_STAGE1_CONSUMER_INVENTORY.md` +1 | `tests/server/test_server_deep_sky_routes.py` +3 |
 | `python:moira.facade:deep_sky_object` | `deep_sky_object` | `calculation` | yes | `canonical` | `moira/deep_sky.py:241` | — | `tests/unit/test_api_surface_adversarial_audit.py` +1 |
 | `python:moira.facade:deeptadi_avastha` | `deeptadi_avastha` | `calculation` | yes | `canonical` | `moira/avasthas.py:721` | — | `tests/unit/test_api_surface_adversarial_audit.py` +1 |
-| `python:moira.facade:delta_t` | `delta_t` | `calculation` | yes | `canonical` | `moira/julian.py:1377` | `CHANGELOG.md` +14 | `tests/integration/test_delta_t_hybrid.py` +25 |
+| `python:moira.facade:delta_t` | `delta_t` | `calculation` | yes | `canonical` | `moira/julian.py:1380` | `CHANGELOG.md` +14 | `tests/integration/test_delta_t_hybrid.py` +25 |
 | `python:moira.facade:delta_t_breakdown` | `delta_t_breakdown` | `calculation` | yes | `canonical` | `moira/delta_t_physical.py:681` | `wiki/02_standards/API_REFERENCE.md` | `tests/integration/test_delta_t_hybrid.py` +2 |
 | `python:moira.facade:delta_t_distribution` | `delta_t_distribution` | `calculation` | yes | `canonical` | `moira/delta_t_physical.py:731` | `wiki/02_standards/API_REFERENCE.md` | `tests/integration/test_delta_t_hybrid.py` +1 |
-| `python:moira.facade:delta_t_from_jd` | `delta_t_from_jd` | `calculation` | yes | `canonical` | `moira/julian.py:1468` | `docs/architecture/MOIRA_SERVER_REST_FACADE_INIT_GAP_LEDGER.md` +5 | `tests/unit/test_adversarial_singularities.py` +4 |
-| `python:moira.facade:delta_t_from_jd_with_truth` | `delta_t_from_jd_with_truth` | `calculation` | yes | `canonical` | `moira/julian.py:1493` | `wiki/02_standards/API_REFERENCE.md` | `tests/integration/test_r2b_truth_evidence.py` +1 |
+| `python:moira.facade:delta_t_from_jd` | `delta_t_from_jd` | `calculation` | yes | `canonical` | `moira/julian.py:1471` | `docs/architecture/MOIRA_SERVER_REST_FACADE_INIT_GAP_LEDGER.md` +5 | `tests/unit/test_adversarial_singularities.py` +4 |
+| `python:moira.facade:delta_t_from_jd_with_truth` | `delta_t_from_jd_with_truth` | `calculation` | yes | `canonical` | `moira/julian.py:1496` | `wiki/02_standards/API_REFERENCE.md` | `tests/integration/test_r2b_truth_evidence.py` +1 |
 | `python:moira.facade:derive_shadbala_context` | `derive_shadbala_context` | `composition_profile` | yes | `canonical` | `moira/shadbala_context.py:350` | `wiki/02_standards/SHADBALA_BACKEND_STANDARD.md` | `tests/integration/test_vedic_repair_resources.py` +1 |
 | `python:moira.facade:derived_houses` | `derived_houses` | `calculation` | yes | `canonical` | `moira/houses.py:1342` | `wiki/07_audit/FEATURE_AUDIT_2026.md` +1 | `tests/unit/test_api_surface_adversarial_audit.py` +2 |
 | `python:moira.facade:derived_point_catalog` | `derived_point_catalog` | `reference_query` | no | `canonical` | `moira/derived_points.py:47` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/unit/test_derived_points.py` |
@@ -320,9 +320,9 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:describe_galactic_boundary` | `describe_galactic_boundary` | `calculation` | yes | `canonical` | `moira/galactic_houses.py:573` | `docs/architecture/MOIRA_SERVER_PHASE10_LEDGER.md` +2 | `tests/unit/test_api_surface_adversarial_audit.py` +2 |
 | `python:moira.facade:detect_muhurta_doshas` | `detect_muhurta_doshas` | `calculation` | yes | `canonical` | `moira/muhurta_dosha.py:399` | `wiki/02_standards/MUHURTA_DOSHA_STANDARD.md` +1 | `tests/integration/test_muhurta_dosha_ephemeris.py` +4 |
 | `python:moira.facade:dhana_yogas` | `dhana_yogas` | `calculation` | yes | `canonical` | `moira/yogas.py:2216` | — | `tests/unit/test_api_surface_adversarial_audit.py` +2 |
-| `python:moira.facade:dial_22_5_midpoints` | `dial_22_5_midpoints` | `calculation` | yes | `canonical` | `moira/midpoints.py:713` | — | `tests/unit/test_midpoints.py` |
-| `python:moira.facade:dial_45_midpoints` | `dial_45_midpoints` | `calculation` | yes | `canonical` | `moira/midpoints.py:692` | — | `tests/unit/test_midpoints.py` |
-| `python:moira.facade:dial_90_midpoints` | `dial_90_midpoints` | `calculation` | yes | `canonical` | `moira/midpoints.py:667` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_midpoints.py` |
+| `python:moira.facade:dial_22_5_midpoints` | `dial_22_5_midpoints` | `calculation` | yes | `canonical` | `moira/midpoints.py:717` | — | `tests/unit/test_midpoints.py` |
+| `python:moira.facade:dial_45_midpoints` | `dial_45_midpoints` | `calculation` | yes | `canonical` | `moira/midpoints.py:696` | — | `tests/unit/test_midpoints.py` |
+| `python:moira.facade:dial_90_midpoints` | `dial_90_midpoints` | `calculation` | yes | `canonical` | `moira/midpoints.py:671` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_midpoints.py` |
 | `python:moira.facade:dig_bala` | `dig_bala` | `calculation` | yes | `canonical` | `moira/shadbala.py:1001` | `docs/architecture/P9-02_SHADBALA_TRANSPORT_DESIGN.md` +4 | `tests/server/test_server_shadbala_routes.py` +6 |
 | `python:moira.facade:dignity_condition_profile` | `dignity_condition_profile` | `composition_profile` | yes | `canonical` | `moira/vedic_dignities.py:807` | `docs/architecture/P9-08_VEDIC_DIGNITIES_TRANSPORT_DESIGN.md` +2 | `tests/server/test_server_vedic_dignities_routes.py` +2 |
 | `python:moira.facade:directional_twilight_sky_brightness` | `directional_twilight_sky_brightness` | `calculation` | yes | `canonical` | `moira/heliacal.py:3331` | `docs/architecture/MOIRA_SERVER_IMPLEMENTATION_PLAN.md` +2 | `tests/unit/test_api_surface_adversarial_audit.py` +1 |
@@ -469,7 +469,7 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:gochara_windows_for_datetimes` | `gochara_windows_for_datetimes` | `calculation` | yes | `canonical` | `moira/gochara_windows.py:614` | `wiki/02_standards/GOCHARA_WINDOWS_STANDARD.md` +1 | `tests/server/test_server_gochara_windows.py` +1 |
 | `python:moira.facade:great_conjunctions` | `great_conjunctions` | `calculation` | yes | `canonical` | `moira/cycles.py:1460` | `docs/architecture/BOUNDED_ASTRONOMICAL_SEARCHES_ADMISSION.md` +1 | `tests/server/test_server_bounded_astronomical_searches.py` +4 |
 | `python:moira.facade:greatest_elongation` | `greatest_elongation` | `calculation` | yes | `canonical` | `moira/phenomena.py:396` | `wiki/01_doctrines/BEYOND_SWISS_EPHEMERIS.md` +3 | `tests/server/test_server_generic_phenomena_routes.py` +1 |
-| `python:moira.facade:greenwich_mean_sidereal_time` | `greenwich_mean_sidereal_time` | `calculation` | yes | `canonical` | `moira/julian.py:3084` | `CHANGELOG.md` +9 | `tests/integration/test_erfa_validation.py` +5 |
+| `python:moira.facade:greenwich_mean_sidereal_time` | `greenwich_mean_sidereal_time` | `calculation` | yes | `canonical` | `moira/julian.py:3087` | `CHANGELOG.md` +9 | `tests/integration/test_erfa_validation.py` +5 |
 | `python:moira.facade:group_decennials` | `group_decennials` | `calculation` | yes | `canonical` | `moira/timelords.py:2187` | `docs/architecture/MOIRA_SERVER_PHASE8_LEDGER.md` +2 | `tests/server/test_server_phase8_decennial_routes.py` +2 |
 | `python:moira.facade:group_firdaria` | `group_firdaria` | `calculation` | yes | `canonical` | `moira/timelords.py:868` | `docs/architecture/MOIRA_SERVER_PHASE8_LEDGER.md` +2 | `tests/server/test_server_phase8_timelord_routes.py` +2 |
 | `python:moira.facade:group_releasing` | `group_releasing` | `calculation` | yes | `canonical` | `moira/timelords.py:2757` | `docs/architecture/MOIRA_SERVER_PHASE8_LEDGER.md` +2 | `tests/server/test_server_phase8_zr_routes.py` +2 |
@@ -503,14 +503,16 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:house_overlay` | `house_overlay` | `calculation` | yes | `canonical` | `moira/synastry.py:2209` | `wiki/02_services/SERVICE_LAYER_GUIDE.md` +2 | `tests/server/test_server_relationship_routes.py` +4 |
 | `python:moira.facade:house_zones` | `house_zones` | `calculation` | yes | `canonical` | `moira/huber.py:368` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/server/test_server_huber_routes.py` +3 |
 | `python:moira.facade:houses_from_armc` | `houses_from_armc` | `calculation` | yes | `canonical` | `moira/houses.py:5367` | `CHANGELOG.md` +13 | `tests/integration/test_houses_external_reference.py` +31 |
-| `python:moira.facade:huber_click_horoscope` | `huber_click_horoscope` | `calculation` | yes | `canonical` | `moira/huber_clicks.py:105` | `wiki/02_standards/HUBER_BACKEND_STANDARD.md` | `tests/unit/test_huber_clicks.py` |
+| `python:moira.facade:huber_click_horoscope` | `huber_click_horoscope` | `calculation` | yes | `canonical` | `moira/huber_clicks.py:116` | `wiki/02_standards/HUBER_BACKEND_STANDARD.md` | `tests/unit/test_huber_clicks.py` +1 |
 | `python:moira.facade:huber_dynamic_counting` | `huber_dynamic_counting` | `calculation` | yes | `canonical` | `moira/huber_dynamics.py:199` | `wiki/02_standards/HUBER_BACKEND_STANDARD.md` | `tests/unit/test_huber_dynamics.py` |
 | `python:moira.facade:huber_dynamic_quadrants` | `huber_dynamic_quadrants` | `calculation` | yes | `canonical` | `moira/huber_dynamics.py:275` | `wiki/02_standards/HUBER_BACKEND_STANDARD.md` | `tests/unit/test_huber_dynamics.py` |
-| `python:moira.facade:huber_house_chart` | `huber_house_chart` | `calculation` | yes | `canonical` | `moira/huber_charts.py:173` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_huber.py` +1 |
+| `python:moira.facade:huber_family_model` | `huber_family_model` | `calculation` | yes | `canonical` | `moira/huber_family.py:142` | `wiki/02_standards/HUBER_BACKEND_STANDARD.md` | `tests/unit/test_huber_family.py` |
+| `python:moira.facade:huber_house_chart` | `huber_house_chart` | `calculation` | yes | `canonical` | `moira/huber_charts.py:186` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_huber.py` +1 |
+| `python:moira.facade:huber_integration_chart` | `huber_integration_chart` | `calculation` | yes | `canonical` | `moira/huber_integration.py:48` | `wiki/02_standards/HUBER_BACKEND_STANDARD.md` | `tests/unit/test_huber_integration.py` |
 | `python:moira.facade:huber_lifeclock` | `huber_lifeclock` | `calculation` | yes | `canonical` | `moira/lifeclock.py:208` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_huber_lifeclock.py` |
 | `python:moira.facade:huber_local_age_point` | `huber_local_age_point` | `calculation` | yes | `canonical` | `moira/huber_local.py:103` | `wiki/02_standards/HUBER_BACKEND_STANDARD.md` | `tests/unit/test_huber_local.py` |
 | `python:moira.facade:huber_local_horoscope` | `huber_local_horoscope` | `calculation` | yes | `canonical` | `moira/huber_local.py:69` | `wiki/02_standards/HUBER_BACKEND_STANDARD.md` | `tests/unit/test_huber_local.py` |
-| `python:moira.facade:huber_moon_node_chart` | `huber_moon_node_chart` | `calculation` | yes | `canonical` | `moira/huber_charts.py:191` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_huber.py` +1 |
+| `python:moira.facade:huber_moon_node_chart` | `huber_moon_node_chart` | `calculation` | yes | `canonical` | `moira/huber_charts.py:204` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_huber.py` +1 |
 | `python:moira.facade:huber_nodal_age_point` | `huber_nodal_age_point` | `calculation` | yes | `canonical` | `moira/lifeclock.py:101` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_huber_lifeclock.py` |
 | `python:moira.facade:huber_partner_dynamic_quadrants` | `huber_partner_dynamic_quadrants` | `calculation` | yes | `canonical` | `moira/huber_dynamics.py:326` | `wiki/02_standards/HUBER_BACKEND_STANDARD.md` | `tests/unit/test_huber_dynamics.py` |
 | `python:moira.facade:huber_seven_rays` | `huber_seven_rays` | `calculation` | yes | `canonical` | `moira/huber_rays.py:147` | `wiki/02_standards/HUBER_BACKEND_STANDARD.md` | `tests/unit/test_huber_rays.py` |
@@ -540,9 +542,9 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:jagradadi_avastha` | `jagradadi_avastha` | `calculation` | yes | `canonical` | `moira/avasthas.py:673` | — | `tests/unit/test_api_surface_adversarial_audit.py` +1 |
 | `python:moira.facade:jaimini_chart_profile` | `jaimini_chart_profile` | `composition_profile` | yes | `canonical` | `moira/jaimini.py:723` | `docs/architecture/MOIRA_SERVER_PHASE9_LEDGER.md` +3 | `tests/server/test_server_jaimini_service.py` +3 |
 | `python:moira.facade:jaimini_karakas` | `jaimini_karakas` | `calculation` | yes | `canonical` | `moira/jaimini.py:566` | `docs/architecture/P-GAP-F1_FACADE_PARITY_REVIEW.md` +4 | `tests/server/test_server_jaimini_routes.py` +4 |
-| `python:moira.facade:jd_from_datetime` | `jd_from_datetime` | `calculation` | yes | `canonical` | `moira/julian.py:701` | `docs/architecture/POST_PHASE9_SIDEREAL_CHART_DERIVATION_WORKFLOW.md` +14 | `tests/integration/test_bulletin_a_044_c2t_erfa.py` +102 |
-| `python:moira.facade:jd_from_datetime_with_truth` | `jd_from_datetime_with_truth` | `calculation` | yes | `canonical` | `moira/julian.py:735` | `wiki/02_standards/API_REFERENCE.md` | `tests/integration/test_r2b_truth_evidence.py` +1 |
-| `python:moira.facade:julian_day` | `julian_day` | `calculation` | yes | `canonical` | `moira/dispatch.py:614` | `docs/LUNAR_SHADOW_CANDIDATES.md` +13 | `tests/harness_meta/test_reference_epoch_policy.py` +99 |
+| `python:moira.facade:jd_from_datetime` | `jd_from_datetime` | `calculation` | yes | `canonical` | `moira/julian.py:701` | `docs/architecture/POST_PHASE9_SIDEREAL_CHART_DERIVATION_WORKFLOW.md` +15 | `tests/integration/test_bulletin_a_044_c2t_erfa.py` +103 |
+| `python:moira.facade:jd_from_datetime_with_truth` | `jd_from_datetime_with_truth` | `calculation` | yes | `canonical` | `moira/julian.py:736` | `wiki/02_standards/API_REFERENCE.md` | `tests/integration/test_r2b_truth_evidence.py` +1 |
+| `python:moira.facade:julian_day` | `julian_day` | `calculation` | yes | `canonical` | `moira/dispatch.py:614` | `docs/LUNAR_SHADOW_CANDIDATES.md` +13 | `tests/harness_meta/test_reference_epoch_policy.py` +100 |
 | `python:moira.facade:jupiter_saturn_sequence_from_series` | `jupiter_saturn_sequence_from_series` | `calculation` | yes | `canonical` | `moira/mundane.py:3702` | `wiki/02_standards/API_REFERENCE.md` | `tests/server/test_server_bounded_astronomical_searches.py` +4 |
 | `python:moira.facade:kakshya_transit` | `kakshya_transit` | `calculation` | yes | `canonical` | `moira/ashtakavarga.py:1114` | `CHANGELOG.md` | `tests/server/test_vedic_direct_input_hardening.py` +2 |
 | `python:moira.facade:kala_bala` | `kala_bala` | `calculation` | yes | `canonical` | `moira/shadbala.py:1053` | `docs/architecture/P9-02_SHADBALA_TRANSPORT_DESIGN.md` +3 | `tests/server/test_server_shadbala_routes.py` +6 |
@@ -620,8 +622,8 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:list_variable_stars` | `list_variable_stars` | `reference_query` | no | `canonical` | `moira/variable_stars.py:1087` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/server/test_server_stars_routes.py` +1 |
 | `python:moira.facade:list_yoga_extension_rules` | `list_yoga_extension_rules` | `reference_query` | no | `canonical` | `moira/yoga_extension_policy.py:259` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/server/test_server_yoga_extensions.py` +2 |
 | `python:moira.facade:load_catalog` | `load_catalog` | `reference_query` | no | `canonical` | `moira/stars.py:914` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_stars_public_api.py` +1 |
-| `python:moira.facade:local_sidereal_time` | `local_sidereal_time` | `calculation` | yes | `canonical` | `moira/julian.py:3303` | `CHANGELOG.md` +9 | `tests/integration/test_gauquelin_external_reference.py` +24 |
-| `python:moira.facade:local_sidereal_time_with_truth` | `local_sidereal_time_with_truth` | `calculation` | yes | `canonical` | `moira/julian.py:3343` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/integration/test_r2b_truth_evidence.py` +2 |
+| `python:moira.facade:local_sidereal_time` | `local_sidereal_time` | `calculation` | yes | `canonical` | `moira/julian.py:3306` | `CHANGELOG.md` +9 | `tests/integration/test_gauquelin_external_reference.py` +24 |
+| `python:moira.facade:local_sidereal_time_with_truth` | `local_sidereal_time_with_truth` | `calculation` | yes | `canonical` | `moira/julian.py:3346` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/integration/test_r2b_truth_evidence.py` +2 |
 | `python:moira.facade:local_space_from_chart` | `local_space_from_chart` | `calculation` | yes | `canonical` | `moira/local_space.py:458` | `docs/architecture/MOIRA_SERVER_PHASE10_LEDGER.md` +4 | `tests/unit/test_local_space.py` |
 | `python:moira.facade:local_space_positions` | `local_space_positions` | `calculation` | yes | `canonical` | `moira/local_space.py:184` | `docs/architecture/MOIRA_SERVER_PHASE10_LEDGER.md` +4 | `tests/integration/test_local_space_destination_de441.py` +3 |
 | `python:moira.facade:lunar_ecliptic_direction_at` | `lunar_ecliptic_direction_at` | `calculation` | yes | `canonical` | `moira/lunar_direction.py:275` | `CHANGELOG.md` +2 | `tests/integration/test_lunar_direction_de441.py` +5 |
@@ -646,10 +648,10 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:maxima_in_range` | `maxima_in_range` | `calculation` | yes | `canonical` | `moira/variable_stars.py:974` | `docs/architecture/P11-02_VARIABLE_STARS_TRANSPORT_DESIGN.md` +2 | `tests/server/test_server_stars_routes.py` +1 |
 | `python:moira.facade:mean_obliquity` | `mean_obliquity` | `calculation` | yes | `canonical` | `moira/obliquity.py:54` | `wiki/02_standards/API_REFERENCE.md` +2 | `tests/integration/test_inpop19a_planetary.py` +10 |
 | `python:moira.facade:mean_priapus` | `mean_priapus` | `calculation` | yes | `canonical` | `moira/derived_points.py:197` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/server/test_server_derived_points.py` +1 |
-| `python:moira.facade:midpoint_clusters` | `midpoint_clusters` | `calculation` | yes | `canonical` | `moira/midpoints.py:1063` | `wiki/02_standards/API_REFERENCE.md` | `tests/server/test_server_relationship_routes.py` +1 |
-| `python:moira.facade:midpoint_tree` | `midpoint_tree` | `calculation` | yes | `canonical` | `moira/midpoints.py:734` | `wiki/02_standards/API_REFERENCE.md` | `tests/server/test_server_rest_capability_parity.py` +1 |
-| `python:moira.facade:midpoint_weighting` | `midpoint_weighting` | `calculation` | yes | `canonical` | `moira/midpoints.py:942` | `wiki/02_standards/API_REFERENCE.md` | `tests/server/test_server_relationship_routes.py` +1 |
-| `python:moira.facade:midpoints_to_point` | `midpoints_to_point` | `calculation` | yes | `canonical` | `moira/midpoints.py:564` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/server/test_server_relationship_routes.py` +3 |
+| `python:moira.facade:midpoint_clusters` | `midpoint_clusters` | `calculation` | yes | `canonical` | `moira/midpoints.py:1059` | `wiki/02_standards/API_REFERENCE.md` | `tests/server/test_server_relationship_routes.py` +1 |
+| `python:moira.facade:midpoint_tree` | `midpoint_tree` | `calculation` | yes | `canonical` | `moira/midpoints.py:738` | `wiki/02_standards/API_REFERENCE.md` | `tests/server/test_server_rest_capability_parity.py` +1 |
+| `python:moira.facade:midpoint_weighting` | `midpoint_weighting` | `calculation` | yes | `canonical` | `moira/midpoints.py:941` | `wiki/02_standards/API_REFERENCE.md` | `tests/server/test_server_relationship_routes.py` +1 |
+| `python:moira.facade:midpoints_to_point` | `midpoints_to_point` | `calculation` | yes | `canonical` | `moira/midpoints.py:568` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/server/test_server_relationship_routes.py` +3 |
 | `python:moira.facade:minima_in_range` | `minima_in_range` | `calculation` | yes | `canonical` | `moira/variable_stars.py:952` | `docs/architecture/P11-02_VARIABLE_STARS_TRANSPORT_DESIGN.md` +2 | `tests/server/test_server_stars_routes.py` +1 |
 | `python:moira.facade:minor_progression` | `minor_progression` | `calculation` | yes | `canonical` | `moira/progressions.py:2807` | `docs/architecture/MOIRA_SERVER_PHASE8_LEDGER.md` +1 | `tests/server/test_server_phase8_arc_progression_routes.py` +4 |
 | `python:moira.facade:mixed_origin_harmonic_transit_forecast` | `mixed_origin_harmonic_transit_forecast` | `calculation` | yes | `canonical` | `moira/harmonic_transits.py:755` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/unit/test_harmonic_transits.py` |
@@ -780,7 +782,7 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:planetary_hours_for_day` | `planetary_hours_for_day` | `calculation` | yes | `canonical` | `moira/cycles.py:1847` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/test_api_reference_validation.py` +1 |
 | `python:moira.facade:planetary_hours_with_truth` | `planetary_hours_with_truth` | `calculation` | yes | `canonical` | `moira/planetary_hours.py:402` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_planetary_hours_api.py` |
 | `python:moira.facade:planetary_node` | `planetary_node` | `calculation` | yes | `canonical` | `moira/planetary_nodes.py:218` | `docs/architecture/P11-08_PLANETARY_NODES_TRANSPORT_DESIGN.md` +5 | `tests/unit/test_api_surface_adversarial_audit.py` +1 |
-| `python:moira.facade:planetary_pictures` | `planetary_pictures` | `calculation` | yes | `canonical` | `moira/midpoints.py:871` | `wiki/02_standards/API_REFERENCE.md` | `tests/server/test_server_relationship_routes.py` +1 |
+| `python:moira.facade:planetary_pictures` | `planetary_pictures` | `calculation` | yes | `canonical` | `moira/midpoints.py:875` | `wiki/02_standards/API_REFERENCE.md` | `tests/server/test_server_relationship_routes.py` +1 |
 | `python:moira.facade:planetary_relationships` | `planetary_relationships` | `calculation` | yes | `canonical` | `moira/vedic_dignities.py:694` | `docs/architecture/P9-08_VEDIC_DIGNITIES_TRANSPORT_DESIGN.md` +3 | `tests/server/test_server_vedic_dignities_routes.py` +4 |
 | `python:moira.facade:planetary_solar_phase_truth` | `planetary_solar_phase_truth` | `calculation` | yes | `canonical` | `moira/dignities.py:597` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/server/test_server_dignities_routes.py` +4 |
 | `python:moira.facade:planetocentric_at` | `planetocentric_at` | `calculation` | yes | `canonical` | `moira/planetocentric.py:306` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/unit/test_planetary_frame_contracts.py` +1 |
@@ -833,7 +835,7 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:return_series` | `return_series` | `calculation` | yes | `canonical` | `moira/cycles.py:1117` | `wiki/02_standards/API_REFERENCE.md` | `tests/test_api_reference_validation.py` +1 |
 | `python:moira.facade:sade_sati_status` | `sade_sati_status` | `calculation` | yes | `canonical` | `moira/sade_sati.py:234` | `wiki/06_roadmap/vedic_jyotish_phase2_gaps.md` | `tests/server/test_server_vedic_phase2_routes.py` +3 |
 | `python:moira.facade:sade_sati_windows` | `sade_sati_windows` | `calculation` | yes | `canonical` | `moira/sade_sati.py:287` | `wiki/06_roadmap/vedic_jyotish_phase2_gaps.md` | `tests/server/test_server_time_scale_adapters.py` +4 |
-| `python:moira.facade:safe_datetime_from_jd` | `safe_datetime_from_jd` | `calculation` | yes | `canonical` | `moira/julian.py:838` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_api_surface_adversarial_audit.py` +3 |
+| `python:moira.facade:safe_datetime_from_jd` | `safe_datetime_from_jd` | `calculation` | yes | `canonical` | `moira/julian.py:839` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_api_surface_adversarial_audit.py` +3 |
 | `python:moira.facade:sahl_matter_profile_at` | `sahl_matter_profile_at` | `composition_profile` | yes | `canonical` | `moira/_western_electional_sahl_matter.py:1361` | `CHANGELOG.md` +4 | `tests/integration/test_sahl_electional_de441.py` +4 |
 | `python:moira.facade:sahl_moon_condition_at` | `sahl_moon_condition_at` | `calculation` | yes | `canonical` | `moira/western_electional.py:2352` | `docs/architecture/P13-U1_SAHL_ON_ELECTIONS_RULE_INVENTORY.md` +2 | `tests/integration/test_sahl_electional_de441.py` +5 |
 | `python:moira.facade:sample_paran_field` | `sample_paran_field` | `calculation` | yes | `canonical` | `moira/parans.py:1372` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/benchmark_paran_performance.py` +3 |
@@ -911,10 +913,10 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:tertiary_progression` | `tertiary_progression` | `calculation` | yes | `canonical` | `moira/progressions.py:2274` | `docs/architecture/MOIRA_SERVER_PHASE8_LEDGER.md` +2 | `tests/server/test_server_phase8_arc_progression_routes.py` +3 |
 | `python:moira.facade:tithi_condition_profile` | `tithi_condition_profile` | `composition_profile` | yes | `canonical` | `moira/panchanga.py:928` | `docs/architecture/MOIRA_SERVER_PHASE9_LEDGER.md` +2 | `tests/unit/test_api_surface_adversarial_audit.py` +1 |
 | `python:moira.facade:tithi_pravesha` | `tithi_pravesha` | `calculation` | yes | `canonical` | `moira/vedic_returns.py:175` | `wiki/06_roadmap/VEDIC_OPENJYOTISH_GAP_IMPLEMENTATION_PLAN_2026-11-27.md` | `tests/server/test_server_vedic_returns.py` |
-| `python:moira.facade:to_dial` | `to_dial` | `calculation` | yes | `canonical` | `moira/midpoints.py:578` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_midpoints.py` |
-| `python:moira.facade:to_dial_22_5` | `to_dial_22_5` | `calculation` | yes | `canonical` | `moira/midpoints.py:654` | — | `tests/unit/test_midpoints.py` |
-| `python:moira.facade:to_dial_45` | `to_dial_45` | `calculation` | yes | `canonical` | `moira/midpoints.py:640` | — | `tests/unit/test_midpoints.py` |
-| `python:moira.facade:to_dial_90` | `to_dial_90` | `calculation` | yes | `canonical` | `moira/midpoints.py:626` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_astrology_adversarial_gauntlet.py` +2 |
+| `python:moira.facade:to_dial` | `to_dial` | `calculation` | yes | `canonical` | `moira/midpoints.py:582` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_midpoints.py` |
+| `python:moira.facade:to_dial_22_5` | `to_dial_22_5` | `calculation` | yes | `canonical` | `moira/midpoints.py:658` | — | `tests/unit/test_midpoints.py` |
+| `python:moira.facade:to_dial_45` | `to_dial_45` | `calculation` | yes | `canonical` | `moira/midpoints.py:644` | — | `tests/unit/test_midpoints.py` |
+| `python:moira.facade:to_dial_90` | `to_dial_90` | `calculation` | yes | `canonical` | `moira/midpoints.py:630` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_astrology_adversarial_gauntlet.py` +2 |
 | `python:moira.facade:trace_lilly_moon` | `trace_lilly_moon` | `calculation` | yes | `canonical` | `moira/horary_moon.py:491` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/server/test_server_horary_lilly_routes.py` +1 |
 | `python:moira.facade:trace_lilly_perfection` | `trace_lilly_perfection` | `calculation` | yes | `canonical` | `moira/horary_perfection_routes.py:1215` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/server/test_server_horary_perfection_routes.py` +1 |
 | `python:moira.facade:transit_chart_condition_profile` | `transit_chart_condition_profile` | `composition_profile` | yes | `canonical` | `moira/transits.py:2902` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_transits.py` +1 |
@@ -941,11 +943,13 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:twelfth_part_of` | `twelfth_part_of` | `calculation` | yes | `canonical` | `moira/twelfth_parts.py:75` | `CHANGELOG.md` +1 | `tests/server/test_server_hellenistic_atoms_routes.py` +4 |
 | `python:moira.facade:twilight_times` | `twilight_times` | `calculation` | yes | `canonical` | `moira/rise_set.py:994` | `wiki/02_standards/API_REFERENCE.md` +2 | `tests/integration/test_twilight_external_reference.py` +3 |
 | `python:moira.facade:uranian_at` | `uranian_at` | `calculation` | yes | `canonical` | `moira/uranian.py:367` | `docs/architecture/MOIRA_SERVER_PHASE12_LEDGER.md` +3 | `tests/server/test_server_uranian_routes.py` +1 |
-| `python:moira.facade:ut_to_tt` | `ut_to_tt` | `calculation` | yes | `canonical` | `moira/julian.py:2578` | `CHANGELOG.md` +14 | `tests/integration/test_astrocartography_physical_horizon.py` +65 |
-| `python:moira.facade:utc_to_tt` | `utc_to_tt` | `calculation` | yes | `canonical` | `moira/julian.py:1827` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/integration/test_local_space_destination_de441.py` +28 |
-| `python:moira.facade:utc_to_tt_with_truth` | `utc_to_tt_with_truth` | `calculation` | yes | `canonical` | `moira/julian.py:2376` | `wiki/02_standards/API_REFERENCE.md` | `tests/integration/test_r2b_truth_evidence.py` +1 |
-| `python:moira.facade:utc_to_ut1` | `utc_to_ut1` | `calculation` | yes | `canonical` | `moira/julian.py:2293` | `wiki/02_standards/API_REFERENCE.md` +5 | `tests/integration/test_bulletin_a_044_c2t_erfa.py` +80 |
-| `python:moira.facade:utc_to_ut1_with_truth` | `utc_to_ut1_with_truth` | `calculation` | yes | `canonical` | `moira/julian.py:2331` | `wiki/02_standards/API_REFERENCE.md` | `tests/integration/test_r2b_truth_evidence.py` +1 |
+| `python:moira.facade:uranian_picture_profile` | `uranian_picture_profile` | `composition_profile` | yes | `canonical` | `moira/uranian_pictures.py:182` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_pictures.py` |
+| `python:moira.facade:uranian_sensitive_point` | `uranian_sensitive_point` | `calculation` | yes | `canonical` | `moira/uranian_pictures.py:161` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_pictures.py` |
+| `python:moira.facade:ut_to_tt` | `ut_to_tt` | `calculation` | yes | `canonical` | `moira/julian.py:2581` | `CHANGELOG.md` +14 | `tests/integration/test_astrocartography_physical_horizon.py` +65 |
+| `python:moira.facade:utc_to_tt` | `utc_to_tt` | `calculation` | yes | `canonical` | `moira/julian.py:1830` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/integration/test_local_space_destination_de441.py` +28 |
+| `python:moira.facade:utc_to_tt_with_truth` | `utc_to_tt_with_truth` | `calculation` | yes | `canonical` | `moira/julian.py:2379` | `wiki/02_standards/API_REFERENCE.md` | `tests/integration/test_r2b_truth_evidence.py` +1 |
+| `python:moira.facade:utc_to_ut1` | `utc_to_ut1` | `calculation` | yes | `canonical` | `moira/julian.py:2296` | `wiki/02_standards/API_REFERENCE.md` +5 | `tests/integration/test_bulletin_a_044_c2t_erfa.py` +80 |
+| `python:moira.facade:utc_to_ut1_with_truth` | `utc_to_ut1_with_truth` | `calculation` | yes | `canonical` | `moira/julian.py:2334` | `wiki/02_standards/API_REFERENCE.md` | `tests/integration/test_r2b_truth_evidence.py` +1 |
 | `python:moira.facade:valens_transmission_graph` | `valens_transmission_graph` | `calculation` | yes | `canonical` | `moira/valens_transmissions.py:104` | `wiki/03_release/RELEASE_NOTES_6.3.0.md` | `tests/unit/test_api_surface_adversarial_audit.py` +2 |
 | `python:moira.facade:validate_alternate_dasha_output` | `validate_alternate_dasha_output` | `validation_helper` | no | `canonical` | `moira/dasha_systems.py:939` | `docs/architecture/P9-10_ALTERNATE_DASHAS_TRANSPORT_DESIGN.md` +2 | `tests/unit/test_api_surface_adversarial_audit.py` +1 |
 | `python:moira.facade:validate_ashtakavarga_output` | `validate_ashtakavarga_output` | `validation_helper` | no | `canonical` | `moira/ashtakavarga.py:945` | `docs/architecture/MOIRA_SERVER_PHASE9_LEDGER.md` +3 | `tests/unit/test_api_surface_adversarial_audit.py` +1 |
