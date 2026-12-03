@@ -12,6 +12,7 @@ from moira import (
     uranian_discover_axes, uranian_house_profile,
     uranian_picture_profile, uranian_sensitive_point,
 )
+from moira import uranian_houses
 from moira import uranian_timing as timing
 from moira.julian import jd_from_datetime
 
@@ -207,6 +208,79 @@ def test_cross_house_full_wheel_matches_both_ends_of_distinct_pairs():
     assert match.term.geometry.longitude_deg == 20
     assert match.term.geometry.matched_longitude_deg == 200
     assert (match.relative_placement.factor, match.relative_placement.house) == ("Jupiter", 4)
+
+
+@pytest.mark.parametrize("seed_pair", [("A", "B"), ("B", "A")])
+def test_cross_house_search_matches_both_ends_of_full_wheel_seed(seed_pair):
+    positions = {
+        "MC": 270, "ASC": 0, "Sun": 0, "Moon": 270, "Mean Node": 185, "A": 0, "B": 20,
+        "C": 10, "D": 190, "E": 11, "F": 191, "G": nextafter(191, inf),
+    }
+    profile = uranian_house_profile(positions, obliquity_deg=23.45)
+    pairs = [(name, name) for name in "CDEFG"] + [("A", "B")]
+    for orb, expected in (
+        (0, {"C": (10, 0), "D": (190, 0), "A": (10, 0)}),
+        (nextafter(1.0, 0), {"C": (10, 0), "D": (190, 0), "A": (10, 0)}),
+        (1, {"C": (10, 0), "D": (190, 0), "E": (10, 1), "F": (190, 1), "A": (10, 0)}),
+    ):
+        result, = profile.search_cross_house_axes(
+            1, seed_pairs=[seed_pair], pairs=pairs, dial_deg=360, orb_deg=orb,
+        )
+        assert tuple(f.name for f in result.seed.factors) == seed_pair
+        assert result.seed.geometry.longitude_deg == 10
+        matched = {m.term.factors[0].name: m for m in result.matches}
+        assert matched.keys() == expected.keys()
+        for name, (seed_end, offset) in expected.items():
+            match = matched[name]
+            assert match.seed_longitude_deg == seed_end
+            assert match.term.geometry.matched_longitude_deg == seed_end + offset
+            assert match.term.geometry.dial_offset_deg == offset
+
+
+def test_cross_house_recovers_selected_true_node_from_older_profile():
+    positions = {"MC": 270, "ASC": 0, "Sun": 0, "Moon": 270, "True Node": 10, "Mean Node": 80, "Mars": 20}
+    fresh = uranian_house_profile(positions, obliquity_deg=23.45, node_name="True Node")
+    restored = object.__new__(type(fresh))
+    # The slotted dataclass pickle from before _node_key and _longitude_ratios.
+    restored.__setstate__([fresh.frames, fresh.meridian_method, fresh.sources])
+    assert restored.planet_house_frame("True Node") == fresh.planet_house_frame("True Node")
+    assert restored.planet_house_frame("Mean Node") == fresh.planet_house_frame("Mean Node")
+
+    seed = (("True Node", "Mars"),)
+    found, = restored.search_cross_house_axes(1, seed_pairs=seed, pairs=seed, orb_deg=0)
+    match, = found.matches
+    assert (match.relative_placement.frame, match.relative_placement.house) == ("node", 1)
+    assert restored.search_cross_house_axes(1) == fresh.search_cross_house_axes(1)
+
+
+def test_cross_house_ambiguous_older_node_evidence_preserves_known_wheels():
+    positions = {"MC": 270, "ASC": 0, "Sun": 0, "Moon": 270, "True Node": 10, "Mean Node": 10, "Mars": 20}
+    fresh = uranian_house_profile(positions, obliquity_deg=23.45, node_name="True Node")
+    restored = type(fresh)(fresh.frames, fresh.meridian_method)
+    assert fresh.planet_house_frame("True Node").name == "node"
+    assert restored.planet_house_frame("Mars").name == "planet:Mars"
+    with pytest.raises(ValueError, match="selected node.*ambiguous"):
+        restored.planet_house_frame("True Node")
+    with pytest.raises(ValueError, match="selected node.*ambiguous"):
+        restored.search_cross_house_axes(1)
+    fixed_pairs = (("Mars", "Mars"),)
+    result, = restored.search_cross_house_axes(1, seed_pairs=fixed_pairs, pairs=fixed_pairs, orb_deg=0)
+    assert result.matches[0].relative_placement.house == 4
+
+
+def test_cross_house_empty_seed_search_skips_midpoint_generation(monkeypatch):
+    positions = {"MC": 270, "ASC": 0, "Sun": 0, "Moon": 270, "Mean Node": 0, "A": 10, "B": 20}
+    profile = uranian_house_profile(positions, obliquity_deg=23.45)
+
+    def unexpected_midpoint(*args):
+        pytest.fail("An empty seed search must not calculate midpoints")
+
+    monkeypatch.setattr(uranian_houses, "_midpoint", unexpected_midpoint)
+    assert profile.search_cross_house_axes(1, seed_pairs=iter(())) == ()
+    assert profile.placements_in_house(6) == ()
+    assert profile.search_cross_house_axes(6) == ()
+    with pytest.raises(ValueError, match="Unknown Uranian operand 'Missing' in the chart"):
+        profile.search_cross_house_axes(1, seed_pairs=(), pairs=(("Missing", "A"),))
 
 
 @pytest.mark.parametrize("argument", ["pairs", "seed_pairs"])

@@ -265,6 +265,10 @@ Sun, Ascendant, Moon, and the selected lunar node use their existing
 Earth, Meridian, Sun, Ascendant, Moon, and Node wheels. This preserves
 the chosen Meridian policy. Cusps start their houses and membership uses
 the original coordinates before display rounding.
+For older saved profiles, the node wheel identifies the selected node
+when exactly one eligible factor occupies its anchor. If two eligible
+factors share that position, rebuild the profile with the original
+`node_name` for searches that rely on their node-wheel role or WSL order.
 [Witte, *Die Häuser der Planeten*, pp. 119–121](https://www.astrax.de/pdf/41_Die%20Haeuser%20der%20Planeten_1924%20AstrBlaetter%20119-121.pdf#page=3)
 
 `profile.search_cross_house_axes(n)` uses the occupants of house `n`
@@ -281,9 +285,12 @@ factors follow the WSL factors in name order. Optional `seed_pairs`
 and `pairs` restrict the two stages independently. They preserve the
 supplied pair orientation, so explicitly reversing the operands can
 change the house label while keeping the same midpoint. Admission uses
-the inclusive distance from the seed on the selected dial. On the full
-wheel either end of a distinct-factor midpoint can match. A self-pair
-contributes its single longitude.
+the inclusive distance from the seed on the selected dial. On the
+360° wheel, a distinct pair supplies both ends of its midpoint axis as
+a seed or as a candidate. A self-pair supplies one longitude. Each match
+records its seed end as `seed_longitude_deg` on the full zodiac circle
+and measures its residual from that end. Each ordered candidate appears
+once per seed. When distances tie, the shorter-arc seed end is used.
 
 ```python
 from fractions import Fraction

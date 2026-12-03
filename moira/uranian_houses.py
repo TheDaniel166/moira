@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from bisect import bisect_right
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from fractions import Fraction
 from itertools import combinations_with_replacement
 from typing import Literal
@@ -27,6 +27,10 @@ _WITTE_MERIDIAN = "https://www.astrax.de/pdf/38_Die%20Haeuser%20des%20Geburtsmer
 _LEFELDT = "https://www.astrax.de/pdf/WSL_Anleitg_Haeuser-Ordnung.pdf"
 _WITTE_PLANET_HOUSES = "https://www.astrax.de/pdf/41_Die%20Haeuser%20der%20Planeten_1924%20AstrBlaetter%20119-121.pdf#page=3"
 _MeridianMethod = Literal["equatorial", "equal_ecliptic"]
+_FIXED_HOUSE_WHEELS = {
+    "aries point": "earth", "mc": "meridian", "sun": "sun", "asc": "ascendant", "moon": "moon",
+}
+_AMBIGUOUS_NODE = "The selected node is ambiguous in this older house profile. Rebuild it with the original node_name."
 
 
 def _house_factor_key(name: str) -> str:
@@ -53,6 +57,15 @@ def _named_pairs(
                 raise ValueError(f"Unknown Uranian operand {name!r} {context}")
             keys.append(key)
         yield keys[0], keys[1]
+
+
+def _restore_house_state(
+    instance: UranianHouseAxisMatch | UranianHouseProfile, state: Sequence[object],
+) -> None:
+    """Fill appended slots with their defaults when reading older pickles."""
+    for index, attribute in enumerate(fields(instance)):
+        value = state[index] if index < len(state) else attribute.default
+        object.__setattr__(instance, attribute.name, value)
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,11 +104,15 @@ class UranianHousePicture:
 
 @dataclass(frozen=True, slots=True)
 class UranianHouseAxisMatch:
-    """An ordered half-sum, its relative house, and its six-wheel placements."""
+    """An ordered half-sum, its house evidence, and its matched seed longitude."""
 
     term: UranianAxisTerm
     relative_placement: UranianHousePlacement
     placements: tuple[UranianHousePlacement, ...]
+    seed_longitude_deg: float | None = field(default=None, kw_only=True)
+
+    def __setstate__(self, state: Sequence[object]) -> None:
+        _restore_house_state(self, state)
 
 
 @dataclass(frozen=True, slots=True)
@@ -165,7 +182,10 @@ class UranianHouseProfile:
     sources: tuple[str, str] = (_LEFELDT, _WITTE_MERIDIAN)
     # Factor key, numerator and denominator for coordinates rounded for display.
     _longitude_ratios: tuple[tuple[str, int, int], ...] = field(default=(), repr=False, kw_only=True)
-    _node_key: str = field(default="mean node", repr=False, kw_only=True)
+    _node_key: str | None = field(default=None, repr=False, kw_only=True)
+
+    def __setstate__(self, state: Sequence[object]) -> None:
+        _restore_house_state(self, state)
 
     def placements_in_house(self, house: int) -> tuple[UranianHousePlacement, ...]:
         """Collect the factors in one numbered house across all six wheels."""
@@ -239,14 +259,29 @@ class UranianHouseProfile:
             for key, placements in chart.items()
         }
 
+    def _node_anchor_candidates(self) -> tuple[str, ...]:
+        """Read the configured node or recover its identity from the saved cusp."""
+        if self._node_key is not None:
+            return (self._node_key,)
+        node_wheel = next((frame for frame in self.frames if frame.name == "node"), None)
+        if node_wheel is None:
+            return ()
+        return tuple(
+            key for placement in node_wheel.placements
+            if placement.house == node_wheel.anchor_house
+            and placement.longitude_deg == node_wheel.anchor_longitude_deg
+            and (key := _house_factor_key(placement.factor)) not in _FIXED_HOUSE_WHEELS
+        )
+
     def _centered_frame(
-        self, key: str, positions: Mapping[str, tuple[str, Fraction]],
+        self, key: str, positions: Mapping[str, tuple[str, Fraction]], node_candidates: tuple[str, ...],
     ) -> UranianHouseFrame:
         factor, anchor = positions[key]
-        existing = {
-            "aries point": "earth", "mc": "meridian", "sun": "sun", "asc": "ascendant",
-            "moon": "moon", getattr(self, "_node_key", "mean node"): "node",
-        }.get(key)
+        existing = _FIXED_HOUSE_WHEELS.get(key)
+        if key in node_candidates:
+            if len(node_candidates) != 1:
+                raise ValueError(_AMBIGUOUS_NODE)
+            existing = "node"
         for frame in self.frames:
             if frame.name == existing:
                 return frame
@@ -264,7 +299,7 @@ class UranianHouseProfile:
         key = _house_factor_key(planet)
         if key not in chart:
             raise ValueError(f"Unknown Uranian house anchor {planet!r}")
-        return self._centered_frame(key, self._positions(chart))
+        return self._centered_frame(key, self._positions(chart), self._node_anchor_candidates())
 
     def search_cross_house_axes(
         self,
@@ -279,6 +314,7 @@ class UranianHouseProfile:
 
         Both seed factors must occupy the requested house. Compare each
         chart-wide term with the fixed seed axis using the inclusive orb.
+        A full-wheel pair of distinct seed factors supplies both axis ends.
         The first factor of a match defines the wheel in which the second
         factor is placed. Automatic pairs follow WSL factor order. Supply
         ordered name pairs to select seeds or restrict the chart-wide terms.
@@ -292,13 +328,26 @@ class UranianHouseProfile:
             raise ValueError("Uranian orb must be nonnegative")
 
         chart = _placements_by_factor(p for frame in self.frames for p in frame.placements)
+        selected_seeds = None if seed_pairs is None else dict.fromkeys(
+            _named_pairs(seed_pairs, occupants, f"in house {house}")
+        )
+        selected_pairs = None if pairs is None else dict.fromkeys(_named_pairs(pairs, chart, "in the chart"))
+        if not (occupants if selected_seeds is None else selected_seeds):
+            return ()
+        node_candidates = self._node_anchor_candidates()
+        if len(node_candidates) > 1 and (
+            selected_pairs is None or (selected_seeds is None and any(key in occupants for key in node_candidates))
+        ):
+            raise ValueError(_AMBIGUOUS_NODE)
+
         positions = self._positions(chart)
         factors = {
             key: UranianFactor(name, _display_longitude(longitude, _CIRCLE))
             for key, (name, longitude) in positions.items()
         }
+        node_order = node_candidates if len(node_candidates) == 1 else ()
         order = (
-            "mc", "aries point", "sun", "asc", "moon", getattr(self, "_node_key", "mean node"),
+            "mc", "aries point", "sun", "asc", "moon", *node_order,
             "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto",
             "cupido", "hades", "zeus", "kronos", "apollon", "admetos", "vulkanus", "poseidon",
         )
@@ -307,12 +356,9 @@ class UranianHouseProfile:
         ordered = sorted(chart, key=lambda key: (ranks.get(key, len(ranks)), key))
         seeds = (
             combinations_with_replacement((key for key in ordered if key in occupants), 2)
-            if seed_pairs is None else dict.fromkeys(_named_pairs(seed_pairs, occupants, f"in house {house}"))
+            if selected_seeds is None else selected_seeds
         )
-        candidates = (
-            combinations_with_replacement(ordered, 2)
-            if pairs is None else dict.fromkeys(_named_pairs(pairs, chart, "in the chart"))
-        )
+        candidates = combinations_with_replacement(ordered, 2) if selected_pairs is None else selected_pairs
 
         def half_sum(first: str, second: str) -> Fraction:
             return _midpoint(positions[first][1], positions[second][1])
@@ -326,13 +372,17 @@ class UranianHouseProfile:
             matches = []
             for left, right, longitude in terms:
                 matched = _midpoint_axis_match(longitude, focus, dial) if left != right else longitude
-                if abs(_signed_offset(matched - focus, dial)) > orb:
+                seed_end = _midpoint_axis_match(focus, matched, dial) if first != second else focus
+                if abs(_signed_offset(matched - seed_end, dial)) > orb:
                     continue
                 if left not in centered:
-                    frame = self._centered_frame(left, positions)
+                    frame = self._centered_frame(left, positions, node_candidates)
                     centered[left] = {_house_factor_key(p.factor): p for p in frame.placements}
-                term = UranianAxisTerm((factors[left], factors[right]), _evidence(longitude, matched, focus, dial))
-                matches.append(UranianHouseAxisMatch(term, centered[left][right], _pair_placements((left, right), chart)))
+                term = UranianAxisTerm((factors[left], factors[right]), _evidence(longitude, matched, seed_end, dial))
+                matches.append(UranianHouseAxisMatch(
+                    term, centered[left][right], _pair_placements((left, right), chart),
+                    seed_longitude_deg=_display_longitude(seed_end, _CIRCLE),
+                ))
             axes.append(UranianHouseAxis(
                 house, seed, _pair_placements((first, second), occupants), tuple(matches),
                 float(dial), float(orb), self.meridian_method,
