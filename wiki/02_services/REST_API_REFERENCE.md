@@ -3503,8 +3503,12 @@ The additive `computation_truth` object records the chart request's node
 selection, the chart-wheel configuration override and effective node state,
 requested and effective house-system policy, orientation source and anchor,
 aspect tier/orb policy, and the label-placement algorithm and displacement
-summary. Existing chart, house, zodiac, point, aspect, collision-group, and
-configuration fields retain their prior shapes.
+summary. Collision groups report whether their centre is a circular mean or the
+longitude of the case-insensitively first member when the group has a
+numerically zero resultant. The latter is a deterministic display anchor.
+A wheel with zero visible labels has no minimum separation to measure.
+Drawing radii and other numeric configuration values must be finite.
+The packet refuses an aspect request if the scaled orb would be non-finite.
 
 ### Fixed-Star REST Admission Boundary
 

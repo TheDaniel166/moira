@@ -125,6 +125,36 @@ _HOUSE_NODE_LIMITS = {
         for case in (*_LILITH_CASES, *LILITH_INPOP_CASES)
     },
 }
+CHART_WHEEL_SCHEMA = "moira.lightbox-chart-wheel/v1"
+CHART_WHEEL_SURFACE_ID = "rest:POST:/v1/website/chart-wheel/packet"
+CHART_WHEEL_CLAIM_ID = "LB-CHART-WHEEL-PACKET-TRUTH"
+_WHEEL_GEOMETRY = {
+    "angle_deg": 1e-9,
+    "coordinate": 1e-12,
+    "aspect_orb_deg": 1e-9,
+    "label_constraint_deg": 1e-9,
+    "policy_mismatches": 1.0,
+}
+CHART_WHEEL_CASE_LIMITS = {
+    "classic": {**_WHEEL_GEOMETRY, "authority_direction_arcsec": 1.0, "authority_range_km": 0.25},
+    "topocentric": {**_WHEEL_GEOMETRY, "authority_direction_arcsec": 2.0, "authority_range_km": 2.0},
+    **{
+        case: _WHEEL_GEOMETRY
+        for case in ("dark", "dense", "minimal", "print", "catalog-objects", "empty", "radius-warnings",
+                     "weighted-wrap", "weighted-wrap-reversed", "coincident-labels", "disabled-separation",
+                     "transitive-wrap", "zero-resultant", "polar-fallback", "cusp-seam")
+    },
+    **{
+        f"houses/{code}": _WHEEL_GEOMETRY
+        for code in ("AT", "B", "C", "CT", "E", "EM", "H", "K", "M", "MS", "N", "O", "P", "P5", "PSD",
+                     "PSR", "R", "S", "SA", "SP", "T", "U", "V", "W", "X", "Y", "Z")
+    },
+    "swiss-placidus": {**_WHEEL_GEOMETRY, "authority_cusp_deg": 0.001},
+    **{f"optional/H{denominator}": _WHEEL_GEOMETRY for denominator in (13, 32, 36, 40)},
+    "validation": {"policy_mismatches": 1.0},
+}
+
+
 SIDEREAL_SELECTION_SCHEMA = "moira.lightbox-sidereal-selection/v1"
 SIDEREAL_SELECTION_SURFACES = {
     "ayanamsa_scalar": ("python:moira.facade:ayanamsa", "LB-SIDEREAL-PYTHON-TRUTH"),
@@ -539,6 +569,14 @@ def position_residual_measurement(samples: Any, *, surface: str) -> dict[str, An
     schema = SKY_POSITION_MEASUREMENT_SCHEMA if surface == "position_sky" else POSITION_MEASUREMENT_SCHEMA
     return _named_case_residual_measurement(
         samples, surface=surface, surface_id=POSITION_SURFACES[surface][0], schema_version=schema, cases=cases,
+    )
+
+
+def chart_wheel_measurement(samples: Any) -> dict[str, Any]:
+    """Require the reviewed packet geometry, source, and validation cases."""
+    return _named_case_residual_measurement(
+        samples, surface="chart_wheel_packet", surface_id=CHART_WHEEL_SURFACE_ID,
+        schema_version=CHART_WHEEL_SCHEMA, cases=CHART_WHEEL_CASE_LIMITS,
     )
 
 
@@ -1018,6 +1056,9 @@ def replay_contract(
             ("ecliptic_residual", ECLIPTIC_SAMPLE_PROPERTY, ecliptic_residual_measurement),
         ),
     }
+    measurement_contracts[CHART_WHEEL_CLAIM_ID] = (
+        ("chart_wheel_packet_residual", "lightbox_chart_wheel_packet", chart_wheel_measurement),
+    )
     for surfaces, summarize in (
         (CHART_BATCH_SURFACES, chart_batch_residual_measurement),
         (HOUSE_NODE_SURFACES, house_node_residual_measurement),

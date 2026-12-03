@@ -21045,7 +21045,7 @@
       "family_id": "uranian-pictures",
       "family_label": "Uranian Pictures",
       "ownership": {
-        "source_line": 332,
+        "source_line": 337,
         "source_path": "moira/uranian_pictures.py"
       },
       "priority": "P2",
@@ -21095,7 +21095,7 @@
       "family_id": "uranian-houses",
       "family_label": "Uranian Houses",
       "ownership": {
-        "source_line": 133,
+        "source_line": 343,
         "source_path": "moira/uranian_houses.py"
       },
       "priority": "P2",
@@ -21145,7 +21145,7 @@
       "family_id": "uranian-pictures",
       "family_label": "Uranian Pictures",
       "ownership": {
-        "source_line": 250,
+        "source_line": 257,
         "source_path": "moira/uranian_pictures.py"
       },
       "priority": "P2",
@@ -38083,7 +38083,7 @@
     }
   ],
   "generated_by": "scripts/generate_lightbox_family_register.py",
-  "inventory_fingerprint_sha256": "453ae3ea5254c3093ecdb88a3da417b20ea9988c85151fbd616802256f80fb27",
+  "inventory_fingerprint_sha256": "667e0e0301a62fb0414fdc960edbe6936d76d192bd67fe782d2585d9fe6bb15e",
   "inventory_schema_version": "moira.lightbox-calculation-inventory/v2",
   "limitations": [
     "Family membership and reviewed structural disposition are not correctness or conformance evidence.",

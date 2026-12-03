@@ -5,8 +5,8 @@
 - Schema: `moira.lightbox-calculation-inventory/v2`
 - Classification: `moira.lightbox-surface-classification/v1`
 - Engine version: `7.0.0`
-- Surface fingerprint: `cfbac4ec648eb421c892a8e25f8aa3044be1dad719be80e8219c8b299b7e4a07`
-- API structural fingerprint: `453ae3ea5254c3093ecdb88a3da417b20ea9988c85151fbd616802256f80fb27`
+- Surface fingerprint: `862424b259d50c84093dda9d0be921aafd849bf7314ffb85488f9a76ca06ce6c`
+- API structural fingerprint: `667e0e0301a62fb0414fdc960edbe6936d76d192bd67fe782d2585d9fe6bb15e`
 - Structural fingerprint schema: `moira.lightbox-structural-fingerprint/v1`
 - REST schema renderer: FastAPI `0.136.3`, Pydantic `2.14.3`
 - Python authority: `moira.facade.__all__` plus runtime source ownership
@@ -22,7 +22,7 @@ Conservative rule: an ambiguous public callable remains in calculation scope. Ty
 
 | Surface | Total | In calculation scope | Explicit aliases | In-scope without documentation mention | In-scope without test mention |
 |---|---:|---:|---:|---:|---:|
-| Python facade | 2760 | 894 | 2 | 72 | 2 |
+| Python facade | 2762 | 894 | 2 | 72 | 2 |
 | REST operations | 676 | 614 | 3 | 0 | 8 |
 
 ### Python export kinds
@@ -30,7 +30,7 @@ Conservative rule: an ambiguous public callable remains in calculation scope. Ty
 | Kind | Count |
 |---|---:|
 | `class` | 29 |
-| `dataclass` | 1306 |
+| `dataclass` | 1308 |
 | `enum` | 275 |
 | `exception` | 45 |
 | `function` | 937 |
@@ -42,7 +42,7 @@ Conservative rule: an ambiguous public callable remains in calculation scope. Ty
 |---|---:|
 | `calculation` | 806 |
 | `composition_profile` | 88 |
-| `excluded_type` | 1655 |
+| `excluded_type` | 1657 |
 | `excluded_value` | 168 |
 | `reference_query` | 31 |
 | `validation_helper` | 12 |
@@ -944,11 +944,11 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:twilight_times` | `twilight_times` | `calculation` | yes | `canonical` | `moira/rise_set.py:994` | `wiki/02_standards/API_REFERENCE.md` +2 | `tests/integration/test_twilight_external_reference.py` +3 |
 | `python:moira.facade:uranian_activation_search` | `uranian_activation_search` | `calculation` | yes | `canonical` | `moira/uranian_timing.py:307` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_workflows.py` |
 | `python:moira.facade:uranian_at` | `uranian_at` | `calculation` | yes | `canonical` | `moira/uranian.py:367` | `docs/architecture/MOIRA_SERVER_PHASE12_LEDGER.md` +3 | `tests/server/test_server_uranian_routes.py` +1 |
-| `python:moira.facade:uranian_discover_axes` | `uranian_discover_axes` | `calculation` | yes | `canonical` | `moira/uranian_pictures.py:332` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_workflows.py` |
+| `python:moira.facade:uranian_discover_axes` | `uranian_discover_axes` | `calculation` | yes | `canonical` | `moira/uranian_pictures.py:337` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_workflows.py` |
 | `python:moira.facade:uranian_forecast_profile` | `uranian_forecast_profile` | `composition_profile` | yes | `canonical` | `moira/uranian_timing.py:196` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_workflows.py` |
-| `python:moira.facade:uranian_house_profile` | `uranian_house_profile` | `composition_profile` | yes | `canonical` | `moira/uranian_houses.py:133` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_workflows.py` |
+| `python:moira.facade:uranian_house_profile` | `uranian_house_profile` | `composition_profile` | yes | `canonical` | `moira/uranian_houses.py:343` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_workflows.py` |
 | `python:moira.facade:uranian_personal_daily_horoscope` | `uranian_personal_daily_horoscope` | `calculation` | yes | `canonical` | `moira/uranian_timing.py:243` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_workflows.py` |
-| `python:moira.facade:uranian_picture_profile` | `uranian_picture_profile` | `composition_profile` | yes | `canonical` | `moira/uranian_pictures.py:250` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_pictures.py` +1 |
+| `python:moira.facade:uranian_picture_profile` | `uranian_picture_profile` | `composition_profile` | yes | `canonical` | `moira/uranian_pictures.py:257` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_pictures.py` +1 |
 | `python:moira.facade:uranian_sensitive_point` | `uranian_sensitive_point` | `calculation` | yes | `canonical` | `moira/uranian_pictures.py:203` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_pictures.py` +1 |
 | `python:moira.facade:ut_to_tt` | `ut_to_tt` | `calculation` | yes | `canonical` | `moira/julian.py:2581` | `CHANGELOG.md` +14 | `tests/integration/test_astrocartography_physical_horizon.py` +66 |
 | `python:moira.facade:utc_to_tt` | `utc_to_tt` | `calculation` | yes | `canonical` | `moira/julian.py:1830` | `wiki/02_standards/API_REFERENCE.md` +2 | `tests/integration/test_local_space_destination_de441.py` +28 |

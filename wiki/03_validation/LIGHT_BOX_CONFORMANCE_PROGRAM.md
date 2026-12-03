@@ -490,6 +490,42 @@ catalog orbit and node accuracy remain governed by their own evidence.
   the source-choice and catalogue limits described in the
   [ayanamsa doctrine standard](../02_standards/AYANAMSA_DOCTRINE_STANDARD.md).
 
+### Chart-wheel packet
+
+The replay calls the engine's chart-wheel packet through HTTP. It checks
+the nested chart and house vessels against their direct engine routes and
+reconstructs the zodiac, cusp endpoints, house arcs, plotted bodies and
+aspect chords with an independent complex-plane rotation. Directed
+half-open arcs independently determine house membership, including at 0°.
+All four orientations, five preset configurations, both glyph sets, four
+label modes, enabled and disabled aspect selection, tier 0/1/2 and null,
+all four optional harmonic sets, node overrides, default and selected
+bodies, unknown time, topocentric input, empty input, and admitted catalog
+objects have direct packet cases. The 27 house systems are exercised at a
+temperate latitude. A separate polar Koch case checks the default
+Porphyry fallback and its reported reason.
+
+- Coordinates must agree within 1e-12 wheel units. Angular projections,
+  aspect orbs and label separation must agree within 1e-9 degrees.
+  Independent graph connectivity tests transitive collision groups across
+  the seam and weighted examples measure label displacement. A symmetric
+  group with zero resultant uses a deterministic member longitude and
+  reports the choice in `center_method`. Empty and hidden labels have
+  no separation warning, and dense feasible packing reports the actual
+  available separation. Labels preserve the astronomical point geometry.
+- [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/manual.html) provides
+  frozen DE441 apparent directions and ranges for the geocentric J2000
+  chart and a New York topocentric eclipse Moon. The direction/range
+  limits are 1 arcsec/0.25 km and 2 arcsec/2 km respectively. A dated
+  Placidus packet directly compares its cusp primitives with the frozen
+  Swiss Ephemeris house corpus at a 0.001-degree tolerance.
+- Validation probes non-finite config values, an orb scale that would
+  overflow the allowed orb, unknown options and bodies, unavailable
+  house orientation, unknown-time house requests, invalid observers and
+  naive timestamps. Decision and provenance checks require zero
+  mismatches. The receipt covers engine primitives. Font metrics and
+  pixel placement belong to the renderer.
+
 ### True obliquity
 
 The `LB-FOUNDATION-FRAME-SINGULARITY-TRUTH` replay compares both true-obliquity

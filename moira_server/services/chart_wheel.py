@@ -7,6 +7,7 @@ import math
 from moira import Moira
 from moira.aspects import find_aspects
 from moira.constants import SIGNS, SIGN_SYMBOLS, sign_of
+from moira.coordinates import normalize_degrees
 from moira.houses import HouseCusps, assign_house
 
 from ..models.chart import HousesRequest
@@ -158,12 +159,8 @@ def validate_chart_wheel_config(config: ChartWheelConfig) -> ChartWheelConfigVal
     )
 
 
-def _norm(value: float) -> float:
-    return value % 360.0
-
-
 def _angle_for_longitude(longitude: float, offset: float) -> float:
-    return _norm(offset - longitude)
+    return normalize_degrees(offset - longitude)
 
 
 def _xy(angle_deg: float, radius: float) -> ChartWheelCoordinateResponse:
@@ -175,17 +172,17 @@ def _xy(angle_deg: float, radius: float) -> ChartWheelCoordinateResponse:
 
 
 def _angular_distance(a: float, b: float) -> float:
-    return abs((_norm(a - b + 180.0)) - 180.0)
+    return abs((normalize_degrees(a - b + 180.0)) - 180.0)
 
 
 def _signed_angular_delta(value: float, origin: float) -> float:
-    return (_norm(value - origin + 180.0)) - 180.0
+    return (normalize_degrees(value - origin + 180.0)) - 180.0
 
 
 def _minimum_circular_separation(angles: list[float]) -> float | None:
     if len(angles) < 2:
         return None
-    ordered = sorted(_norm(angle) for angle in angles)
+    ordered = sorted(normalize_degrees(angle) for angle in angles)
     gaps = [
         ordered[index + 1] - ordered[index]
         for index in range(len(ordered) - 1)
@@ -201,10 +198,10 @@ def _layout_label_angles(
     """Lay out labels on a circle without changing their source point angles."""
 
     if not points:
-        return {}, "identity", 0.0, None, True
+        return {}, "identity", requested_separation, None, True
 
     ordered = sorted(
-        ((key, _norm(angle), priority) for key, angle, priority in points),
+        ((key, normalize_degrees(angle), priority) for key, angle, priority in points),
         key=lambda item: (item[1], -item[2], item[0].casefold(), item[0]),
     )
     if len(ordered) == 1 or requested_separation <= 0.0:
@@ -267,7 +264,7 @@ def _layout_label_angles(
                 cost,
                 tuple(key for key, _, _ in unwrapped),
                 {
-                    key: _norm(label_angle)
+                    key: normalize_degrees(label_angle)
                     for (key, _, _), label_angle in zip(
                         unwrapped,
                         translated_angles,
@@ -285,7 +282,7 @@ def _layout_label_angles(
         # The effective separation is geometrically feasible by construction.
         # This branch is only a numerical fallback and preserves the sorted order.
         label_angles = {
-            key: _norm(ordered[0][1] + index * effective_separation)
+            key: normalize_degrees(ordered[0][1] + index * effective_separation)
             for index, (key, _, _) in enumerate(ordered)
         }
 
@@ -302,10 +299,15 @@ def _layout_label_angles(
     )
 
 
-def _mean_longitude(longitudes: list[float]) -> float:
-    x = sum(math.cos(math.radians(value)) for value in longitudes)
-    y = sum(math.sin(math.radians(value)) for value in longitudes)
-    return _norm(math.degrees(math.atan2(y, x)))
+def _collision_center(points: list[tuple[str, float]]) -> tuple[float, str]:
+    x = math.fsum(math.cos(math.radians(longitude)) for _, longitude in points)
+    y = math.fsum(math.sin(math.radians(longitude)) for _, longitude in points)
+    if math.hypot(x, y) <= len(points) * 1e-12:
+        # A symmetric ring has no circular mean. Anchor its display lane
+        # deterministically to a member instead of interpreting roundoff.
+        _, longitude = min(points, key=lambda point: (point[0].casefold(), point[0]))
+        return normalize_degrees(longitude), "lexical_member_zero_resultant"
+    return normalize_degrees(math.degrees(math.atan2(y, x))), "circular_mean"
 
 
 def _orientation_offset(config: ChartWheelConfig, asc: float | None) -> float:
@@ -316,11 +318,11 @@ def _orientation_offset(config: ChartWheelConfig, asc: float | None) -> float:
     if config.orientation == "ascendant_left":
         if asc is None:
             raise ValueError("ascendant_left orientation requires houses")
-        return _norm(180.0 + asc)
+        return normalize_degrees(180.0 + asc)
     if config.orientation == "ascendant_right":
         if asc is None:
             raise ValueError("ascendant_right orientation requires houses")
-        return _norm(asc)
+        return normalize_degrees(asc)
     raise ValueError(
         "orientation must be aries_left, aries_right, ascendant_left, or ascendant_right"
     )
@@ -403,13 +405,15 @@ def _collision_groups(
         if len(group) < 2:
             continue
         members = [name for name, _ in group]
+        center_longitude, center_method = _collision_center(group)
         for member in members:
             assignments[member] = group_id
         responses.append(
             ChartWheelCollisionGroupResponse(
                 group_id=group_id,
                 members=members,
-                center_longitude=_mean_longitude([longitude for _, longitude in group]),
+                center_longitude=center_longitude,
+                center_method=center_method,
                 label_lane=group_id,
             )
         )
@@ -576,6 +580,8 @@ def compute_chart_wheel_packet(
             orb_factor=config.orb_factor,
             optional_sets=tuple(config.optional_sets),
         ):
+            if not math.isfinite(aspect.allowed_orb):
+                raise ValueError("orb_factor produces a non-finite allowed orb")
             start_angle = _angle_for_longitude(positions[aspect.body1], offset)
             end_angle = _angle_for_longitude(positions[aspect.body2], offset)
             tier = None

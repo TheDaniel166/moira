@@ -21,6 +21,8 @@ class ChartWheelHousesRequest(_StrictModel):
 
 
 class ChartWheelConfig(_OptionalAspectSetsRequest):
+    model_config = ConfigDict(allow_inf_nan=False)
+
     orientation: str = "aries_left"
     preset: str = "classic"
     include_aspects: bool = True
@@ -118,6 +120,7 @@ class ChartWheelCollisionGroupResponse(_StrictModel):
     group_id: int
     members: list[str]
     center_longitude: float
+    center_method: Literal["circular_mean", "lexical_member_zero_resultant"]
     label_lane: int
 
 

@@ -403,8 +403,9 @@ def test_r2a_chart_wheel_surface_has_a_bounded_replay_contract() -> None:
         assert {"invariant", "regression", "release"} <= set(
             contract["evidence_classes"]
         )
-        assert len(contract["pytest_targets"]) == 7
-        assert contract["minimum_tests"] == 7
+        assert "tests/server/test_lightbox_chart_wheel_packet.py" in contract["pytest_targets"]
+        assert len(contract["pytest_targets"]) == 8
+        assert contract["minimum_tests"] == 17
         assert contract["claim_scope"]
         assert contract["exclusions"]
 
@@ -918,3 +919,19 @@ def test_sidereal_selection_receipts_require_public_modes(surface, required_case
         sample["residuals"]["angle_arcsec"] = cases[required_case]["angle_arcsec"]
         with pytest.raises(replay.ReceiptReplayError, match="angle_arcsec exceeds its strict tolerance"):
             replay.sidereal_selection_measurement(samples, surface=surface)
+
+def test_chart_wheel_receipt_requires_source_and_circular_cases():
+    replay = _module()
+    samples = [
+        {"case": name, "residuals": dict.fromkeys(limits, 0)}
+        for name, limits in replay.CHART_WHEEL_CASE_LIMITS.items()
+    ]
+    assert replay.chart_wheel_measurement(samples)["schema_version"] == replay.CHART_WHEEL_SCHEMA
+    for required in ("topocentric", "polar-fallback", "zero-resultant", "optional/H36"):
+        assert required in replay.CHART_WHEEL_CASE_LIMITS
+        with pytest.raises(replay.ReceiptReplayError, match="requires every reviewed case"):
+            replay.chart_wheel_measurement([sample for sample in samples if sample["case"] != required])
+    result = next(sample for sample in samples if sample["case"] == "weighted-wrap")
+    result["residuals"]["coordinate"] = replay.CHART_WHEEL_CASE_LIMITS["weighted-wrap"]["coordinate"]
+    with pytest.raises(replay.ReceiptReplayError, match="coordinate exceeds its strict tolerance"):
+        replay.chart_wheel_measurement(samples)

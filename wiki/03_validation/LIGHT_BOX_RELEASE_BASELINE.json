@@ -1,9 +1,9 @@
 {
   "schema_version": "moira.lightbox-release-baseline/v2",
   "baseline_date": "2026-12-03",
-  "source_parent_revision": "bc93f359ddee550e4d8577568a5cf6db9366d70e",
+  "source_parent_revision": "17c1e9000ad1568737c70a3a7b9eddb7234f8286",
   "engine_version": "7.0.0",
-  "inventory_fingerprint_sha256": "453ae3ea5254c3093ecdb88a3da417b20ea9988c85151fbd616802256f80fb27",
+  "inventory_fingerprint_sha256": "667e0e0301a62fb0414fdc960edbe6936d76d192bd67fe782d2585d9fe6bb15e",
   "canonical_entries": 1504,
   "minimum_partial": 219,
   "maximum_unresolved": 1285,
@@ -14,8 +14,8 @@
   "boundary": "This baseline prevents public-surface drift and silent regression of reviewed coverage. It is not an accuracy baseline and does not certify unresolved calculations. Updating it requires a deliberate regenerated inventory and review.",
   "review": {
     "from_baseline_date": "2026-12-03",
-    "surface_change": "Current Moira main adds 0 Python exports and 0 REST operations, with 0 changed Python contracts and 3 changed REST contracts. The three changed REST schemas share the new optical refraction trace. Public membership and classification are unchanged.",
-    "product_use": "Reviewed rebind of the October 31 audit. The consumer revisions, callsites, audit date and 181 production-user calculations are preserved. The response additions do not change P0 membership.",
+    "surface_change": "Current Moira main adds 2 Python exports and 0 REST operations, with 1 changed Python contracts and 1 changed REST contracts. Chart Wheel exposes explicit documentary turn fractions for admitted aspect angles. The Uranian exports are supporting types and UranianHouseProfile changes its declared structure. Calculation membership and classification are unchanged.",
+    "product_use": "Reviewed rebind of the October 31 audit. The consumer revisions, callsites, audit date and 181 production-user calculations are preserved. The Chart Wheel response additions and Uranian type changes preserve P0 membership.",
     "admissions": "The canonical denominator remains 1,504. Existing reviewed calculations retain their requirements. Measured rows advance only on their matching exact-source receipts. The reviewed family set is unchanged.",
     "unchanged": "The floor of 219 reviewed admissions, 181 production-user calculations, zero unresolved production-user calculations, and a minimum of 69 passing replay contracts carry forward."
   }

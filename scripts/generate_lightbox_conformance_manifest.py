@@ -3683,6 +3683,47 @@ def _attach_sidereal_selection_residual(entry: dict[str, Any], receipt_path: Pat
     )
 
 
+def _attach_chart_wheel_residual(entry: dict[str, Any], receipt_path: Path) -> None:
+    receipt = _measured_receipt(
+        entry, receipt_path, claim_id=replay.CHART_WHEEL_CLAIM_ID, field="chart_wheel_packet_residual",
+        schema_version=replay.CHART_WHEEL_SCHEMA, summarize=replay.chart_wheel_measurement,
+    )
+    if receipt is None:
+        return
+    data = receipt["chart_wheel_packet_residual"]
+    labels = {
+        "angle_deg": "degrees wheel angles", "coordinate": "wheel coordinate units",
+        "aspect_orb_deg": "degrees aspect orb", "label_constraint_deg": "degrees label constraint",
+        "policy_mismatches": "decision mismatches",
+        "authority_direction_arcsec": "arcsec Horizons direction", "authority_range_km": "km Horizons range",
+        "authority_cusp_deg": "degrees Swiss cusps",
+    }
+    observed = ", ".join(f"{value:.10g} {labels[metric]}" for metric, value in data["max_abs_residuals"].items())
+    _finish_measured_admission(
+        entry, receipt, receipt_path,
+        comparator=(
+            "Independent unit-circle geometry, directed house sectors, pairwise collision connectivity, analytical "
+            "weighted packing witnesses and exact harmonic fractions. The nested chart and house vessels are checked "
+            "against their direct routes. Frozen Horizons DE441 and Swiss fixtures corroborate sampled inputs."
+        ),
+        corpus=[row["case"] for row in data["samples"]],
+        metric="Maximum absolute residual by measured packet output",
+        tolerance=(
+            "Wheel geometry, aspect orbs and label separation residuals below 1e-9 degrees, vector endpoints below "
+            "1e-12 wheel units and zero policy mismatches. Horizons direction/range limits of 1 arcsec/0.25 km "
+            "geocentric and 2 arcsec/2 km topocentric. Swiss Placidus cusps below 0.001 degrees."
+        ),
+        observed=observed,
+        limitation=(
+            "The replay covers all wheel orientations, label modes and style presets, no-house, dated-house and polar "
+            "fallback paths, the admitted 27 house systems, chart modes, node overrides, aspect tiers and optional "
+            "sets, dense and degenerate circular arrangements, and input refusals. The packet governs normalized "
+            "engine primitives; visual typography and viewport constraints depend on the renderer."
+        ),
+        unit="degrees, arcseconds, wheel coordinate units, kilometres and mismatches",
+    )
+
+
 MEASURED_SURFACE_LABELS = {
     "python:moira.facade:aspect_strength": "Admitted aspect strength",
     "rest:POST:/v1/chart-shape/classify": "Jones chart-shape HTTP result",
@@ -3695,6 +3736,7 @@ MEASURED_SURFACE_LABELS = {
     "python:moira.facade:ayanamsa": "Scalar ayanamsa",
     "rest:POST:/v1/sidereal/ayanamsa": "Dated ayanamsa HTTP result",
     "rest:POST:/v1/nakshatra/position": "Single-longitude Nakshatra and pada HTTP result",
+    replay.CHART_WHEEL_SURFACE_ID: "Chart-wheel drawing packet",
     "python:moira.facade:calculate_houses": "Dated Python house cusps",
     "rest:POST:/v1/houses": "Dated houses HTTP result",
     "rest:POST:/v1/houses/reduction": "Dated houses reduction result",
@@ -3749,6 +3791,8 @@ def build_manifest(
                 _attach_chart_batch_residual(entry, receipt_path)
             elif row["surface_id"] in HOUSE_NODE_PROFILE_BY_SURFACE:
                 _attach_house_node_residual(entry, receipt_path)
+            elif row["surface_id"] == replay.CHART_WHEEL_SURFACE_ID:
+                _attach_chart_wheel_residual(entry, receipt_path)
             elif row["surface_id"] in SIDEREAL_SELECTION_PROFILE:
                 _attach_sidereal_selection_residual(entry, receipt_path)
             elif row["surface_id"] in POSITION_PROFILE_BY_SURFACE:
