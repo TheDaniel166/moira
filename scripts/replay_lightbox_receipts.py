@@ -13,7 +13,7 @@ import subprocess
 import sys
 from contextlib import ExitStack
 from datetime import datetime, timezone
-from functools import partial
+from functools import cache, partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, Mapping, Sequence
@@ -268,7 +268,8 @@ _POSITION_LIMITS = {
     },
 }
 SIDEREAL_CLAIM_ID = "LB-FOUNDATION-TIME-TRUTH"
-TIME_SCALE_MEASUREMENT_SCHEMA = "moira.lightbox-time-scale-residual/v1"
+TIME_SCALE_MEASUREMENT_SCHEMA = "moira.lightbox-time-scale-residual/v2"
+TIME_SCALE_REFERENCE_PATH = CONTRACTS_PATH.with_name("time_scale_reference.json")
 TIME_SCALE_EOP_CASES = {
     "first-iers-day": (41684, 0),
     "j2000-midnight": (51544, 0),
@@ -645,9 +646,19 @@ def _named_case_residual_measurement(
     }
 
 
+@cache
+def time_scale_reference_cases(surface: str) -> dict[str, dict[str, float]]:
+    """Load the reviewed inputs and independent reference offsets for one clock."""
+    reference = _load(TIME_SCALE_REFERENCE_PATH).get(surface)
+    if not isinstance(reference, dict) or reference.keys() != set(TIME_SCALE_CASES[surface]):
+        raise ReceiptReplayError(f"{surface} reference does not define every reviewed time-scale case")
+    return reference
+
+
 def time_scale_residual_measurement(samples: Any, *, surface: str) -> dict[str, Any]:
-    """Require separate, complete measurements for each clock calculation."""
+    """Require a complete measurement of the reviewed clock inputs and references."""
     cases = TIME_SCALE_CASES[surface]
+    reference = time_scale_reference_cases(surface)
     tolerance = TIME_SCALE_TOLERANCE_SECONDS[surface]
     if not isinstance(samples, list) or len(samples) != len(cases):
         raise ReceiptReplayError(f"{surface} requires every reviewed time-scale case")
@@ -663,6 +674,9 @@ def time_scale_residual_measurement(samples: Any, *, surface: str) -> dict[str, 
             value = sample[field]
             if type(value) not in (int, float) or not -math.inf < value < math.inf:
                 raise ReceiptReplayError(f"invalid time-scale residual {field}")
+        for field in ("jd_input", "reference_offset_seconds"):
+            if sample[field] != reference[case][field]:
+                raise ReceiptReplayError(f"{surface} {case}: {field} differs from the reviewed time-scale case")
         if abs(sample["residual_seconds"]) >= tolerance:
             raise ReceiptReplayError("time-scale residual exceeds its strict tolerance")
         if not isinstance(sample["pyerfa_version"], str) or not sample["pyerfa_version"].strip():

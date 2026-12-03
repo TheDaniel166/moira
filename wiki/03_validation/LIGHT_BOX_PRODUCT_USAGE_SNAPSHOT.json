@@ -4204,7 +4204,7 @@
       "transport": "rest"
     }
   ],
-  "inventory_fingerprint_sha256": "667e0e0301a62fb0414fdc960edbe6936d76d192bd67fe782d2585d9fe6bb15e",
+  "inventory_fingerprint_sha256": "0463b9d2314b4735a5da13e54b0bea3cde7351c0b18e2db12377a332333e6108",
   "limitations": [
     "Dynamic route construction and calls through engine-object methods require separate human review and are not guessed.",
     "A source callsite proves product use, not runtime reachability, correctness, frequency, or conformance.",
@@ -4226,7 +4226,8 @@
     "2026-12-03. Reviewed inventory rebind for Moira 7.0.0 and the explicit ephemeris TT field in six shared position schemas. The original consumer revisions, callsites and audit date carry forward.",
     "2026-12-03. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. Both sky response envelopes and the reduction alias add optical refraction truth. The audited P0 cohort is unchanged.",
     "2026-12-03. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. The engine chart-wheel packet adds explicit collision-centre policy. The audited P0 cohort is unchanged.",
-    "2026-12-03. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. The Chart Wheel response adds explicit documentary turn fractions for admitted aspect angles. Current Moira main also updates the Uranian house profile and adds two supporting type exports. The audited P0 cohort is unchanged."
+    "2026-12-03. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. The Chart Wheel response adds explicit documentary turn fractions for admitted aspect angles. Current Moira main also updates the Uranian house profile and adds two supporting type exports. The audited P0 cohort is unchanged.",
+    "2026-12-03. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. Upstream Uranian house changes add one supporting type and update two existing types. The audited P0 cohort is unchanged."
   ],
   "roots": [
     {

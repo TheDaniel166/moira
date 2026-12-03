@@ -21095,7 +21095,7 @@
       "family_id": "uranian-houses",
       "family_label": "Uranian Houses",
       "ownership": {
-        "source_line": 343,
+        "source_line": 455,
         "source_path": "moira/uranian_houses.py"
       },
       "priority": "P2",
@@ -38083,7 +38083,7 @@
     }
   ],
   "generated_by": "scripts/generate_lightbox_family_register.py",
-  "inventory_fingerprint_sha256": "667e0e0301a62fb0414fdc960edbe6936d76d192bd67fe782d2585d9fe6bb15e",
+  "inventory_fingerprint_sha256": "0463b9d2314b4735a5da13e54b0bea3cde7351c0b18e2db12377a332333e6108",
   "inventory_schema_version": "moira.lightbox-calculation-inventory/v2",
   "limitations": [
     "Family membership and reviewed structural disposition are not correctness or conformance evidence.",

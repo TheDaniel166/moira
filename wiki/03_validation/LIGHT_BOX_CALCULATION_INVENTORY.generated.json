@@ -44178,7 +44178,7 @@
       "owner_qualname": "UranianHouseAxis",
       "owner_resolution": "runtime-object",
       "public_name": "UranianHouseAxis",
-      "source_line": 101,
+      "source_line": 144,
       "source_path": "moira/uranian_houses.py",
       "surface_id": "python:moira.facade:UranianHouseAxis",
       "surface_kind": "excluded_type",
@@ -44188,7 +44188,7 @@
     },
     {
       "alias_of": null,
-      "api_contract_sha256": "88187603102dfb49a552938170a995d02b2c5fe7ba564aacf057a11c2adc2c08",
+      "api_contract_sha256": "97b25db6ac8dccd0c703dc963205c423cee58cea4471fcb5caee3553606ae691",
       "canonical_id": "python:moira.facade:UranianHouseAxisMatch",
       "classification_basis": "non-callable-export",
       "classification_rationale": "public type/exception/enum/dataclass declaration; not an executable calculation",
@@ -44200,7 +44200,7 @@
       "owner_qualname": "UranianHouseAxisMatch",
       "owner_resolution": "runtime-object",
       "public_name": "UranianHouseAxisMatch",
-      "source_line": 92,
+      "source_line": 131,
       "source_path": "moira/uranian_houses.py",
       "surface_id": "python:moira.facade:UranianHouseAxisMatch",
       "surface_kind": "excluded_type",
@@ -44222,7 +44222,7 @@
       "owner_qualname": "UranianHouseFrame",
       "owner_resolution": "runtime-object",
       "public_name": "UranianHouseFrame",
-      "source_line": 69,
+      "source_line": 95,
       "source_path": "moira/uranian_houses.py",
       "surface_id": "python:moira.facade:UranianHouseFrame",
       "surface_kind": "excluded_type",
@@ -44244,7 +44244,7 @@
       "owner_qualname": "UranianHousePicture",
       "owner_resolution": "runtime-object",
       "public_name": "UranianHousePicture",
-      "source_line": 81,
+      "source_line": 120,
       "source_path": "moira/uranian_houses.py",
       "surface_id": "python:moira.facade:UranianHousePicture",
       "surface_kind": "excluded_type",
@@ -44264,7 +44264,7 @@
       "owner_qualname": "UranianHousePlacement",
       "owner_resolution": "runtime-object",
       "public_name": "UranianHousePlacement",
-      "source_line": 58,
+      "source_line": 84,
       "source_path": "moira/uranian_houses.py",
       "surface_id": "python:moira.facade:UranianHousePlacement",
       "surface_kind": "excluded_type",
@@ -44272,7 +44272,7 @@
     },
     {
       "alias_of": null,
-      "api_contract_sha256": "92a39caa78f0bc7f60faad385b771008a39d94f21a2d0943db009e867181ab74",
+      "api_contract_sha256": "27bec30eb384b5e515105b3c483d4930caa887d385a074858bb6886c4d1026ec",
       "canonical_id": "python:moira.facade:UranianHouseProfile",
       "classification_basis": "non-callable-export",
       "classification_rationale": "public type/exception/enum/dataclass declaration; not an executable calculation",
@@ -44284,11 +44284,35 @@
       "owner_qualname": "UranianHouseProfile",
       "owner_resolution": "runtime-object",
       "public_name": "UranianHouseProfile",
-      "source_line": 159,
+      "source_line": 202,
       "source_path": "moira/uranian_houses.py",
       "surface_id": "python:moira.facade:UranianHouseProfile",
       "surface_kind": "excluded_type",
       "test_paths": []
+    },
+    {
+      "alias_of": null,
+      "api_contract_sha256": "f7101b8ce8933a9be2f3151ddf54ca6394837d7190de5d94b4a1bd9888637b2b",
+      "canonical_id": "python:moira.facade:UranianHouseReflection",
+      "classification_basis": "non-callable-export",
+      "classification_rationale": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "documentation_paths": [
+        "wiki/02_standards/URANIAN_BACKEND_STANDARD.md"
+      ],
+      "exclusion_reason": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "export_kind": "dataclass",
+      "in_lightbox_calculation_scope": false,
+      "owner_module": "moira.uranian_houses",
+      "owner_qualname": "UranianHouseReflection",
+      "owner_resolution": "runtime-object",
+      "public_name": "UranianHouseReflection",
+      "source_line": 107,
+      "source_path": "moira/uranian_houses.py",
+      "surface_id": "python:moira.facade:UranianHouseReflection",
+      "surface_kind": "excluded_type",
+      "test_paths": [
+        "tests/unit/test_uranian_workflows.py"
+      ]
     },
     {
       "alias_of": null,
@@ -73324,7 +73348,7 @@
       "owner_qualname": "uranian_house_profile",
       "owner_resolution": "runtime-object",
       "public_name": "uranian_house_profile",
-      "source_line": 343,
+      "source_line": 455,
       "source_path": "moira/uranian_houses.py",
       "surface_id": "python:moira.facade:uranian_house_profile",
       "surface_kind": "composition_profile",
@@ -78821,6 +78845,7 @@
         "wiki/02_standards/SYNASTRY_BACKEND_STANDARD.md",
         "wiki/02_standards/TIMELORDS_BACKEND_STANDARD.md",
         "wiki/02_standards/TRANSITS_BACKEND_STANDARD.md",
+        "wiki/02_standards/URANIAN_BACKEND_STANDARD.md",
         "wiki/02_standards/VARIABLE_STARS_BACKEND_STANDARD.md",
         "wiki/02_standards/VEDIC_REST_ADMISSION_STANDARD.md",
         "wiki/02_standards/YOGA_EXTENSION_STANDARD.md",
@@ -96732,16 +96757,16 @@
   "schema_version": "moira.lightbox-calculation-inventory/v2",
   "scope_rule": "All admitted facade functions and versioned non-GET REST operations are conservatively in calculation scope unless an explicit classification rule records a reference, validation-helper, or operational exclusion.",
   "source_contract": {
-    "python_surface_ids_sha256": "bb5a49d24a0002cf349d7ccbc69af094a1f127debe423f259bcd0847ad8f3e21",
+    "python_surface_ids_sha256": "6bfb999371a18c1e6e06da4b2b8751316dda02d212db1e341a72aa859e4d9ff0",
     "rest_surface_ids_sha256": "d03885455ad882c5772646edcdf6cf1088d0088902b198c50770b7afec0622bf"
   },
-  "structural_fingerprint_sha256": "667e0e0301a62fb0414fdc960edbe6936d76d192bd67fe782d2585d9fe6bb15e",
+  "structural_fingerprint_sha256": "0463b9d2314b4735a5da13e54b0bea3cde7351c0b18e2db12377a332333e6108",
   "structural_fingerprint_version": "moira.lightbox-structural-fingerprint/v1",
   "summary": {
     "python_aliases": 2,
     "python_by_export_kind": {
       "class": 29,
-      "dataclass": 1308,
+      "dataclass": 1309,
       "enum": 275,
       "exception": 45,
       "function": 937,
@@ -96750,12 +96775,12 @@
     "python_by_surface_kind": {
       "calculation": 806,
       "composition_profile": 88,
-      "excluded_type": 1657,
+      "excluded_type": 1658,
       "excluded_value": 168,
       "reference_query": 31,
       "validation_helper": 12
     },
-    "python_exports": 2762,
+    "python_exports": 2763,
     "python_in_scope": 894,
     "python_in_scope_without_documentation_mentions": 72,
     "python_in_scope_without_test_mentions": 2,
@@ -96772,5 +96797,5 @@
     "rest_in_scope_without_test_mentions": 8,
     "rest_operations": 676
   },
-  "surface_fingerprint_sha256": "862424b259d50c84093dda9d0be921aafd849bf7314ffb85488f9a76ca06ce6c"
+  "surface_fingerprint_sha256": "8b337d27b0cfed82c0df917b931198018c1941ceb4a52af179cb6f3ed7abb1c9"
 }

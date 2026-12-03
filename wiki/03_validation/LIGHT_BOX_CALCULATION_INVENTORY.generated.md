@@ -5,8 +5,8 @@
 - Schema: `moira.lightbox-calculation-inventory/v2`
 - Classification: `moira.lightbox-surface-classification/v1`
 - Engine version: `7.0.0`
-- Surface fingerprint: `862424b259d50c84093dda9d0be921aafd849bf7314ffb85488f9a76ca06ce6c`
-- API structural fingerprint: `667e0e0301a62fb0414fdc960edbe6936d76d192bd67fe782d2585d9fe6bb15e`
+- Surface fingerprint: `8b337d27b0cfed82c0df917b931198018c1941ceb4a52af179cb6f3ed7abb1c9`
+- API structural fingerprint: `0463b9d2314b4735a5da13e54b0bea3cde7351c0b18e2db12377a332333e6108`
 - Structural fingerprint schema: `moira.lightbox-structural-fingerprint/v1`
 - REST schema renderer: FastAPI `0.136.3`, Pydantic `2.14.3`
 - Python authority: `moira.facade.__all__` plus runtime source ownership
@@ -22,7 +22,7 @@ Conservative rule: an ambiguous public callable remains in calculation scope. Ty
 
 | Surface | Total | In calculation scope | Explicit aliases | In-scope without documentation mention | In-scope without test mention |
 |---|---:|---:|---:|---:|---:|
-| Python facade | 2762 | 894 | 2 | 72 | 2 |
+| Python facade | 2763 | 894 | 2 | 72 | 2 |
 | REST operations | 676 | 614 | 3 | 0 | 8 |
 
 ### Python export kinds
@@ -30,7 +30,7 @@ Conservative rule: an ambiguous public callable remains in calculation scope. Ty
 | Kind | Count |
 |---|---:|
 | `class` | 29 |
-| `dataclass` | 1308 |
+| `dataclass` | 1309 |
 | `enum` | 275 |
 | `exception` | 45 |
 | `function` | 937 |
@@ -42,7 +42,7 @@ Conservative rule: an ambiguous public callable remains in calculation scope. Ty
 |---|---:|
 | `calculation` | 806 |
 | `composition_profile` | 88 |
-| `excluded_type` | 1657 |
+| `excluded_type` | 1658 |
 | `excluded_value` | 168 |
 | `reference_query` | 31 |
 | `validation_helper` | 12 |
@@ -946,7 +946,7 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:uranian_at` | `uranian_at` | `calculation` | yes | `canonical` | `moira/uranian.py:367` | `docs/architecture/MOIRA_SERVER_PHASE12_LEDGER.md` +3 | `tests/server/test_server_uranian_routes.py` +1 |
 | `python:moira.facade:uranian_discover_axes` | `uranian_discover_axes` | `calculation` | yes | `canonical` | `moira/uranian_pictures.py:337` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_workflows.py` |
 | `python:moira.facade:uranian_forecast_profile` | `uranian_forecast_profile` | `composition_profile` | yes | `canonical` | `moira/uranian_timing.py:196` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_workflows.py` |
-| `python:moira.facade:uranian_house_profile` | `uranian_house_profile` | `composition_profile` | yes | `canonical` | `moira/uranian_houses.py:343` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_workflows.py` |
+| `python:moira.facade:uranian_house_profile` | `uranian_house_profile` | `composition_profile` | yes | `canonical` | `moira/uranian_houses.py:455` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_workflows.py` |
 | `python:moira.facade:uranian_personal_daily_horoscope` | `uranian_personal_daily_horoscope` | `calculation` | yes | `canonical` | `moira/uranian_timing.py:243` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_workflows.py` |
 | `python:moira.facade:uranian_picture_profile` | `uranian_picture_profile` | `composition_profile` | yes | `canonical` | `moira/uranian_pictures.py:257` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_pictures.py` +1 |
 | `python:moira.facade:uranian_sensitive_point` | `uranian_sensitive_point` | `calculation` | yes | `canonical` | `moira/uranian_pictures.py:203` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_pictures.py` +1 |
@@ -1127,7 +1127,7 @@ Every registered OpenAPI operation appears exactly once. Explicit pipeline alias
 | `rest:POST:/v1/dasha/kalachakra/chart/current` | `POST` | `/v1/dasha/kalachakra/chart/current` | `calculation` | yes | `canonical` | `KalachakraChartCurrentRequest` → `KalachakraCurrentResponse` | `moira_server/routers/kalachakra.py:46` | `wiki/02_services/KALACHAKRA_DASHA_API.md` +2 | — |
 | `rest:POST:/v1/dasha/kalachakra/chart/sequence` | `POST` | `/v1/dasha/kalachakra/chart/sequence` | `calculation` | yes | `canonical` | `KalachakraChartRequest` → `KalachakraSequenceResponse` | `moira_server/routers/kalachakra.py:34` | `wiki/02_services/KALACHAKRA_DASHA_API.md` +2 | — |
 | `rest:POST:/v1/dasha/kalachakra/current` | `POST` | `/v1/dasha/kalachakra/current` | `calculation` | yes | `canonical` | `KalachakraCurrentRequest` → `KalachakraCurrentResponse` | `moira_server/routers/kalachakra.py:40` | `wiki/02_services/KALACHAKRA_DASHA_API.md` +2 | — |
-| `rest:GET:/v1/dasha/kalachakra/profiles` | `GET` | `/v1/dasha/kalachakra/profiles` | `reference_query` | no | `canonical` | `none` → `KalachakraCatalogueResponse` | `moira_server/routers/kalachakra.py:22` | `CHANGELOG.md` +176 | `tests/integration/test_astrodynes_church_of_light_parity.py` +86 |
+| `rest:GET:/v1/dasha/kalachakra/profiles` | `GET` | `/v1/dasha/kalachakra/profiles` | `reference_query` | no | `canonical` | `none` → `KalachakraCatalogueResponse` | `moira_server/routers/kalachakra.py:22` | `CHANGELOG.md` +177 | `tests/integration/test_astrodynes_church_of_light_parity.py` +86 |
 | `rest:POST:/v1/dasha/kalachakra/sequence` | `POST` | `/v1/dasha/kalachakra/sequence` | `calculation` | yes | `canonical` | `KalachakraSequenceRequest` → `KalachakraSequenceResponse` | `moira_server/routers/kalachakra.py:28` | `wiki/02_services/KALACHAKRA_DASHA_API.md` +2 | `tests/unit/test_lilly_packet_validation.py` |
 | `rest:POST:/v1/dasha/vimshottari/balance` | `POST` | `/v1/dasha/vimshottari/balance` | `calculation` | yes | `canonical` | `DashaNatalRequest` → `DashaBalanceResponse` | `moira_server/routers/dasha.py:73` | `wiki/02_services/REST_API_REFERENCE.md` | `tests/server/test_server_phase8_dasha_routes.py` +1 |
 | `rest:POST:/v1/dasha/vimshottari/current` | `POST` | `/v1/dasha/vimshottari/current` | `calculation` | yes | `canonical` | `DashaCurrentRequest` → `DashaActiveLineResponse` | `moira_server/routers/dasha.py:82` | `README.md` +1 | `tests/server/test_server_phase8_dasha_routes.py` +3 |

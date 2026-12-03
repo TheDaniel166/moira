@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import math
 from pathlib import Path
 import sys
 from typing import Any
@@ -193,14 +194,24 @@ def test_chart_shape_receipt_requires_complete_geometry_and_zero_decision_mismat
         replay.chart_batch_residual_measurement(samples, surface="chart_shape")
 
 
-def test_time_scale_measurements_require_direct_surface_coverage() -> None:
+@pytest.fixture
+def time_scale_samples():
     replay = _module()
+
+    def samples_for(surface):
+        reference = replay.time_scale_reference_cases(surface)
+        return [
+            {"case": case, **reference[case], "residual_seconds": 0.0, "pyerfa_version": "test"}
+            for case in replay.TIME_SCALE_CASES[surface]
+        ]
+
+    return replay, samples_for
+
+
+def test_time_scale_measurements_require_direct_surface_coverage(time_scale_samples) -> None:
+    replay, samples_for = time_scale_samples
     surface = "utc_to_ut1"
-    samples = [
-        {"case": case, "jd_input": 2400000.5, "reference_offset_seconds": 0.1,
-         "residual_seconds": 0.0, "pyerfa_version": "test"}
-        for case in replay.TIME_SCALE_CASES[surface]
-    ]
+    samples = samples_for(surface)
     result = replay.time_scale_residual_measurement(samples, surface=surface)
     assert result["surface_id"] == "python:moira.facade:utc_to_ut1"
     with pytest.raises(replay.ReceiptReplayError, match="every reviewed time-scale case"):
@@ -209,6 +220,29 @@ def test_time_scale_measurements_require_direct_surface_coverage() -> None:
         replay.time_scale_residual_measurement([samples[1], *samples[1:]], surface=surface)
     samples[0]["jd_input"] = float("inf")
     with pytest.raises(replay.ReceiptReplayError, match="invalid time-scale residual jd_input"):
+        replay.time_scale_residual_measurement(samples, surface=surface)
+
+
+@pytest.mark.parametrize("surface", ["utc_to_tt", "utc_to_ut1", "delta_t_from_jd"])
+@pytest.mark.parametrize("field", ["jd_input", "reference_offset_seconds"])
+def test_time_scale_receipt_rejects_single_operand_substitution(time_scale_samples, surface, field) -> None:
+    replay, samples_for = time_scale_samples
+    samples = samples_for(surface)
+    assert replay.time_scale_residual_measurement(samples, surface=surface)["samples"] == samples
+
+    # Even substituting the adjacent binary64 value fails with the original
+    # case label, an in-tolerance residual and the other operand intact.
+    samples[0][field] = math.nextafter(samples[0][field], math.inf)
+    with pytest.raises(replay.ReceiptReplayError, match=rf"{field} differs from the reviewed time-scale case"):
+        replay.time_scale_residual_measurement(samples, surface=surface)
+
+
+def test_time_scale_receipt_rejects_operand_pair_from_another_reviewed_case(time_scale_samples) -> None:
+    replay, samples_for = time_scale_samples
+    surface = "delta_t_from_jd"
+    samples = samples_for(surface)
+    samples[0] = {**samples[1], "case": samples[0]["case"]}
+    with pytest.raises(replay.ReceiptReplayError, match="jd_input differs from the reviewed time-scale case"):
         replay.time_scale_residual_measurement(samples, surface=surface)
 
 

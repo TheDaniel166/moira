@@ -234,7 +234,12 @@ limits are 100 microseconds and the scalar Delta T limit is 5 microseconds
 for these reproduction comparisons. Those limits measure agreement with the
 selected sources and policy equations. Physical uncertainties remain those
 of the source products. Future Earth rotation, future leap decisions, and
-civil labels for the inserted leap second are outside the corpus.
+civil labels for the inserted leap second are outside the corpus. The three
+scalar receipts bind each named case to the exact input Julian date and
+reference offset in the [reviewed operand fixture](../../tests/evidence/lightbox/time_scale_reference.json).
+During replay, the independent test recomputes the reference before it
+records the reviewed value. A receipt with a substituted Julian date or
+reference offset fails validation.
 
 ### Local sidereal time
 

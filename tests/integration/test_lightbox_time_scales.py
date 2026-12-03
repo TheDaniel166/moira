@@ -17,6 +17,7 @@ from scripts.replay_lightbox_receipts import (
     TIME_SCALE_MODEL_CASES,
     TIME_SCALE_TOLERANCE_SECONDS,
     TIME_SCALE_UTC_HANDOFF_CASES,
+    time_scale_reference_cases,
 )
 
 
@@ -53,11 +54,16 @@ def _seconds_from_pair(pair, jd: float) -> float:
 
 
 def _record(record_property, surface: str, case: str, jd: float, observed: float, reference: float) -> None:
-    residual = observed - reference
+    reviewed = time_scale_reference_cases(surface)[case]
+    assert jd == reviewed["jd_input"]
+    # Allow sub-nanosecond arithmetic variation in the independent
+    # reconstruction. Receipts always carry the exact reviewed reference.
+    assert math.isclose(reference, reviewed["reference_offset_seconds"], rel_tol=0.0, abs_tol=1e-9)
+    residual = observed - reviewed["reference_offset_seconds"]
     assert abs(residual) < TIME_SCALE_TOLERANCE_SECONDS[surface]
     record_property(f"lightbox_{surface}", json.dumps({
-        "case": case, "jd_input": jd, "residual_seconds": residual,
-        "reference_offset_seconds": reference, "pyerfa_version": erfa.__version__,
+        "case": case, **reviewed, "residual_seconds": residual,
+        "pyerfa_version": erfa.__version__,
     }))
 
 
@@ -199,7 +205,12 @@ def test_future_utc_uses_last_admitted_atomic_offset_and_scenario_relation(recor
     jd = _calendar_jd(2100)
     ut1 = utc_to_ut1(jd)
     _record_conversion(record_property, "utc_to_tt", case, jd, utc_to_tt(jd), 69.184)
-    _record_conversion(record_property, "utc_to_ut1", case, jd, ut1, 69.184 - _future_scenario(ut1))
+    # Solve the reference relation at its own UT1. The engine result under
+    # test cannot determine the oracle's input or its reference offset.
+    reference_ut1 = jd
+    for _ in range(3):
+        reference_ut1 = jd + (69.184 - _future_scenario(reference_ut1)) / DAY
+    _record_conversion(record_property, "utc_to_ut1", case, jd, ut1, 69.184 - _future_scenario(reference_ut1))
 
 
 @pytest.mark.parametrize("calculate", [utc_to_tt, utc_to_ut1, delta_t_from_jd])
