@@ -186,6 +186,11 @@ from .midpoints import (
 # ── Antiscia ─────────────────────────────────────────────────────────────
 from .antiscia import AntisciaAspect, find_antiscia, antiscia_to_point
 from .midpoints import antiscion, contra_antiscion
+from .uranian_pictures import (
+    UranianAxisTerm, UranianFactor, UranianLongitudeEvidence, UranianPicture,
+    UranianPictureProfile, UranianSensitiveHit, UranianSensitivePoint,
+    uranian_picture_profile, uranian_sensitive_point,
+)
 
 # ── Fixed stars ──────────────────────────────────────────────────────────
 from .stars import (
@@ -443,6 +448,9 @@ _CLASSICAL_OWN: list[str] = [
     "midpoint_tree",
     "antiscion", "contra_antiscion",
     "planetary_pictures", "midpoint_weighting",
+    "UranianAxisTerm", "UranianFactor", "UranianLongitudeEvidence", "UranianPicture",
+    "UranianPictureProfile", "UranianSensitiveHit", "UranianSensitivePoint",
+    "uranian_picture_profile", "uranian_sensitive_point",
     "activated_midpoints", "midpoint_clusters",
     # Antiscia
     "AntisciaAspect", "find_antiscia", "antiscia_to_point",

@@ -10,7 +10,7 @@ from __future__ import annotations
 import importlib
 import sys
 from datetime import date, datetime
-from typing import Any, Mapping
+from typing import Any, Iterable, Mapping
 
 from .chart import ChartContext
 from .dasha import VimshottariNakshatraTimeResult, vimshottari_by_nakshatra_time
@@ -24,6 +24,7 @@ from .huber_dynamics import HuberDynamicCounting, HuberDynamicQuadrants, HuberPa
 from .huber_local import HuberLocalAgePoint, HuberLocalHoroscope
 from .huber_rays import HuberSevenRays
 from .lifeclock import LifeClockResult
+from .uranian_pictures import UranianFactor, UranianPictureProfile, UranianSensitivePoint
 
 _nine_parts = importlib.import_module("moira.nine_parts")
 
@@ -91,7 +92,7 @@ Canon: Moira Sovereign Facade Architecture; Hellenistic and medieval
     "scope": "class",
     "id": "moira._facade_classical.ClassicalFacadeMixin",
     "risk": "medium",
-    "api": {"frozen": ["lots", "evaluate_lots", "hellenistic_chart_profile", "horary_evidence_at", "dignities", "solar_proximity_truth", "planetary_solar_phase_truth", "besieging_truth", "mutual_receptions", "astrodynes", "astrodynes_from_geometry", "normal_progressed_astrodynes", "practical_progressed_astrodynes", "progressed_astrodynes_geometry", "progressed_astrodynes_chart", "progressed_astrodyne_dated_aspect", "progressed_astrodyne_major_relation", "progressed_astrodyne_accessory_relation", "progressed_astrodyne_reenforcement", "progressed_astrodyne_total_influence", "progressed_astrodyne_compound_total_influence", "midpoints", "midpoints_to_point", "harmonic", "harmonic_transit_forecast", "profection", "profection_activation_truth", "firdaria", "decennials", "decennial_sequence_truth", "current_decennials", "zodiacal_releasing", "zr_fortune_angularity_truth", "vimshottari_dasha", "vimshottari_dasha_by_nakshatra_time", "almuten_of_degree", "almuten_figuris", "huber_house_chart", "huber_moon_node_chart", "huber_click_horoscope", "huber_integration_chart", "huber_family_model", "huber_dynamic_counting", "huber_dynamic_quadrants", "huber_partner_dynamic_quadrants", "huber_local_horoscope", "huber_local_age_point", "huber_seven_rays", "huber_lifeclock", "huber_nodal_age_point", "huber_temperament_age_point", "huber_house_zones", "huber_age_point", "huber_age_point_contacts", "huber_dynamic_intensity", "huber_intensity_at", "huber_chart_intensity_profile", "nine_parts"], "internal": []},
+    "api": {"frozen": ["lots", "evaluate_lots", "hellenistic_chart_profile", "horary_evidence_at", "dignities", "solar_proximity_truth", "planetary_solar_phase_truth", "besieging_truth", "mutual_receptions", "astrodynes", "astrodynes_from_geometry", "normal_progressed_astrodynes", "practical_progressed_astrodynes", "progressed_astrodynes_geometry", "progressed_astrodynes_chart", "progressed_astrodyne_dated_aspect", "progressed_astrodyne_major_relation", "progressed_astrodyne_accessory_relation", "progressed_astrodyne_reenforcement", "progressed_astrodyne_total_influence", "progressed_astrodyne_compound_total_influence", "midpoints", "midpoints_to_point", "uranian_picture_profile", "harmonic", "harmonic_transit_forecast", "profection", "profection_activation_truth", "firdaria", "decennials", "decennial_sequence_truth", "current_decennials", "zodiacal_releasing", "zr_fortune_angularity_truth", "vimshottari_dasha", "vimshottari_dasha_by_nakshatra_time", "almuten_of_degree", "almuten_figuris", "huber_house_chart", "huber_moon_node_chart", "huber_click_horoscope", "huber_integration_chart", "huber_family_model", "huber_dynamic_counting", "huber_dynamic_quadrants", "huber_partner_dynamic_quadrants", "huber_local_horoscope", "huber_local_age_point", "huber_seven_rays", "huber_lifeclock", "huber_nodal_age_point", "huber_temperament_age_point", "huber_house_zones", "huber_age_point", "huber_age_point_contacts", "huber_dynamic_intensity", "huber_intensity_at", "huber_chart_intensity_profile", "nine_parts"], "internal": []},
     "state": {"mutable": false, "owners": []},
     "effects": {"signals_emitted": [], "io": [], "mutation": "none"},
     "concurrency": {"thread": "pure_computation", "cross_thread_calls": "safe_read_only"},
@@ -629,6 +630,20 @@ Canon: Moira Sovereign Facade Architecture; Hellenistic and medieval
         """Find midpoints that fall at or oppose a given longitude."""
         return _facade_module().midpoints_to_point(
             longitude, chart.longitudes(), orb=orb
+        )
+
+    def uranian_picture_profile(
+        self,
+        axis: float | UranianFactor,
+        factors: Iterable[UranianFactor],
+        *,
+        dial_deg: float = 90.0,
+        orb_deg: float = 1.5,
+        sensitive_points: Iterable[UranianSensitivePoint] = (),
+    ) -> UranianPictureProfile:
+        """Report Hamburg School planetary pictures around a supplied axis."""
+        return _facade_module().uranian_picture_profile(
+            axis, factors, dial_deg=dial_deg, orb_deg=orb_deg, sensitive_points=sensitive_points,
         )
 
     def harmonic(self, chart, number: float):

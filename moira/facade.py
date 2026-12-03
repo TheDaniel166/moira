@@ -1404,6 +1404,11 @@ from .galactic_houses import (
     describe_galactic_boundary,
 )
 from .uranian import UranianBody, UranianPosition, uranian_at, all_uranian_at, list_uranian
+from .uranian_pictures import (
+    UranianAxisTerm, UranianFactor, UranianLongitudeEvidence, UranianPicture,
+    UranianPictureProfile, UranianSensitiveHit, UranianSensitivePoint,
+    uranian_picture_profile, uranian_sensitive_point,
+)
 from .stelliums import (
     STELLIUM_SCHEMA_VERSION, STELLIUM_CORE, StelliumAnalysisPolicy,
     StelliumContext, StelliumSelection, StelliumHouseContext, StelliumArc,
@@ -3283,6 +3288,9 @@ __all__ = [
     "body_galactic_house_position", "describe_galactic_boundary",
     # Uranian planets
     "UranianBody", "UranianPosition", "uranian_at", "all_uranian_at", "list_uranian",
+    "UranianAxisTerm", "UranianFactor", "UranianLongitudeEvidence", "UranianPicture",
+    "UranianPictureProfile", "UranianSensitiveHit", "UranianSensitivePoint",
+    "uranian_picture_profile", "uranian_sensitive_point",
     # Aspect patterns
     "PatternSourceKind",
     "PatternSymmetryKind",

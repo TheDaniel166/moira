@@ -87,6 +87,18 @@ _LONS_DIAL90_PICTURE: dict[str, float] = {
     "Venus":   135.0,
 }
 
+
+@pytest.mark.parametrize("label", ("MC", " mc "))
+def test_extended_midpoint_surfaces_preserve_midpoint_mc_label(label):
+    positions = {"Sun": 10.0, "Moon": 50.0, label: 120.0}
+    midpoints = calculate_midpoints(positions, planet_set="extended")
+    assert sum("MC" in (row.planet_a, row.planet_b) for row in midpoints) == 2
+    pictures = planetary_pictures(positions, orb=0, planet_set="extended", dial=90)
+    assert [(row.focus, row.pair_a, row.pair_b) for row in pictures] == [("MC", "Sun", "Moon")]
+    weights = midpoint_weighting(positions, orb=0, planet_set="extended", dial=90)
+    assert (weights[0].planet, weights[0].score) == ("MC", 1)
+    assert all("MC" not in (row.planet_a, row.planet_b) for row in calculate_midpoints(positions))
+
 # Moira DE441 longitudes for Albert Einstein, 1879-03-14 10:50 UTC, used as
 # a kernel-free regression oracle for the 90° midpoint dial.
 _EINSTEIN_LONS: dict[str, float] = {

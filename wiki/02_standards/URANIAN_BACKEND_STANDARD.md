@@ -134,3 +134,52 @@ Changes to names, elements, source epochs/equinoxes, orbit propagation,
 apparent-place stages, derivative convention, or provenance are
 doctrine-sensitive. They require source review and renewal of both invariant
 and external-comparator evidence.
+
+## 9. Planetary Picture Profile
+
+`uranian_picture_profile(axis, factors, *, dial_deg=90, orb_deg=1.5,
+sensitive_points=())` accepts a zodiac longitude or named `UranianFactor`
+as the axis. Each factor carries its name, supplied ecliptic longitude,
+and `natal`, `directed`, or `transiting` layer. Callers supply the positions
+in a common ecliptic frame. This includes calendar-derived chart positions,
+local angles, the Aries Point, or the eight conventional Hamburg bodies.
+Names are unique within a layer and can recur in other layers. The function
+is also available as `Moira.uranian_picture_profile`.
+
+The result contains the single factors and two-factor midpoint axes that
+meet the reference axis within the inclusive orb. Two disjoint terms form
+a picture when they also meet each other within the orb. This covers
+two-factor contacts, `C = A/B`, and `A/B = C/D`, including four-factor
+pictures with no factor at the center. Midpoints are calculated in 360°
+before folding to 90°, 45°, or 22.5°. On the 360° wheel, the profile matches
+the closer end of the midpoint axis to the reference and retains the
+original shorter-arc midpoint. Signed full-circle offsets refer to the
+original positions. Signed dial offsets refer to the matched positions.
+Admission uses the exact represented inputs before conversion to float for
+display. The default 1.5° orb is a Moira setting.
+
+`uranian_sensitive_point(a, b, c)` constructs `(A + B − C) mod 360` and
+keeps its three operands. Pass formulas with `sensitive_points` to see which
+ones the reference axis reaches. The calculator uses the supplied layers as
+evidence for each picture and formula.
+[Witte, *Das Planetenbild*, pp. 15–16](https://www.astrax.de/pdf/31_Das%20Planetenbild_1924%20AstrBlaetter%2015-19.pdf#page=2) ·
+[Rudolph, *17 Gesetze für Planetenbilder*, rules 13–16](https://witte-verlag.com/hamburger-hefte/datenbank/823-17-gesetze-fuer-planetenbilder.html)
+
+```python
+from moira import UranianFactor, uranian_picture_profile, uranian_sensitive_point
+
+sun = UranianFactor("Sun", 10)
+moon = UranianFactor("Moon", 50)
+mercury = UranianFactor("Mercury", 30)
+directed_mc = UranianFactor("MC", 120.25, "directed")
+transiting_cupido = UranianFactor("Cupido", 300.25, "transiting")
+
+profile = uranian_picture_profile(
+    directed_mc, [sun, moon, mercury, transiting_cupido],
+    dial_deg=90, orb_deg=0.25,
+    sensitive_points=[uranian_sensitive_point(sun, moon, mercury)],
+)
+```
+
+The legacy midpoint, picture, and weighting functions admit `MC` in the
+`extended` set and keep its canonical spelling for case-insensitive input.

@@ -130,6 +130,17 @@ def _planet_set_members(planet_set: str):
     return sets[planet_set]
 
 
+def _selected_longitudes(planet_longitudes: dict[str, float], planet_set: str) -> dict[str, float]:
+    """Match the set's labels case-insensitively while preserving their spelling."""
+    labels = {name.casefold(): name for name in _planet_set_members(planet_set)}
+    available = {}
+    for name, longitude in planet_longitudes.items():
+        canonical = labels.get(name.strip().casefold())
+        if canonical is not None:
+            available[canonical] = longitude
+    return available
+
+
 # ---------------------------------------------------------------------------
 # Dial constants
 # ---------------------------------------------------------------------------
@@ -483,14 +494,7 @@ class MidpointsService:
         -------
         List of Midpoint sorted by longitude
         """
-        allowed = _planet_set_members(planet_set)
-
-        # Normalise to title case and filter
-        available: dict[str, float] = {}
-        for name, lon in planet_longitudes.items():
-            n = name.strip().title()
-            if n in allowed:
-                available[n] = lon
+        available = _selected_longitudes(planet_longitudes, planet_set)
 
         midpoints = [
             Midpoint(
@@ -899,12 +903,7 @@ def planetary_pictures(
     harmonic  = _harmonic_from_dial(dial)
     dial_size = 360.0 / harmonic
 
-    allowed = _planet_set_members(planet_set)
-    available: dict[str, float] = {
-        name.strip().title(): lon
-        for name, lon in planet_longitudes.items()
-        if name.strip().title() in allowed
-    }
+    available = _selected_longitudes(planet_longitudes, planet_set)
 
     # Pre-compute all (pair_a, pair_b, midpoint_longitude) triples
     all_pairs: list[tuple[str, str, float]] = [
@@ -980,11 +979,8 @@ def midpoint_weighting(
         grouped.setdefault(pic.focus, []).append(pic)
 
     # Ensure every planet in the set is present, even if score is 0
-    allowed = _planet_set_members(planet_set)
-    for name in planet_longitudes:
-        canonical = name.strip().title()
-        if canonical in allowed:
-            grouped.setdefault(canonical, [])
+    for name in _selected_longitudes(planet_longitudes, planet_set):
+        grouped.setdefault(name, [])
 
     weights = [
         MidpointWeight(
