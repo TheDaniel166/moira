@@ -28,9 +28,9 @@
   ],
   "doctrine_text_changed": false,
   "engine_version": "7.0.0",
-  "evidence_source_revision": "9ed2d1869acbcdf3c06f80b8561d347ee8677813",
+  "evidence_source_revision": "3f7d5d158fd1ec5a54a5488fcc943ab0316b2153",
   "generated_by": "scripts/generate_lightbox_public_status.py",
-  "inventory_fingerprint_sha256": "2c37cb57bcd20e43798e12c89a4d33f653702cc2bb6f4f74c68b058ba8a2906d",
+  "inventory_fingerprint_sha256": "453ae3ea5254c3093ecdb88a3da417b20ea9988c85151fbd616802256f80fb27",
   "limitations": [
     "This source-tree status is not a production deployment receipt.",
     "Bounded replay contracts cover 219 calculations and do not generalize to their entire families.",
@@ -47,7 +47,7 @@
   "schema_version": "moira.lightbox-current-status/v2",
   "summary": {
     "canonical_calculations": 1504,
-    "conformant": 24,
+    "conformant": 25,
     "family_dispositions": {
       "major_gap": 11,
       "mixed": 3,
@@ -56,11 +56,11 @@
       "unresolved": 0
     },
     "not_applicable": 0,
-    "partial": 195,
+    "partial": 194,
     "production_user_by_status": {
-      "conformant": 20,
+      "conformant": 21,
       "not_applicable": 0,
-      "partial": 161,
+      "partial": 160,
       "unresolved": 0
     },
     "production_user_calculations": 181,
