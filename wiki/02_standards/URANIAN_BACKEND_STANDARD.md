@@ -224,7 +224,8 @@ uses supplied tropical longitudes for the Sun, Moon, MC, Ascendant, and
 selected ascending lunar node. The six frames come back in Lefeldt's
 order. Earth, MC, and Moon anchor house 10. Sun anchors house 4, and
 Ascendant and Node anchor house 1. The overlay rotates each tenth cusp
-onto 0° Cancer. The original cusps determine half-open house membership.
+onto 0° Cancer. Each cusp starts its house. Membership compares the original
+coordinates before rounding the cusps and placements for display.
 `MC + 180°` defines the equatorial Meridian's fourth cusp. Aligned
 longitudes are normalized to the half-open range [0°, 360°).
 `placements_in_house(n)` gathers the placements across the frames.
@@ -232,10 +233,12 @@ longitudes are normalized to the half-open range [0°, 360°).
 original zodiacal longitudes for the midpoint calculation.
 
 `discover_pictures(n)` finds complete equations from those same occupants
-without requiring an axis. Each `UranianHousePicture` returns the discovered
-axis and all contributing placements across the six frames. An optional
-`pairs` argument takes factor-name pairs to restrict discovery or replay a
-published selection. For example, the first-house equation in the WSL
+without requiring an axis. Orb comparisons use the original normalized
+factor longitudes, with equality included at the cutoff. Each
+`UranianHousePicture` returns the discovered axis and all contributing
+placements across the six frames. An optional `pairs` argument takes
+two-element sequences of nonempty factor names to restrict discovery or
+replay a published selection. For example, the first-house equation in the WSL
 worked example consists of Sun/Apollon, Mars/Cupido, Neptune/Neptune,
 and Apollon/Poseidon. The four half-sums have six distinct factors, eight
 operand occurrences, and a 1°06′ spread on the 22°30′ dial. The complete
@@ -253,6 +256,57 @@ The five other frames divide the ecliptic into 30° houses in both modes.
 [Witte, *Die Häuser des Geburtsmeridians*, p. 56](https://www.astrax.de/pdf/38_Die%20Haeuser%20des%20Geburtsmeridians_1924_AstrBlaetter_55-60.pdf#page=3) ·
 [Witte’s natal cusp table, pp. 35–36](https://www.astrax.de/pdf/26_Der%20progressive%20Meridian%20waehrend%20eines%20Jahres.pdf#page=2) ·
 [Lefeldt, *Methodik I*, pp. 30–31, and Kröncke’s worked table](https://www.astrax.de/pdf/WSL_Anleitg_Haeuser-Ordnung.pdf)
+
+### Planet-centered houses and cross-house axes
+
+`profile.planet_house_frame("Uranus")` uses Uranus as the start of the
+fourth house and divides the ecliptic into 30° houses. Aries Point, MC,
+Sun, Ascendant, Moon, and the selected lunar node use their existing
+Earth, Meridian, Sun, Ascendant, Moon, and Node wheels. This preserves
+the chosen Meridian policy. Cusps start their houses and membership uses
+the original coordinates before display rounding.
+[Witte, *Die Häuser der Planeten*, pp. 119–121](https://www.astrax.de/pdf/41_Die%20Haeuser%20der%20Planeten_1924%20AstrBlaetter%20119-121.pdf#page=3)
+
+`profile.search_cross_house_axes(n)` uses the occupants of house `n`
+across the six wheels to form seed half-sums. It searches all chart
+half-sums around each fixed seed. The seed result retains every placement
+of its operands in house `n`. Each match returns its term, the operands'
+six-wheel placements, and the second operand's placement in the first
+operand's wheel. For example, `MO/MA04` puts Mars in the Moon's fourth
+house. The seed itself can also appear as a labeled match with its own
+relative placement.
+
+Automatic pairs follow the WSL factor order, including self-pairs. Extra
+factors follow the WSL factors in name order. Optional `seed_pairs`
+and `pairs` restrict the two stages independently. They preserve the
+supplied pair orientation, so explicitly reversing the operands can
+change the house label while keeping the same midpoint. Admission uses
+the inclusive distance from the seed on the selected dial. On the full
+wheel either end of a distinct-factor midpoint can match. A self-pair
+contributes its single longitude.
+
+```python
+from fractions import Fraction
+
+# profile is built from Kröncke's printed longitudes with equal-ecliptic MC houses.
+axis, = profile.search_cross_house_axes(
+    8, seed_pairs=(("Uranus", "Admetos"),), orb_deg=Fraction(71, 60),
+)
+for match in axis.matches:
+    first, second = match.term.factors
+    print(first.name, second.name, match.relative_placement.house)
+```
+
+Kröncke's eighth-house example uses Uranus in Node house 8 and Admetos
+in Meridian house 8 to seed the search. The six printed matches include
+`NE/PO05`, which lies 1°09′30″ from the seed on the 22°30′ dial using
+his printed longitudes. The default 1° orb excludes that term. The replay
+uses the WSL manual's documented 1°11′ setting. The worked example does
+not state which setting was used. The unrestricted search can return
+additional matches beyond the six selected for publication.
+[Kröncke’s worked equation, p. 4](https://www.astrax.de/pdf/WSL_Anleitg_Haeuser-Ordnung.pdf#page=4) ·
+[WSL’s documented orb setting, p. 18](https://www.astrax.de/pdf/WSL_3WinProgramme.pdf#page=18) ·
+[Kröncke’s 1° orb rule, p. 8](https://www.astrax.de/pdf/KEN2011_03_Mathe.Astro.pdf#page=8)
 
 ## 11. Four-Layer Forecast and Activation Search
 

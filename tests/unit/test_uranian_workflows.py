@@ -8,7 +8,8 @@ from types import SimpleNamespace
 import pytest
 
 from moira import (
-    Moira, UranianFactor, uranian_activation_search, uranian_discover_axes, uranian_house_profile,
+    Moira, UranianFactor, UranianHouseAxis, UranianHouseAxisMatch, uranian_activation_search,
+    uranian_discover_axes, uranian_house_profile,
     uranian_picture_profile, uranian_sensitive_point,
 )
 from moira import uranian_timing as timing
@@ -19,7 +20,8 @@ def _jd(*parts):
     return jd_from_datetime(datetime(*parts, tzinfo=timezone.utc))
 
 
-def test_all_six_house_columns_of_kroencke_worked_example():
+@pytest.fixture
+def kroencke_house_example():
     # WSL Anleitg Häuser-Ordnung pp. 2–3, using source longitudes to 1 arcminute.
     # Columns are MC, Earth (WI), Sun, Ascendant, Moon, Node. AP is in Virgo.
     rows = [
@@ -46,8 +48,13 @@ def test_all_six_house_columns_of_kroencke_worked_example():
         ("Vulkanus", 70, 32, 10, 9, 1, 9, 2, 11),
         ("Poseidon", 177, 19, 1, 12, 5, 1, 5, 2),
     ]
-    positions = {name: degrees + minutes / 60 for name, degrees, minutes, *_ in rows}
+    positions = {name: degrees + Fraction(minutes, 60) for name, degrees, minutes, *_ in rows}
     profile = uranian_house_profile(positions, obliquity_deg=23.45, meridian_method="equal_ecliptic")
+    return rows, positions, profile
+
+
+def test_all_six_house_columns_of_kroencke_worked_example(kroencke_house_example):
+    rows, positions, profile = kroencke_house_example
     columns = ("meridian", "earth", "sun", "ascendant", "moon", "node")
     calculated = {frame.name: tuple(p.house for p in frame.placements) for frame in profile.frames}
     for column, expected in zip(columns, zip(*(row[3:] for row in rows), strict=True), strict=True):
@@ -97,6 +104,120 @@ def test_all_six_house_columns_of_kroencke_worked_example():
     } == {"Mean Node", "Hades", "Zeus", "Apollon"}
 
 
+def test_kroenckes_eighth_house_axis_replays_all_six_ordered_house_labels(kroencke_house_example):
+    _, _, profile = kroencke_house_example
+    # WSL house manual p. 4, with minute-resolution input positions from pp. 2–3.
+    # The program manual pp. 14 and 18 documents an available 1°11′ setting.
+    expected = {
+        ("Moon", "Mars"): (4, "moon", 22),
+        ("Uranus", "Admetos"): (4, "planet:Uranus", 0),
+        ("Moon", "Admetos"): (11, "moon", -58),
+        ("Uranus", "Neptune"): (8, "planet:Uranus", 0.5),
+        ("Neptune", "Poseidon"): (5, "planet:Neptune", 69.5),
+        ("Mars", "Saturn"): (6, "planet:Mars", 22),
+    }
+    seed_pair = ("Uranus", "Admetos")
+    axis, = profile.search_cross_house_axes(
+        8, seed_pairs=(seed_pair,), pairs=expected, orb_deg=Fraction(71, 60),
+    )
+    assert isinstance(axis, UranianHouseAxis)
+    assert axis.house == 8 and axis.meridian_method == "equal_ecliptic"
+    assert axis.seed.geometry.dial_longitude_deg == pytest.approx(57.5 / 60)
+    assert {(p.factor, p.frame, p.house) for p in axis.seed_placements} == {
+        ("Uranus", "node", 8), ("Admetos", "meridian", 8),
+    }
+    observed = {}
+    for match in axis.matches:
+        assert isinstance(match, UranianHouseAxisMatch)
+        first, second = (f.name for f in match.term.factors)
+        placement = match.relative_placement
+        assert placement.factor == second
+        assert {p.factor for p in match.placements} == {first, second}
+        assert all(len({p.frame for p in match.placements if p.factor == f}) == 6 for f in (first, second))
+        observed[first, second] = (placement.house, placement.frame, match.term.geometry.dial_offset_deg * 60)
+    assert observed.keys() == expected.keys()
+    for pair, (house, frame, offset) in observed.items():
+        assert (house, frame) == expected[pair][:2]
+        assert offset == pytest.approx(expected[pair][2], abs=1e-12)
+    assert axis.matches[1].term == axis.seed
+
+    automatic = profile.search_cross_house_axes(8, orb_deg=Fraction(71, 60))
+    assert len(automatic) == 10  # Four distinct eighth-house factors, including self-pairs.
+    found = next(result for result in automatic if result.seed == axis.seed)
+    assert set(axis.matches) <= set(found.matches)
+
+    strict, = profile.search_cross_house_axes(8, seed_pairs=(seed_pair,), pairs=expected)
+    assert {tuple(f.name for f in m.term.factors) for m in strict.matches} == (
+        set(expected) - {("Neptune", "Poseidon")}
+    )
+
+
+def test_planet_house_frame_preserves_exact_cusps_and_special_anchors():
+    cusp = Fraction(0.2) + 30
+    positions = {
+        "MC": 100, "Ascendant": 80, "Sun": 140, "Moon": 60, "True Node": 200, "Neptune": 0.2,
+        "Before": 30.2, "At": cusp, "After": nextafter(30.2, inf),
+    }
+    profile = uranian_house_profile(positions, obliquity_deg=23.45, node_name="True Node")
+    frame = profile.planet_house_frame(" nEpTuNe ")
+    assert (frame.name, frame.anchor_house, frame.cusps_deg[3]) == ("planet:Neptune", 4, 0.2)
+    placements = {p.factor: p for p in frame.placements}
+    assert placements["Before"].longitude_deg == placements["At"].longitude_deg == frame.cusps_deg[4]
+    assert [placements[name].house for name in ("Neptune", "Before", "At", "After")] == [4, 4, 5, 5]
+    for name, existing in zip(("Aries Point", "MC", "Sun", "ASC", "Moon", " true node "), profile.frames, strict=True):
+        assert profile.planet_house_frame(name) is existing
+    with pytest.raises(ValueError, match="Unknown Uranian house anchor"):
+        profile.planet_house_frame("Jupiter")
+
+
+def test_cross_house_fixed_orb_and_ordered_pairs_preserve_exact_coordinates():
+    unit = 2.0**-48
+    positions = {
+        "MC": 255, "ASC": 345, "Sun": 30, "Moon": 255, "Mean Node": 345,
+        "A": -unit, "B": 1.0 - unit, "C": -1.0 - 2*unit, "D": -1.0,
+    }
+    profile = uranian_house_profile(positions, obliquity_deg=23.45)
+    pairs = (("B", "B"), ("C", "C"), ("D", "D"))
+    below, boundary = (
+        profile.search_cross_house_axes(1, seed_pairs=(("A", "A"),), pairs=pairs, orb_deg=orb)[0]
+        for orb in (nextafter(1.0, 0), 1.0)
+    )
+    assert [m.term.factors[0].name for m in below.matches] == ["D"]
+    assert [m.term.factors[0].name for m in boundary.matches] == ["B", "D"]
+    assert boundary.matches[0].term.geometry.dial_offset_deg == 1.0
+    assert len(boundary.seed_placements) == len(set(boundary.seed_placements))
+
+    axis, = profile.search_cross_house_axes(
+        1, seed_pairs=(("A", "B"),), pairs=(("A", "B"), ("B", "A"), (" a ", " b ")), orb_deg=0,
+    )
+    assert len(axis.matches) == 2
+    assert [(m.relative_placement.frame, m.relative_placement.house) for m in axis.matches] == [
+        ("planet:A", 4), ("planet:B", 3),
+    ]
+    assert axis.matches[0].term.geometry == axis.matches[1].term.geometry
+
+
+def test_cross_house_full_wheel_matches_both_ends_of_distinct_pairs():
+    positions = {"MC": 95, "ASC": 185, "Sun": 10, "Moon": 110, "Mean Node": 185, "A": 200, "B": 20, "Jupiter": 30}
+    profile = uranian_house_profile(positions, obliquity_deg=23.45)
+    axis, = profile.search_cross_house_axes(
+        1, seed_pairs=(("A", "A"),), pairs=(("Sun", "Jupiter"), ("B", "B")), dial_deg=360, orb_deg=0,
+    )
+    match, = axis.matches
+    assert match.term.geometry.longitude_deg == 20
+    assert match.term.geometry.matched_longitude_deg == 200
+    assert (match.relative_placement.factor, match.relative_placement.house) == ("Jupiter", 4)
+
+
+@pytest.mark.parametrize("argument", ["pairs", "seed_pairs"])
+def test_cross_house_search_validates_pair_structure_and_seed_membership(kroencke_house_example, argument):
+    _, _, profile = kroencke_house_example
+    with pytest.raises(ValueError, match="pairs.*two nonempty factor names"):
+        profile.search_cross_house_axes(8, **{argument: ("UR",)})
+    with pytest.raises(ValueError, match="Unknown Uranian operand 'Moon' in house 8"):
+        profile.search_cross_house_axes(8, seed_pairs=(("Moon", "Mars"),))
+
+
 def test_equatorial_cusps_replay_wittes_natal_meridian_table():
     # Witte 1923, Der progressive Meridian während eines Jahres, pp. 35–36.
     # Supply his printed MC and period obliquity. Printed cusps are to 1′.
@@ -143,6 +264,78 @@ def test_meridian_ic_and_aligned_aries_keep_half_open_boundaries():
     assert aries.aligned_longitude_deg == nextafter(360, 0)
     assert all(0 <= cusp < 360 for frame in profile.frames for cusp in frame.aligned_cusps_deg)
     assert all(0 <= p.aligned_longitude_deg < 360 for frame in profile.frames for p in frame.placements)
+
+
+@pytest.mark.parametrize(
+    ("b_longitude", "expected"),
+    [
+        (-2.0, (True, True, True)),
+        (2.0 - 2.0**-48, (False, True, True)),
+        (-2.0 - 2.0**-47, (False, False, False)),
+    ],
+    ids=("inside", "exact", "outside"),
+)
+def test_house_discovery_compares_original_longitudes_at_exact_orb(b_longitude, expected):
+    # A is closer to 0° than to the largest display float below 360°.
+    positions = {
+        "MC": 255, "ASC": 345, "Sun": 0, "Moon": 255, "Mean Node": 345,
+        "A": -2.0**-48, "B": b_longitude,
+    }
+    profile = uranian_house_profile(positions, obliquity_deg=23.45)
+    pairs = (("A", "A"), ("B", "B"))
+    orbs = (nextafter(1.0, 0), 1.0, nextafter(1.0, inf))
+    assert tuple(bool(profile.discover_pictures(1, pairs=pairs, orb_deg=orb)) for orb in orbs) == expected
+
+
+@pytest.mark.parametrize("meridian_method", ["equatorial", "equal_ecliptic"])
+def test_house_discovery_uses_exact_ascendant_cusp_for_provenance(meridian_method):
+    cusp = Fraction(0.2) + 30
+    positions = {
+        "MC": 100, "ASC": 0.2, "Sun": 80, "Moon": 90, "Mean Node": 200,
+        "Before": 30.2, "At": cusp, "After": nextafter(30.2, inf), "Reference": 31,
+    }
+    profile = uranian_house_profile(positions, obliquity_deg=23.45, meridian_method=meridian_method)
+    ascendant = next(frame for frame in profile.frames if frame.name == "ascendant")
+    placements = {p.factor: p for p in ascendant.placements}
+    assert placements["Before"].longitude_deg == placements["At"].longitude_deg == ascendant.cusps_deg[1]
+    assert [placements[name].house for name in ("Before", "At", "After")] == [1, 2, 2]
+    picture, = profile.discover_pictures(2, pairs=(("Before", "Before"), ("Reference", "Reference")))
+    assert {(p.factor, p.frame) for p in picture.placements} == {
+        ("Before", "sun"), ("Reference", "sun"), ("Reference", "ascendant"),
+    }
+
+
+@pytest.mark.parametrize("meridian_method", ["equatorial", "equal_ecliptic"])
+def test_meridian_ic_uses_exact_opposition_for_house_membership(meridian_method):
+    ic = Fraction(0.2) + 180
+    positions = {
+        "MC": 0.2, "ASC": 40, "Sun": 80, "Moon": 90, "Mean Node": 200,
+        "Before": float(ic), "At": ic, "After": nextafter(float(ic), inf),
+    }
+    profile = uranian_house_profile(positions, obliquity_deg=23.45, meridian_method=meridian_method)
+    meridian = next(frame for frame in profile.frames if frame.name == "meridian")
+    placements = {p.factor: p for p in meridian.placements}
+    assert placements["Before"].longitude_deg == placements["At"].longitude_deg == meridian.cusps_deg[3]
+    assert [placements[name].house for name in ("Before", "At", "After")] == [3, 4, 4]
+
+
+@pytest.mark.parametrize(
+    "pairs",
+    [("AB", ("A", "A")), [b"AB"], [{"A": 0, "B": 1}], [("A",)], [("A", "B", "A")],
+     [None], [False], [("A", False)], [("A", "")], "", True],
+)
+def test_house_discovery_rejects_malformed_pairs(pairs):
+    positions = {"MC": 270, "ASC": 0, "Sun": 0, "Moon": 270, "Mean Node": 0, "A": 7, "B": 8}
+    profile = uranian_house_profile(positions, obliquity_deg=23.45)
+    with pytest.raises(ValueError, match="pairs.*two nonempty factor names"):
+        profile.discover_pictures(1, pairs=pairs)
+
+
+def test_house_discovery_accepts_pair_iterables_and_deduplicates_reversals():
+    positions = {"MC": 270, "ASC": 0, "Sun": 0, "Moon": 270, "Mean Node": 0, "A": 7, "B": 8}
+    profile = uranian_house_profile(positions, obliquity_deg=23.45)
+    picture, = profile.discover_pictures(1, pairs=iter(([" a ", "b"], ("B", "A"), ("A", "A"))))
+    assert [tuple(f.name for f in term.factors) for term in picture.axis.terms] == [("A", "A"), ("A", "B")]
 
 
 def test_wittes_fifth_factor_and_third_midpoint_rules():

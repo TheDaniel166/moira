@@ -7,7 +7,7 @@ The calculation uses exact arithmetic on the supplied numerical values.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import combinations, combinations_with_replacement
@@ -221,6 +221,13 @@ def _evidence(
     )
 
 
+def _midpoint_axis_match(longitude: Fraction, focus: Fraction, dial: Fraction) -> Fraction:
+    """Use the nearer end of a distinct-factor midpoint on a full wheel."""
+    if dial == _CIRCLE and abs(_signed_offset(longitude - focus, _CIRCLE)) > 90:
+        return (longitude + 180) % _CIRCLE
+    return longitude
+
+
 def _picture_groups(
     terms: tuple[UranianAxisTerm, ...], edges: list[dict[int, float]],
 ) -> tuple[UranianPictureGroup, ...]:
@@ -296,9 +303,7 @@ def uranian_picture_profile(
             longitude = longitudes[indices[0]] if count == 1 else _midpoint(
                 longitudes[indices[0]], longitudes[indices[1]],
             )
-            matched = longitude
-            if count == 2 and dial == _CIRCLE and abs(_signed_offset(longitude - focus, _CIRCLE)) > 90:
-                matched = (longitude + 180) % _CIRCLE
+            matched = _midpoint_axis_match(longitude, focus, dial) if count == 2 else longitude
             offset = _signed_offset(matched - focus, dial)
             if abs(offset) <= orb:
                 term = UranianAxisTerm(tuple(indexed[i] for i in indices), _evidence(longitude, matched, focus, dial))
@@ -351,6 +356,19 @@ def uranian_discover_axes(
     arc lies within an open semicircle. Report the axis in dial coordinates
     and keep each term's original ecliptic longitude alongside its match.
     """
+    return _discover_axes(factors, pairs=pairs, dial_deg=dial_deg, orb_deg=orb_deg, min_terms=min_terms)
+
+
+def _discover_axes(
+    factors: Iterable[UranianFactor],
+    *,
+    pairs: Iterable[tuple[UranianFactor, UranianFactor]] | None,
+    dial_deg: float,
+    orb_deg: float,
+    min_terms: int,
+    exact_longitudes: Mapping[UranianFactor, Fraction] | None = None,
+) -> tuple[UranianDiscoveredAxis, ...]:
+    """Sweep the dial with optional exact coordinates behind display factors."""
     dial = _degrees(dial_deg, "Uranian dial")
     if dial not in _VALID_DIALS:
         raise ValueError("Uranian dial must be 360°, 90°, 45°, or 22.5°")
@@ -388,6 +406,9 @@ def uranian_discover_axes(
                 operands.append(key)
             selected.add(tuple(sorted(operands)))
         keys = sorted(selected)
+
+    if exact_longitudes:
+        longitudes.update({_factor_key(factor): longitude for factor, longitude in exact_longitudes.items()})
 
     candidates = []
     for first, second in keys:

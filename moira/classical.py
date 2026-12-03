@@ -192,7 +192,8 @@ from .uranian_pictures import (
     uranian_discover_axes, uranian_picture_profile, uranian_sensitive_point,
 )
 from .uranian_houses import (
-    UranianHouseFrame, UranianHousePicture, UranianHousePlacement, UranianHouseProfile, uranian_house_profile,
+    UranianHouseAxis, UranianHouseAxisMatch, UranianHouseFrame, UranianHousePicture,
+    UranianHousePlacement, UranianHouseProfile, uranian_house_profile,
 )
 from .uranian_timing import (
     UranianActivationPass, UranianActivationSearch, UranianActivationWindow, UranianForecastProfile,
@@ -459,7 +460,8 @@ _CLASSICAL_OWN: list[str] = [
     "UranianAxisTerm", "UranianDiscoveredAxis", "UranianFactor", "UranianLongitudeEvidence", "UranianPicture",
     "UranianPictureGroup", "UranianPictureProfile", "UranianSensitiveHit", "UranianSensitivePoint",
     "uranian_discover_axes", "uranian_picture_profile", "uranian_sensitive_point",
-    "UranianHouseFrame", "UranianHousePicture", "UranianHousePlacement", "UranianHouseProfile", "uranian_house_profile",
+    "UranianHouseAxis", "UranianHouseAxisMatch", "UranianHouseFrame", "UranianHousePicture",
+    "UranianHousePlacement", "UranianHouseProfile", "uranian_house_profile",
     "UranianActivationPass", "UranianActivationSearch", "UranianActivationWindow", "UranianForecastProfile",
     "UranianPersonalDailyHoroscope", "uranian_activation_search", "uranian_forecast_profile",
     "uranian_personal_daily_horoscope",
