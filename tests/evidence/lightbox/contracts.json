@@ -34,11 +34,13 @@
         "tests/server/test_server_chart_routes.py",
         "tests/server/test_lightbox_chart_outputs.py",
         "tests/server/test_lightbox_house_outputs.py::test_dated_house_http_output_against_frozen_swiss_cusps[houses_reduction-/v1/houses/reduction]",
-        "tests/server/test_server_dated_house_anchor_routes.py"
+        "tests/server/test_lightbox_house_outputs.py::test_remaining_dated_house_http_modes[houses_reduction-/v1/houses/reduction]",
+        "tests/server/test_server_dated_house_anchor_routes.py",
+        "tests/server/test_server_house_boundary_geometry.py"
       ],
-      "minimum_tests": 75,
-      "claim_scope": "Typed chart, house, planet-position, and sky-position reduction vessels retain their tested response contracts. The chart reduction measures sampled Horizons outcomes. The dated house reduction measures twelve cusps against the frozen Swiss reference for each of the fifteen represented systems and checks anchor routing and frame transport.",
-      "exclusions": ["House measurement covers the Swiss sample and named route cases. Additional house systems and experimental polar paths require additional evidence. The chart Horizons comparison covers the sampled chart result."]
+      "minimum_tests": 76,
+      "claim_scope": "Typed chart, house, planet-position, and sky-position reduction vessels retain their response contracts. Dated house reduction measures all 27 systems using the frozen Swiss reference and source constructions. It compares success and refusal cases for six experimental polar solvers and verifies effective policy, anchor, zodiac and boundary truth at the HTTP boundary.",
+      "exclusions": ["The house comparison covers the named dated figures and policy branches. The chart Horizons comparison covers the sampled chart result."]
     },
     {
       "claim_id": "LB-EXEMPLAR-FRAME-POSITIONS",
@@ -371,12 +373,15 @@
         "tests/server/test_server_chart_routes.py::test_houses_route_matches_engine_selected_truth",
         "tests/server/test_server_chart_routes.py::test_houses_polar_fallback_policies",
         "tests/server/test_lightbox_chart_outputs.py",
-        "tests/server/test_lightbox_house_outputs.py::test_dated_house_http_output_against_frozen_swiss_cusps[houses-/v1/houses]"
+        "tests/server/test_lightbox_house_outputs.py::test_dated_house_http_output_against_frozen_swiss_cusps[houses-/v1/houses]",
+        "tests/server/test_lightbox_house_outputs.py::test_remaining_dated_house_http_modes[houses-/v1/houses]",
+        "tests/server/test_server_dated_house_anchor_routes.py",
+        "tests/server/test_server_house_boundary_geometry.py"
       ],
-      "minimum_tests": 43,
-      "claim_scope": "The primary chart, house, planet-position, and sky-position routes embed typed computation_truth alongside their legacy fields. The primary chart has separate Horizons measurements. The dated houses result directly measures twelve cusps against the frozen Swiss reference for each of the fifteen represented systems.",
+      "minimum_tests": 44,
+      "claim_scope": "The primary chart, house, planet-position and sky-position routes embed typed computation_truth alongside their legacy fields. The dated houses result covers all 27 systems using the frozen Swiss reference and source constructions. It measures the six experimental polar systems and verifies fallback, domain refusal, anchor, zodiac and boundary truth at the HTTP boundary.",
       "exclusions": [
-        "House measurement covers the sampled nonpolar figures. Additional systems and experimental polar paths require additional evidence. The Horizons comparison applies to the sampled chart result."
+        "The house comparison covers the named dated figures and policy branches. The Horizons comparison applies to the sampled chart result."
       ]
     },
     {
@@ -1074,12 +1079,20 @@
         "tests/unit/test_pullen_houses.py::test_pullen_sd_closed_form_width_law_for_regular_quadrant",
         "tests/unit/test_pullen_houses.py::test_pullen_sr_ratio_law_for_regular_quadrant",
         "tests/unit/test_house_equatorial_division_geometry.py::test_carter_cusps_follow_thirty_degree_steps_from_ascendant_ra",
-        "tests/unit/test_house_equatorial_division_geometry.py::test_zariel_cusps_follow_thirty_degree_steps_from_ramc_plus_ninety"
+        "tests/unit/test_house_equatorial_division_geometry.py::test_zariel_cusps_follow_thirty_degree_steps_from_ramc_plus_ninety",
+        "tests/server/test_lightbox_house_outputs.py::test_remaining_dated_house_modes",
+        "tests/unit/test_house_policy.py",
+        "tests/unit/test_experimental_placidus.py",
+        "tests/unit/test_experimental_koch.py",
+        "tests/unit/test_experimental_regiomontanus.py",
+        "tests/unit/test_experimental_topocentric.py",
+        "tests/unit/test_experimental_campanus.py",
+        "tests/unit/test_experimental_alcabitius.py"
       ],
-      "minimum_tests": 21,
-      "claim_scope": "Aspect strength retains the direct rational comparisons. The public dated house function measures 3,888 frozen Swiss figures with normal dispatch and with Python house dispatch, checks equatorial Horizontal geometry when the external figure overlaps, and retains requested/effective system and fallback truth. Source examples and governing geometry for additional techniques replay alongside the dated measurements.",
+      "minimum_tests": 23,
+      "claim_scope": "Aspect strength retains its rational comparisons. Normal and forced-Python dated house dispatch directly measure all 27 systems, preserve the full 3,888-figure Swiss corpus and replay source geometry for the additional twelve methods. The six experimental polar paths and declared success, fallback and refusal cases are exercised with governing policy, solar inputs, zodiac labels and available spatial boundaries.",
       "exclusions": [
-        "The public house surface remains Partial until direct measured receipts cover the additional systems and remaining polar and policy modes."
+        "The house result comparison is bounded to the named source cases, geometric conventions, and experimental branch outcomes."
       ]
     },
     {

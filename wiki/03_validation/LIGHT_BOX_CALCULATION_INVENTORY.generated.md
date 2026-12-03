@@ -5,7 +5,7 @@
 - Schema: `moira.lightbox-calculation-inventory/v2`
 - Classification: `moira.lightbox-surface-classification/v1`
 - Engine version: `7.0.0`
-- Surface fingerprint: `dada2c304c7af562aea7743df9d1d6574de2ede30ff1f5691bbe6f6816db1707`
+- Surface fingerprint: `4d9883445082fb85ee1742b2fe5f7cc9f950dfd42c3578ebd31f30b918b6d6d7`
 - API structural fingerprint: `569652f562c9224782ca8f7ff4c5ed09bb1fcc2a1117942dc984079ead4cc60f`
 - Structural fingerprint schema: `moira.lightbox-structural-fingerprint/v1`
 - REST schema renderer: FastAPI `0.136.3`, Pydantic `2.14.3`
@@ -950,7 +950,7 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:uranian_personal_daily_horoscope` | `uranian_personal_daily_horoscope` | `calculation` | yes | `canonical` | `moira/uranian_timing.py:243` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_workflows.py` |
 | `python:moira.facade:uranian_picture_profile` | `uranian_picture_profile` | `composition_profile` | yes | `canonical` | `moira/uranian_pictures.py:250` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_pictures.py` +1 |
 | `python:moira.facade:uranian_sensitive_point` | `uranian_sensitive_point` | `calculation` | yes | `canonical` | `moira/uranian_pictures.py:203` | `wiki/02_standards/URANIAN_BACKEND_STANDARD.md` | `tests/unit/test_uranian_pictures.py` +1 |
-| `python:moira.facade:ut_to_tt` | `ut_to_tt` | `calculation` | yes | `canonical` | `moira/julian.py:2581` | `CHANGELOG.md` +14 | `tests/integration/test_astrocartography_physical_horizon.py` +65 |
+| `python:moira.facade:ut_to_tt` | `ut_to_tt` | `calculation` | yes | `canonical` | `moira/julian.py:2581` | `CHANGELOG.md` +14 | `tests/integration/test_astrocartography_physical_horizon.py` +66 |
 | `python:moira.facade:utc_to_tt` | `utc_to_tt` | `calculation` | yes | `canonical` | `moira/julian.py:1830` | `wiki/02_standards/API_REFERENCE.md` +2 | `tests/integration/test_local_space_destination_de441.py` +28 |
 | `python:moira.facade:utc_to_tt_with_truth` | `utc_to_tt_with_truth` | `calculation` | yes | `canonical` | `moira/julian.py:2379` | `wiki/02_standards/API_REFERENCE.md` | `tests/integration/test_r2b_truth_evidence.py` +1 |
 | `python:moira.facade:utc_to_ut1` | `utc_to_ut1` | `calculation` | yes | `canonical` | `moira/julian.py:2296` | `wiki/02_standards/API_REFERENCE.md` +7 | `tests/integration/test_bulletin_a_044_c2t_erfa.py` +80 |

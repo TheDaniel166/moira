@@ -73407,6 +73407,7 @@
         "tests/server/test_server_dated_house_anchor_routes.py",
         "tests/server/test_server_sidereal_time_routes.py",
         "tests/server/test_server_stars_routes.py",
+        "tests/support/lightbox_house_reference.py",
         "tests/tools/horizons.py",
         "tests/unit/test_adversarial_hardmode_singularities.py",
         "tests/unit/test_adversarial_house_singularities.py",
@@ -96717,5 +96718,5 @@
     "rest_in_scope_without_test_mentions": 8,
     "rest_operations": 676
   },
-  "surface_fingerprint_sha256": "dada2c304c7af562aea7743df9d1d6574de2ede30ff1f5691bbe6f6816db1707"
+  "surface_fingerprint_sha256": "4d9883445082fb85ee1742b2fe5f7cc9f950dfd42c3578ebd31f30b918b6d6d7"
 }

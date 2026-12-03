@@ -3020,7 +3020,7 @@ def _verify_measured_entry(entry: dict[str, Any], receipt: Mapping[str, Any], re
     )
     entry["public_exposure"].update(
         disposition="verified",
-        notes="The public Python surface was exercised by the exact-source replay.",
+        notes="The public surface was exercised by the exact-source replay.",
     )
 
 
@@ -3477,7 +3477,8 @@ def _attach_house_node_residual(entry: dict[str, Any], receipt_path: Path) -> No
     field = f"{profile}_residual"
     receipt = _measured_receipt(
         entry, receipt_path, claim_id=claim_id, field=field,
-        schema_version=replay.HOUSE_NODE_MEASUREMENT_SCHEMA,
+        schema_version=(replay.HOUSE_NODE_MEASUREMENT_SCHEMA if profile == "true_lilith"
+                        else replay.DATED_HOUSE_MEASUREMENT_SCHEMA),
         summarize=partial(replay.house_node_residual_measurement, surface=profile),
     )
     if receipt is None:
@@ -3503,20 +3504,58 @@ def _attach_house_node_residual(entry: dict[str, Any], receipt_path: Path) -> No
         )
         return
 
-    slice_description = (
-        "The dated corpus exercises normal dispatch and the Python house path."
+    values = {"Swiss": 0.0, "geometry and polar": 0.0, "solar ephemeris": 0.0, "Makransky's table": 0.0}
+    for sample in measurement["samples"]:
+        residual = sample["residuals"].get("cusp_degrees")
+        if residual is None:
+            continue
+        case = sample["case"].rsplit("/", 1)[-1]
+        if case in replay.DATED_HOUSE_SWISS_CASES:
+            group = "Swiss"
+        elif case in replay.DATED_HOUSE_SOLAR_CASES:
+            group = "solar ephemeris"
+        elif case == "MS-published":
+            group = "Makransky's table"
+        else:
+            group = "geometry and polar"
+        values[group] = max(values[group], abs(residual))
+    comparisons = ", ".join(f"{value:.10g}° {group}" for group, value in values.items())
+    surface_scope = (
+        "Normal and forced-Python house dispatch both pass."
         if profile == "calculate_houses"
-        else "The HTTP comparison measures one nonpolar figure per represented system."
+        else "The dated HTTP result and policy truth are exercised directly."
     )
+    stage = entry["stage_derivation"]
+    stage["derivation_summary"] = (
+        "Reduce the dated observer to apparent meridian and obliquity. Resolve the system and policy, "
+        "construct the cusp cycle, apply the selected zodiac and return its available boundary geometry."
+    )
+    stage["stages"] = [
+        {"stage_id": stage_id, "label": label, "operation": label,
+         "inputs": inputs, "outputs": outputs, "corrections": [], "references": stage["references"]}
+        for stage_id, label, inputs, outputs in (
+            ("orientation", "Resolve the dated local sky", ["UT1", "geographic latitude and longitude"],
+             ["apparent meridian", "obliquity", "rising and meridian intersections"]),
+            ("house_policy", "Select a lawful house figure", ["requested system", "local sky", "anchor", "policy"],
+             ["ordered cusps or declared refusal", "effective system", "fallback reason"]),
+            ("house_output", "Expose the selected zodiac and boundary geometry", ["cusp cycle", "zodiac offset"],
+             ["cusp labels", "available spatial boundaries", "reduction truth"]),
+        )
+    ]
     _finish_measured_admission(
         entry, receipt, receipt_path, corpus=corpus,
-        comparator="Frozen Swiss Ephemeris 2.10.02a dated tropical house cusp records.",
-        metric="Maximum circular cusp longitude residual",
-        tolerance="Circular difference strictly below 0.001 degrees per compared cusp.",
-        observed=f"{maxima['cusp_degrees']:.10g} degrees across 15 systems",
-        limitation=(f"{slice_description} The rows remain Partial pending direct measured evidence "
-                    "for the 12 additional house systems and remaining polar and policy modes."),
-        unit="degrees", complete=False,
+        comparator=("Swiss Ephemeris 2.10.02a dated tropical cusp records, the named source constructions "
+                    "and printed solar table, ERFA orientation, and frozen experimental polar witnesses."),
+        metric="Maximum circular cusp longitude residual by comparator and refusal mismatches",
+        tolerance=("Per cusp: below 0.001° for Swiss and implicit Horizons solar cases, below 0.000002° "
+                   "for direct geometry and polar witnesses, and below 1.6 arcminutes for Makransky's "
+                   "rounded table. The named refusals require zero mismatches."),
+        observed=f"{comparisons}, {maxima['policy_mismatches']:g} refusal mismatches",
+        limitation=(f"{surface_scope} The corpus covers all 27 systems and the sampled observable modes of "
+                    "anchor selection, zodiac offset, polar search, fallback, and boundary disclosure. "
+                    "The archived A3 comparison belongs to the older table. Its dated replacement uses "
+                    "independent horizon and equatorial-arc geometry."),
+        unit="degrees and mismatches",
     )
 
 

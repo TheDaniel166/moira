@@ -497,7 +497,7 @@ def test_r2a_core_rest_and_r2c_sidereal_and_r3a_chart_shape_contracts_are_bounde
         "regression",
         "release",
     }
-    assert core_rest["minimum_tests"] == 43
+    assert core_rest["minimum_tests"] == 44
     assert "frozen Swiss reference" in core_rest["claim_scope"]
 
     sidereal_py = by_id["LB-SIDEREAL-PYTHON-TRUTH"]
@@ -637,7 +637,7 @@ def test_r6a_catalog_and_core_tail_contracts_are_bounded() -> None:
         "LB-DEEP-SKY-BULK-PROJECTION-TRUTH": (1, 3),
         "LB-GALACTIC-FRAME-AND-REFERENCE-POINTS-TRUTH": (3, 3),
         "LB-FIXED-STARS-CATALOG-AND-BULK-TRUTH": (3, 4),
-        "LB-CORE-TAIL-HOUSES-ASPECT-AND-PIPELINE-TRUTH": (2, 21),
+        "LB-CORE-TAIL-HOUSES-ASPECT-AND-PIPELINE-TRUTH": (2, 23),
     }
     for claim_id, (surface_count, min_tests) in expected_claims.items():
         contract = by_id[claim_id]
@@ -827,3 +827,28 @@ def test_lilith_measurement_requires_all_de441_cases_and_both_inpop_cases_if_pre
         replay.house_node_residual_measurement(samples[:-1], surface="true_lilith")
     with pytest.raises(replay.ReceiptReplayError, match="unexpected case"):
         replay.house_node_residual_measurement([*samples[:5], samples[-1]], surface="true_lilith")
+
+
+@pytest.mark.parametrize("surface", ["calculate_houses", "houses", "houses_reduction"])
+def test_dated_house_receipt_requires_the_polar_witness_and_refusal(surface):
+    replay = _module()
+    cases = replay._HOUSE_NODE_LIMITS[surface]
+    samples = [
+        {"case": case, "residuals": dict.fromkeys(limits, 0)}
+        for case, limits in cases.items()
+    ]
+    assert replay.house_node_residual_measurement(samples, surface=surface)["schema_version"] == (
+        replay.DATED_HOUSE_MEASUREMENT_SCHEMA
+    )
+    prefix = "normal/" if surface == "calculate_houses" else ""
+    drops = {f"{prefix}polar-K1", f"{prefix}policy-Y-degenerate"}
+    for omitted in drops:
+        assert omitted in cases
+        with pytest.raises(replay.ReceiptReplayError, match="requires every reviewed case"):
+            replay.house_node_residual_measurement(
+                [sample for sample in samples if sample["case"] != omitted], surface=surface,
+            )
+    ref = next(sample for sample in samples if sample["case"] == f"{prefix}policy-Y-degenerate")
+    ref["residuals"]["policy_mismatches"] = 1
+    with pytest.raises(replay.ReceiptReplayError, match="requires zero policy_mismatches"):
+        replay.house_node_residual_measurement(samples, surface=surface)

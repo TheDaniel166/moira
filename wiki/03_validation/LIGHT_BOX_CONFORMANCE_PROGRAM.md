@@ -354,13 +354,31 @@ catalog orbit and node accuracy remain governed by their own evidence.
   Swiss Ephemeris 2.10.02a corpus, using normal dispatch and the Python house
   path. The receipt records each system's maximum wrapped cusp residual.
   For coincident Horizontal cycles at the equator, the ordered-opposite cusp invariant governs the equatorial limit.
-- Both dated Houses routes compare a complete 12-cusp figure per represented
-  system at matched UT1 and check the requested and effective system,
-  classification, fallback and result vessel fields. Existing source examples
-  and explicit/default anchor tests supply additional bounded evidence.
-  The three house rows retain Partial status. The matched dated cusp corpus
-  covers 15 of 27 systems. The remaining direct comparisons and experimental
-  polar and policy paths are open.
+- Both dated Houses routes compare all 12 cusps per figure and check system
+  selection, requested and applied policy, classification, and fallback
+  provenance. All 27 systems have direct dated comparisons. The added
+  Alova-Topocentric, Carter, Equal from MC, Makransky Sunshine, Sun-Anchored
+  Equal, Porphyry (5° Prespan), Pullen SD/SR, Solar Sign, Savard-A, Śrīpati and
+  Zariel cases evaluate independent solar, equatorial and ecliptic
+  constructions. The source packets in [house doctrines](../01_doctrines/houses/)
+  identify the published laws and worked examples. ERFA derives the local
+  orientation, and the admitted UT1-to-TT policy supplies its TT input.
+- The [experimental polar proof register](EXPERIMENTAL_POLAR_HOUSE_PROOF.md)
+  supplies the 18 dated witnesses for Placidus, Koch, Regiomontanus, Topocentric,
+  Campanus and Alcabitius. The numeric timestamp is treated as UT1, as in that
+  register's Python example. The HTTP replay finds the civil instant that
+  normalizes to that UT1. P3 and K3 use the equivalent longitude −70° in the
+  admitted input range. In A3, the printed MC differs from the independent
+  dated meridian by 0.003273°, while the rising cusp agrees. The receipt uses
+  a separate reconstruction from the rising right ascension and trisected
+  equatorial arcs for A3. The historical table remains in the proof register.
+- The public evidence also checks regular and compressed Pullen quadrants,
+  explicit and ephemeris-derived solar inputs, tropical and shifted labels,
+  available boundary planes and disclosed cusp-only geometry, valid and
+  refused experimental searches for each solver, strict and default choices,
+  unknown codes, chained fallbacks, Porphyry/Equal/Whole Sign policies,
+  an unordered APC figure, and a rejected degenerate fallback. Both HTTP
+  variants verify the unknown-time and invalid-datetime responses.
 - `true_lilith` computes the Earth-centered osculating apogee from the lunar
   position and velocity, then rotates into the true ecliptic of date. The rate
   is a wrapped central difference over a fixed TT half-span of 0.002 days.

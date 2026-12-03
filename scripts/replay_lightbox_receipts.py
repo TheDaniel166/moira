@@ -72,6 +72,7 @@ _CHART_BATCH_LIMITS = {
     "chart_reduction": _CHART_ASSEMBLY_LIMITS,
 }
 HOUSE_NODE_MEASUREMENT_SCHEMA = "moira.lightbox-house-node-residual/v1"
+DATED_HOUSE_MEASUREMENT_SCHEMA = "moira.lightbox-dated-house-residual/v2"
 HOUSE_NODE_SURFACES = {
     "calculate_houses": ("python:moira.facade:calculate_houses", "LB-CORE-TAIL-HOUSES-ASPECT-AND-PIPELINE-TRUTH"),
     "houses": ("rest:POST:/v1/houses", "LB-CORE-POSITIONS-HOUSES-CHART-TRUTH"),
@@ -81,14 +82,44 @@ HOUSE_NODE_SURFACES = {
 _SWISS_HOUSE_SYSTEMS = "BCEHKMOPRTUVWXY"
 _LILITH_CASES = ("historical-1500", "historical-1850", "j2000", "eclipse-2024", "recent-2026", "rate-wrap")
 LILITH_INPOP_CASES = ("inpop19a-j2000", "inpop19a-eclipse-2024")
-_HOUSE_CUSP_LIMITS = {system: {"cusp_degrees": 0.001} for system in _SWISS_HOUSE_SYSTEMS}
+DATED_HOUSE_SWISS_CASES = (*_SWISS_HOUSE_SYSTEMS, "normal-strict", "unknown-default")
+DATED_HOUSE_SOLAR_CASES = ("N-implicit", "S-implicit")
+_DATED_HOUSE_FALLBACKS = ("ZZTEST", "K", "Y")
+_DATED_HOUSE_POLAR_SYSTEMS = "PBCRTK"
+_DATED_HOUSE_INTEGRATED_FIRST = ("P1", "A1", "C1", "R1", "T1")
+_DATED_HOUSE_GEOMETRY_CASES = (
+    "N-explicit", "S-explicit", "S-boundary", "EM", "CT", "Z", "P5", "SP",
+    *(f"{system}-{case}" for system in ("PSD", "PSR")
+      for case in ("ordinary", "narrow-pre", "narrow-post", "equal")),
+    "AT-low", "AT-north", "AT-south", "AT-geographic-pole",
+    "SA-north", "SA-equator", "SA-south", "MS-north", "MS-south", "MS-equinox",
+    *(f"polar-{system}{number}" for system in "PKRTCA" for number in (1, 2, 3)),
+    *(f"polar-{policy}-{example}" for policy in ("default", "strict") for example in _DATED_HOUSE_INTEGRATED_FIRST),
+    *(f"policy-{system}-{target}" for system in _DATED_HOUSE_FALLBACKS for target in "OEW"),
+)
+_DATED_HOUSE_REFUSAL_CASES = (
+    "AT-crossed", "SA-reversed", "SA-pole", "MS-polar-day", "MS-polar-night", "P5-compressed",
+    *(f"polar-refused-{system}" for system in _DATED_HOUSE_POLAR_SYSTEMS),
+    "unknown-refused", *(f"policy-{system}-raise" for system in _DATED_HOUSE_FALLBACKS),
+    "policy-Y-experimental", "policy-Y-degenerate",
+)
+_DATED_HOUSE_LIMITS = {
+    **{case: {"cusp_degrees": 0.001} for case in (*DATED_HOUSE_SWISS_CASES, *DATED_HOUSE_SOLAR_CASES)},
+    **{case: {"cusp_degrees": 2e-6} for case in _DATED_HOUSE_GEOMETRY_CASES},
+    "MS-published": {"cusp_degrees": 1.6 / 60},
+    **{case: {"policy_mismatches": 1.0} for case in _DATED_HOUSE_REFUSAL_CASES},
+}
+_DATED_HOUSE_HTTP_LIMITS = {
+    **_DATED_HOUSE_LIMITS,
+    **{case: {"policy_mismatches": 1.0} for case in ("time-unknown", "naive-datetime", "blank-system")},
+}
 _HOUSE_NODE_LIMITS = {
     "calculate_houses": {
-        f"{mode}/{system}": limits
-        for mode in ("normal", "python") for system, limits in _HOUSE_CUSP_LIMITS.items()
+        f"{mode}/{case}": limits
+        for mode in ("normal", "python") for case, limits in _DATED_HOUSE_LIMITS.items()
     },
-    "houses": _HOUSE_CUSP_LIMITS,
-    "houses_reduction": _HOUSE_CUSP_LIMITS,
+    "houses": _DATED_HOUSE_HTTP_LIMITS,
+    "houses_reduction": _DATED_HOUSE_HTTP_LIMITS,
     "true_lilith": {
         case: {"longitude_arcsec": 0.01, "speed_deg_per_day": 0.000002}
         for case in (*_LILITH_CASES, *LILITH_INPOP_CASES)
@@ -380,9 +411,10 @@ def house_node_residual_measurement(samples: Any, *, surface: str) -> dict[str, 
     cases = _HOUSE_NODE_LIMITS[surface]
     if surface == "true_lilith" and isinstance(samples, list) and len(samples) == len(_LILITH_CASES):
         cases = {case: cases[case] for case in _LILITH_CASES}
+    schema = HOUSE_NODE_MEASUREMENT_SCHEMA if surface == "true_lilith" else DATED_HOUSE_MEASUREMENT_SCHEMA
     return _named_case_residual_measurement(
         samples, surface=surface, surface_id=HOUSE_NODE_SURFACES[surface][0],
-        schema_version=HOUSE_NODE_MEASUREMENT_SCHEMA, cases=cases,
+        schema_version=schema, cases=cases,
     )
 
 
