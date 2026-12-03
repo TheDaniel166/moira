@@ -19,13 +19,13 @@ from .midpoints import _VALID_DIALS, _midpoint
 
 __all__ = [
     "UranianFactor", "UranianLongitudeEvidence", "UranianAxisTerm", "UranianPicture",
-    "UranianSensitivePoint", "UranianSensitiveHit", "UranianPictureProfile",
+    "UranianSensitivePoint", "UranianSensitiveHit", "UranianPictureProfile", "UranianPictureGroup",
     "uranian_sensitive_point", "uranian_picture_profile",
 ]
 
-_WITTE = "https://www.astrax.de/pdf/31_Das%20Planetenbild_1924%20AstrBlaetter%2015-19.pdf#page=2"
+_WITTE = "https://www.astrax.de/pdf/31_Das%20Planetenbild_1924%20AstrBlaetter%2015-19.pdf#page=3"
 _RUDOLPH = "https://witte-verlag.com/hamburger-hefte/datenbank/823-17-gesetze-fuer-planetenbilder.html"
-_Layer = Literal["natal", "directed", "transiting"]
+_Layer = Literal["natal", "progressed", "directed", "transiting"]
 _CIRCLE = Fraction(360)
 
 
@@ -60,8 +60,8 @@ class UranianFactor:
     def __post_init__(self) -> None:
         if not isinstance(self.name, str) or not self.name.strip():
             raise ValueError("Uranian factor names must be nonempty")
-        if self.layer not in ("natal", "directed", "transiting"):
-            raise ValueError("Uranian factor layer must be natal, directed, or transiting")
+        if self.layer not in ("natal", "progressed", "directed", "transiting"):
+            raise ValueError("Uranian factor layer must be natal, progressed, directed, or transiting")
         _degrees(self.longitude_deg, f"{self.name} longitude")
         object.__setattr__(self, "name", self.name.strip())
 
@@ -116,6 +116,24 @@ class UranianPicture:
 
 
 @dataclass(frozen=True, slots=True)
+class UranianPictureGroup:
+    """Two natal midpoint axes joined by a moving factor or a third midpoint."""
+
+    terms: tuple[UranianAxisTerm, UranianAxisTerm, UranianAxisTerm]
+    max_pair_orb_deg: float
+
+    @property
+    def factor_count(self) -> int:
+        """Count the distinct layer-qualified operands on the common axis."""
+        return sum(len(term.factors) for term in self.terms)
+
+    @property
+    def activations(self) -> tuple[UranianAxisTerm, ...]:
+        """Return terms containing a progressed, directed, or transiting factor."""
+        return tuple(term for term in self.terms if any(factor.layer != "natal" for factor in term.factors))
+
+
+@dataclass(frozen=True, slots=True)
 class UranianSensitivePoint:
     """The sensitive longitude A + B − C, with all three source factors."""
 
@@ -149,6 +167,7 @@ class UranianPictureProfile:
     pictures: tuple[UranianPicture, ...]
     sensitive_hits: tuple[UranianSensitiveHit, ...]
     sources: tuple[str, str] = (_WITTE, _RUDOLPH)
+    groups: tuple[UranianPictureGroup, ...] = ()
 
 
 def _sensitive_longitude(point: UranianSensitivePoint) -> Fraction:
@@ -179,6 +198,32 @@ def _evidence(
     )
 
 
+def _picture_groups(
+    terms: tuple[UranianAxisTerm, ...], edges: list[dict[int, float]],
+) -> tuple[UranianPictureGroup, ...]:
+    natal_pairs = [
+        i for i, term in enumerate(terms)
+        if len(term.factors) == 2 and all(factor.layer == "natal" for factor in term.factors)
+    ]
+    groups = {}
+    for left, right in combinations(natal_pairs, 2):
+        if right not in edges[left]:
+            continue
+        # All three pair equations must hold. A common reference alone can
+        # admit two terms on opposite edges of the orb that do not match.
+        for third in sorted(edges[left].keys() & edges[right].keys()):
+            term = terms[third]
+            if len(term.factors) == 1 and term.factors[0].layer == "natal":
+                continue
+            key = tuple(sorted((left, right, third)))
+            if key not in groups:
+                groups[key] = UranianPictureGroup(
+                    (terms[left], terms[right], term),
+                    max(edges[left][right], edges[left][third], edges[right][third]),
+                )
+    return tuple(groups.values())
+
+
 def uranian_picture_profile(
     axis: float | UranianFactor,
     factors: Iterable[UranianFactor],
@@ -195,6 +240,8 @@ def uranian_picture_profile(
     on the requested dial. On the 360° wheel the end of a midpoint axis
     closest to the reference is used, with ties keeping the shorter-arc result.
     Sensitive formulas are evaluated at their own longitude on the same dial.
+    Five-/six-factor groups require two disjoint natal midpoint terms and a
+    third disjoint term, with all three pairwise matches inside the same orb.
     """
     dial = _degrees(dial_deg, "Uranian dial")
     if dial not in _VALID_DIALS:
@@ -235,12 +282,16 @@ def uranian_picture_profile(
                 admitted.append((frozenset(indices), longitude, matched, term))
 
     pictures = []
-    for (left_ids, left_lon, left_match, left), (right_ids, right_lon, right_match, right) in combinations(admitted, 2):
+    edges: list[dict[int, float]] = [{} for _ in admitted]
+    for (i, (left_ids, left_lon, left_match, left)), (j, (right_ids, right_lon, right_match, right)) in combinations(
+        enumerate(admitted), 2,
+    ):
         if not left_ids.isdisjoint(right_ids):
             continue
         offset = _signed_offset(right_match - left_match, dial)
         if abs(offset) <= orb:
             pictures.append(UranianPicture(left, right, float(_signed_offset(right_lon - left_lon, _CIRCLE)), float(offset)))
+            edges[i][j] = edges[j][i] = abs(float(offset))
 
     sensitive_hits = []
     for point in sensitive_points:
@@ -248,7 +299,8 @@ def uranian_picture_profile(
         if abs(_signed_offset(longitude - focus, dial)) <= orb:
             sensitive_hits.append(UranianSensitiveHit(point, _evidence(longitude, longitude, focus, dial)))
 
+    terms = tuple(item[3] for item in admitted)
     return UranianPictureProfile(
         _display_longitude(focus, _CIRCLE), axis_factor, float(dial), float(orb),
-        tuple(item[3] for item in admitted), tuple(pictures), tuple(sensitive_hits),
+        terms, tuple(pictures), tuple(sensitive_hits), groups=_picture_groups(terms, edges),
     )

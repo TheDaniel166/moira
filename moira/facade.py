@@ -1406,8 +1406,14 @@ from .galactic_houses import (
 from .uranian import UranianBody, UranianPosition, uranian_at, all_uranian_at, list_uranian
 from .uranian_pictures import (
     UranianAxisTerm, UranianFactor, UranianLongitudeEvidence, UranianPicture,
-    UranianPictureProfile, UranianSensitiveHit, UranianSensitivePoint,
+    UranianPictureGroup, UranianPictureProfile, UranianSensitiveHit, UranianSensitivePoint,
     uranian_picture_profile, uranian_sensitive_point,
+)
+from .uranian_houses import UranianHouseFrame, UranianHousePlacement, UranianHouseProfile, uranian_house_profile
+from .uranian_timing import (
+    UranianActivationPass, UranianActivationSearch, UranianActivationWindow, UranianForecastProfile,
+    UranianPersonalDailyHoroscope, uranian_activation_search, uranian_forecast_profile,
+    uranian_personal_daily_horoscope,
 )
 from .stelliums import (
     STELLIUM_SCHEMA_VERSION, STELLIUM_CORE, StelliumAnalysisPolicy,
@@ -3289,8 +3295,12 @@ __all__ = [
     # Uranian planets
     "UranianBody", "UranianPosition", "uranian_at", "all_uranian_at", "list_uranian",
     "UranianAxisTerm", "UranianFactor", "UranianLongitudeEvidence", "UranianPicture",
-    "UranianPictureProfile", "UranianSensitiveHit", "UranianSensitivePoint",
+    "UranianPictureGroup", "UranianPictureProfile", "UranianSensitiveHit", "UranianSensitivePoint",
     "uranian_picture_profile", "uranian_sensitive_point",
+    "UranianHouseFrame", "UranianHousePlacement", "UranianHouseProfile", "uranian_house_profile",
+    "UranianActivationPass", "UranianActivationSearch", "UranianActivationWindow", "UranianForecastProfile",
+    "UranianPersonalDailyHoroscope", "uranian_activation_search", "uranian_forecast_profile",
+    "uranian_personal_daily_horoscope",
     # Aspect patterns
     "PatternSourceKind",
     "PatternSymmetryKind",

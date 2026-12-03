@@ -1,0 +1,254 @@
+"""Primary examples and numerical invariants for Hamburg house and timing work."""
+
+from datetime import datetime, timezone
+from math import nextafter
+from types import SimpleNamespace
+
+import pytest
+
+from moira import (
+    UranianFactor, uranian_activation_search, uranian_house_profile,
+    uranian_picture_profile, uranian_sensitive_point,
+)
+from moira import uranian_timing as timing
+from moira.julian import jd_from_datetime
+
+
+def _jd(*parts):
+    return jd_from_datetime(datetime(*parts, tzinfo=timezone.utc))
+
+
+def test_all_six_house_columns_of_kroencke_worked_example():
+    # WSL Anleitg Häuser-Ordnung pp. 2–3, using source longitudes to 1 arcminute.
+    # Columns are MC, Earth (WI), Sun, Ascendant, Moon, Node. AP is in Virgo.
+    rows = [
+        ("MC", 65, 33, 10, 9, 1, 9, 1, 11),
+        ("Aries Point", 0, 0, 7, 7, 11, 7, 11, 8),
+        ("Sun", 131, 21, 12, 11, 4, 11, 4, 1),
+        ("ASC", 161, 30, 1, 12, 5, 1, 5, 2),
+        ("Moon", 308, 5, 6, 5, 9, 5, 10, 7),
+        ("Mean Node", 124, 14, 11, 11, 3, 11, 3, 1),
+        ("Mercury", 157, 17, 1, 12, 4, 12, 4, 2),
+        ("Venus", 158, 34, 1, 12, 4, 12, 5, 2),
+        ("Mars", 144, 34, 12, 11, 4, 12, 4, 1),
+        ("Jupiter", 284, 39, 5, 4, 9, 5, 9, 6),
+        ("Saturn", 218, 5, 3, 2, 6, 2, 7, 4),
+        ("Uranus", 355, 1, 7, 6, 11, 7, 11, 8),
+        ("Neptune", 141, 55, 12, 11, 4, 12, 4, 1),
+        ("Pluto", 103, 49, 11, 10, 3, 11, 3, 12),
+        ("Cupido", 139, 51, 12, 11, 4, 12, 4, 1),
+        ("Hades", 4, 16, 7, 7, 11, 7, 11, 9),
+        ("Zeus", 124, 47, 11, 11, 3, 11, 3, 1),
+        ("Kronos", 36, 38, 9, 8, 12, 8, 12, 10),
+        ("Apollon", 153, 43, 12, 12, 4, 12, 4, 1),
+        ("Admetos", 6, 54, 8, 7, 11, 7, 11, 9),
+        ("Vulkanus", 70, 32, 10, 9, 1, 9, 2, 11),
+        ("Poseidon", 177, 19, 1, 12, 5, 1, 5, 2),
+    ]
+    positions = {name: degrees + minutes / 60 for name, degrees, minutes, *_ in rows}
+    profile = uranian_house_profile(positions, obliquity_deg=23.45, meridian_method="equal_ecliptic")
+    columns = ("meridian", "earth", "sun", "ascendant", "moon", "node")
+    calculated = {frame.name: tuple(p.house for p in frame.placements) for frame in profile.frames}
+    for column, expected in zip(columns, zip(*(row[3:] for row in rows), strict=True), strict=True):
+        assert calculated[column] == expected
+    assert all(frame.aligned_cusps_deg[9] == 90 for frame in profile.frames)
+    # WSL p. 4 includes Sun/Apollon = Mars/Cupido in the first-house search.
+    pictures = profile.picture_profile(1, 142.5)
+    assert any(
+        {frozenset(f.name for f in term.factors) for term in (picture.left, picture.right)}
+        == {frozenset(("Sun", "Apollon")), frozenset(("Mars", "Cupido"))}
+        for picture in pictures.pictures
+    )
+    canonical = uranian_house_profile(positions, obliquity_deg=23.45)
+    meridian = next(frame for frame in canonical.frames if frame.name == "meridian")
+    assert {
+        p.factor for p, expected in zip(meridian.placements, calculated["meridian"], strict=True) if p.house != expected
+    } == {"Mean Node", "Hades", "Zeus", "Apollon"}
+
+
+def test_equatorial_cusps_replay_wittes_natal_meridian_table():
+    # Witte 1923, Der progressive Meridian während eines Jahres, pp. 35–36.
+    # Supply his printed MC and period obliquity. Printed cusps are to 1′.
+    positions = {"MC": 277.25, "Sun": 306 + 58 / 60, "Moon": 234 + 22 / 60, "ASC": 19.4, "Mean Node": 331}
+    profile = uranian_house_profile(positions, obliquity_deg=23.45)
+    meridian = next(frame for frame in profile.frames if frame.name == "meridian")
+    expected = (
+        (8, 36), (40, 19), (69, 34), (97, 15), (125, 32), (156, 7),
+        (188, 36), (220, 19), (249, 34), (277, 15), (305, 32), (336, 7),
+    )
+    assert meridian.cusps_deg == pytest.approx(tuple(d + m / 60 for d, m in expected), abs=1 / 60)
+    assert next(p.house for p in meridian.placements if p.factor == "MC") == 10
+
+
+def test_house_boundary_and_node_selection():
+    positions = {"MC": 110, "Sun": 31, "Moon": 200, "ASC": 30, "True Node": 50,
+                 "Before ASC": nextafter(30, 0), "At next cusp": 60}
+    profile = uranian_house_profile(positions, obliquity_deg=23.45, node_name="True Node")
+    asc = next(frame for frame in profile.frames if frame.name == "ascendant")
+    places = {p.factor: p.house for p in asc.placements}
+    assert (places["Before ASC"], places["ASC"], places["At next cusp"]) == (12, 1, 2)
+    with pytest.raises(ValueError, match="missing required"):
+        uranian_house_profile(positions, obliquity_deg=23.45)
+    with pytest.raises(ValueError, match="obliquity"):
+        uranian_house_profile(positions, obliquity_deg=True, node_name="True Node")
+    with pytest.raises(ValueError, match="integer"):
+        profile.placements_in_house(True)
+
+
+def test_wittes_fifth_factor_and_third_midpoint_rules():
+    # Exact numerical instantiation of the two constructions on Witte 1924 p. 16.
+    positions = (("A", 20), ("B", 100), ("C", 45), ("D", 75), ("E", 53), ("F", 67))
+    natal = [UranianFactor(name, longitude) for name, longitude in positions]
+    moving = UranianFactor("A", 60, "progressed")
+    profile = uranian_picture_profile(60, [*natal, moving], dial_deg=360, orb_deg=0)
+    five = [group for group in profile.groups if group.factor_count == 5]
+    six = [group for group in profile.groups if group.factor_count == 6]
+    assert len(five) == 3
+    assert all(len(g.activations) == 1 and g.activations[0].factors == (moving,) for g in five)
+    assert len(six) == 1
+    assert {frozenset(f.name for f in term.factors) for term in six[0].terms} == {
+        frozenset("AB"), frozenset("CD"), frozenset("EF"),
+    }
+    assert not six[0].activations and six[0].max_pair_orb_deg == 0
+
+    directed_f = UranianFactor("F", 67, "directed")
+    groups = uranian_picture_profile(60, [*natal[:5], directed_f], dial_deg=360, orb_deg=0).groups
+    active, = groups
+    activation, = active.activations
+    assert active.factor_count == 6 and activation.factors == (natal[4], directed_f)
+
+
+def test_higher_order_group_requires_disjoint_pairwise_matches():
+    natal = [UranianFactor(n, lon) for n, lon in zip("ABCD", (10, 108, 35, 85), strict=True)]
+    inside = UranianFactor("Transit", 60, "transiting")
+    outside = UranianFactor("Transit", nextafter(60, 61), "transiting")
+    assert len(uranian_picture_profile(60, [*natal, inside], orb_deg=1).groups) == 1
+    assert not uranian_picture_profile(60, [*natal, outside], orb_deg=1).groups
+    assert not uranian_picture_profile(60, [*natal, UranianFactor("Stationary", 60)], orb_deg=1).groups
+
+
+@pytest.mark.requires_ephemeris(content_identity="DE441")
+def test_kroenckes_1881_four_layer_chart(moira_engine):
+    # Kröncke, Prognose Ablauf, pp. 9–10. Rounded historical plot coordinates
+    # and the modern UT1/DE441 route are compared to 10 arcminutes on 22.5°.
+    birth = _jd(1859, 1, 27, 9, 13, 5)
+    event = _jd(1881, 2, 27, 12)
+    forecast = moira_engine.uranian_forecast_profile(
+        birth, event, 52.5, 13.5, factors=("Sun", "Moon", "MC", "Mean Node", "Cupido"),
+    )
+    chart = forecast.picture_profile
+    assert chart.dial_deg == 22.5
+    assert chart.axis_factor == next(f for f in forecast.progressed if f.name == "MC")
+    assert chart.axis_factor.longitude_deg % 22.5 == pytest.approx(13 + 51 / 60 + 7 / 3600, abs=10 / 60)
+    for layer, points in (("natal", forecast.natal), ("progressed", forecast.progressed),
+                          ("directed", forecast.directed), ("transiting", forecast.transiting)):
+        assert len(points) == 5 and all(point.layer == layer for point in points)
+    for radix, arc in zip(forecast.natal, forecast.directed, strict=True):
+        assert (arc.longitude_deg - radix.longitude_deg) % 360 == pytest.approx(forecast.solar_arc_deg)
+    assert forecast.directed[0].longitude_deg == pytest.approx(forecast.progressed[0].longitude_deg)
+    assert forecast.directed[1].longitude_deg != pytest.approx(forecast.progressed[1].longitude_deg)
+    assert forecast.transiting[0].longitude_deg % 22.5 == pytest.approx(1.57, abs=0.03)
+
+
+@pytest.mark.requires_ephemeris(content_identity="DE441")
+def test_wittes_1881_daily_meridian_and_solar_shortcut(moira_engine):
+    # Witte 1921, Das Tageshoroskop mit dem persönlichen Meridian, pp. 108–109.
+    # DE441/modern mean sidereal reduction vs. printed minutes and interpolation.
+    birth = _jd(1859, 1, 27, 9, 13, 5)
+    event = _jd(1881, 2, 27, 12)
+    result = moira_engine.uranian_personal_daily_horoscope(birth, event, 52.5, 13.5, factors=("Sun",))
+    early = moira_engine.uranian_personal_daily_horoscope(birth, event - 0.3, 52.5, 13.5, factors=("Sun",))
+    assert result == early
+    assert result.sidereal_ephemeris_year == 1919
+    assert result.day_sidereal_arc_deg == pytest.approx(30 + 33 / 60, abs=1 / 60)
+    assert result.personal_armc_deg == pytest.approx(330 + 13 / 60, abs=3 / 60)
+    assert result.personal_mc_deg == pytest.approx(328 + 2 / 60, abs=3 / 60)
+    assert result.solar_shortcut_mc_deg == pytest.approx(331 + 44 / 60, abs=10 / 60)
+
+
+def test_activation_recovers_multiple_passes_and_three_orb_windows(monkeypatch):
+    natal = _jd(2000, 1, 1)
+    fixed_reader = object()
+
+    def longitude(name, jd, reader):
+        assert name == "Mercury" and reader is fixed_reader
+        x = jd - natal
+        return SimpleNamespace(longitude=(x - 1) * (x - 2) * (x - 3) % 360)
+
+    monkeypatch.setattr(timing, "planet_at", longitude)
+    activation = uranian_activation_search(
+        0, ("Mercury",), natal, natal + 4, natal_jd_ut1=natal,
+        latitude_deg=0, longitude_deg=0, dial_deg=360, orb_deg=0.05, reader=fixed_reader,
+    )
+    assert activation.complete
+    assert [p.jd_ut1 for p in activation.passes] == pytest.approx([natal + 1, natal + 2, natal + 3], abs=4e-6, rel=0)
+    assert [p.motion for p in activation.passes] == ["direct", "retrograde", "direct"]
+    assert len(activation.windows) == 3
+    for window, contact in zip(activation.windows, activation.passes, strict=True):
+        assert window.start_jd_ut1 < contact.jd_ut1 < window.end_jd_ut1
+        assert (window.entry_status, window.exit_status) == ("found", "found")
+
+
+def test_full_wheel_midpoint_wrap_contact_and_budget(monkeypatch):
+    natal = _jd(2000, 1, 1)
+    monkeypatch.setattr(timing, "_observed", lambda jd, *_: {"Sun": (358 + 4 * (jd - natal)) % 360, "Moon": 0})
+    a, b, c = (UranianFactor(n, lon) for n, lon in zip("ABC", (170, 30, 20), strict=True))
+    target = uranian_sensitive_point(a, b, c)
+    options = dict(natal_jd_ut1=natal, latitude_deg=0, longitude_deg=0, dial_deg=360, orb_deg=0,
+                   reader=object())
+    search = uranian_activation_search(target, ("Sun", "Moon"), natal, natal + 1, **options)
+    assert search.complete
+    contact, = search.passes
+    assert contact.jd_ut1 == pytest.approx(natal + 0.5, abs=4e-6, rel=0)
+    window, = search.windows
+    assert window.start_jd_ut1 == window.end_jd_ut1 == contact.jd_ut1
+    limited = uranian_activation_search(target, ("Sun", "Moon"), natal, natal + 1, max_evaluations=1, **options)
+    assert not limited.complete and limited.reasons == ("search_budget_exhausted",)
+
+    axis_profile = uranian_picture_profile(
+        180, [UranianFactor("A", 190), UranianFactor("B", 170)], dial_deg=360, orb_deg=0,
+    )
+    midpoint, = axis_profile.terms
+    fixed_midpoint = uranian_activation_search(midpoint, ("Sun",), natal, natal + 1, **options)
+    assert fixed_midpoint.complete
+    opposite, = fixed_midpoint.passes
+    assert opposite.jd_ut1 == pytest.approx(natal + 0.5, abs=4e-6, rel=0)
+
+
+def test_progressed_and_directed_searches_track_different_motions(monkeypatch):
+    natal = _jd(2000, 1, 1)
+
+    def longitude(name, jd, reader):
+        elapsed = jd - natal
+        position = 360 * elapsed if name == "Sun" else 50 + 720 * elapsed
+        return SimpleNamespace(longitude=position % 360)
+
+    monkeypatch.setattr(timing, "greenwich_mean_sidereal_time", lambda jd: (jd - natal) % 360)
+    monkeypatch.setattr(timing, "planet_at", longitude)
+    monkeypatch.setattr(timing, "all_planets_at", lambda jd, bodies, reader: {
+        name: longitude(name, jd, reader) for name in bodies
+    })
+    options = dict(
+        natal_jd_ut1=natal, latitude_deg=0, longitude_deg=0, dial_deg=360, orb_deg=0, reader=object(),
+    )
+    for layer, offset in (("progressed", 1), ("directed", 2)):
+        result = uranian_activation_search(52, ("Mercury",), natal, natal + 3, layer=layer, **options)
+        assert result.complete
+        contact, = result.passes
+        assert contact.jd_ut1 == pytest.approx(natal + offset, abs=4e-6, rel=0)
+
+
+@pytest.mark.requires_ephemeris(content_identity="DE441")
+def test_mercury_activation_tracks_direct_retrograde_and_direct_passes(moira_engine):
+    birth = _jd(2000, 1, 1)
+    result = moira_engine.uranian_activation_search(
+        152, ("Mercury",), _jd(2024, 7, 23), _jd(2024, 9, 16), natal_jd_ut1=birth,
+        latitude_deg=0, longitude_deg=0, dial_deg=360, orb_deg=0.25,
+    )
+    assert result.complete
+    assert [contact.motion for contact in result.passes] == ["direct", "retrograde", "direct"]
+    assert len(result.windows) == 3
+    for contact, window in zip(result.passes, result.windows, strict=True):
+        longitude = timing.planet_at("Mercury", contact.jd_ut1, reader=moira_engine._reader).longitude
+        assert longitude == pytest.approx(152, abs=2e-5, rel=0)
+        assert window.start_jd_ut1 < contact.jd_ut1 < window.end_jd_ut1

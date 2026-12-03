@@ -140,7 +140,7 @@ and external-comparator evidence.
 `uranian_picture_profile(axis, factors, *, dial_deg=90, orb_deg=1.5,
 sensitive_points=())` accepts a zodiac longitude or named `UranianFactor`
 as the axis. Each factor carries its name, supplied ecliptic longitude,
-and `natal`, `directed`, or `transiting` layer. Callers supply the positions
+and `natal`, `progressed`, `directed`, or `transiting` layer. Callers supply the positions
 in a common ecliptic frame. This includes calendar-derived chart positions,
 local angles, the Aries Point, or the eight conventional Hamburg bodies.
 Names are unique within a layer and can recur in other layers. The function
@@ -157,6 +157,13 @@ original shorter-arc midpoint. Signed full-circle offsets refer to the
 original positions. Signed dial offsets refer to the matched positions.
 Admission uses the exact represented inputs before conversion to float for
 display. The default 1.5° orb is a Moira setting.
+
+`groups` reports the higher-order constructions from Witte, p. 16. Two
+disjoint natal midpoint terms can be joined by a moving factor (five
+operands) or a third midpoint (six operands). All three term pairs must
+meet the same orb, and each operand is identified by its name and layer.
+The result includes the three terms, the widest pairwise orb, and which
+terms contain a moving factor.
 
 `uranian_sensitive_point(a, b, c)` constructs `(A + B − C) mod 360` and
 keeps its three operands. Pass formulas with `sensitive_points` to see which
@@ -183,3 +190,87 @@ profile = uranian_picture_profile(
 
 The legacy midpoint, picture, and weighting functions admit `MC` in the
 `extended` set and keep its canonical spelling for case-insensitive input.
+
+## 10. Hamburg House Profile
+
+`uranian_house_profile(longitudes, obliquity_deg=..., node_name="Mean Node")`
+uses supplied tropical longitudes for the Sun, Moon, MC, Ascendant, and
+selected ascending lunar node. The six frames come back in Lefeldt's
+order. Earth, MC, and Moon anchor house 10. Sun anchors house 4, and
+Ascendant and Node anchor house 1. The overlay rotates each tenth cusp
+onto 0° Cancer. The original cusps determine half-open house membership.
+`placements_in_house(n)` gathers the placements across the frames.
+`picture_profile(n, axis_deg)` uses the gathered unique factors at their
+original zodiacal longitudes for the midpoint calculation.
+
+The default Meridian chart follows Witte's 30° divisions in right ascension
+and projects their intersections onto the ecliptic. His published natal
+Meridian cusps are reproduced within one arcminute. Kröncke's WSL example
+gives a different MC column. The explicit `meridian_method="equal_ecliptic"`
+reproduces all 132 placements across the six columns. The equatorial method
+differs for four entries in that MC column (Node, Hades, Zeus, Apollon).
+The five other frames divide the ecliptic into 30° houses in both modes.
+[Witte, *Die Häuser des Geburtsmeridians*, p. 56](https://www.astrax.de/pdf/38_Die%20Haeuser%20des%20Geburtsmeridians_1924_AstrBlaetter_55-60.pdf#page=3) ·
+[Witte’s natal cusp table, pp. 35–36](https://www.astrax.de/pdf/26_Der%20progressive%20Meridian%20waehrend%20eines%20Jahres.pdf#page=2) ·
+[Lefeldt, *Methodik I*, pp. 30–31, and Kröncke’s worked table](https://www.astrax.de/pdf/WSL_Anleitg_Haeuser-Ordnung.pdf)
+
+## 11. Four-Layer Forecast and Activation Search
+
+`uranian_forecast_profile(natal_jd_ut1, target_jd_ut1, latitude_deg, longitude_deg)`
+returns separate natal, progressed, directed and transiting factor tuples.
+The progression uses Kröncke's index clock. The Greenwich mean sidereal
+time difference between the birth and event midnights supplies the
+fractional ephemeris day, and the elapsed tropical years unwrap the
+completed revolutions. A uniform ecliptic arc from natal Sun to progressed
+Sun directs every radix factor. Transits use the actual event instant.
+The zodiacal positions are tropical apparent longitudes of each layer's
+date. `event_location=(latitude, longitude)` can place the progressed and
+transiting angles at the event site. By default the picture search uses the
+progressed MC, the 22°30′ dial, and Moira's configurable 1° orb.
+[Kröncke, *Prognose Ablauf*, pp. 5–6, 9–10](https://astrax.de/pdf/KEN2010_03_Prognose_Ablauf.pdf) ·
+[Kröncke’s index-clock derivation](https://astrologiewslforum.astrax.de/viewtopic.php?t=50)
+
+`uranian_activation_search` scans one moving factor or a two-factor midpoint
+against a fixed longitude, picture-profile axis, axis term, or sensitive
+formula. It returns exact passes with motion, plus connected orb windows
+whose entry and exit can be clipped by the requested bounds. The search
+interpolates the index epoch between successive days at the natal UT1
+clock for the progressed and directed tracks. Its finite adaptive scan
+reports coverage, evaluation count, and any unresolved root or budget
+exhaustion. `complete` means completion of that scan. The source supplies
+the chart construction and dial geometry. Window boundaries and scan policy
+are Moira conventions.
+
+## 12. Personal Daily Horoscope
+
+`uranian_personal_daily_horoscope(natal_jd_ut1, target_jd_ut1, latitude_deg, longitude_deg)`
+implements Witte's 1921 personal-meridian calculation. The natal meridian
+in right ascension receives two mean sidereal arcs. The first compares the
+month and day of the event with the month and day of the birth in a shared
+ephemeris year. The second compares the symbolic progressed day with the
+birth date. The default reference year is Witte's 1919, with 1920 used
+when a February 29 date requires a leap year. The result also gives the
+ecliptic MC, the Ascendant at the birthplace, and Witte's separate solar
+shortcut for the MC. The transit factors are calculated at the natal UT1
+clock on the target day.
+[Witte, *Das Tageshoroskop mit dem persönlichen Meridian*, pp. 108–110](https://www.astrax.de/pdf/07_Das%20Tageshoroskop%20mit%20dem%20pers%20Meridian.pdf#page=2)
+
+The timing functions accept an explicit or active planetary reader. The
+`Moira` methods bind the engine's reader. The house and supplied-picture
+workflows require no planetary kernel.
+
+```python
+from moira import Moira
+from moira.julian import jd_from_datetime, utc_to_ut1
+
+# birth and event are timezone-aware datetime values.
+birth_jd = utc_to_ut1(jd_from_datetime(birth))
+event_jd = utc_to_ut1(jd_from_datetime(event))
+moira = Moira()
+forecast = moira.uranian_forecast_profile(birth_jd, event_jd, 52.5, 13.5)
+daily = moira.uranian_personal_daily_horoscope(birth_jd, event_jd, 52.5, 13.5)
+contacts = moira.uranian_activation_search(
+    forecast.picture_profile, ("Mars",), event_jd, event_jd + 30,
+    natal_jd_ut1=birth_jd, latitude_deg=52.5, longitude_deg=13.5,
+)
+```
