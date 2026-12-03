@@ -4306,7 +4306,7 @@
       "owner_qualname": "Chart",
       "owner_resolution": "runtime-object",
       "public_name": "Chart",
-      "source_line": 3816,
+      "source_line": 3826,
       "source_path": "moira/facade.py",
       "surface_id": "python:moira.facade:Chart",
       "surface_kind": "excluded_type",
@@ -24769,6 +24769,7 @@
         "wiki/03_validation/HELLENISTIC_CAPABILITY_MATRIX.generated.md",
         "wiki/03_validation/HELLENISTIC_SOURCE_VALIDATION_2026-07.md",
         "wiki/03_validation/KILLER_VALIDATION_INDEX.md",
+        "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
         "wiki/03_validation/MARRIAGE_ELECTION_PERFORMANCE_2026-10-10.md",
         "wiki/03_validation/MARRIAGE_ELECTION_REUSE_2026-10-10.md",
         "wiki/03_validation/MARRIAGE_ELECTION_VALIDATION_2026-10-10.md",
@@ -24932,7 +24933,7 @@
       "owner_qualname": "Moira",
       "owner_resolution": "runtime-object",
       "public_name": "Moira",
-      "source_line": 3921,
+      "source_line": 3931,
       "source_path": "moira/facade.py",
       "surface_id": "python:moira.facade:Moira",
       "surface_kind": "excluded_type",
@@ -43985,6 +43986,66 @@
     },
     {
       "alias_of": null,
+      "api_contract_sha256": "27d2825aab2dea450f972fe18d003a6ac5aaa7a24878847651c736f187a6dd8a",
+      "canonical_id": "python:moira.facade:UranianActivationPass",
+      "classification_basis": "non-callable-export",
+      "classification_rationale": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "documentation_paths": [],
+      "exclusion_reason": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "export_kind": "dataclass",
+      "in_lightbox_calculation_scope": false,
+      "owner_module": "moira.uranian_timing",
+      "owner_qualname": "UranianActivationPass",
+      "owner_resolution": "runtime-object",
+      "public_name": "UranianActivationPass",
+      "source_line": 86,
+      "source_path": "moira/uranian_timing.py",
+      "surface_id": "python:moira.facade:UranianActivationPass",
+      "surface_kind": "excluded_type",
+      "test_paths": []
+    },
+    {
+      "alias_of": null,
+      "api_contract_sha256": "39f8c30ee35146ddb11745f330e63b7437334d1fd7505c2baa5b3de3282f8e78",
+      "canonical_id": "python:moira.facade:UranianActivationSearch",
+      "classification_basis": "non-callable-export",
+      "classification_rationale": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "documentation_paths": [],
+      "exclusion_reason": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "export_kind": "dataclass",
+      "in_lightbox_calculation_scope": false,
+      "owner_module": "moira.uranian_timing",
+      "owner_qualname": "UranianActivationSearch",
+      "owner_resolution": "runtime-object",
+      "public_name": "UranianActivationSearch",
+      "source_line": 105,
+      "source_path": "moira/uranian_timing.py",
+      "surface_id": "python:moira.facade:UranianActivationSearch",
+      "surface_kind": "excluded_type",
+      "test_paths": []
+    },
+    {
+      "alias_of": null,
+      "api_contract_sha256": "3dd572468064ae4acea504294e68c4372b160cbd00f7dda451b9c16f830722d9",
+      "canonical_id": "python:moira.facade:UranianActivationWindow",
+      "classification_basis": "non-callable-export",
+      "classification_rationale": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "documentation_paths": [],
+      "exclusion_reason": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "export_kind": "dataclass",
+      "in_lightbox_calculation_scope": false,
+      "owner_module": "moira.uranian_timing",
+      "owner_qualname": "UranianActivationWindow",
+      "owner_resolution": "runtime-object",
+      "public_name": "UranianActivationWindow",
+      "source_line": 95,
+      "source_path": "moira/uranian_timing.py",
+      "surface_id": "python:moira.facade:UranianActivationWindow",
+      "surface_kind": "excluded_type",
+      "test_paths": []
+    },
+    {
+      "alias_of": null,
       "api_contract_sha256": "c7df75f7f8da0f0395d2726855e53bdec031e0ec070d1d28255b8ffdfdd7989a",
       "canonical_id": "python:moira.facade:UranianAxisTerm",
       "classification_basis": "non-callable-export",
@@ -44052,8 +44113,89 @@
       "surface_id": "python:moira.facade:UranianFactor",
       "surface_kind": "excluded_type",
       "test_paths": [
-        "tests/unit/test_uranian_pictures.py"
+        "tests/unit/test_uranian_pictures.py",
+        "tests/unit/test_uranian_workflows.py"
       ]
+    },
+    {
+      "alias_of": null,
+      "api_contract_sha256": "0f13b391e21697ed052914b14790f78a882c97079f24250962e885796dd13775",
+      "canonical_id": "python:moira.facade:UranianForecastProfile",
+      "classification_basis": "non-callable-export",
+      "classification_rationale": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "documentation_paths": [],
+      "exclusion_reason": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "export_kind": "dataclass",
+      "in_lightbox_calculation_scope": false,
+      "owner_module": "moira.uranian_timing",
+      "owner_qualname": "UranianForecastProfile",
+      "owner_resolution": "runtime-object",
+      "public_name": "UranianForecastProfile",
+      "source_line": 44,
+      "source_path": "moira/uranian_timing.py",
+      "surface_id": "python:moira.facade:UranianForecastProfile",
+      "surface_kind": "excluded_type",
+      "test_paths": []
+    },
+    {
+      "alias_of": null,
+      "api_contract_sha256": "3b7829f21202323ccc296cd26e9d431ebf4b99181cd856e38b49f8b861936d65",
+      "canonical_id": "python:moira.facade:UranianHouseFrame",
+      "classification_basis": "non-callable-export",
+      "classification_rationale": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "documentation_paths": [],
+      "exclusion_reason": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "export_kind": "dataclass",
+      "in_lightbox_calculation_scope": false,
+      "owner_module": "moira.uranian_houses",
+      "owner_qualname": "UranianHouseFrame",
+      "owner_resolution": "runtime-object",
+      "public_name": "UranianHouseFrame",
+      "source_line": 34,
+      "source_path": "moira/uranian_houses.py",
+      "surface_id": "python:moira.facade:UranianHouseFrame",
+      "surface_kind": "excluded_type",
+      "test_paths": []
+    },
+    {
+      "alias_of": null,
+      "api_contract_sha256": "38ad593367bcf097cc2bff724ff890d383ffc1eaa590ce403e93581597810826",
+      "canonical_id": "python:moira.facade:UranianHousePlacement",
+      "classification_basis": "non-callable-export",
+      "classification_rationale": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "documentation_paths": [],
+      "exclusion_reason": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "export_kind": "dataclass",
+      "in_lightbox_calculation_scope": false,
+      "owner_module": "moira.uranian_houses",
+      "owner_qualname": "UranianHousePlacement",
+      "owner_resolution": "runtime-object",
+      "public_name": "UranianHousePlacement",
+      "source_line": 23,
+      "source_path": "moira/uranian_houses.py",
+      "surface_id": "python:moira.facade:UranianHousePlacement",
+      "surface_kind": "excluded_type",
+      "test_paths": []
+    },
+    {
+      "alias_of": null,
+      "api_contract_sha256": "3b8092bbfab1ddb99c744f91c1a15ead6a53a387a5bae3c0ee5e6f285d410a1c",
+      "canonical_id": "python:moira.facade:UranianHouseProfile",
+      "classification_basis": "non-callable-export",
+      "classification_rationale": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "documentation_paths": [],
+      "exclusion_reason": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "export_kind": "dataclass",
+      "in_lightbox_calculation_scope": false,
+      "owner_module": "moira.uranian_houses",
+      "owner_qualname": "UranianHouseProfile",
+      "owner_resolution": "runtime-object",
+      "public_name": "UranianHouseProfile",
+      "source_line": 46,
+      "source_path": "moira/uranian_houses.py",
+      "surface_id": "python:moira.facade:UranianHouseProfile",
+      "surface_kind": "excluded_type",
+      "test_paths": []
     },
     {
       "alias_of": null,
@@ -44072,6 +44214,26 @@
       "source_line": 69,
       "source_path": "moira/uranian_pictures.py",
       "surface_id": "python:moira.facade:UranianLongitudeEvidence",
+      "surface_kind": "excluded_type",
+      "test_paths": []
+    },
+    {
+      "alias_of": null,
+      "api_contract_sha256": "a1ff4e86b73a4af66db51ec7174fa01fd1f172e9878178b4ad076d45ad11f019",
+      "canonical_id": "python:moira.facade:UranianPersonalDailyHoroscope",
+      "classification_basis": "non-callable-export",
+      "classification_rationale": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "documentation_paths": [],
+      "exclusion_reason": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "export_kind": "dataclass",
+      "in_lightbox_calculation_scope": false,
+      "owner_module": "moira.uranian_timing",
+      "owner_qualname": "UranianPersonalDailyHoroscope",
+      "owner_resolution": "runtime-object",
+      "public_name": "UranianPersonalDailyHoroscope",
+      "source_line": 62,
+      "source_path": "moira/uranian_timing.py",
+      "surface_id": "python:moira.facade:UranianPersonalDailyHoroscope",
       "surface_kind": "excluded_type",
       "test_paths": []
     },
@@ -44097,7 +44259,27 @@
     },
     {
       "alias_of": null,
-      "api_contract_sha256": "b20347683a33eff3fd64f0eb690087969b06501b23bdf765fc446bb10bccd3c8",
+      "api_contract_sha256": "755ef51f760bf8856378a6f121de01ed0cafe3227adfce13d84bc7a84dc0374c",
+      "canonical_id": "python:moira.facade:UranianPictureGroup",
+      "classification_basis": "non-callable-export",
+      "classification_rationale": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "documentation_paths": [],
+      "exclusion_reason": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "export_kind": "dataclass",
+      "in_lightbox_calculation_scope": false,
+      "owner_module": "moira.uranian_pictures",
+      "owner_qualname": "UranianPictureGroup",
+      "owner_resolution": "runtime-object",
+      "public_name": "UranianPictureGroup",
+      "source_line": 118,
+      "source_path": "moira/uranian_pictures.py",
+      "surface_id": "python:moira.facade:UranianPictureGroup",
+      "surface_kind": "excluded_type",
+      "test_paths": []
+    },
+    {
+      "alias_of": null,
+      "api_contract_sha256": "15b84bb8e6c136db927bb5c2089b955599bce8fe5082fff152454b0a689d09a9",
       "canonical_id": "python:moira.facade:UranianPictureProfile",
       "classification_basis": "non-callable-export",
       "classification_rationale": "public type/exception/enum/dataclass declaration; not an executable calculation",
@@ -44109,7 +44291,7 @@
       "owner_qualname": "UranianPictureProfile",
       "owner_resolution": "runtime-object",
       "public_name": "UranianPictureProfile",
-      "source_line": 140,
+      "source_line": 158,
       "source_path": "moira/uranian_pictures.py",
       "surface_id": "python:moira.facade:UranianPictureProfile",
       "surface_kind": "excluded_type",
@@ -44152,7 +44334,7 @@
       "owner_qualname": "UranianSensitiveHit",
       "owner_resolution": "runtime-object",
       "public_name": "UranianSensitiveHit",
-      "source_line": 132,
+      "source_line": 150,
       "source_path": "moira/uranian_pictures.py",
       "surface_id": "python:moira.facade:UranianSensitiveHit",
       "surface_kind": "excluded_type",
@@ -44172,7 +44354,7 @@
       "owner_qualname": "UranianSensitivePoint",
       "owner_resolution": "runtime-object",
       "public_name": "UranianSensitivePoint",
-      "source_line": 118,
+      "source_line": 136,
       "source_path": "moira/uranian_pictures.py",
       "surface_id": "python:moira.facade:UranianSensitivePoint",
       "surface_kind": "excluded_type",
@@ -47464,7 +47646,7 @@
       "owner_qualname": "__author__",
       "owner_resolution": "facade-local-definition",
       "public_name": "__author__",
-      "source_line": 3809,
+      "source_line": 3819,
       "source_path": "moira/facade.py",
       "surface_id": "python:moira.facade:__author__",
       "surface_kind": "excluded_value",
@@ -47496,7 +47678,7 @@
       "owner_qualname": "__version__",
       "owner_resolution": "facade-local-definition",
       "public_name": "__version__",
-      "source_line": 3808,
+      "source_line": 3818,
       "source_path": "moira/facade.py",
       "surface_id": "python:moira.facade:__version__",
       "surface_kind": "excluded_value",
@@ -54582,6 +54764,7 @@
         "docs/superpowers/plans/2026-05-20-adversarial-singularity-tests.md",
         "wiki/02_standards/API_REFERENCE.md",
         "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
+        "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
         "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
         "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md"
       ],
@@ -59103,7 +59286,8 @@
         "tests/test_native_sidereal_phase1.py",
         "tests/unit/test_api_surface_adversarial_audit.py",
         "tests/unit/test_eclipse_sidereal_bounds.py",
-        "tests/unit/test_reader_bound_sidereal_time.py"
+        "tests/unit/test_reader_bound_sidereal_time.py",
+        "tests/unit/test_uranian_workflows.py"
       ]
     },
     {
@@ -61227,6 +61411,7 @@
         "wiki/02_standards/API_REFERENCE.md",
         "wiki/02_standards/GOCHARA_DATE_DERIVED_STANDARD.md",
         "wiki/02_standards/LUNAR_MONTH_AND_FESTIVAL_POLICY.md",
+        "wiki/02_standards/URANIAN_BACKEND_STANDARD.md",
         "wiki/03_release/COMPATIBILITY_NOTES_2.0.0.md",
         "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
         "wiki/03_release/RELEASE_NOTES_2.0.0.md",
@@ -61347,6 +61532,7 @@
         "tests/unit/test_special_lagnas.py",
         "tests/unit/test_swiss_ephemeris_migration_guide.py",
         "tests/unit/test_transits.py",
+        "tests/unit/test_uranian_workflows.py",
         "tests/unit/test_varshaphal.py",
         "tests/unit/test_vedic_second_pass_repairs.py",
         "tests/unit/test_vedic_wave2.py",
@@ -72924,6 +73110,30 @@
     },
     {
       "alias_of": null,
+      "api_contract_sha256": "0380d1d3d6b2d46d7a9c8a199c8fd80314fd0bebc9a3cadbabd1cfb80b8a8810",
+      "canonical_id": "python:moira.facade:uranian_activation_search",
+      "classification_basis": "conservative-callable-default",
+      "classification_rationale": "conservative default for an admitted public callable; later conformance work may refine its stage/evidence contract",
+      "documentation_paths": [
+        "wiki/02_standards/URANIAN_BACKEND_STANDARD.md"
+      ],
+      "exclusion_reason": null,
+      "export_kind": "function",
+      "in_lightbox_calculation_scope": true,
+      "owner_module": "moira.uranian_timing",
+      "owner_qualname": "uranian_activation_search",
+      "owner_resolution": "runtime-object",
+      "public_name": "uranian_activation_search",
+      "source_line": 301,
+      "source_path": "moira/uranian_timing.py",
+      "surface_id": "python:moira.facade:uranian_activation_search",
+      "surface_kind": "calculation",
+      "test_paths": [
+        "tests/unit/test_uranian_workflows.py"
+      ]
+    },
+    {
+      "alias_of": null,
       "api_contract_sha256": "b88b2bf9753dac97f935026591c63d52858b4e5c899b2fe3638581fe74249825",
       "canonical_id": "python:moira.facade:uranian_at",
       "classification_basis": "conservative-callable-default",
@@ -72952,6 +73162,78 @@
     },
     {
       "alias_of": null,
+      "api_contract_sha256": "23259651ecfd20d081156442788a4cb3f7960e0708644eed9e949faac8f03734",
+      "canonical_id": "python:moira.facade:uranian_forecast_profile",
+      "classification_basis": "composition-name",
+      "classification_rationale": "assembles a typed profile, network, context, assessment, judgement, ranking, packet, bundle, or receipt",
+      "documentation_paths": [
+        "wiki/02_standards/URANIAN_BACKEND_STANDARD.md"
+      ],
+      "exclusion_reason": null,
+      "export_kind": "function",
+      "in_lightbox_calculation_scope": true,
+      "owner_module": "moira.uranian_timing",
+      "owner_qualname": "uranian_forecast_profile",
+      "owner_resolution": "runtime-object",
+      "public_name": "uranian_forecast_profile",
+      "source_line": 196,
+      "source_path": "moira/uranian_timing.py",
+      "surface_id": "python:moira.facade:uranian_forecast_profile",
+      "surface_kind": "composition_profile",
+      "test_paths": [
+        "tests/unit/test_uranian_workflows.py"
+      ]
+    },
+    {
+      "alias_of": null,
+      "api_contract_sha256": "19e8f76bb59a1c8e3dd92b7cd9ee7f76cd63a44f48866828ef2da96ce0d4a186",
+      "canonical_id": "python:moira.facade:uranian_house_profile",
+      "classification_basis": "composition-name",
+      "classification_rationale": "assembles a typed profile, network, context, assessment, judgement, ranking, packet, bundle, or receipt",
+      "documentation_paths": [
+        "wiki/02_standards/URANIAN_BACKEND_STANDARD.md"
+      ],
+      "exclusion_reason": null,
+      "export_kind": "function",
+      "in_lightbox_calculation_scope": true,
+      "owner_module": "moira.uranian_houses",
+      "owner_qualname": "uranian_house_profile",
+      "owner_resolution": "runtime-object",
+      "public_name": "uranian_house_profile",
+      "source_line": 72,
+      "source_path": "moira/uranian_houses.py",
+      "surface_id": "python:moira.facade:uranian_house_profile",
+      "surface_kind": "composition_profile",
+      "test_paths": [
+        "tests/unit/test_uranian_workflows.py"
+      ]
+    },
+    {
+      "alias_of": null,
+      "api_contract_sha256": "6f106d55b5dcf0a5003760c33a51024cbe1176664e160b8c7897675f9a3d962c",
+      "canonical_id": "python:moira.facade:uranian_personal_daily_horoscope",
+      "classification_basis": "conservative-callable-default",
+      "classification_rationale": "conservative default for an admitted public callable; later conformance work may refine its stage/evidence contract",
+      "documentation_paths": [
+        "wiki/02_standards/URANIAN_BACKEND_STANDARD.md"
+      ],
+      "exclusion_reason": null,
+      "export_kind": "function",
+      "in_lightbox_calculation_scope": true,
+      "owner_module": "moira.uranian_timing",
+      "owner_qualname": "uranian_personal_daily_horoscope",
+      "owner_resolution": "runtime-object",
+      "public_name": "uranian_personal_daily_horoscope",
+      "source_line": 243,
+      "source_path": "moira/uranian_timing.py",
+      "surface_id": "python:moira.facade:uranian_personal_daily_horoscope",
+      "surface_kind": "calculation",
+      "test_paths": [
+        "tests/unit/test_uranian_workflows.py"
+      ]
+    },
+    {
+      "alias_of": null,
       "api_contract_sha256": "01658882b891f61e761a8a07d5a66715e1048e4ac1fd362acc7ac635b42ce194",
       "canonical_id": "python:moira.facade:uranian_picture_profile",
       "classification_basis": "composition-name",
@@ -72966,12 +73248,13 @@
       "owner_qualname": "uranian_picture_profile",
       "owner_resolution": "runtime-object",
       "public_name": "uranian_picture_profile",
-      "source_line": 182,
+      "source_line": 227,
       "source_path": "moira/uranian_pictures.py",
       "surface_id": "python:moira.facade:uranian_picture_profile",
       "surface_kind": "composition_profile",
       "test_paths": [
-        "tests/unit/test_uranian_pictures.py"
+        "tests/unit/test_uranian_pictures.py",
+        "tests/unit/test_uranian_workflows.py"
       ]
     },
     {
@@ -72990,12 +73273,13 @@
       "owner_qualname": "uranian_sensitive_point",
       "owner_resolution": "runtime-object",
       "public_name": "uranian_sensitive_point",
-      "source_line": 161,
+      "source_line": 180,
       "source_path": "moira/uranian_pictures.py",
       "surface_id": "python:moira.facade:uranian_sensitive_point",
       "surface_kind": "calculation",
       "test_paths": [
-        "tests/unit/test_uranian_pictures.py"
+        "tests/unit/test_uranian_pictures.py",
+        "tests/unit/test_uranian_workflows.py"
       ]
     },
     {
@@ -73109,7 +73393,8 @@
       "classification_rationale": "conservative default for an admitted public callable; later conformance work may refine its stage/evidence contract",
       "documentation_paths": [
         "wiki/02_standards/API_REFERENCE.md",
-        "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md"
+        "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
+        "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md"
       ],
       "exclusion_reason": null,
       "export_kind": "function",
@@ -73191,7 +73476,9 @@
         "wiki/02_standards/GEODETIC_ANALYSIS_STANDARD.md",
         "wiki/02_standards/GOCHARA_DATE_DERIVED_STANDARD.md",
         "wiki/02_standards/LUNAR_MONTH_AND_FESTIVAL_POLICY.md",
-        "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md"
+        "wiki/02_standards/URANIAN_BACKEND_STANDARD.md",
+        "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
+        "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md"
       ],
       "exclusion_reason": null,
       "export_kind": "function",
@@ -96317,31 +96604,31 @@
   "schema_version": "moira.lightbox-calculation-inventory/v2",
   "scope_rule": "All admitted facade functions and versioned non-GET REST operations are conservatively in calculation scope unless an explicit classification rule records a reference, validation-helper, or operational exclusion.",
   "source_contract": {
-    "python_surface_ids_sha256": "1659b48156fa3d9097691e2c66d08070645e4a040d86ed81f02d579fd7c82c60",
+    "python_surface_ids_sha256": "6740bf0d4d7006f151e27c1a5372a1a4964eff94199329d30d744579b18d2c66",
     "rest_surface_ids_sha256": "d03885455ad882c5772646edcdf6cf1088d0088902b198c50770b7afec0622bf"
   },
-  "structural_fingerprint_sha256": "1d0c15b5621b4bf1546809cda423bf572da8a30b0060e46cca173c9ea16a9638",
+  "structural_fingerprint_sha256": "4b4769f88d537ce3e9125f3d72aacb6d7b1adfb4e27b1f287b8f631efeaa3d91",
   "structural_fingerprint_version": "moira.lightbox-structural-fingerprint/v1",
   "summary": {
     "python_aliases": 2,
     "python_by_export_kind": {
       "class": 29,
-      "dataclass": 1295,
+      "dataclass": 1304,
       "enum": 275,
       "exception": 45,
-      "function": 932,
+      "function": 936,
       "value": 168
     },
     "python_by_surface_kind": {
-      "calculation": 803,
-      "composition_profile": 86,
-      "excluded_type": 1644,
+      "calculation": 805,
+      "composition_profile": 88,
+      "excluded_type": 1653,
       "excluded_value": 168,
       "reference_query": 31,
       "validation_helper": 12
     },
-    "python_exports": 2744,
-    "python_in_scope": 889,
+    "python_exports": 2757,
+    "python_in_scope": 893,
     "python_in_scope_without_documentation_mentions": 72,
     "python_in_scope_without_test_mentions": 2,
     "rest_aliases": 3,
@@ -96357,5 +96644,5 @@
     "rest_in_scope_without_test_mentions": 8,
     "rest_operations": 676
   },
-  "surface_fingerprint_sha256": "69f0661451d1c731606afb538dfdebb7a2e3193d0f3f6e59ab24adc435866d89"
+  "surface_fingerprint_sha256": "2f7558e2ff1c43607f93554be6c0ec645fcb0d2c21686c45a158165381607562"
 }

@@ -4204,7 +4204,7 @@
       "transport": "rest"
     }
   ],
-  "inventory_fingerprint_sha256": "1d0c15b5621b4bf1546809cda423bf572da8a30b0060e46cca173c9ea16a9638",
+  "inventory_fingerprint_sha256": "4b4769f88d537ce3e9125f3d72aacb6d7b1adfb4e27b1f287b8f631efeaa3d91",
   "limitations": [
     "Dynamic route construction and calls through engine-object methods require separate human review and are not guessed.",
     "A source callsite proves product use, not runtime reachability, correctness, frequency, or conformance.",
@@ -4220,7 +4220,8 @@
     "December 1, 2026 major release 7.0.0: this is a reviewed inventory rebind. The October 31 audit date, recorded callsites, and product source revisions are retained. The 120 newly inventoried canonical calculations carry no consumer attribution in this snapshot. Their current usage has not been audited.",
     "2026-12-02. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. Consumer coverage for the new Huber operations remains unaudited.",
     "2026-12-02. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. Consumer coverage for the new Huber operations remains unaudited.",
-    "2026-12-03. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. Consumer coverage for the new Huber and Uranian operations remains unaudited."
+    "2026-12-03. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. Consumer coverage for the new Huber and Uranian operations remains unaudited.",
+    "2026-12-03. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. Consumer coverage for the new Uranian operations remains unaudited."
   ],
   "roots": [
     {

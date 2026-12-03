@@ -4,7 +4,7 @@
 
 - Schema: `moira.lightbox-conformance-manifest/v2`
 - Engine version: `7.0.0`
-- Inventory structural fingerprint: `1d0c15b5621b4bf1546809cda423bf572da8a30b0060e46cca173c9ea16a9638`
+- Inventory structural fingerprint: `4b4769f88d537ce3e9125f3d72aacb6d7b1adfb4e27b1f287b8f631efeaa3d91`
 - Canonical schema: `wiki/03_validation/LIGHT_BOX_CONFORMANCE_SCHEMA.json`
 
 ## Boundary
@@ -17,13 +17,13 @@ Aliases remain visible but do not inflate the canonical denominator. Numeric res
 
 | Measure | Count |
 |---|---:|
-| All entries | 1503 |
-| Canonical entries | 1499 |
+| All entries | 1507 |
+| Canonical entries | 1503 |
 | Alias entries | 4 |
 | Canonical conformant | 0 |
 | Canonical partial | 219 |
 | Canonical not applicable | 0 |
-| Canonical unresolved | 1280 |
+| Canonical unresolved | 1284 |
 
 ### Residual dispositions (canonical entries)
 
@@ -34,7 +34,7 @@ Aliases remain visible but do not inflate the canonical denominator. Numeric res
 | `doctrine_source` | 0 |
 | `regression_parity` | 0 |
 | `not_applicable` | 0 |
-| `unresolved` | 1499 |
+| `unresolved` | 1503 |
 
 ## Required per-surface contract
 
@@ -889,9 +889,13 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:true_obliquity_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/obliquity.py:123` |
 | `python:moira.facade:twelfth_part_of` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/twelfth_parts.py:75` |
 | `python:moira.facade:twilight_times` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/rise_set.py:994` |
+| `python:moira.facade:uranian_activation_search` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_timing.py:301` |
 | `python:moira.facade:uranian_at` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira/uranian.py:367` |
-| `python:moira.facade:uranian_picture_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_pictures.py:182` |
-| `python:moira.facade:uranian_sensitive_point` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_pictures.py:161` |
+| `python:moira.facade:uranian_forecast_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_timing.py:196` |
+| `python:moira.facade:uranian_house_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_houses.py:72` |
+| `python:moira.facade:uranian_personal_daily_horoscope` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_timing.py:243` |
+| `python:moira.facade:uranian_picture_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_pictures.py:227` |
+| `python:moira.facade:uranian_sensitive_point` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_pictures.py:180` |
 | `python:moira.facade:ut_to_tt` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/julian.py:2581` |
 | `python:moira.facade:utc_to_tt` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/julian.py:1830` |
 | `python:moira.facade:utc_to_tt_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/julian.py:2379` |

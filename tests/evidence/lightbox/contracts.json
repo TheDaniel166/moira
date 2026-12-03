@@ -238,12 +238,13 @@
       ],
       "evidence_classes": ["authority", "invariant", "regression", "release"],
       "pytest_targets": [
-        "tests/integration/test_r2b_truth_evidence.py::TestR2BTimeTruthEvidence"
+        "tests/integration/test_r2b_truth_evidence.py::TestR2BTimeTruthEvidence",
+        "tests/integration/test_lightbox_time_scales.py"
       ],
-      "minimum_tests": 209,
-      "claim_scope": "The additive time truth surfaces retain legacy results while naming civil normalization, caller-labelled calendar decomposition, admitted Delta-T source branches, and UTC-to-UT1/TT policy. Separate direct ERFA comparisons cover both public civil calendar conversions across 14 cases each in Python and native dispatch, with timezone and invalid-input policy checks. The local sidereal truth corpus compares mean mode and all four apparent correction combinations for derived and explicit TT at five epochs. A separate scalar comparison covers both dispatch backends, omitted and signed caller nutation, and both TT paths at the same five epochs. It checks complementary terms with zero nutation, compatibility obliquity, longitude wrap, and invalid-input refusals.",
+      "minimum_tests": 250,
+      "claim_scope": "The time contract covers civil normalization, caller-labelled calendar decomposition, UTC-to-UT1/TT reductions, and the selected TT−UT1 sources. It directly compares all three public clock outputs to ERFA with sampled IERS rapid-series data, to published HPIERS fits and USNO aggregate inputs, and to explicit historical-proxy, EOP gap/edge and deterministic scenario rules. Separate direct ERFA comparisons cover both civil calendar functions across 14 cases each in Python and native dispatch. Sidereal comparisons cover mean mode, apparent correction combinations, both TT paths, and the scalar compatibility behavior in both backends.",
       "exclusions": [
-        "The replay does not validate bundled DUT1 or historical Delta-T values against a separately acquired IERS/HMNAO corpus, does not make the future Delta-T scenario predictive, and does not claim pre-1972 civil UTC authority beyond Moira's disclosed proxy/handoff policy.",
+        "Source comparisons are limited to the sampled IERS, HPIERS and USNO inputs. The replay does not establish the observational accuracy of every table row, make the future Delta-T scenario predictive, or claim pre-1972 civil UTC authority beyond the disclosed proxy/handoff policy.",
         "The civil calendar measurements use the proleptic Gregorian calendar, cover the supported Python datetime year domain, and exclude historical adoption rules, leap-second representation, and time-scale conversion.",
         "The sidereal comparison uses shared TT operands and a finite corpus. The explicit TT offsets are synthetic routing probes, and the supplied corrections test operand handling rather than their physical accuracy."
       ]

@@ -178,6 +178,25 @@ def test_calendar_measurement_requires_complete_in_tolerance_backend_corpora(dir
         summarize(samples)
 
 
+def test_time_scale_measurements_require_direct_surface_coverage() -> None:
+    replay = _module()
+    surface = "utc_to_ut1"
+    samples = [
+        {"case": case, "jd_input": 2400000.5, "reference_offset_seconds": 0.1,
+         "residual_seconds": 0.0, "pyerfa_version": "test"}
+        for case in replay.TIME_SCALE_CASES[surface]
+    ]
+    result = replay.time_scale_residual_measurement(samples, surface=surface)
+    assert result["surface_id"] == "python:moira.facade:utc_to_ut1"
+    with pytest.raises(replay.ReceiptReplayError, match="every reviewed time-scale case"):
+        replay.time_scale_residual_measurement(samples, surface="utc_to_tt")
+    with pytest.raises(replay.ReceiptReplayError, match="duplicate or unexpected"):
+        replay.time_scale_residual_measurement([samples[1], *samples[1:]], surface=surface)
+    samples[0]["jd_input"] = float("inf")
+    with pytest.raises(replay.ReceiptReplayError, match="invalid time-scale residual jd_input"):
+        replay.time_scale_residual_measurement(samples, surface=surface)
+
+
 @pytest.mark.parametrize(
     ("change", "error"),
     [
@@ -285,7 +304,7 @@ def test_r2b_foundation_truth_contracts_are_bounded() -> None:
         "regression",
         "release",
     }
-    assert time["minimum_tests"] == 209
+    assert time["minimum_tests"] == 250
     assert "future Delta-T scenario" in time["exclusions"][0]
 
     frame = by_id["LB-FOUNDATION-FRAME-SINGULARITY-TRUTH"]

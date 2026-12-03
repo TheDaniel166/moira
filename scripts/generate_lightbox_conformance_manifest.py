@@ -14,6 +14,7 @@ import json
 import re
 import sys
 from collections import Counter
+from functools import partial
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
@@ -3097,6 +3098,64 @@ def _attach_sidereal_residual(entry: dict[str, Any], receipt_path: Path) -> None
     _verify_measured_entry(entry, receipt, reference)
 
 
+def _attach_time_scale_residual(entry: dict[str, Any], receipt_path: Path) -> None:
+    surface = entry["surface_id"].removeprefix("python:moira.facade:")
+    field = f"{surface}_residual"
+    receipt = _measured_receipt(
+        entry, receipt_path, claim_id=replay.SIDEREAL_CLAIM_ID, field=field,
+        schema_version=replay.TIME_SCALE_MEASUREMENT_SCHEMA,
+        summarize=partial(replay.time_scale_residual_measurement, surface=surface),
+    )
+    if receipt is None:
+        return
+    measurement = receipt[field]
+    samples = measurement["samples"]
+    descriptions = {
+        "utc_to_tt": (
+            "Civil JD",
+            "TT Julian date",
+            "From 1972 onward apply the admitted TAI−UTC offset and 32.184 s. Earlier civil labels use the historical UT1 proxy or the final-day handoff, then add the selected Delta T.",
+            "PyERFA dtf2d, utctai and taitt for atomic labels. HPIERS fits, published polynomial and controlled proxy handoff for earlier labels.",
+        ),
+        "utc_to_ut1": (
+            "Civil JD",
+            "UT1 Julian date",
+            "Apply admitted DUT1 with UT1−TAI interpolation. Outside EOP coverage use the historical proxy, 1972 handoff or the solution of the TT−UT1 model relation.",
+            "PyERFA dtf2d and utcut1 with independently sampled IERS rapid-series DUT1. Analytic fixtures cover the proxy, controlled EOP changes and model fallback.",
+        ),
+        "delta_t_from_jd": (
+            "UT1 Julian date",
+            "TT−UT1 in seconds",
+            "Interpolate admitted EOP knots in UT1. Outside coverage apply the selected historical, monthly aggregate or scenario model with the bounded source handoff.",
+            "Sampled IERS rapid-series DUT1 with ERFA time offsets, published HPIERS fits and USNO monthly aggregates. Analytic checks cover the bounded handoffs and the declared scenario formula.",
+        ),
+    }
+    operand, result, operation, comparator = descriptions[surface]
+    derivation = entry["stage_derivation"]
+    derivation["derivation_summary"] = operation
+    derivation["stages"] = [
+        {"stage_id": "input", "label": "Admit the time coordinate",
+         "operation": "Require a finite Julian date within the representable engine time domain.",
+         "inputs": [operand], "outputs": [f"validated {operand}"], "corrections": [],
+         "references": derivation["references"]},
+        {"stage_id": "clock", "label": "Resolve the time model", "operation": operation,
+         "inputs": [f"validated {operand}"], "outputs": [result], "corrections": [],
+         "references": derivation["references"]},
+    ]
+    _finish_measured_admission(
+        entry, receipt, receipt_path,
+        comparator=f"{comparator} PyERFA version {samples[0]['pyerfa_version']}.",
+        corpus=[f"{sample['case']}: JD {sample['jd_input']:.12f}, reference offset {sample['reference_offset_seconds']:.9f} s" for sample in samples],
+        metric="Maximum absolute time-scale residual",
+        tolerance=f"Absolute comparison residual strictly below {measurement['tolerance_seconds']:g} seconds.",
+        observed=f"{measurement['max_abs_residual_seconds']:.10g} seconds across {len(samples)} cases",
+        limitation="The receipt distinguishes comparisons to sampled source rows from checks of Moira's declared policy. "
+                   "Pre-1972 civil input denotes a UT1 proxy or its final-day handoff. Historical data retain their published tidal basis and uncertainty. "
+                   "Future samples exercise the fixed model and last admitted atomic offset. No physical prediction or leap-second label representation is certified.",
+        unit="seconds",
+    )
+
+
 def _attach_calendar_residual(entry: dict[str, Any], receipt_path: Path) -> None:
     forward = entry["surface_id"] == replay.CALENDAR_FORWARD_SURFACE_ID
     field = "calendar_forward_residual" if forward else "calendar_inverse_residual"
@@ -3334,6 +3393,9 @@ def _attach_ecliptic_residual(entry: dict[str, Any], receipt_path: Path) -> None
 
 
 MEASURED_SURFACE_LABELS = {
+    "python:moira.facade:utc_to_tt": "Civil time to Terrestrial Time",
+    "python:moira.facade:utc_to_ut1": "Civil time to Universal Time",
+    "python:moira.facade:delta_t_from_jd": "TT minus UT1",
     replay.CALENDAR_FORWARD_SURFACE_ID: "Civil datetime to Julian date",
     replay.CALENDAR_INVERSE_SURFACE_ID: "Julian date to civil datetime",
     replay.SIDEREAL_SURFACE_ID: "Local sidereal time",
@@ -3379,6 +3441,8 @@ def build_manifest(
             )
             if row["surface_id"] == replay.SIDEREAL_SURFACE_ID:
                 _attach_sidereal_residual(entry, receipt_path)
+            elif row["surface_id"].removeprefix("python:moira.facade:") in replay.TIME_SCALE_CASES:
+                _attach_time_scale_residual(entry, receipt_path)
             elif row["surface_id"] in {replay.CALENDAR_FORWARD_SURFACE_ID, replay.CALENDAR_INVERSE_SURFACE_ID}:
                 _attach_calendar_residual(entry, receipt_path)
             elif row["surface_id"] == replay.SIDEREAL_VALUE_SURFACE_ID:

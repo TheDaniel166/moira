@@ -205,6 +205,37 @@ Leap-second representation, historical calendar adoption, and UTC-to-UT1 or
 UTC-to-TT conversion are outside this comparison. Each row has its own
 measurement and requires a matching exact-source receipt for Conformant.
 
+### Time scales and historical time
+
+The same time contract measures the public `utc_to_tt`, `utc_to_ut1`, and
+`delta_t_from_jd` outputs independently. For the atomic-era comparison, the
+test constructs the civil date in ERFA and separately constructs the
+nominal-day JD consumed by Moira. This preserves the different representations
+on the 2016 leap day. Samples cover the first admitted daily EOP row, both
+signs of DUT1, a positive leap step, and within-day interpolation of UT1−TAI.
+DUT1 inputs come from the Bulletin A column of `finals2000A.all`, checked
+against the admitted snapshot. [IERS product](https://datacenter.iers.org/versionMetadata.php?filename=latestVersionMeta%2F9_FINALS.ALL_IAU2000_V2013_019.txt)
+and [ERFA UTC-to-UT1](https://raw.githubusercontent.com/liberfa/erfa/master/src/utcut1.c).
+
+The historical comparison uses published HPIERS knots and their documented
+DE430/LE430 tidal basis, including the selected later rows at duplicate
+epochs, an intermediate interpolation, an ancient polynomial case and
+the bridge into the first HPIERS knot. The no-EOP probes also reconstruct
+representative aggregate epochs and rounded means from the admitted USNO
+monthly samples before checking model routing. [Historical table](https://hpiers.obspm.fr/eop-pc/earthor/ut1lod/lod-eclipses.html),
+[USNO monthly series](https://maia.usno.navy.mil/ser7/deltat.data), and
+[ancient polynomial](https://eclipse.gsfc.nasa.gov/SEcat5/deltat.html).
+
+Controlled fixtures verify the historical UT1 proxy and its final-day 1972
+handoff, zero DUT1 as valid data, internal gap interpolation, both outer
+tapers and fallback without EOP. The future probes verify the numerical
+scenario and the use of the last admitted atomic offset. The conversion
+limits are 100 microseconds and the scalar Delta T limit is 5 microseconds
+for these reproduction comparisons. Those limits measure agreement with the
+selected sources and policy equations. Physical uncertainties remain those
+of the source products. Future Earth rotation, future leap decisions, and
+civil labels for the inserted leap second are outside the corpus.
+
 ### Local sidereal time
 
 The `LB-FOUNDATION-TIME-TRUTH` replay records 50 signed angular residuals for

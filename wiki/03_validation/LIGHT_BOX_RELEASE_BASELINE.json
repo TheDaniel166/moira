@@ -1,22 +1,22 @@
 {
   "schema_version": "moira.lightbox-release-baseline/v2",
   "baseline_date": "2026-12-03",
-  "source_parent_revision": "2efd75560bd7f20b5f9148d691feae910f2b3b48",
+  "source_parent_revision": "b6ade286fb7fa175f9ecd7e8eb084a7c54e7c716",
   "engine_version": "7.0.0",
-  "inventory_fingerprint_sha256": "1d0c15b5621b4bf1546809cda423bf572da8a30b0060e46cca173c9ea16a9638",
-  "canonical_entries": 1499,
+  "inventory_fingerprint_sha256": "4b4769f88d537ce3e9125f3d72aacb6d7b1adfb4e27b1f287b8f631efeaa3d91",
+  "canonical_entries": 1503,
   "minimum_partial": 219,
-  "maximum_unresolved": 1280,
+  "maximum_unresolved": 1284,
   "production_user_entries": 181,
   "maximum_production_user_unresolved": 0,
-  "reviewed_families": 187,
+  "reviewed_families": 189,
   "minimum_replayed_contracts": 69,
   "boundary": "This baseline prevents public-surface drift and silent regression of reviewed coverage. It is not an accuracy baseline and does not certify unresolved calculations. Updating it requires a deliberate regenerated inventory and review.",
   "review": {
-    "from_baseline_date": "2026-12-02",
-    "surface_change": "Current Moira main adds 15 Python exports and 0 REST operations, with 0 changed Python contracts and 0 changed REST contracts. There are no removed or reclassified surfaces. The additional canonical calculations are Huber and Uranian operations.",
-    "product_use": "Reviewed rebind of the October 31 audit. The consumer revisions, callsites, audit date and 181 production-user calculations are preserved. The additional Huber and Uranian operations have no reviewed product usage.",
-    "admissions": "The canonical denominator rises from 1,495 to 1,499. All 4 new rows enter unresolved. Existing reviewed calculations retain their requirements. Measured rows advance only on their matching exact-source receipts. New structural families are huber-family, huber-integration, uranian-pictures.",
+    "from_baseline_date": "2026-12-03",
+    "surface_change": "Current Moira main adds 13 Python exports and 0 REST operations, with 1 changed Python contracts and 0 changed REST contracts. The existing UranianPictureProfile vessel adds a defaulted groups field. There are no removed or reclassified surfaces. The additional canonical calculations are Uranian operations.",
+    "product_use": "Reviewed rebind of the October 31 audit. The consumer revisions, callsites, audit date and 181 production-user calculations are preserved. The additional Uranian operations have no reviewed product usage.",
+    "admissions": "The canonical denominator rises from 1,499 to 1,503. All 4 new rows enter unresolved. Existing reviewed calculations retain their requirements. Measured rows advance only on their matching exact-source receipts. New structural families are uranian-houses, uranian-timing.",
     "unchanged": "The floor of 219 reviewed admissions, 181 production-user calculations, zero unresolved production-user calculations, and a minimum of 69 passing replay contracts carry forward."
   }
 }

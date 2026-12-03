@@ -13,6 +13,7 @@ import subprocess
 import sys
 from contextlib import ExitStack
 from datetime import datetime, timezone
+from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, Mapping, Sequence
@@ -34,6 +35,48 @@ SCHEMA_VERSION = "moira.lightbox-evidence-receipts/v2"
 PYTEST_SUMMARY_RE = re.compile(r"(?:^|\s)(\d+) passed(?:,|\s|$)")
 PYTEST_PROGRESS_RE = re.compile(r"^([.sxXFE]+)\s+\[\s*\d+%\]\s*$", re.M)
 SIDEREAL_CLAIM_ID = "LB-FOUNDATION-TIME-TRUTH"
+TIME_SCALE_MEASUREMENT_SCHEMA = "moira.lightbox-time-scale-residual/v1"
+TIME_SCALE_EOP_CASES = {
+    "first-iers-day": (41684, 0),
+    "j2000-midnight": (51544, 0),
+    "j2000-noon": (51544, 43200),
+    "leap-day-noon": (57753, 43200),
+    "last-labelled-second-of-leap-day": (57753, 86399),
+    "leap-effective-midnight": (57754, 0),
+    "recent-negative-dut1": (60408, 0),
+    "recent-dut1-interpolation": (60408, 43200),
+}
+TIME_SCALE_HISTORICAL_YEARS = {
+    "ancient-polynomial": -2500,
+    "ancient-bridge": -2050,
+    "hpiers-first-knot": -2000,
+    "hpiers-duplicate-ancient-knot": -1600,
+    "hpiers-eclipse-era": -720,
+    "hpiers-interpolation": -710,
+    "hpiers-duplicate-telescopic-knot": 1850,
+    "pre-1972-civil-proxy": 1965,
+}
+TIME_SCALE_UTC_HANDOFF_CASES = {
+    "synthetic-last-day-start": (2441316.5, 0.0),
+    "synthetic-last-day-quarter": (2441316.75, 0.15625),
+    "synthetic-last-day-half": (2441317.0, 0.5),
+    "synthetic-first-atomic-day": (2441317.5, 1.0),
+}
+TIME_SCALE_GAP_CASES = (
+    "synthetic-valid-zero", "synthetic-internal-gap", "synthetic-leading-taper",
+    "synthetic-trailing-taper", "synthetic-no-extended-taper", "synthetic-empty-eop",
+)
+TIME_SCALE_MODEL_CASES = (
+    "hpiers-to-monthly-bridge", "usno-2015-mean", "usno-2026-partial-mean",
+    "future-scenario-2100", "later-extrapolation-2200",
+)
+_TIME_SCALE_COMMON_CASES = (*TIME_SCALE_EOP_CASES, *TIME_SCALE_HISTORICAL_YEARS)
+TIME_SCALE_CASES = {
+    "utc_to_tt": (*_TIME_SCALE_COMMON_CASES, *TIME_SCALE_UTC_HANDOFF_CASES, "future-scenario-2100"),
+    "utc_to_ut1": (*_TIME_SCALE_COMMON_CASES, *TIME_SCALE_UTC_HANDOFF_CASES, *TIME_SCALE_GAP_CASES, "future-scenario-2100"),
+    "delta_t_from_jd": (*_TIME_SCALE_COMMON_CASES, *TIME_SCALE_GAP_CASES, *TIME_SCALE_MODEL_CASES),
+}
+TIME_SCALE_TOLERANCE_SECONDS = {"utc_to_tt": 0.0001, "utc_to_ut1": 0.0001, "delta_t_from_jd": 0.000005}
 CALENDAR_FORWARD_SURFACE_ID = "python:moira.facade:jd_from_datetime"
 CALENDAR_INVERSE_SURFACE_ID = "python:moira.facade:datetime_from_jd"
 CALENDAR_FORWARD_SAMPLE_PROPERTY = "lightbox_jd_from_datetime"
@@ -262,6 +305,41 @@ def _passed_count(output: str) -> int:
     if any(not set(row) <= {".", "s", "x", "X"} for row in rows):
         return 0
     return sum(row.count(".") for row in rows)
+
+
+def time_scale_residual_measurement(samples: Any, *, surface: str) -> dict[str, Any]:
+    """Require separate, complete measurements for each clock calculation."""
+    cases = TIME_SCALE_CASES[surface]
+    tolerance = TIME_SCALE_TOLERANCE_SECONDS[surface]
+    if not isinstance(samples, list) or len(samples) != len(cases):
+        raise ReceiptReplayError(f"{surface} requires every reviewed time-scale case")
+    keys = {"case", "jd_input", "residual_seconds", "reference_offset_seconds", "pyerfa_version"}
+    measured = {}
+    for sample in samples:
+        if not isinstance(sample, dict) or sample.keys() != keys:
+            raise ReceiptReplayError("invalid time-scale residual sample fields")
+        case = sample["case"]
+        if not isinstance(case, str) or case not in cases or case in measured:
+            raise ReceiptReplayError("duplicate or unexpected time-scale residual case")
+        for field in ("jd_input", "reference_offset_seconds", "residual_seconds"):
+            value = sample[field]
+            if type(value) not in (int, float) or not -math.inf < value < math.inf:
+                raise ReceiptReplayError(f"invalid time-scale residual {field}")
+        if abs(sample["residual_seconds"]) >= tolerance:
+            raise ReceiptReplayError("time-scale residual exceeds its strict tolerance")
+        if not isinstance(sample["pyerfa_version"], str) or not sample["pyerfa_version"].strip():
+            raise ReceiptReplayError("time-scale residual requires the PyERFA version")
+        measured[case] = sample
+    ordered = [measured[case] for case in cases]
+    if len({sample["pyerfa_version"] for sample in ordered}) != 1:
+        raise ReceiptReplayError("time-scale residual samples used different PyERFA versions")
+    return {
+        "schema_version": TIME_SCALE_MEASUREMENT_SCHEMA,
+        "surface_id": f"python:moira.facade:{surface}",
+        "tolerance_seconds": tolerance,
+        "max_abs_residual_seconds": max(abs(sample["residual_seconds"]) for sample in ordered),
+        "samples": ordered,
+    }
 
 
 def _calendar_measurement(
@@ -630,6 +708,8 @@ def replay_contract(
             ("sidereal_value_residual", SIDEREAL_VALUE_SAMPLE_PROPERTY, sidereal_value_residual_measurement),
             ("calendar_forward_residual", CALENDAR_FORWARD_SAMPLE_PROPERTY, calendar_forward_residual_measurement),
             ("calendar_inverse_residual", CALENDAR_INVERSE_SAMPLE_PROPERTY, calendar_inverse_residual_measurement),
+            *((f"{surface}_residual", f"lightbox_{surface}", partial(time_scale_residual_measurement, surface=surface))
+              for surface in TIME_SCALE_CASES),
         ),
         HORIZONTAL_CLAIM_ID: (
             ("horizontal_residual", HORIZONTAL_SAMPLE_PROPERTY, horizontal_residual_measurement),

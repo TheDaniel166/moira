@@ -20985,6 +20985,31 @@
     },
     {
       "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.uranian_timing",
+      "canonical_surface_id": "python:moira.facade:uranian_activation_search",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "uranian-timing",
+      "family_label": "Uranian Timing",
+      "ownership": {
+        "source_line": 301,
+        "source_path": "moira/uranian_timing.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:uranian_activation_search",
+      "surface_kind": "calculation",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
       "assignment_basis": "python owner module moira.uranian",
       "canonical_surface_id": "python:moira.facade:uranian_at",
       "domain_group": "specialist-and-compositional",
@@ -21012,6 +21037,81 @@
     },
     {
       "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.uranian_timing",
+      "canonical_surface_id": "python:moira.facade:uranian_forecast_profile",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "uranian-timing",
+      "family_label": "Uranian Timing",
+      "ownership": {
+        "source_line": 196,
+        "source_path": "moira/uranian_timing.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:uranian_forecast_profile",
+      "surface_kind": "composition_profile",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.uranian_houses",
+      "canonical_surface_id": "python:moira.facade:uranian_house_profile",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "uranian-houses",
+      "family_label": "Uranian Houses",
+      "ownership": {
+        "source_line": 72,
+        "source_path": "moira/uranian_houses.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:uranian_house_profile",
+      "surface_kind": "composition_profile",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.uranian_timing",
+      "canonical_surface_id": "python:moira.facade:uranian_personal_daily_horoscope",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "uranian-timing",
+      "family_label": "Uranian Timing",
+      "ownership": {
+        "source_line": 243,
+        "source_path": "moira/uranian_timing.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:uranian_personal_daily_horoscope",
+      "surface_kind": "calculation",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
       "assignment_basis": "python owner module moira.uranian_pictures",
       "canonical_surface_id": "python:moira.facade:uranian_picture_profile",
       "domain_group": "specialist-and-compositional",
@@ -21020,7 +21120,7 @@
       "family_id": "uranian-pictures",
       "family_label": "Uranian Pictures",
       "ownership": {
-        "source_line": 182,
+        "source_line": 227,
         "source_path": "moira/uranian_pictures.py"
       },
       "priority": "P2",
@@ -21045,7 +21145,7 @@
       "family_id": "uranian-pictures",
       "family_label": "Uranian Pictures",
       "ownership": {
-        "source_line": 161,
+        "source_line": 180,
         "source_path": "moira/uranian_pictures.py"
       },
       "priority": "P2",
@@ -37958,7 +38058,7 @@
     }
   ],
   "generated_by": "scripts/generate_lightbox_family_register.py",
-  "inventory_fingerprint_sha256": "1d0c15b5621b4bf1546809cda423bf572da8a30b0060e46cca173c9ea16a9638",
+  "inventory_fingerprint_sha256": "4b4769f88d537ce3e9125f3d72aacb6d7b1adfb4e27b1f287b8f631efeaa3d91",
   "inventory_schema_version": "moira.lightbox-calculation-inventory/v2",
   "limitations": [
     "Family membership and reviewed structural disposition are not correctness or conformance evidence.",
@@ -38004,28 +38104,28 @@
       "phenomena-and-visibility": 137,
       "predictive-and-time": 170,
       "relationship": 45,
-      "specialist-and-compositional": 478,
+      "specialist-and-compositional": 482,
       "traditional-western": 136,
       "vedic-and-electional": 308
     },
     "canonical_by_exposure": {
       "production_user": 181,
       "public_api": 475,
-      "source_only": 843
+      "source_only": 847
     },
     "canonical_by_priority": {
       "P0": 181,
       "P1": 475,
-      "P2": 843
+      "P2": 847
     },
     "canonical_by_review_state": {
       "blocked": 0,
-      "reviewed": 1499,
+      "reviewed": 1503,
       "seeded": 0
     },
-    "canonical_entries": 1499,
+    "canonical_entries": 1503,
     "cross_transport_families": 60,
-    "entries_total": 1503,
-    "family_count": 187
+    "entries_total": 1507,
+    "family_count": 189
   }
 }
