@@ -10,6 +10,7 @@ import numpy as np
 
 _EVIDENCE = Path(__file__).resolve().parents[1] / "evidence" / "lightbox"
 POSITION_REFERENCE = json.loads((_EVIDENCE / "position_reference.json").read_text(encoding="utf-8"))
+SKY_REFRACTION_REFERENCE = json.loads((_EVIDENCE / "sky_refraction_reference.json").read_text(encoding="utf-8"))
 APPARENT_REFERENCE = json.loads((_EVIDENCE / "chart_horizons_reference.json").read_text(encoding="utf-8"))
 
 

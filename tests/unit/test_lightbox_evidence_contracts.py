@@ -499,7 +499,11 @@ def test_r2a_core_rest_and_r2c_sidereal_and_r3a_chart_shape_contracts_are_bounde
         "release",
     }
     assert core_rest["minimum_tests"] == 53
-    assert "airless Horizons equatorial and horizontal directions" in core_rest["claim_scope"]
+    claim = core_rest["claim_scope"]
+    assert "airless Horizons directions" in claim
+    assert "optical refraction against independent angular quadrature" in claim
+    assert "published HMNAO table and paired Horizons increments" in claim
+    assert "applied and skipped refraction" in claim
 
     sidereal_py = by_id["LB-SIDEREAL-PYTHON-TRUTH"]
     assert set(sidereal_py["surface_ids"]) == R2C_SIDEREAL_PYTHON_SURFACES
@@ -870,3 +874,23 @@ def test_position_receipts_require_all_primary_cases_and_consistent_kernel_cover
     if len(optional) > 1:
         with pytest.raises(replay.ReceiptReplayError, match="requires every reviewed case"):
             replay.position_residual_measurement(incomplete, surface=surface)
+
+
+
+def test_sky_position_receipt_requires_optical_authorities_and_boundary_decisions():
+    replay = _module()
+    surface = "position_sky"
+    cases = replay._POSITION_LIMITS[surface]
+    samples = [{"case": name, "residuals": dict.fromkeys(limits, 0)} for name, limits in cases.items()]
+    result = replay.position_residual_measurement(samples, surface=surface)
+    assert result["schema_version"] == replay.SKY_POSITION_MEASUREMENT_SCHEMA
+    for omitted in ("sky-optical-grazing-outside", "sky-hmnao-z80", "sky-horizons-london-1"):
+        assert omitted in cases
+        with pytest.raises(replay.ReceiptReplayError, match="requires every reviewed case"):
+            replay.position_residual_measurement(
+                [sample for sample in samples if sample["case"] != omitted], surface=surface,
+            )
+    boundary = next(sample for sample in samples if sample["case"] == "sky-optical-grazing-inside")
+    boundary["residuals"]["optical_boundary_arcsec"] = 0.01
+    with pytest.raises(replay.ReceiptReplayError, match="optical_boundary_arcsec exceeds its strict tolerance"):
+        replay.position_residual_measurement(samples, surface=surface)

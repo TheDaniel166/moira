@@ -393,12 +393,15 @@
         "tests/server/test_lightbox_position_outputs.py::test_sky_http_airless_equatorial_and_horizontal_against_horizons",
         "tests/server/test_lightbox_position_outputs.py::test_sky_http_combines_corrections_and_environment",
         "tests/server/test_lightbox_position_outputs.py::test_sky_http_catalog_selection",
-        "tests/server/test_lightbox_position_outputs.py::test_sky_http_above_horizon_refraction_exposes_requested_environment"
+        "tests/server/test_lightbox_position_outputs.py::test_sky_http_refraction_against_independent_rays",
+        "tests/server/test_lightbox_position_outputs.py::test_sky_http_refraction_against_published_table",
+        "tests/server/test_lightbox_position_outputs.py::test_sky_http_refraction_against_horizons_increments",
+        "tests/server/test_lightbox_position_outputs.py::test_sky_http_refraction_discloses_disabled_or_unsupported_environment"
       ],
       "minimum_tests": 53,
-      "claim_scope": "The primary chart, house, planet-position and sky-position routes embed typed computation_truth alongside their result fields. Dated houses retain all 27 systems and six experimental polar solvers. Planetary positions measure DE441 and INPOP19a geometric and apparent samples, clocks and correction modes. Sky positions measure airless Horizons equatorial and horizontal directions, supported catalog composition and above-horizon refraction parameter behavior.",
+      "claim_scope": "The primary chart, house, planet-position and sky-position routes embed typed computation_truth alongside their result fields. Dated houses retain all 27 systems and six experimental polar solvers. Planetary positions measure DE441 and INPOP19a geometric and apparent samples, clocks and correction modes. Sky positions measure airless Horizons directions and optical refraction against independent angular quadrature, a published HMNAO table and paired Horizons increments. Both sky response forms disclose applied and skipped refraction and are tested around the grazing-ray limit.",
       "exclusions": [
-        "The house and planetary results are bounded to the named cases and modes. Sky refraction remains Partial pending a validated true-to-apparent model and domain."
+        "The results are bounded to the named cases and supported modes. Sky refraction models a spherical two-layer atmosphere with a fixed wavelength and lapse rate. Terrain, local inversions, ducting and below-apparent-horizon rays are outside the model."
       ]
     },
     {

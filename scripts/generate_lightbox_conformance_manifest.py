@@ -3570,7 +3570,8 @@ def _attach_position_residual(entry: dict[str, Any], receipt_path: Path) -> None
     field = f"{profile}_residual"
     receipt = _measured_receipt(
         entry, receipt_path, claim_id=claim_id, field=field,
-        schema_version=replay.POSITION_MEASUREMENT_SCHEMA,
+        schema_version=(replay.SKY_POSITION_MEASUREMENT_SCHEMA if profile == "position_sky"
+                        else replay.POSITION_MEASUREMENT_SCHEMA),
         summarize=partial(replay.position_residual_measurement, surface=profile),
     )
     if receipt is None:
@@ -3585,13 +3586,18 @@ def _attach_position_residual(entry: dict[str, Any], receipt_path: Path) -> None
         scope = "Sampled physical vectors, circular rates over the 1-day UT1 stencil, and invalid targets and centers."
         tolerance = "Direction below 0.001 arcsec, range below 0.02 km and rate below 0.000002 degrees/day."
     elif profile == "position_sky":
-        comparator = ("Horizons DE441 observer quantities 2, 4 and 20 for the airless sky, plus "
-                      "explicit flag, catalog composition and atmospheric parameter checks.")
-        scope = ("Airless directions, range and the tested correction settings have receipts. Refraction remains open: "
-                 "the present approximation evaluates Bennett's apparent-altitude formula on geometric altitude "
-                 "and has an unguarded denominator at −4.4°. The above-horizon parameter test measures the current model.")
-        tolerance = ("Equatorial direction below 2 arcsec, horizontal direction below 3 arcsec, range below 2 km, "
-                     "and above-horizon parameter calculation within 1e-8 arcsec.")
+        comparator = ("Horizons DE441 quantities 2, 4 and 20 for airless directions and range; paired quantity 4 "
+                      "for nominal refraction increments. The optical solver is measured against an independent "
+                      "angular quadrature and Hohenkerk–Sinclair's HMNAO Note 63 table 1.")
+        scope = ("Both HTTP response forms expose and agree on the computed altitude, chosen model, bend, "
+                 "grazing-ray limit and domain decision. Direct witnesses cover disabled and skipped modes, "
+                 "weather, elevation, the zenith, both sides of the horizon and supported body routing. "
+                 "A spherical two-layer standard atmosphere represents the observer's inputs within its stated model "
+                 "domain. Terrain, ducting, weather profiles and horizon visibility remain outside this calculation.")
+        tolerance = ("Airless equatorial direction below 2 arcsec, horizontal direction and elevation below 3 arcsec, "
+                     "range below 2 km. Same-profile optical altitude and boundary below 0.01 arcsec; published "
+                     "table below 0.02 arcsec. Horizons refraction increment differences below 45 arcsec near the "
+                     "horizon or 12 arcsec above 2 degrees under its nominal atmosphere.")
     else:
         comparator = ("Horizons DE441 observer quantities 20 and 31 and geometric vectors reduced with ERFA. "
                       "Explicit witnesses check the full correction flag matrix, operative clock, and catalog routing.")
@@ -3607,7 +3613,10 @@ def _attach_position_residual(entry: dict[str, Any], receipt_path: Path) -> None
     labels = {
         "direction_arcsec": "arcsec direction", "distance_km": "km range", "speed_deg_per_day": "degrees/day rate",
         "equatorial_arcsec": "arcsec equatorial direction", "horizontal_arcsec": "arcsec horizontal direction",
-        "refraction_arcsec": "arcsec refraction model", "policy_mismatches": "decision mismatches",
+        "optical_altitude_arcsec": "arcsec optical altitude", "optical_boundary_arcsec": "arcsec optical boundary",
+        "published_table_arcsec": "arcsec published table", "horizons_refraction_arcsec": "arcsec Horizons bend",
+        "horizons_airless_altitude_arcsec": "arcsec Horizons airless altitude",
+        "policy_mismatches": "decision mismatches",
     }
     observed = ", ".join(f"{value:.10g} {labels[metric]}"
                          for metric, value in measurement["max_abs_residuals"].items())
@@ -3616,7 +3625,7 @@ def _attach_position_residual(entry: dict[str, Any], receipt_path: Path) -> None
         metric="Maximum absolute residual by measured output",
         tolerance=f"{tolerance} The named choices and refusals require zero mismatches.",
         observed=observed, limitation=scope, unit="arcseconds, kilometres, degrees/day, and mismatches",
-        complete=inpop_measured and profile != "position_sky",
+        complete=inpop_measured,
     )
 
 

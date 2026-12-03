@@ -205,6 +205,18 @@ class SkyEnvironmentTruthResponse(_StrictModel):
     relative_humidity_applied: float | None = None
 
 
+class SkyRefractionTruthResponse(_StrictModel):
+    """Optical model, domain decision and vertical correction in degrees."""
+
+    status: Literal["disabled", "applied", "below_model_horizon", "outside_model_environment"]
+    model: str | None
+    wavelength_micron: float | None
+    lapse_rate_k_per_m: float | None
+    geometric_altitude_deg: float
+    correction_deg: float
+    minimum_geometric_altitude_deg: float | None
+
+
 class SkyPositionReductionTruthResponse(PositionPipelineTruthResponse):
     apparent: bool
     aberration: bool
@@ -218,6 +230,7 @@ class SkyPositionReductionTruthResponse(PositionPipelineTruthResponse):
     coordinate_frames: list[str]
     correction_truth: SkyCorrectionTruthResponse
     environment_truth: SkyEnvironmentTruthResponse
+    refraction_truth: SkyRefractionTruthResponse
 
 
 class SkyPositionWithComputationTruthResponse(SkyPositionResponse):
@@ -248,4 +261,5 @@ __all__ = [
     "SkyPositionWithComputationTruthResponse",
     "SkyCorrectionTruthResponse",
     "SkyEnvironmentTruthResponse",
+    "SkyRefractionTruthResponse",
 ]

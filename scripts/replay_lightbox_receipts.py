@@ -126,6 +126,7 @@ _HOUSE_NODE_LIMITS = {
     },
 }
 POSITION_MEASUREMENT_SCHEMA = "moira.lightbox-position-residual/v1"
+SKY_POSITION_MEASUREMENT_SCHEMA = "moira.lightbox-sky-position-residual/v2"
 POSITION_SURFACES = {
     "planet_relative_to": ("python:moira.facade:planet_relative_to", "LB-FOUNDATION-KERNEL-RELATIVE-TRUTH"),
     "position_planet": ("rest:POST:/v1/positions/planet", "LB-CORE-POSITIONS-HOUSES-CHART-TRUTH"),
@@ -158,6 +159,13 @@ _PLANET_POSITION_LIMITS = {
                      "comet-partial-refused", "unadmitted-planet", "partial-observer", "planet-naive-datetime")
     },
 }
+_SKY_RAY_LIMITS = {
+    "optical_altitude_arcsec": 0.01, "optical_boundary_arcsec": 0.01, "policy_mismatches": 1.0,
+}
+_SKY_HORIZONS_CASES = {
+    "sky-horizons-london-1": 45.0, "sky-horizons-london-2": 45.0, "sky-horizons-london-3": 45.0,
+    "sky-horizons-london-4": 12.0, "sky-horizons-new-york-1": 12.0,
+}
 _POSITION_LIMITS = {
     "planet_relative_to": {
         **{
@@ -177,7 +185,22 @@ _POSITION_LIMITS = {
         },
         **{f"sky-flags-{i:04b}": _POSITION_MATCH for i in range(16)},
         **{case: _POSITION_MATCH for case in ("sky-asteroid", "sky-comet")},
-        **{case: {"refraction_arcsec": 1e-8} for case in ("sky-refraction-dry", "sky-refraction-humid")},
+        **{
+            f"sky-optical-{case}": _SKY_RAY_LIMITS
+            for case in ("zenith", "ordinary", "low-altitude", "geometric-horizon", "visible-negative",
+                         "grazing-inside", "grazing-outside", "former-singularity", "nadir", "warm-dry",
+                         "warm-humid", "high-cold", "pressure-limit", "height-limit", "warm-limit")
+        },
+        **{
+            f"sky-optical-{case}": _POSITION_MATCH
+            for case in ("disabled", "outside-pressure", "outside-temperature-low", "outside-temperature-high",
+                         "outside-height-low", "outside-height-high", "outside-water-pressure")
+        },
+        **{f"sky-hmnao-z{angle}": {"published_table_arcsec": 0.02} for angle in (30, 45, 60, 70, 74, 80)},
+        **{
+            case: {"horizons_airless_altitude_arcsec": 3.0, "horizons_refraction_arcsec": limit}
+            for case, limit in _SKY_HORIZONS_CASES.items()
+        },
     },
 }
 SIDEREAL_CLAIM_ID = "LB-FOUNDATION-TIME-TRUTH"
@@ -479,9 +502,9 @@ def position_residual_measurement(samples: Any, *, surface: str) -> dict[str, An
     optional = POSITION_INPOP_CASES.get(surface, ())
     if optional and isinstance(samples, list) and len(samples) == len(cases) - len(optional):
         cases = {case: limits for case, limits in cases.items() if case not in optional}
+    schema = SKY_POSITION_MEASUREMENT_SCHEMA if surface == "position_sky" else POSITION_MEASUREMENT_SCHEMA
     return _named_case_residual_measurement(
-        samples, surface=surface, surface_id=POSITION_SURFACES[surface][0],
-        schema_version=POSITION_MEASUREMENT_SCHEMA, cases=cases,
+        samples, surface=surface, surface_id=POSITION_SURFACES[surface][0], schema_version=schema, cases=cases,
     )
 
 

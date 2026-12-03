@@ -617,7 +617,7 @@
       "family_id": "planets",
       "family_label": "Planets",
       "ownership": {
-        "source_line": 4202,
+        "source_line": 4182,
         "source_path": "moira/planets.py"
       },
       "priority": "P2",
@@ -10294,7 +10294,7 @@
       "family_id": "planets",
       "family_label": "Planets",
       "ownership": {
-        "source_line": 4134,
+        "source_line": 4114,
         "source_path": "moira/planets.py"
       },
       "priority": "P2",
@@ -14827,7 +14827,7 @@
       "family_id": "planets",
       "family_label": "Planets",
       "ownership": {
-        "source_line": 4461,
+        "source_line": 4441,
         "source_path": "moira/planets.py"
       },
       "priority": "P2",
@@ -16677,7 +16677,7 @@
       "family_id": "planets",
       "family_label": "Planets",
       "ownership": {
-        "source_line": 2851,
+        "source_line": 2852,
         "source_path": "moira/planets.py"
       },
       "priority": "P2",
@@ -16702,7 +16702,7 @@
       "family_id": "planets",
       "family_label": "Planets",
       "ownership": {
-        "source_line": 4321,
+        "source_line": 4301,
         "source_path": "moira/planets.py"
       },
       "priority": "P0",
@@ -16729,7 +16729,7 @@
       "family_id": "planets",
       "family_label": "Planets",
       "ownership": {
-        "source_line": 4413,
+        "source_line": 4393,
         "source_path": "moira/planets.py"
       },
       "priority": "P2",
@@ -38083,7 +38083,7 @@
     }
   ],
   "generated_by": "scripts/generate_lightbox_family_register.py",
-  "inventory_fingerprint_sha256": "2c37cb57bcd20e43798e12c89a4d33f653702cc2bb6f4f74c68b058ba8a2906d",
+  "inventory_fingerprint_sha256": "453ae3ea5254c3093ecdb88a3da417b20ea9988c85151fbd616802256f80fb27",
   "inventory_schema_version": "moira.lightbox-calculation-inventory/v2",
   "limitations": [
     "Family membership and reviewed structural disposition are not correctness or conformance evidence.",

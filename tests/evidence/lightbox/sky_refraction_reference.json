@@ -1,0 +1,357 @@
+{
+  "schema_version": "moira.lightbox/sky-refraction-reference/v1",
+  "ray_reference": {
+    "source": "https://assets.admiralty.co.uk/public/documents/2025-08/naotn63.pdf?VersionId=yR9m_ZlDi5p7I9mQjnBLr5NWfotPx064",
+    "ray_integration": "https://ntrs.nasa.gov/citations/20060040430",
+    "description": "Auer–Standish angular-variable quadrature with the published Hohenkerk and Sinclair atmosphere equations. SciPy 1.17.1 QUADPACK and Brent roots generate this fixed independent numerical reference.",
+    "generator": "tests/support/generate_sky_refraction_reference.py",
+    "cases": [
+      {
+        "case": "sky-optical-zenith",
+        "geometric_altitude_deg": 90.0,
+        "apparent_altitude_deg": 90.0,
+        "minimum_geometric_altitude_deg": -0.5635629853916615,
+        "status": "applied",
+        "pressure": 1010.0,
+        "temperature": 10.0,
+        "humidity": 0.0,
+        "height": 0.0,
+        "latitude": 50.0
+      },
+      {
+        "case": "sky-optical-ordinary",
+        "geometric_altitude_deg": 45.0,
+        "apparent_altitude_deg": 45.01607622659875,
+        "minimum_geometric_altitude_deg": -0.5635629853916615,
+        "status": "applied",
+        "pressure": 1010.0,
+        "temperature": 10.0,
+        "humidity": 0.0,
+        "height": 0.0,
+        "latitude": 50.0
+      },
+      {
+        "case": "sky-optical-low-altitude",
+        "geometric_altitude_deg": 2.0,
+        "apparent_altitude_deg": 2.2812416249600833,
+        "minimum_geometric_altitude_deg": -0.5635629853916615,
+        "status": "applied",
+        "pressure": 1010.0,
+        "temperature": 10.0,
+        "humidity": 0.0,
+        "height": 0.0,
+        "latitude": 50.0
+      },
+      {
+        "case": "sky-optical-geometric-horizon",
+        "geometric_altitude_deg": 0.0,
+        "apparent_altitude_deg": 0.4751921079395697,
+        "minimum_geometric_altitude_deg": -0.5635629853916615,
+        "status": "applied",
+        "pressure": 1010.0,
+        "temperature": 10.0,
+        "humidity": 0.0,
+        "height": 0.0,
+        "latitude": 50.0
+      },
+      {
+        "case": "sky-optical-visible-negative",
+        "geometric_altitude_deg": -0.4,
+        "apparent_altitude_deg": 0.13585406058578886,
+        "minimum_geometric_altitude_deg": -0.5635629853916615,
+        "status": "applied",
+        "pressure": 1010.0,
+        "temperature": 10.0,
+        "humidity": 0.0,
+        "height": 0.0,
+        "latitude": 50.0
+      },
+      {
+        "case": "sky-optical-grazing-inside",
+        "geometric_altitude_deg": -0.5632852076138837,
+        "apparent_altitude_deg": 0.0002291895950460985,
+        "minimum_geometric_altitude_deg": -0.5635629853916615,
+        "status": "applied",
+        "pressure": 1010.0,
+        "temperature": 10.0,
+        "humidity": 0.0,
+        "height": 0.0,
+        "latitude": 50.0
+      },
+      {
+        "case": "sky-optical-grazing-outside",
+        "geometric_altitude_deg": -0.5638407631694393,
+        "apparent_altitude_deg": -0.5638407631694393,
+        "minimum_geometric_altitude_deg": -0.5635629853916615,
+        "status": "below_model_horizon",
+        "pressure": 1010.0,
+        "temperature": 10.0,
+        "humidity": 0.0,
+        "height": 0.0,
+        "latitude": 50.0
+      },
+      {
+        "case": "sky-optical-former-singularity",
+        "geometric_altitude_deg": -4.4,
+        "apparent_altitude_deg": -4.4,
+        "minimum_geometric_altitude_deg": -0.5635629853916615,
+        "status": "below_model_horizon",
+        "pressure": 1010.0,
+        "temperature": 10.0,
+        "humidity": 0.0,
+        "height": 0.0,
+        "latitude": 50.0
+      },
+      {
+        "case": "sky-optical-nadir",
+        "geometric_altitude_deg": -90.0,
+        "apparent_altitude_deg": -90.0,
+        "minimum_geometric_altitude_deg": -0.5635629853916615,
+        "status": "below_model_horizon",
+        "pressure": 1010.0,
+        "temperature": 10.0,
+        "humidity": 0.0,
+        "height": 0.0,
+        "latitude": 50.0
+      },
+      {
+        "case": "sky-optical-warm-dry",
+        "geometric_altitude_deg": 3.0,
+        "apparent_altitude_deg": 3.1954255718380313,
+        "minimum_geometric_altitude_deg": -0.46583019970961265,
+        "status": "applied",
+        "pressure": 940.0,
+        "temperature": 30.0,
+        "humidity": 0.0,
+        "height": 0.0,
+        "latitude": 50.0
+      },
+      {
+        "case": "sky-optical-warm-humid",
+        "geometric_altitude_deg": 3.0,
+        "apparent_altitude_deg": 3.1938498217000864,
+        "minimum_geometric_altitude_deg": -0.45643102646961303,
+        "status": "applied",
+        "pressure": 940.0,
+        "temperature": 30.0,
+        "humidity": 0.92,
+        "height": 0.0,
+        "latitude": 50.0
+      },
+      {
+        "case": "sky-optical-high-cold",
+        "geometric_altitude_deg": 0.0,
+        "apparent_altitude_deg": 0.38606164247817687,
+        "minimum_geometric_altitude_deg": -0.4472522654300541,
+        "status": "applied",
+        "pressure": 654.0,
+        "temperature": -28.0,
+        "humidity": 0.0,
+        "height": 3500.0,
+        "latitude": -24.0
+      },
+      {
+        "case": "sky-optical-pressure-limit",
+        "geometric_altitude_deg": 8.0,
+        "apparent_altitude_deg": 8.116917130321106,
+        "minimum_geometric_altitude_deg": -0.618660049727728,
+        "status": "applied",
+        "pressure": 1100.0,
+        "temperature": 10.0,
+        "humidity": 0.0,
+        "height": -500.0,
+        "latitude": 50.0
+      },
+      {
+        "case": "sky-optical-height-limit",
+        "geometric_altitude_deg": 8.0,
+        "apparent_altitude_deg": 8.044568520595709,
+        "minimum_geometric_altitude_deg": -0.257735362803087,
+        "status": "applied",
+        "pressure": 310.0,
+        "temperature": -60.0,
+        "humidity": 0.0,
+        "height": 9000.0,
+        "latitude": 50.0
+      },
+      {
+        "case": "sky-optical-warm-limit",
+        "geometric_altitude_deg": 8.0,
+        "apparent_altitude_deg": 8.09058075857057,
+        "minimum_geometric_altitude_deg": -0.4181271392830706,
+        "status": "applied",
+        "pressure": 1000.0,
+        "temperature": 50.0,
+        "humidity": 1.0,
+        "height": 0.0,
+        "latitude": 0.0
+      }
+    ]
+  },
+  "published_table": {
+    "source": "https://assets.admiralty.co.uk/public/documents/2025-08/naotn63.pdf?VersionId=yR9m_ZlDi5p7I9mQjnBLr5NWfotPx064#page=8",
+    "description": "Table 1, 'this note' column, rounded to 0.01 arcsec. Convert apparent zenith distance to geometric altitude by subtracting the published bend.",
+    "weather": {
+      "pressure_mbar": 1005.0,
+      "temperature_c": 7.0,
+      "relative_humidity": 0.8,
+      "elevation_m": 0,
+      "latitude": 50.0
+    },
+    "entries": [
+      [
+        30,
+        33.61
+      ],
+      [
+        45,
+        58.17
+      ],
+      [
+        60,
+        100.53
+      ],
+      [
+        70,
+        158.66
+      ],
+      [
+        74,
+        200.38
+      ],
+      [
+        80,
+        319.18
+      ]
+    ]
+  },
+  "horizons": {
+    "manual": "https://ssd.jpl.nasa.gov/horizons/manual.html",
+    "description": "Paired observer quantity 4 at matching TT, target and geodetic station. The standard yellow-light model uses 1010 mbar and 10 C. Compare the elevation increment.",
+    "responses": {
+      "london-refracted": {
+        "reference_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%2710%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%27-0.1%2C51.5%2C0.0%27&EPHEM_TYPE=%27OBSERVER%27&TIME_TYPE=%27TT%27&TLIST_TYPE=%27JD%27&TLIST=%272451544.841715092771%2C2451544.843798425980%2C2451544.849353981670%2C2451545.000742870383%27&CAL_FORMAT=%27JD%27&QUANTITIES=%274%27&REF_SYSTEM=%27ICRF%27&APPARENT=%27REFRACTED%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+        "response_sha256": "a64af684e434067beb44cbbc0c27b382ba21db0d1823931325b9f66169560d48",
+        "lines": [
+          "2451544.841715093,*,m,  128.587191015,       0.282650535,",
+          "2451544.843798426,*,m,  129.173605251,       0.592375063,",
+          "2451544.849353982,*,m,  130.746609730,       1.436314853,",
+          "2451545.000742870,*,m,  179.121769877,      15.520263709,"
+        ]
+      },
+      "london-airless": {
+        "reference_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%2710%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%27-0.1%2C51.5%2C0.0%27&EPHEM_TYPE=%27OBSERVER%27&TIME_TYPE=%27TT%27&TLIST_TYPE=%27JD%27&TLIST=%272451544.841715092771%2C2451544.843798426213%2C2451544.849353981670%2C2451545.000742870383%27&CAL_FORMAT=%27JD%27&QUANTITIES=%274%27&REF_SYSTEM=%27ICRF%27&APPARENT=%27AIRLESS%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27YES%27",
+        "response_sha256": "e47df2fce0771a710abd63d73506d0d6425dbf2b9dd737e71891dc075300beb1",
+        "lines": [
+          "2451544.841715093,*,m,  128.587191015,      -0.236063928,",
+          "2451544.843798426,*,m,  129.173605383,       0.127404201,",
+          "2451544.849353982,*,m,  130.746609730,       1.081749818,",
+          "2451545.000742870,*,m,  179.121769877,      15.460794845,"
+        ]
+      },
+      "new-york-refracted": {
+        "reference_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27301%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%27-74.006%2C40.7128%2C0.01%27&EPHEM_TYPE=%27OBSERVER%27&TIME_TYPE=%27TT%27&TLIST_TYPE=%27JD%27&TLIST=%272460409.250800740905%27&CAL_FORMAT=%27JD%27&QUANTITIES=%274%27&REF_SYSTEM=%27ICRF%27&APPARENT=%27REFRACTED%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+        "response_sha256": "2ff70c4f2b8df9b901e0922fb5183f6f64247bd45a4ba907fdf35031566cdb85",
+        "lines": [
+          "2460409.250800741,*,m,  207.637538113,      53.597413739,"
+        ]
+      },
+      "new-york-airless": {
+        "reference_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27301%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%27-74.006%2C40.7128%2C0.01%27&EPHEM_TYPE=%27OBSERVER%27&TIME_TYPE=%27TT%27&TLIST_TYPE=%27JD%27&TLIST=%272460409.250800740439%27&CAL_FORMAT=%27JD%27&QUANTITIES=%272%2C4%2C20%27&REF_SYSTEM=%27ICRF%27&APPARENT=%27AIRLESS%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+        "response_sha256": "90e00b5fdb24a0e75df343547eb0b1a8142718a81fcce8a568faee82bdb94d1d"
+      }
+    },
+    "cases": [
+      {
+        "case": "sky-horizons-london-1",
+        "request": {
+          "body": "Sun",
+          "dt": "2000-01-01T08:11:00Z",
+          "latitude": 51.5,
+          "longitude": -0.1,
+          "elevation_m": 0,
+          "refraction": true,
+          "pressure_mbar": 1010.0,
+          "temperature_c": 10.0
+        },
+        "jd_tt": 2451544.841715093,
+        "airless_altitude_deg": -0.236063928,
+        "refracted_altitude_deg": 0.282650535,
+        "airless_source": "london-airless",
+        "refracted_source": "london-refracted"
+      },
+      {
+        "case": "sky-horizons-london-2",
+        "request": {
+          "body": "Sun",
+          "dt": "2000-01-01T08:14:00Z",
+          "latitude": 51.5,
+          "longitude": -0.1,
+          "elevation_m": 0,
+          "refraction": true,
+          "pressure_mbar": 1010.0,
+          "temperature_c": 10.0
+        },
+        "jd_tt": 2451544.843798426,
+        "airless_altitude_deg": 0.127404201,
+        "refracted_altitude_deg": 0.592375063,
+        "airless_source": "london-airless",
+        "refracted_source": "london-refracted"
+      },
+      {
+        "case": "sky-horizons-london-3",
+        "request": {
+          "body": "Sun",
+          "dt": "2000-01-01T08:22:00Z",
+          "latitude": 51.5,
+          "longitude": -0.1,
+          "elevation_m": 0,
+          "refraction": true,
+          "pressure_mbar": 1010.0,
+          "temperature_c": 10.0
+        },
+        "jd_tt": 2451544.8493539817,
+        "airless_altitude_deg": 1.081749818,
+        "refracted_altitude_deg": 1.436314853,
+        "airless_source": "london-airless",
+        "refracted_source": "london-refracted"
+      },
+      {
+        "case": "sky-horizons-london-4",
+        "request": {
+          "body": "Sun",
+          "dt": "2000-01-01T12:00:00Z",
+          "latitude": 51.5,
+          "longitude": -0.1,
+          "elevation_m": 0,
+          "refraction": true,
+          "pressure_mbar": 1010.0,
+          "temperature_c": 10.0
+        },
+        "jd_tt": 2451545.0007428704,
+        "airless_altitude_deg": 15.460794845,
+        "refracted_altitude_deg": 15.520263709,
+        "airless_source": "london-airless",
+        "refracted_source": "london-refracted"
+      },
+      {
+        "case": "sky-horizons-new-york-1",
+        "request": {
+          "body": "Moon",
+          "dt": "2024-04-08T18:00:00Z",
+          "latitude": 40.7128,
+          "longitude": -74.006,
+          "elevation_m": 10,
+          "refraction": true,
+          "pressure_mbar": 1010.0,
+          "temperature_c": 10.0
+        },
+        "jd_tt": 2460409.250800741,
+        "airless_altitude_deg": 53.584921493,
+        "refracted_altitude_deg": 53.597413739,
+        "airless_source": "new-york-airless",
+        "refracted_source": "new-york-refracted"
+      }
+    ]
+  }
+}

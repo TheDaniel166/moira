@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from moira import PlanetData, SkyPosition
+from moira._sky_refraction import LAPSE_RATE_K_PER_M, MODEL, WAVELENGTH_MICRON
 
 from ..models.positions import (
     PlanetCorrectionTruthResponse,
@@ -18,6 +19,7 @@ from ..models.positions import (
     SkyPositionReductionTruthResponse,
     SkyPositionResponse,
     SkyPositionWithComputationTruthResponse,
+    SkyRefractionTruthResponse,
 )
 from ..services.positions import PlanetPositionReductionContext, SkyPositionReductionContext
 
@@ -217,6 +219,8 @@ def _serialize_sky_reduction_truth(
         "Sun",
         "Moon",
     }
+    optical = reduction.optical_refraction
+    applied = optical.status == "applied"
     return SkyPositionReductionTruthResponse(
         engine_surface="Moira.sky_position",
         source_vessel="SkyPosition",
@@ -250,16 +254,23 @@ def _serialize_sky_reduction_truth(
             nutation_applied=reduction.nutation,
             topocentric_applied=True,
             refraction_requested=reduction.refraction,
-            refraction_applied=reduction.refraction,
+            refraction_applied=applied,
         ),
         environment_truth=SkyEnvironmentTruthResponse(
             pressure_mbar_requested=reduction.pressure_mbar,
-            pressure_mbar_applied=(reduction.pressure_mbar if reduction.refraction else None),
+            pressure_mbar_applied=reduction.pressure_mbar if applied else None,
             temperature_c_requested=reduction.temperature_c,
-            temperature_c_applied=(reduction.temperature_c if reduction.refraction else None),
+            temperature_c_applied=reduction.temperature_c if applied else None,
             relative_humidity_requested=reduction.relative_humidity,
-            relative_humidity_applied=(
-                reduction.relative_humidity if reduction.refraction else None
-            ),
+            relative_humidity_applied=reduction.relative_humidity if applied else None,
+        ),
+        refraction_truth=SkyRefractionTruthResponse(
+            status=optical.status,
+            model=MODEL if reduction.refraction else None,
+            wavelength_micron=WAVELENGTH_MICRON if reduction.refraction else None,
+            lapse_rate_k_per_m=LAPSE_RATE_K_PER_M if reduction.refraction else None,
+            geometric_altitude_deg=optical.geometric_altitude_deg,
+            correction_deg=optical.correction_deg,
+            minimum_geometric_altitude_deg=optical.minimum_geometric_altitude_deg,
         ),
     )

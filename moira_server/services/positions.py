@@ -7,11 +7,13 @@ from datetime import timezone
 
 from moira import Body, Moira, PlanetData, SkyPosition
 from moira._ephemeris_time import _ut1_to_ephemeris_tt
+from moira._sky_refraction import SkyRefraction
 from moira.batch import planet_time_series
 from moira.julian import datetime_from_jd, jd_from_datetime, local_sidereal_time, utc_to_tt, utc_to_ut1
 from moira.obliquity import mean_obliquity, nutation
 from moira.planets import (
     PlanetReductionBreakdown,
+    _sky_position_at_impl,
     planet_at,
     planet_reduction_breakdown_at,
     sky_position_at,
@@ -138,6 +140,7 @@ class SkyPositionReductionContext:
     pressure_mbar: float
     temperature_c: float
     relative_humidity: float
+    optical_refraction: SkyRefraction
 
 
 def _require_aware_datetime(value) -> None:
@@ -321,7 +324,7 @@ def compute_sky_position_with_reduction(
     reader = engine._reader
     jd_utc = jd_from_datetime(request.dt)
     jd_ut = utc_to_ut1(jd_utc)
-    position = sky_position_at(
+    position, optical_refraction = _sky_position_at_impl(
         request.body,
         jd_ut,
         request.latitude,
@@ -366,5 +369,6 @@ def compute_sky_position_with_reduction(
         pressure_mbar=request.pressure_mbar,
         temperature_c=request.temperature_c,
         relative_humidity=request.relative_humidity,
+        optical_refraction=optical_refraction,
     )
     return position, reduction

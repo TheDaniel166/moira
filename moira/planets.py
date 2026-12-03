@@ -73,6 +73,7 @@ from .coordinates import (
 from .obliquity import mean_obliquity, true_obliquity, nutation as _nutation
 from .julian import local_sidereal_time, DeltaTPolicy, tdb_to_tt, tt_to_tdb, _tt_to_tdb_split
 from ._ephemeris_time import _bind_ephemeris_time, _ut1_to_ephemeris_tt
+from ._sky_refraction import SkyRefraction, reduce_sky_refraction
 from .spk_reader import (
     get_active_reader, get_reader, KernelPool, KernelReader, SpkReader,
     MissingKernelError, OutOfRangeError,
@@ -82,7 +83,7 @@ from .small_body_identity import SmallBodyFamily, resolve_small_body_identity
 from .corrections import (
     _iterate_light_time, _observer_position_icrf, _observer_velocity_icrf,
     apply_light_time, apply_aberration, apply_deflection,
-    apply_refraction, SCHWARZSCHILD_RADII,
+    SCHWARZSCHILD_RADII,
     topocentric_correction, apply_diurnal_aberration, C_KM_PER_DAY,
 )
 
@@ -3312,7 +3313,7 @@ def _planet_at_impl(
                 or delta_t_policy is not None
             ):
                 raise _small_body_mode_error("planet_at", "asteroid")
-            sky = _sky_position_at_impl(
+            sky, _ = _sky_position_at_impl(
                 body,
                 jd_ut,
                 observer_lat=observer_lat,
@@ -3650,14 +3651,14 @@ def _sky_position_at_impl(
     _vector_cache: _VectorCache | None = None,
     _context: _ApparentContext | None = None,
     _lst_deg_override: float | None = None,
-) -> SkyPosition:
+) -> tuple[SkyPosition, SkyRefraction]:
     """
     Compute the apparent topocentric equatorial and horizontal position of a body.
 
     Executes the admitted apparent/topocentric pipeline: light-time
     correction → gravitational deflection → annual aberration → frame bias
     → precession → nutation → topocentric correction → diurnal aberration
-    → optional atmospheric refraction, then projects to RA/Dec and Az/Alt.
+    → equatorial and horizontal projection → optional optical refraction of altitude.
     Comets use the WGS-84 station in the reception light-time solve, followed
     by Sun-only deflection and aberration from the observer's velocity.
 
@@ -3689,15 +3690,14 @@ def _sky_position_at_impl(
             ``refraction=True``. Defaults to 1013.25 mbar.
         temperature_c: Air temperature in degrees Celsius. Used only when
             ``refraction=True``. Defaults to 10.0 °C.
-        relative_humidity: Relative humidity 0–1. Used only when
-            ``refraction=True``. When non-zero, incorporates water-vapour
-            partial pressure into the refractivity correction (Magnus
-            approximation). Defaults to 0.0 (dry air).
+        relative_humidity: Relative humidity 0–1. Used by the optical
+            atmosphere when refraction is requested. Defaults to 0.0 (dry air).
 
     Returns:
         A ``SkyPosition`` vessel containing right ascension, declination,
         azimuth, altitude (all in degrees), and distance in kilometres.
-        When ``refraction=True``, altitude is the apparent (observed) altitude.
+        Altitude is refracted when the optical model covers the ray and
+        observer environment, otherwise it is airless.
 
     Raises:
         MissingKernelError: If ``reader`` is ``None`` and no active reader
@@ -3747,11 +3747,25 @@ def _sky_position_at_impl(
         vector_cache=_vector_cache,
     )
     _vector_cache = context.vector_cache
-    dpsi_deg, deps_deg = context.dpsi_deg, context.deps_deg
+    dpsi_deg = context.dpsi_deg
     obliquity = context.obliquity
     earth_ssb = context.earth_ssb
     earth_vel = context.earth_vel
     rot_mat = context.rot_mat
+
+    def project(name: str, vector: Vec3, sidereal_angle: float) -> tuple[SkyPosition, SkyRefraction]:
+        ra, dec, distance = icrf_to_equatorial(vector)
+        azimuth, altitude = equatorial_to_horizontal(ra, dec, sidereal_angle, observer_lat)
+        optical = reduce_sky_refraction(
+            altitude,
+            requested=refraction,
+            pressure_mbar=pressure_mbar,
+            temperature_c=temperature_c,
+            relative_humidity=relative_humidity,
+            observer_height_m=observer_elev_m,
+            latitude_deg=observer_lat,
+        )
+        return SkyPosition(name, ra, dec, azimuth, optical.altitude_deg, distance), optical
 
     if small_body is not None:
         family, canonical_name = small_body
@@ -3803,23 +3817,7 @@ def _sky_position_at_impl(
                 aberration=aberration,
                 grav_deflection=grav_deflection,
             )
-        ra_deg, dec_deg, dist = icrf_to_equatorial(xyz)
-        az_deg, alt_deg = equatorial_to_horizontal(ra_deg, dec_deg, lst_deg, observer_lat)
-        if refraction:
-            alt_deg = apply_refraction(
-                alt_deg,
-                pressure_mbar=pressure_mbar,
-                temperature_c=temperature_c,
-                relative_humidity=relative_humidity,
-            )
-        return SkyPosition(
-            name=canonical_name,
-            right_ascension=ra_deg,
-            declination=dec_deg,
-            azimuth=az_deg,
-            altitude=alt_deg,
-            distance=dist,
-        )
+        return project(canonical_name, xyz, lst_deg)
 
     # Step 1: Light-time correction
     xyz, _lt = _apply_planetary_light_time(
@@ -3875,26 +3873,7 @@ def _sky_position_at_impl(
         observer_frame="equatorial_of_date",
     )
 
-    ra_deg, dec_deg, dist = icrf_to_equatorial(xyz)
-    az_deg, alt_deg = equatorial_to_horizontal(ra_deg, dec_deg, lst_deg, observer_lat)
-
-    # Step 8: Atmospheric refraction (geometric → apparent altitude)
-    if refraction:
-        alt_deg = apply_refraction(
-            alt_deg,
-            pressure_mbar=pressure_mbar,
-            temperature_c=temperature_c,
-            relative_humidity=relative_humidity,
-        )
-
-    return SkyPosition(
-        name=body,
-        right_ascension=ra_deg,
-        declination=dec_deg,
-        azimuth=az_deg,
-        altitude=alt_deg,
-        distance=dist,
-    )
+    return project(body, xyz, lst_deg)
 
 
 def sky_position_at(
@@ -3916,7 +3895,7 @@ def sky_position_at(
     _context: _ApparentContext | None = None,
 ) -> SkyPosition:
     """Compute the apparent topocentric position through the canonical pipeline."""
-    return _sky_position_at_impl(
+    result, _ = _sky_position_at_impl(
         body,
         jd_ut,
         observer_lat,
@@ -3934,6 +3913,7 @@ def sky_position_at(
         _vector_cache=_vector_cache,
         _context=_context,
     )
+    return result
 
 
 sky_position_at.__doc__ = _sky_position_at_impl.__doc__

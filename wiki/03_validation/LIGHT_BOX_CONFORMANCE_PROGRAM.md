@@ -413,17 +413,38 @@ catalog orbit and node accuracy remain governed by their own evidence.
   asteroid and comet selection, and refused body or observer requests have
   separate result and truth witnesses. The catalog cases verify composition
   and coverage behavior against the corresponding engine calculations.
-- The airless sky comparison measures both topocentric directions and range
-  against Horizons quantities 2, 4 and 20. Tests also exercise correction
-  combinations, asteroid and comet routing, and dry and humid refraction
-  parameter scaling above the horizon.
-- Sky refraction remains open. The present implementation adds
-  [Bennett's apparent-altitude approximation](https://www.cambridge.org/core/journals/journal-of-navigation/article/abs/calculation-of-astronomical-refraction-in-marine-navigation/C11786A8CFD408E9959C0EDCB9A64960)
-  to geometric altitude. Directly supplying −4.4° to
-  `atmospheric_refraction` divides by zero, and the below-horizon clamp
-  can return a negative correction. The sky receipt documents its measured
-  airless, transport and above-horizon model results while retaining Partial
-  until the atmospheric model and domain are resolved.
+- The airless sky comparison measures topocentric directions and range
+  against Horizons quantities 2, 4 and 20. Correction combinations and
+  asteroid and comet routing have separate result and trace witnesses.
+- Sky altitude can include optical bending from the spherical two-layer
+  atmosphere of [Hohenkerk and Sinclair](https://assets.admiralty.co.uk/public/documents/2025-08/naotn63.pdf?VersionId=yR9m_ZlDi5p7I9mQjnBLr5NWfotPx064).
+  The production integrator evaluates the radius integral with a fourth-root
+  change of variable and solves for the apparent angle. The atmospheric
+  profile uses observer pressure, temperature, relative humidity, latitude
+  and elevation. It uses 0.574 µm light and a 6.5 K/km lapse rate.
+- The model traces rays from the zenith down to the apparent astronomical
+  horizon. The corresponding geometric limit depends on the observer and
+  weather, and can be below 0°. Outside that ray range the result retains
+  airless altitude with `below_model_horizon` in the truth response. The
+  tested environment supports pressure above 0 and at most 1100 mbar,
+  temperature from −60 to 50 °C, relative humidity from 0 to 1 and observer
+  elevation from −500 to 9000 m. Water-vapour pressure must be lower than
+  total pressure. An out-of-model environment returns airless altitude with
+  `outside_model_environment`. Disabling refraction reports `disabled`.
+  Both response forms expose the geometric altitude, applied bend, model
+  and grazing limit when available. Geometric horizon dip, terrain
+  visibility, local inversions and ducting are outside this model.
+- The replay compares both REST forms against 15 frozen samples generated
+  by an independent angular-variable quadrature, including the zenith,
+  geometric horizon, both sides of the grazing limit, the former −4.4°
+  failure and weather and elevation extremes. The altitude and model
+  boundary must agree within 0.01 arcsec. Six published HMNAO table values
+  provide a separate 0.02 arcsec check. Seven policy cases cover disabled
+  correction and weather bounds. Five paired airless/refracted Horizons
+  matches compare the altitude increment under its nominal atmosphere.
+  The comparison bands are 45 arcsec for the sampled near-horizon cases and
+  12 arcsec for the two higher cases, reflecting the difference between
+  atmospheric models. The fixture records the source URLs and digests.
 - To advance the geometric and planetary receipts, set
   `MOIRA_INPOP19A_SHORT_BSP` to the official short IMCCE BSP linked in
   `tests/evidence/lightbox/position_reference.json`. The test verifies the

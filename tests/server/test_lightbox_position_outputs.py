@@ -18,6 +18,7 @@ from tests.integration.test_lightbox_relative_planet import inpop_position_reade
 from tests.support.lightbox_position_reference import (
     APPARENT_REFERENCE,
     POSITION_REFERENCE,
+    SKY_REFRACTION_REFERENCE,
     direction_error_arcsec,
     ecliptic_from_jpl_vector,
     record_position_evidence,
@@ -220,7 +221,12 @@ def _sky_fields(result, truth, request):
     assert corrections["nutation_applied"] is flags["nutation"]
     masked = result["name"] in {"Sun", "Moon"}
     assert corrections["grav_deflection_applied"] is (flags["grav_deflection"] and not masked)
-    assert corrections["refraction_applied"] is flags["refraction"]
+    refraction = truth["refraction_truth"]
+    assert corrections["refraction_applied"] is (refraction["status"] == "applied")
+    assert (refraction["status"] != "disabled") is flags["refraction"]
+    assert result["altitude"] == pytest.approx(
+        refraction["geometric_altitude_deg"] + refraction["correction_deg"], rel=0, abs=1e-12,
+    )
     _clock_orientation(truth, request, request["longitude"])
 
 
@@ -323,27 +329,104 @@ def test_sky_http_catalog_selection(small_body_reader_pool, record_property):
             record_position_evidence(record_property, "position_sky", case, {"policy_mismatches": 0})
 
 
-def test_sky_http_above_horizon_refraction_exposes_requested_environment(moira_engine, record_property):
-    case = next(row for row in POSITION_REFERENCE["de441_sky"] if row["case"] == "sky-sun-london")
+def _sky_refraction_pair(client, request, status):
+    result, truth = _post(client, _SKY, request)
+    assert _post(client, _SKY + "/reduction", request) == (result, truth)
+    _sky_fields(result, truth, request)
+    airless, _ = _post(client, _SKY, {**request, "refraction": False})
+    for field in ("right_ascension", "declination", "azimuth", "distance"):
+        assert result[field] == airless[field]
+    optical = truth["refraction_truth"]
+    assert optical["status"] == status
+    assert optical["geometric_altitude_deg"] == airless["altitude"]
+    if request.get("refraction", True):
+        assert optical["model"] == "sinclair_optical_two_layer"
+        assert optical["wavelength_micron"] == 0.574
+        assert optical["lapse_rate_k_per_m"] == 0.0065
+    else:
+        assert optical["model"] is None
+    for field, default in (("pressure_mbar", 1013.25), ("temperature_c", 10.0), ("relative_humidity", 0.0)):
+        value = request.get(field, default)
+        assert truth["environment_truth"][f"{field}_requested"] == value
+        assert truth["environment_truth"][f"{field}_applied"] == (value if status == "applied" else None)
+    if status != "applied":
+        assert optical["correction_deg"] == 0.0
+        assert result["altitude"] == airless["altitude"]
+    return result, optical
+
+
+def test_sky_http_refraction_against_independent_rays(moira_engine, monkeypatch, record_property):
+    request = {"body": "Sun", "dt": _J2000, "longitude": 0.0, "refraction": True}
     with _client(moira_engine) as client:
-        airless, _ = _post(client, _SKY, case["request"])
-        h = airless["altitude"]
-        assert 5 < h < 45
-        pressure, temperature = 900.0, 15.0
-        for humidity in (0.0, 0.7):
-            request = {**case["request"], "refraction": True, "pressure_mbar": pressure,
-                       "temperature_c": temperature, "relative_humidity": humidity}
-            ref, truth = _post(client, _SKY, request)
-            _sky_fields(ref, truth, request)
-            # Reproduce Moira's empirical implementation at this valid observing
-            # elevation. This is a parameter-scaling witness, not a refraction oracle.
-            bend = pressure / 1010 * 283 / (273 + temperature)
-            bend /= 60 * math.tan(math.radians(h + 7.31 / (h + 4.4)))
-            vapor = humidity * 6.1078 * 10 ** (7.5 * temperature / (237.3 + temperature))
-            bend *= 1 - 0.0013 * vapor / pressure
-            for field in ("right_ascension", "declination", "azimuth", "distance"):
-                assert ref[field] == airless[field]
-            residual = (ref["altitude"] - h - bend) * 3600
-            assert abs(residual) < 1e-8
-            name = "sky-refraction-humid" if humidity else "sky-refraction-dry"
-            record_position_evidence(record_property, "position_sky", name, {"refraction_arcsec": residual})
+        for case in SKY_REFRACTION_REFERENCE["ray_reference"]["cases"]:
+            altitude = case["geometric_altitude_deg"]
+            monkeypatch.setattr("moira.planets.equatorial_to_horizontal", lambda *args: (180.0, altitude))
+            parameters = dict(
+                latitude=case["latitude"], elevation_m=case["height"], pressure_mbar=case["pressure"],
+                temperature_c=case["temperature"], relative_humidity=case["humidity"],
+            )
+            result, optical = _sky_refraction_pair(client, {**request, **parameters}, case["status"])
+            residuals = {
+                "optical_altitude_arcsec": (result["altitude"] - case["apparent_altitude_deg"]) * 3600,
+                "optical_boundary_arcsec": (optical["minimum_geometric_altitude_deg"]
+                                           - case["minimum_geometric_altitude_deg"]) * 3600,
+                "policy_mismatches": 0,
+            }
+            assert abs(residuals["optical_altitude_arcsec"]) < 0.01, case["case"]
+            assert abs(residuals["optical_boundary_arcsec"]) < 0.01, case["case"]
+            record_position_evidence(record_property, "position_sky", case["case"], residuals)
+
+
+def test_sky_http_refraction_against_published_table(moira_engine, monkeypatch, record_property):
+    table = SKY_REFRACTION_REFERENCE["published_table"]
+    request = {"body": "Sun", "dt": _J2000, "longitude": 0.0, "refraction": True, **table["weather"]}
+    with _client(moira_engine) as client:
+        for observed_zenith, bend in table["entries"]:
+            altitude = 90.0 - observed_zenith - bend / 3600
+            monkeypatch.setattr("moira.planets.equatorial_to_horizontal", lambda *args: (180.0, altitude))
+            _, optical = _sky_refraction_pair(client, request, "applied")
+            residual = optical["correction_deg"] * 3600 - bend
+            assert abs(residual) < 0.02
+            record_position_evidence(
+                record_property, "position_sky", f"sky-hmnao-z{observed_zenith}",
+                {"published_table_arcsec": residual},
+            )
+
+
+def test_sky_http_refraction_against_horizons_increments(moira_engine, record_property):
+    with _client(moira_engine) as client:
+        for case in SKY_REFRACTION_REFERENCE["horizons"]["cases"]:
+            result, optical = _sky_refraction_pair(client, case["request"], "applied")
+            a = case["airless_altitude_deg"]
+            expected_bend = case["refracted_altitude_deg"] - a
+            residuals = {
+                "horizons_airless_altitude_arcsec": (optical["geometric_altitude_deg"] - a) * 3600,
+                "horizons_refraction_arcsec": (optical["correction_deg"] - expected_bend) * 3600,
+            }
+            assert abs(residuals["horizons_airless_altitude_arcsec"]) < 3.0
+            assert abs(residuals["horizons_refraction_arcsec"]) < (45.0 if a < 2 else 12.0)
+            assert result["altitude"] > optical["geometric_altitude_deg"]
+            record_position_evidence(record_property, "position_sky", case["case"], residuals)
+
+
+def test_sky_http_refraction_discloses_disabled_or_unsupported_environment(moira_engine, record_property):
+    request = {"body": "Sun", "dt": _J2000, "latitude": 51.5, "longitude": -0.1}
+    cases = {
+        "disabled": ({"refraction": False}, "disabled"),
+        "outside-pressure": ({"pressure_mbar": 1100.01}, "outside_model_environment"),
+        "outside-temperature-low": ({"temperature_c": -60.01}, "outside_model_environment"),
+        "outside-temperature-high": ({"temperature_c": 50.01}, "outside_model_environment"),
+        "outside-height-low": ({"elevation_m": -500.01}, "outside_model_environment"),
+        "outside-height-high": ({"elevation_m": 9000.01}, "outside_model_environment"),
+        "outside-water-pressure": (
+            {"pressure_mbar": 10.0, "temperature_c": 50.0, "relative_humidity": 1.0},
+            "outside_model_environment",
+        ),
+    }
+    with _client(moira_engine) as client:
+        for name, (parameters, status) in cases.items():
+            _, optical = _sky_refraction_pair(client, {**request, **parameters}, status)
+            assert optical["minimum_geometric_altitude_deg"] is None
+            record_position_evidence(
+                record_property, "position_sky", f"sky-optical-{name}", {"policy_mismatches": 0},
+            )
