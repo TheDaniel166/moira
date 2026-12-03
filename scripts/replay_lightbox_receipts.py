@@ -71,6 +71,29 @@ _CHART_BATCH_LIMITS = {
     "chart": _CHART_ASSEMBLY_LIMITS,
     "chart_reduction": _CHART_ASSEMBLY_LIMITS,
 }
+HOUSE_NODE_MEASUREMENT_SCHEMA = "moira.lightbox-house-node-residual/v1"
+HOUSE_NODE_SURFACES = {
+    "calculate_houses": ("python:moira.facade:calculate_houses", "LB-CORE-TAIL-HOUSES-ASPECT-AND-PIPELINE-TRUTH"),
+    "houses": ("rest:POST:/v1/houses", "LB-CORE-POSITIONS-HOUSES-CHART-TRUTH"),
+    "houses_reduction": ("rest:POST:/v1/houses/reduction", "LB-EXEMPLAR-CORE-REDUCTIONS"),
+    "true_lilith": ("python:moira.facade:true_lilith", "LB-FOUNDATION-KERNEL-RELATIVE-TRUTH"),
+}
+_SWISS_HOUSE_SYSTEMS = "BCEHKMOPRTUVWXY"
+_LILITH_CASES = ("historical-1500", "historical-1850", "j2000", "eclipse-2024", "recent-2026", "rate-wrap")
+LILITH_INPOP_CASES = ("inpop19a-j2000", "inpop19a-eclipse-2024")
+_HOUSE_CUSP_LIMITS = {system: {"cusp_degrees": 0.001} for system in _SWISS_HOUSE_SYSTEMS}
+_HOUSE_NODE_LIMITS = {
+    "calculate_houses": {
+        f"{mode}/{system}": limits
+        for mode in ("normal", "python") for system, limits in _HOUSE_CUSP_LIMITS.items()
+    },
+    "houses": _HOUSE_CUSP_LIMITS,
+    "houses_reduction": _HOUSE_CUSP_LIMITS,
+    "true_lilith": {
+        case: {"longitude_arcsec": 0.01, "speed_deg_per_day": 0.000002}
+        for case in (*_LILITH_CASES, *LILITH_INPOP_CASES)
+    },
+}
 SIDEREAL_CLAIM_ID = "LB-FOUNDATION-TIME-TRUTH"
 TIME_SCALE_MEASUREMENT_SCHEMA = "moira.lightbox-time-scale-residual/v1"
 TIME_SCALE_EOP_CASES = {
@@ -346,7 +369,26 @@ def _passed_count(output: str) -> int:
 
 def chart_batch_residual_measurement(samples: Any, *, surface: str) -> dict[str, Any]:
     """Validate the dedicated evidence for one aspect or chart surface."""
-    cases = _CHART_BATCH_LIMITS[surface]
+    return _named_case_residual_measurement(
+        samples, surface=surface, surface_id=CHART_BATCH_SURFACES[surface][0],
+        schema_version=CHART_BATCH_MEASUREMENT_SCHEMA, cases=_CHART_BATCH_LIMITS[surface],
+    )
+
+
+def house_node_residual_measurement(samples: Any, *, surface: str) -> dict[str, Any]:
+    """Validate direct house cusps or lunar apogee samples from the reviewed case set."""
+    cases = _HOUSE_NODE_LIMITS[surface]
+    if surface == "true_lilith" and isinstance(samples, list) and len(samples) == len(_LILITH_CASES):
+        cases = {case: cases[case] for case in _LILITH_CASES}
+    return _named_case_residual_measurement(
+        samples, surface=surface, surface_id=HOUSE_NODE_SURFACES[surface][0],
+        schema_version=HOUSE_NODE_MEASUREMENT_SCHEMA, cases=cases,
+    )
+
+
+def _named_case_residual_measurement(
+    samples: Any, *, surface: str, surface_id: str, schema_version: str, cases: dict[str, dict[str, float]],
+) -> dict[str, Any]:
     if not isinstance(samples, list) or len(samples) != len(cases):
         raise ReceiptReplayError(f"{surface} requires every reviewed case")
     measured = {}
@@ -369,8 +411,8 @@ def chart_batch_residual_measurement(samples: Any, *, surface: str) -> dict[str,
             maxima[metric] = max(maxima.get(metric, 0.0), abs(value))
         measured[case] = sample
     return {
-        "schema_version": CHART_BATCH_MEASUREMENT_SCHEMA,
-        "surface_id": CHART_BATCH_SURFACES[surface][0],
+        "schema_version": schema_version,
+        "surface_id": surface_id,
         "max_abs_residuals": maxima,
         "samples": [measured[case] for case in cases],
     }
@@ -787,10 +829,15 @@ def replay_contract(
             ("ecliptic_residual", ECLIPTIC_SAMPLE_PROPERTY, ecliptic_residual_measurement),
         ),
     }
-    for surface, (_, claim_id) in CHART_BATCH_SURFACES.items():
-        measurement_contracts[claim_id] = (
-            (f"{surface}_residual", f"lightbox_{surface}", partial(chart_batch_residual_measurement, surface=surface)),
-        )
+    for surfaces, summarize in (
+        (CHART_BATCH_SURFACES, chart_batch_residual_measurement),
+        (HOUSE_NODE_SURFACES, house_node_residual_measurement),
+    ):
+        for surface, (_, claim_id) in surfaces.items():
+            measurement_contracts[claim_id] = (
+                *measurement_contracts.get(claim_id, ()),
+                (f"{surface}_residual", f"lightbox_{surface}", partial(summarize, surface=surface)),
+            )
     measured_contract = measurement_contracts.get(contract["claim_id"], ())
     started = datetime.now(timezone.utc)
     measurements = {}

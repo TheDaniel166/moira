@@ -3376,7 +3376,8 @@ def _attach_horizontal_residual(entry: dict[str, Any], receipt_path: Path) -> No
 
 def _finish_measured_admission(
     entry: dict[str, Any], receipt: Mapping[str, Any], receipt_path: Path, *,
-    comparator: str, corpus: list[str], metric: str, tolerance: str, observed: str, limitation: str, unit: str = "arcsec",
+    comparator: str, corpus: list[str], metric: str, tolerance: str, observed: str, limitation: str,
+    unit: str = "arcsec", complete: bool = True,
 ) -> None:
     reference = _measured_reference(receipt_path, receipt)
     for field, values in {
@@ -3393,7 +3394,8 @@ def _finish_measured_admission(
         "tolerance_or_invariant": tolerance, "rationale": limitation, "receipt_references": [reference],
     }
     entry["notes"] = [limitation]
-    _verify_measured_entry(entry, receipt, reference)
+    if complete:
+        _verify_measured_entry(entry, receipt, reference)
 
 
 def _attach_obliquity_residual(entry: dict[str, Any], receipt_path: Path) -> None:
@@ -3464,11 +3466,69 @@ def _attach_ecliptic_residual(entry: dict[str, Any], receipt_path: Path) -> None
     )
 
 
+HOUSE_NODE_PROFILE_BY_SURFACE = {
+    surface_id: profile for profile, (surface_id, _) in replay.HOUSE_NODE_SURFACES.items()
+}
+
+
+def _attach_house_node_residual(entry: dict[str, Any], receipt_path: Path) -> None:
+    profile = HOUSE_NODE_PROFILE_BY_SURFACE[entry["surface_id"]]
+    _, claim_id = replay.HOUSE_NODE_SURFACES[profile]
+    field = f"{profile}_residual"
+    receipt = _measured_receipt(
+        entry, receipt_path, claim_id=claim_id, field=field,
+        schema_version=replay.HOUSE_NODE_MEASUREMENT_SCHEMA,
+        summarize=partial(replay.house_node_residual_measurement, surface=profile),
+    )
+    if receipt is None:
+        return
+    measurement = receipt[field]
+    corpus = [sample["case"] for sample in measurement["samples"]]
+    maxima = measurement["max_abs_residuals"]
+    if profile == "true_lilith":
+        full_models = set(replay.LILITH_INPOP_CASES).issubset(corpus)
+        comparator = "JPL Horizons DE441 geometric lunar vectors and ERFA true-of-date rotation."
+        if full_models:
+            comparator += " NAIF CSPICE independently reads the official IMCCE INPOP19a states."
+        scope = "Bounds the osculating apogee longitude and signed finite-difference rate at the sampled dates."
+        if not full_models:
+            scope += " Both INPOP19a samples are required for Conformant."
+        _finish_measured_admission(
+            entry, receipt, receipt_path, comparator=comparator, corpus=corpus,
+            metric="Maximum wrapped longitude and signed-rate residual",
+            tolerance="Longitude below 0.01 arcseconds and signed rate below 0.000002 degrees/day per case.",
+            observed=(f"{maxima['longitude_arcsec']:.10g} arcsec longitude, "
+                      f"{maxima['speed_deg_per_day']:.10g} degrees/day rate"),
+            limitation=scope, unit="arcseconds and degrees/day", complete=full_models,
+        )
+        return
+
+    slice_description = (
+        "The dated corpus exercises normal dispatch and the Python house path."
+        if profile == "calculate_houses"
+        else "The HTTP comparison measures one nonpolar figure per represented system."
+    )
+    _finish_measured_admission(
+        entry, receipt, receipt_path, corpus=corpus,
+        comparator="Frozen Swiss Ephemeris 2.10.02a dated tropical house cusp records.",
+        metric="Maximum circular cusp longitude residual",
+        tolerance="Circular difference strictly below 0.001 degrees per compared cusp.",
+        observed=f"{maxima['cusp_degrees']:.10g} degrees across 15 systems",
+        limitation=(f"{slice_description} The rows remain Partial pending direct measured evidence "
+                    "for the 12 additional house systems and remaining polar and policy modes."),
+        unit="degrees", complete=False,
+    )
+
+
 MEASURED_SURFACE_LABELS = {
     "python:moira.facade:aspect_strength": "Admitted aspect strength",
     "rest:POST:/v1/chart-shape/classify": "Jones chart-shape HTTP result",
     "rest:POST:/v1/chart": "Primary chart result",
     "rest:POST:/v1/chart/reduction": "Chart reduction result",
+    "python:moira.facade:calculate_houses": "Dated Python house cusps",
+    "rest:POST:/v1/houses": "Dated houses HTTP result",
+    "rest:POST:/v1/houses/reduction": "Dated houses reduction result",
+    "python:moira.facade:true_lilith": "True osculating lunar apogee",
     "python:moira.facade:utc_to_tt": "Civil time to Terrestrial Time",
     "python:moira.facade:utc_to_ut1": "Civil time to Universal Time",
     "python:moira.facade:delta_t_from_jd": "TT minus UT1",
@@ -3517,6 +3577,8 @@ def build_manifest(
             )
             if row["surface_id"] in CHART_BATCH_PROFILE_BY_SURFACE:
                 _attach_chart_batch_residual(entry, receipt_path)
+            elif row["surface_id"] in HOUSE_NODE_PROFILE_BY_SURFACE:
+                _attach_house_node_residual(entry, receipt_path)
             elif row["surface_id"] == replay.SIDEREAL_SURFACE_ID:
                 _attach_sidereal_residual(entry, receipt_path)
             elif row["surface_id"].removeprefix("python:moira.facade:") in replay.TIME_SCALE_CASES:

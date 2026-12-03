@@ -5,7 +5,7 @@
 - Schema: `moira.lightbox-calculation-inventory/v2`
 - Classification: `moira.lightbox-surface-classification/v1`
 - Engine version: `7.0.0`
-- Surface fingerprint: `c54c5310a0b38be8da70550f69c921b20127e0cc7dbfb0deeeaa67df877ba9c1`
+- Surface fingerprint: `dada2c304c7af562aea7743df9d1d6574de2ede30ff1f5691bbe6f6816db1707`
 - API structural fingerprint: `569652f562c9224782ca8f7ff4c5ed09bb1fcc2a1117942dc984079ead4cc60f`
 - Structural fingerprint schema: `moira.lightbox-structural-fingerprint/v1`
 - REST schema renderer: FastAPI `0.136.3`, Pydantic `2.14.3`
@@ -207,7 +207,7 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:calculate_dispositorship_subsystem_profile` | `calculate_dispositorship_subsystem_profile` | `composition_profile` | yes | `canonical` | `moira/dignities.py:3493` | `wiki/02_standards/DISPOSITORSHIP_BACKEND_STANDARD.md` | `tests/unit/test_api_surface_adversarial_audit.py` +2 |
 | `python:moira.facade:calculate_galactic_houses` | `calculate_galactic_houses` | `calculation` | yes | `canonical` | `moira/galactic_houses.py:626` | `docs/architecture/MOIRA_SERVER_PHASE10_LEDGER.md` +2 | `tests/server/test_server_galactic_houses_routes.py` +5 |
 | `python:moira.facade:calculate_harmonic` | `calculate_harmonic` | `calculation` | yes | `canonical` | `moira/harmonics.py:887` | `wiki/02_standards/API_REFERENCE.md` +2 | `tests/server/test_server_harmonics_routes.py` +2 |
-| `python:moira.facade:calculate_houses` | `calculate_houses` | `calculation` | yes | `canonical` | `moira/houses.py:4210` | `CHANGELOG.md` +17 | `tests/integration/test_dorotheus_electional_de441.py` +54 |
+| `python:moira.facade:calculate_houses` | `calculate_houses` | `calculation` | yes | `canonical` | `moira/houses.py:4210` | `CHANGELOG.md` +18 | `tests/integration/test_dorotheus_electional_de441.py` +54 |
 | `python:moira.facade:calculate_longevity` | `calculate_longevity` | `calculation` | yes | `canonical` | `moira/longevity.py:387` | `docs/architecture/MOIRA_SERVER_PHASE12_LEDGER.md` +7 | `tests/unit/test_experimental_validation.py` +1 |
 | `python:moira.facade:calculate_lot_chart_condition_profile` | `calculate_lot_chart_condition_profile` | `composition_profile` | yes | `canonical` | `moira/lots.py:3039` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/unit/test_lots_public_api.py` +1 |
 | `python:moira.facade:calculate_lot_condition_network_profile` | `calculate_lot_condition_network_profile` | `composition_profile` | yes | `canonical` | `moira/lots.py:3068` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/unit/test_astrology_adversarial_gauntlet.py` +2 |
@@ -936,7 +936,7 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:triplicity_score` | `triplicity_score` | `calculation` | yes | `canonical` | `moira/triplicity.py:320` | `docs/architecture/P9-06_TRIPLICITY_TRANSPORT_DESIGN.md` +1 | `tests/server/test_server_triplicity_routes.py` +2 |
 | `python:moira.facade:tropical_to_sidereal` | `tropical_to_sidereal` | `calculation` | yes | `canonical` | `moira/sidereal.py:737` | `docs/architecture/MOIRA_SERVER_REST_FACADE_INIT_GAP_LEDGER.md` +10 | `tests/integration/test_lunar_month.py` +35 |
 | `python:moira.facade:tropical_to_sidereal_with_truth` | `tropical_to_sidereal_with_truth` | `calculation` | yes | `canonical` | `moira/sidereal.py:758` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/unit/test_daily_panchanga.py` +1 |
-| `python:moira.facade:true_lilith` | `true_lilith` | `calculation` | yes | `canonical` | `moira/nodes.py:452` | `CHANGELOG.md` +12 | `tests/integration/test_true_lilith_speed.py` +4 |
+| `python:moira.facade:true_lilith` | `true_lilith` | `calculation` | yes | `canonical` | `moira/nodes.py:452` | `CHANGELOG.md` +13 | `tests/integration/test_true_lilith_speed.py` +4 |
 | `python:moira.facade:true_lilith_with_truth` | `true_lilith_with_truth` | `calculation` | yes | `canonical` | `moira/nodes.py:494` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/integration/test_derived_points_kernels.py` +3 |
 | `python:moira.facade:true_obliquity` | `true_obliquity` | `calculation` | yes | `canonical` | `moira/obliquity.py:103` | `docs/superpowers/plans/2026-05-21-asteroid-integration-refactor.md` +8 | `tests/integration/test_aspect_angle_lines_de441.py` +62 |
 | `python:moira.facade:true_obliquity_with_truth` | `true_obliquity_with_truth` | `calculation` | yes | `canonical` | `moira/obliquity.py:123` | `wiki/02_standards/API_REFERENCE.md` | `tests/integration/test_r2b_truth_evidence.py` +2 |

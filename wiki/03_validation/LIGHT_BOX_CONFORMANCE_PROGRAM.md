@@ -348,6 +348,32 @@ validation is exercised separately. The receipt measures the stated
 chart assembly and sampled major-body authority comparisons. Individual
 catalog orbit and node accuracy remain governed by their own evidence.
 
+### Dated houses and true lunar apogee
+
+- `calculate_houses` replays 3,888 dated tropical figures in the existing
+  Swiss Ephemeris 2.10.02a corpus, using normal dispatch and the Python house
+  path. The receipt records each system's maximum wrapped cusp residual.
+  For coincident Horizontal cycles at the equator, the ordered-opposite cusp invariant governs the equatorial limit.
+- Both dated Houses routes compare a complete 12-cusp figure per represented
+  system at matched UT1 and check the requested and effective system,
+  classification, fallback and result vessel fields. Existing source examples
+  and explicit/default anchor tests supply additional bounded evidence.
+  The three house rows retain Partial status. The matched dated cusp corpus
+  covers 15 of 27 systems. The remaining direct comparisons and experimental
+  polar and policy paths are open.
+- `true_lilith` computes the Earth-centered osculating apogee from the lunar
+  position and velocity, then rotates into the true ecliptic of date. The rate
+  is a wrapped central difference over a fixed TT half-span of 0.002 days.
+  The frozen comparator uses JPL Horizons DE441 state vectors and CSPICE
+  reads of the official short INPOP19a SPK, with a vector triple-product
+  expansion and ERFA IAU 2006/2000A rotation.
+- An exact receipt can advance `true_lilith` when both of its supported lunar
+  state routing branches were measured. The six DE441 cases require the
+  normal engine kernel. Set `MOIRA_INPOP19A_SHORT_BSP` to the official short
+  IMCCE SPK listed in the fixture to replay its two route cases. The offline
+  tests verify the BSP digest. A DE441-only replay records the six residuals
+  and retains Partial status.
+
 ### True obliquity
 
 The `LB-FOUNDATION-FRAME-SINGULARITY-TRUTH` replay compares both true-obliquity

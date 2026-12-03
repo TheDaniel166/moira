@@ -30,10 +30,15 @@
         "rest:POST:/v1/positions/sky/reduction"
       ],
       "evidence_classes": ["invariant", "regression", "release"],
-      "pytest_targets": ["tests/server/test_server_chart_routes.py", "tests/server/test_lightbox_chart_outputs.py"],
-      "minimum_tests": 74,
-      "claim_scope": "Typed chart, house, planet-position, and sky-position reduction vessels retain their tested response contracts. Separate direct chart-reduction measurements bind the reader clock, constituent outputs and sampled Horizons comparisons to the HTTP result.",
-      "exclusions": ["The numerical Horizons comparison applies to the sampled chart result only. It does not certify other reduction calculations or unsampled source products."]
+      "pytest_targets": [
+        "tests/server/test_server_chart_routes.py",
+        "tests/server/test_lightbox_chart_outputs.py",
+        "tests/server/test_lightbox_house_outputs.py::test_dated_house_http_output_against_frozen_swiss_cusps[houses_reduction-/v1/houses/reduction]",
+        "tests/server/test_server_dated_house_anchor_routes.py"
+      ],
+      "minimum_tests": 75,
+      "claim_scope": "Typed chart, house, planet-position, and sky-position reduction vessels retain their tested response contracts. The chart reduction measures sampled Horizons outcomes. The dated house reduction measures twelve cusps against the frozen Swiss reference for each of the fifteen represented systems and checks anchor routing and frame transport.",
+      "exclusions": ["House measurement covers the Swiss sample and named route cases. Additional house systems and experimental polar paths require additional evidence. The chart Horizons comparison covers the sampled chart result."]
     },
     {
       "claim_id": "LB-EXEMPLAR-FRAME-POSITIONS",
@@ -279,12 +284,13 @@
       ],
       "evidence_classes": ["invariant", "regression", "release"],
       "pytest_targets": [
-        "tests/integration/test_r2b_truth_evidence.py::TestR2BKernelTruthEvidence"
+        "tests/integration/test_r2b_truth_evidence.py::TestR2BKernelTruthEvidence",
+        "tests/integration/test_lightbox_true_lilith.py"
       ],
-      "minimum_tests": 6,
-      "claim_scope": "Against the locally admitted DE441 resource, the additive kernel truth surfaces retain legacy results while naming center, clock, kernel identity, true-of-date frame, correction exclusions, method, gravity, and rate sampling. Direct NAIF-route vector subtraction is checked for three center/body cases and the lunar osculating-apogee eccentricity-vector invariant for two epochs.",
+      "minimum_tests": 13,
+      "claim_scope": "The relative-state truth surfaces retain their DE441 center, clock, frame, kernel and method evidence. The public True Lilith result is measured against six JPL Horizons and two optional official INPOP19a CSPICE state triples, independently transformed with ERFA. Both reader-selection paths, a historical kernel clock, a zero-longitude rate wrap, and missing-reader refusal are exercised.",
       "exclusions": [
-        "The replay is not an independent JPL Horizons residual, does not revalidate the DE441 bytes or native SPK parser beyond the separately admitted resource receipt, and makes no claim outside the kernel coverage, sampled bodies, epochs, frames, or rate conventions."
+        "The residual is for the osculating Earth-centered apogee and its declared signed finite-difference rate. INPOP19a must be available during the exact replay for the public True Lilith result to reach Conformant."
       ]
     },
     {
@@ -364,12 +370,13 @@
         "tests/server/test_server_chart_routes.py::test_sky_truth_keeps_apparent_pipeline_distinct_from_optional_corrections",
         "tests/server/test_server_chart_routes.py::test_houses_route_matches_engine_selected_truth",
         "tests/server/test_server_chart_routes.py::test_houses_polar_fallback_policies",
-        "tests/server/test_lightbox_chart_outputs.py"
+        "tests/server/test_lightbox_chart_outputs.py",
+        "tests/server/test_lightbox_house_outputs.py::test_dated_house_http_output_against_frozen_swiss_cusps[houses-/v1/houses]"
       ],
-      "minimum_tests": 42,
-      "claim_scope": "The primary chart, house, planet-position, and sky-position routes embed typed computation_truth aligned with their paired /reduction routes while preserving their legacy response fields, time normalization, reference-frame and origin disclosure, correction stages, and house-policy fallback truth. The primary chart has separate measurements for Horizons major-body samples and assembly under the admitted request modes.",
+      "minimum_tests": 43,
+      "claim_scope": "The primary chart, house, planet-position, and sky-position routes embed typed computation_truth alongside their legacy fields. The primary chart has separate Horizons measurements. The dated houses result directly measures twelve cusps against the frozen Swiss reference for each of the fifteen represented systems.",
       "exclusions": [
-        "The numerical Horizons comparison applies to sampled chart results. The remaining endpoints retain transport and reduction parity evidence."
+        "House measurement covers the sampled nonpolar figures. Additional systems and experimental polar paths require additional evidence. The Horizons comparison applies to the sampled chart result."
       ]
     },
     {
@@ -1057,12 +1064,22 @@
         "tests/server/test_server_website_routes.py::test_website_pipeline_chart_route_exposes_existing_reduction_truth",
         "tests/server/test_lightbox_aspect_chart_shape.py::test_public_aspect_strength_against_exact_arithmetic",
         "tests/server/test_lightbox_aspect_chart_shape.py::test_public_aspect_strength_refuses_invalid_declination_vessels",
-        "tests/server/test_lightbox_aspect_chart_shape.py::test_public_aspect_strength_refuses_a_numeric_whole_sign_window"
+        "tests/server/test_lightbox_aspect_chart_shape.py::test_public_aspect_strength_refuses_a_numeric_whole_sign_window",
+        "tests/server/test_lightbox_house_outputs.py::test_public_calculate_houses_against_frozen_swiss_corpus",
+        "tests/unit/test_alova_topocentric.py::test_published_tables",
+        "tests/unit/test_makransky_sunshine.py::test_makransky_book_test_data_matches_eight_intermediate_cusps",
+        "tests/unit/test_porphyry_prespan.py::test_chapter_52_unequal_quadrants",
+        "tests/unit/test_sripati_houses.py::test_sastri_worked_example",
+        "tests/unit/test_savard_a_houses.py::test_declination_cuts_and_boundary_planes",
+        "tests/unit/test_pullen_houses.py::test_pullen_sd_closed_form_width_law_for_regular_quadrant",
+        "tests/unit/test_pullen_houses.py::test_pullen_sr_ratio_law_for_regular_quadrant",
+        "tests/unit/test_house_equatorial_division_geometry.py::test_carter_cusps_follow_thirty_degree_steps_from_ascendant_ra",
+        "tests/unit/test_house_equatorial_division_geometry.py::test_zariel_cusps_follow_thirty_degree_steps_from_ramc_plus_ninety"
       ],
-      "minimum_tests": 19,
-      "claim_scope": "The canonical astronomy-and-chart-core P0 surfaces (aspect_strength and calculate_houses) and the website pipeline reduction alias routes (/v1/pipeline/chart and /v1/pipeline/positions/planet) preserve AspectStrength exactness/surplus identities, HouseCusps system/fallback/classification/policy/boundary-geometry truth, and reduction-vessel parity. Direct rational comparisons cover longitude, declination and categorical whole-sign strength, including invalid admission operands.",
+      "minimum_tests": 21,
+      "claim_scope": "Aspect strength retains the direct rational comparisons. The public dated house function measures 3,888 frozen Swiss figures with normal dispatch and with Python house dispatch, checks equatorial Horizontal geometry when the external figure overlaps, and retains requested/effective system and fallback truth. Source examples and governing geometry for additional techniques replay alongside the dated measurements.",
       "exclusions": [
-        "The replay covers aspect_strength, calculate_houses, and the website pipeline alias routes; non-P0 house/aspect helpers are outside this contract."
+        "The public house surface remains Partial until direct measured receipts cover the additional systems and remaining polar and policy modes."
       ]
     },
     {

@@ -51717,6 +51717,7 @@
         "wiki/03_release/RELEASE_NOTES_5.2.1.md",
         "wiki/03_release/RELEASE_NOTES_6.8.2.md",
         "wiki/03_validation/EXPERIMENTAL_POLAR_HOUSE_PROOF.md",
+        "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
         "wiki/03_validation/SWISS_EPHEMERIS_EXTENSIBILITY_ROADMAP.md",
         "wiki/03_validation/SWISS_EPHEMERIS_SYMBOL_TABLE.md",
         "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
@@ -72923,6 +72924,7 @@
         "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
         "wiki/03_release/COMPATIBILITY_NOTES_6.2.2.md",
         "wiki/03_release/RELEASE_NOTES_6.2.2.md",
+        "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
         "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
         "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
         "wiki/03_validation/SWISS_FAMILY_GAP_LEDGER_2026-04-09.md"
@@ -96715,5 +96717,5 @@
     "rest_in_scope_without_test_mentions": 8,
     "rest_operations": 676
   },
-  "surface_fingerprint_sha256": "c54c5310a0b38be8da70550f69c921b20127e0cc7dbfb0deeeaa67df877ba9c1"
+  "surface_fingerprint_sha256": "dada2c304c7af562aea7743df9d1d6574de2ede30ff1f5691bbe6f6816db1707"
 }

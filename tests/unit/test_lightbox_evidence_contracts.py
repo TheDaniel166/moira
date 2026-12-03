@@ -340,8 +340,9 @@ def test_r2b_foundation_truth_contracts_are_bounded() -> None:
         "regression",
         "release",
     }
-    assert kernel["minimum_tests"] == 6
-    assert "not an independent JPL Horizons residual" in kernel["exclusions"][0]
+    assert kernel["minimum_tests"] == 13
+    assert "tests/integration/test_lightbox_true_lilith.py" in kernel["pytest_targets"]
+    assert "INPOP19a must be available" in kernel["exclusions"][0]
 
 
 def test_r1b_relationship_surfaces_have_bounded_replay_contracts() -> None:
@@ -496,8 +497,8 @@ def test_r2a_core_rest_and_r2c_sidereal_and_r3a_chart_shape_contracts_are_bounde
         "regression",
         "release",
     }
-    assert core_rest["minimum_tests"] == 42
-    assert "paired /reduction routes" in core_rest["claim_scope"]
+    assert core_rest["minimum_tests"] == 43
+    assert "frozen Swiss reference" in core_rest["claim_scope"]
 
     sidereal_py = by_id["LB-SIDEREAL-PYTHON-TRUTH"]
     assert set(sidereal_py["surface_ids"]) == R2C_SIDEREAL_PYTHON_SURFACES
@@ -636,7 +637,7 @@ def test_r6a_catalog_and_core_tail_contracts_are_bounded() -> None:
         "LB-DEEP-SKY-BULK-PROJECTION-TRUTH": (1, 3),
         "LB-GALACTIC-FRAME-AND-REFERENCE-POINTS-TRUTH": (3, 3),
         "LB-FIXED-STARS-CATALOG-AND-BULK-TRUTH": (3, 4),
-        "LB-CORE-TAIL-HOUSES-ASPECT-AND-PIPELINE-TRUTH": (2, 19),
+        "LB-CORE-TAIL-HOUSES-ASPECT-AND-PIPELINE-TRUTH": (2, 21),
     }
     for claim_id, (surface_count, min_tests) in expected_claims.items():
         contract = by_id[claim_id]
@@ -808,3 +809,21 @@ def test_local_replay_downgrades_when_source_changes_during_execution(
     assert receipt_set["receipts"][0]["artifact_status"] == (
         "local_unreleased_worktree"
     )
+
+
+def test_lilith_measurement_requires_all_de441_cases_and_both_inpop_cases_if_present():
+    import scripts.replay_lightbox_receipts as replay
+
+    de441_cases = ("historical-1500", "historical-1850", "j2000", "eclipse-2024", "recent-2026", "rate-wrap")
+    all_cases = (*de441_cases, "inpop19a-j2000", "inpop19a-eclipse-2024")
+    samples = [
+        {"case": case, "residuals": {"longitude_arcsec": 0.009, "speed_deg_per_day": 1e-6}}
+        for case in all_cases
+    ]
+    for expected in (de441_cases, all_cases):
+        result = replay.house_node_residual_measurement(samples[:len(expected)], surface="true_lilith")
+        assert tuple(sample["case"] for sample in result["samples"]) == expected
+    with pytest.raises(replay.ReceiptReplayError, match="requires every reviewed case"):
+        replay.house_node_residual_measurement(samples[:-1], surface="true_lilith")
+    with pytest.raises(replay.ReceiptReplayError, match="unexpected case"):
+        replay.house_node_residual_measurement([*samples[:5], samples[-1]], surface="true_lilith")
