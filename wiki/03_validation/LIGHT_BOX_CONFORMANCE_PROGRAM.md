@@ -307,6 +307,47 @@ must equal its 0° placeholder, and the receipt records an unavailable azimuth
 residual. The manifest records the tuple measurement independently and
 requires a matching exact-source receipt. [ERFA horizontal transform](https://raw.githubusercontent.com/liberfa/erfa/master/src/hd2ae.c).
 
+### Aspect strength and chart assembly
+
+The `aspect_strength` receipt compares the admitted orb, allowed orb, and
+surplus with rational arithmetic. It independently computes exactness as the
+ratio of remaining headroom to the admitted window, with a categorical value
+of one for whole-sign aspects. Seven cases exercise longitude, both
+declination relations, whole-sign mode, and the numeric window boundary.
+Separate tests reject invalid operands. The evidence starts after aspect
+admission and makes no claim about interpretation.
+
+The `POST /v1/chart-shape/classify` receipt exercises all seven Jones decisions
+through HTTP with controlled whole-chart longitudes. The comparison rebuilds
+the gaps, boundary orbs, clusters and detector outcomes. Coincident
+longitudes have a full 360-degree closing gap and a zero-degree occupied arc.
+Ties are ordered by body name so changing the input order preserves the
+result. Bundle and Bowl threshold cases, a wrapped Seesaw and rejected body
+sets are included. These are tests of Moira's declared deterministic
+implementation of the source method. [Jones, Essentials of Astrological Analysis, chapter 2](https://sabianpublishingsociety.org/books/essentials_2.html).
+
+The `POST /v1/chart` and `POST /v1/chart/reduction` receipts each carry separate
+comparisons to frozen DE441 Horizons observer quantities 20 and 31. The
+authority sample uses all ten default bodies at J2000 and the April 2024
+topocentric Moon. For the geocentric sample, the direction, range and
+longitude-rate limits are 1 arcsecond, 0.25 km and 0.002 degrees/day. The Moon
+topocentric comparison uses 2 arcseconds and 2 km. Its returned speed is
+geocentric, so the topocentric motion is outside the rate comparison.
+Horizons uses the IAU76/80 ecliptic of date and Moira uses its IAU 2006/2000A
+realization. [Horizons observer manual](https://ssd.jpl.nasa.gov/horizons/manual.html#output)
+and [frozen reference data](../../tests/evidence/lightbox/chart_horizons_reference.json).
+
+Eight separate composition cases per route verify default, explicit, empty,
+unknown-time, observer, historic, mixed-catalog and topocentric asteroid selections,
+including optional lunar nodes and a warm cache response. The historical
+case checks both clocks explicitly. The legacy `jd_tt` is the civil-clock
+TT used for chart obliquity and Delta T. The additive
+`major_body_ephemeris_jd_tt` field gives the reader-bound TT for the sampled
+major-body evaluation and is null when no major body is returned. Request
+validation is exercised separately. The receipt measures the stated
+chart assembly and sampled major-body authority comparisons. Individual
+catalog orbit and node accuracy remain governed by their own evidence.
+
 ### True obliquity
 
 The `LB-FOUNDATION-FRAME-SINGULARITY-TRUTH` replay compares both true-obliquity

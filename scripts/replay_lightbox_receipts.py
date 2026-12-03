@@ -34,6 +34,43 @@ DEFAULT_RECEIPT_PATH = (
 SCHEMA_VERSION = "moira.lightbox-evidence-receipts/v2"
 PYTEST_SUMMARY_RE = re.compile(r"(?:^|\s)(\d+) passed(?:,|\s|$)")
 PYTEST_PROGRESS_RE = re.compile(r"^([.sxXFE]+)\s+\[\s*\d+%\]\s*$", re.M)
+ASPECT_STRENGTH_CASES = (
+    "longitude-exact", "longitude-interior", "longitude-boundary",
+    "longitude-near-boundary", "parallel", "contra-parallel", "whole-sign",
+)
+CHART_SHAPE_CASES = (
+    "bundle-limit", "bowl-limit", "bucket-one-nine", "seesaw-wrap",
+    "splay", "locomotive", "splash", "coincident",
+)
+CHART_AUTHORITY_BODIES = ("Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto")
+CHART_COMPOSITION_CASES = (
+    "default-with-nodes", "topocentric-selection", "unknown-time-default", "unknown-time-selection",
+    "empty-selection", "historical-selection", "catalog-selection", "topocentric-asteroid",
+)
+_CHART_ASSEMBLY_LIMITS = {
+    **{f"j2000-geocentric/{body}": {"direction_arcsec": 1.0, "distance_km": 0.25, "speed_deg_per_day": 0.002}
+       for body in CHART_AUTHORITY_BODIES},
+    "eclipse-topocentric-moon/Moon": {"direction_arcsec": 2.0, "distance_km": 2.0},
+    **{name: {"field_mismatches": 1.0} for name in CHART_COMPOSITION_CASES},
+}
+CHART_BATCH_MEASUREMENT_SCHEMA = "moira.lightbox-chart-batch-residual/v1"
+CHART_BATCH_SURFACES = {
+    "aspect_strength": ("python:moira.facade:aspect_strength", "LB-CORE-TAIL-HOUSES-ASPECT-AND-PIPELINE-TRUTH"),
+    "chart_shape": ("rest:POST:/v1/chart-shape/classify", "LB-CHART-SHAPE-TRUTH"),
+    "chart": ("rest:POST:/v1/chart", "LB-CORE-POSITIONS-HOUSES-CHART-TRUTH"),
+    "chart_reduction": ("rest:POST:/v1/chart/reduction", "LB-EXEMPLAR-CORE-REDUCTIONS"),
+}
+_CHART_BATCH_LIMITS = {
+    "aspect_strength": {
+        case: {"operand_degrees": 1e-12, "surplus_degrees": 1e-12, "exactness_ratio": 1e-15}
+        for case in ASPECT_STRENGTH_CASES
+    },
+    "chart_shape": {
+        case: {"angular_degrees": 1e-12, "decision_mismatches": 1.0} for case in CHART_SHAPE_CASES
+    },
+    "chart": _CHART_ASSEMBLY_LIMITS,
+    "chart_reduction": _CHART_ASSEMBLY_LIMITS,
+}
 SIDEREAL_CLAIM_ID = "LB-FOUNDATION-TIME-TRUTH"
 TIME_SCALE_MEASUREMENT_SCHEMA = "moira.lightbox-time-scale-residual/v1"
 TIME_SCALE_EOP_CASES = {
@@ -305,6 +342,38 @@ def _passed_count(output: str) -> int:
     if any(not set(row) <= {".", "s", "x", "X"} for row in rows):
         return 0
     return sum(row.count(".") for row in rows)
+
+
+def chart_batch_residual_measurement(samples: Any, *, surface: str) -> dict[str, Any]:
+    """Validate the dedicated evidence for one aspect or chart surface."""
+    cases = _CHART_BATCH_LIMITS[surface]
+    if not isinstance(samples, list) or len(samples) != len(cases):
+        raise ReceiptReplayError(f"{surface} requires every reviewed case")
+    measured = {}
+    maxima: dict[str, float] = {}
+    for sample in samples:
+        if not isinstance(sample, dict) or sample.keys() != {"case", "residuals"}:
+            raise ReceiptReplayError(f"{surface} has invalid sample fields")
+        case = sample["case"]
+        if not isinstance(case, str) or case not in cases or case in measured:
+            raise ReceiptReplayError(f"{surface} has a duplicate or unexpected case")
+        residuals = sample["residuals"]
+        limits = cases[case]
+        if not isinstance(residuals, dict) or residuals.keys() != limits.keys():
+            raise ReceiptReplayError(f"{surface} case {case} does not measure the reviewed fields")
+        for metric, value in residuals.items():
+            if metric.endswith("_mismatches") and (type(value) is not int or value != 0):
+                raise ReceiptReplayError(f"{surface} case {case} requires zero {metric}")
+            if type(value) not in (int, float) or not abs(value) < limits[metric]:
+                raise ReceiptReplayError(f"{surface} case {case} {metric} exceeds its strict tolerance")
+            maxima[metric] = max(maxima.get(metric, 0.0), abs(value))
+        measured[case] = sample
+    return {
+        "schema_version": CHART_BATCH_MEASUREMENT_SCHEMA,
+        "surface_id": CHART_BATCH_SURFACES[surface][0],
+        "max_abs_residuals": maxima,
+        "samples": [measured[case] for case in cases],
+    }
 
 
 def time_scale_residual_measurement(samples: Any, *, surface: str) -> dict[str, Any]:
@@ -718,6 +787,10 @@ def replay_contract(
             ("ecliptic_residual", ECLIPTIC_SAMPLE_PROPERTY, ecliptic_residual_measurement),
         ),
     }
+    for surface, (_, claim_id) in CHART_BATCH_SURFACES.items():
+        measurement_contracts[claim_id] = (
+            (f"{surface}_residual", f"lightbox_{surface}", partial(chart_batch_residual_measurement, surface=surface)),
+        )
     measured_contract = measurement_contracts.get(contract["claim_id"], ())
     started = datetime.now(timezone.utc)
     measurements = {}

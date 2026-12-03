@@ -30,10 +30,10 @@
         "rest:POST:/v1/positions/sky/reduction"
       ],
       "evidence_classes": ["invariant", "regression", "release"],
-      "pytest_targets": ["tests/server/test_server_chart_routes.py"],
-      "minimum_tests": 1,
-      "claim_scope": "Typed chart, house, planet-position, and sky-position reduction vessels retain their tested response contracts.",
-      "exclusions": ["No external-authority numerical residual is inferred from transport tests."]
+      "pytest_targets": ["tests/server/test_server_chart_routes.py", "tests/server/test_lightbox_chart_outputs.py"],
+      "minimum_tests": 74,
+      "claim_scope": "Typed chart, house, planet-position, and sky-position reduction vessels retain their tested response contracts. Separate direct chart-reduction measurements bind the reader clock, constituent outputs and sampled Horizons comparisons to the HTTP result.",
+      "exclusions": ["The numerical Horizons comparison applies to the sampled chart result only. It does not certify other reduction calculations or unsampled source products."]
     },
     {
       "claim_id": "LB-EXEMPLAR-FRAME-POSITIONS",
@@ -363,12 +363,13 @@
         "tests/server/test_server_chart_routes.py::test_sky_position_route_matches_engine_selected_truth",
         "tests/server/test_server_chart_routes.py::test_sky_truth_keeps_apparent_pipeline_distinct_from_optional_corrections",
         "tests/server/test_server_chart_routes.py::test_houses_route_matches_engine_selected_truth",
-        "tests/server/test_server_chart_routes.py::test_houses_polar_fallback_policies"
+        "tests/server/test_server_chart_routes.py::test_houses_polar_fallback_policies",
+        "tests/server/test_lightbox_chart_outputs.py"
       ],
-      "minimum_tests": 8,
-      "claim_scope": "The primary chart, house, planet-position, and sky-position routes embed typed computation_truth aligned with their paired /reduction routes while preserving their legacy response fields, time normalization, reference-frame and origin disclosure, correction stages, and house-policy fallback truth.",
+      "minimum_tests": 42,
+      "claim_scope": "The primary chart, house, planet-position, and sky-position routes embed typed computation_truth aligned with their paired /reduction routes while preserving their legacy response fields, time normalization, reference-frame and origin disclosure, correction stages, and house-policy fallback truth. The primary chart has separate measurements for Horizons major-body samples and assembly under the admitted request modes.",
       "exclusions": [
-        "The replay is a transport-and-reduction parity check and does not establish an external astronomical ephemeris residual beyond the underlying admitted reduction vessels."
+        "The numerical Horizons comparison applies to sampled chart results. The remaining endpoints retain transport and reduction parity evidence."
       ]
     },
     {
@@ -430,10 +431,12 @@
         "tests/unit/test_chart_shape.py::TestCalculationTruthAndFiniteBoundary",
         "tests/unit/test_chart_shape.py::TestPlanetSetDoctrine",
         "tests/server/test_server_relationship_routes.py::test_chart_shape_route_rejects_non_jones_planet_sets",
-        "tests/server/test_server_relationship_routes.py::test_phase_seven_relationship_routes_match_engine_truth"
+        "tests/server/test_server_relationship_routes.py::test_phase_seven_relationship_routes_match_engine_truth",
+        "tests/server/test_lightbox_aspect_chart_shape.py::test_chart_shape_http_route_matches_jones_fixture",
+        "tests/server/test_lightbox_aspect_chart_shape.py::test_chart_shape_http_route_refuses_an_ineligible_chart"
       ],
-      "minimum_tests": 16,
-      "claim_scope": "The Python and REST Jones chart-shape surfaces enforce the ten-planet canonical body set and finite-longitude guards while exposing normalized longitudes, circular order, adjacent gap receipts, body-dependent functioning orbs, ordered detector attempts, selected detector identity, and input frame/source labels.",
+      "minimum_tests": 29,
+      "claim_scope": "The Python and REST Jones chart-shape surfaces enforce the ten-planet canonical body set and finite-longitude guards while exposing normalized longitudes, circular order, adjacent gap receipts, body-dependent functioning orbs, ordered detector attempts, selected detector identity, and input frame/source labels. The HTTP result is measured separately for all seven Jones decisions and the coincident limit.",
       "exclusions": [
         "The replay verifies adherence to Moira's documented Marc Edmund Jones detector order and functioning-orb policy; it does not claim that borderline chart shapes have a single universal astrological classification outside that declared policy."
       ]
@@ -1051,10 +1054,13 @@
         "tests/unit/test_aspects.py::test_whole_sign_aspect_has_domain_aware_strength_and_inspectability",
         "tests/unit/test_house_truth_preservation.py::test_public_calculate_houses_contract_preserves_governing_truth",
         "tests/server/test_server_website_routes.py::test_website_pipeline_planet_route_matches_existing_reduction_surface",
-        "tests/server/test_server_website_routes.py::test_website_pipeline_chart_route_exposes_existing_reduction_truth"
+        "tests/server/test_server_website_routes.py::test_website_pipeline_chart_route_exposes_existing_reduction_truth",
+        "tests/server/test_lightbox_aspect_chart_shape.py::test_public_aspect_strength_against_exact_arithmetic",
+        "tests/server/test_lightbox_aspect_chart_shape.py::test_public_aspect_strength_refuses_invalid_declination_vessels",
+        "tests/server/test_lightbox_aspect_chart_shape.py::test_public_aspect_strength_refuses_a_numeric_whole_sign_window"
       ],
-      "minimum_tests": 5,
-      "claim_scope": "The remaining canonical astronomy-and-chart-core P0 surfaces (aspect_strength and calculate_houses) and the website pipeline reduction alias routes (/v1/pipeline/chart and /v1/pipeline/positions/planet) preserve AspectStrength exactness/surplus identities, HouseCusps system/fallback/classification/policy/boundary-geometry truth, and reduction-vessel parity.",
+      "minimum_tests": 19,
+      "claim_scope": "The canonical astronomy-and-chart-core P0 surfaces (aspect_strength and calculate_houses) and the website pipeline reduction alias routes (/v1/pipeline/chart and /v1/pipeline/positions/planet) preserve AspectStrength exactness/surplus identities, HouseCusps system/fallback/classification/policy/boundary-geometry truth, and reduction-vessel parity. Direct rational comparisons cover longitude, declination and categorical whole-sign strength, including invalid admission operands.",
       "exclusions": [
         "The replay covers aspect_strength, calculate_houses, and the website pipeline alias routes; non-P0 house/aspect helpers are outside this contract."
       ]

@@ -117,6 +117,10 @@ class ChartReductionTruthResponse(_StrictModel):
     jd_ut: float
     jd_ut1: float
     jd_tt: float
+    major_body_ephemeris_jd_tt: float | None = Field(
+        default=None,
+        description="Reader-bound TT used for the major-body positions when any are returned.",
+    )
     delta_t_seconds: float
     obliquity_deg: float
     time_unknown_requested: bool

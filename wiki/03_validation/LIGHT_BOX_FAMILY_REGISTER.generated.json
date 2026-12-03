@@ -3922,7 +3922,7 @@
       "family_id": "chart-shape",
       "family_label": "Chart Shape",
       "ownership": {
-        "source_line": 1070,
+        "source_line": 1073,
         "source_path": "moira/chart_shape.py"
       },
       "priority": "P0",
@@ -3949,7 +3949,7 @@
       "family_id": "chart-shape",
       "family_label": "Chart Shape",
       "ownership": {
-        "source_line": 898,
+        "source_line": 901,
         "source_path": "moira/chart_shape.py"
       },
       "priority": "P2",
@@ -20993,7 +20993,7 @@
       "family_id": "uranian-timing",
       "family_label": "Uranian Timing",
       "ownership": {
-        "source_line": 301,
+        "source_line": 307,
         "source_path": "moira/uranian_timing.py"
       },
       "priority": "P2",
@@ -21037,6 +21037,31 @@
     },
     {
       "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.uranian_pictures",
+      "canonical_surface_id": "python:moira.facade:uranian_discover_axes",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "uranian-pictures",
+      "family_label": "Uranian Pictures",
+      "ownership": {
+        "source_line": 332,
+        "source_path": "moira/uranian_pictures.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:uranian_discover_axes",
+      "surface_kind": "calculation",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
       "assignment_basis": "python owner module moira.uranian_timing",
       "canonical_surface_id": "python:moira.facade:uranian_forecast_profile",
       "domain_group": "specialist-and-compositional",
@@ -21070,7 +21095,7 @@
       "family_id": "uranian-houses",
       "family_label": "Uranian Houses",
       "ownership": {
-        "source_line": 72,
+        "source_line": 133,
         "source_path": "moira/uranian_houses.py"
       },
       "priority": "P2",
@@ -21120,7 +21145,7 @@
       "family_id": "uranian-pictures",
       "family_label": "Uranian Pictures",
       "ownership": {
-        "source_line": 227,
+        "source_line": 250,
         "source_path": "moira/uranian_pictures.py"
       },
       "priority": "P2",
@@ -21145,7 +21170,7 @@
       "family_id": "uranian-pictures",
       "family_label": "Uranian Pictures",
       "ownership": {
-        "source_line": 180,
+        "source_line": 203,
         "source_path": "moira/uranian_pictures.py"
       },
       "priority": "P2",
@@ -38058,7 +38083,7 @@
     }
   ],
   "generated_by": "scripts/generate_lightbox_family_register.py",
-  "inventory_fingerprint_sha256": "4b4769f88d537ce3e9125f3d72aacb6d7b1adfb4e27b1f287b8f631efeaa3d91",
+  "inventory_fingerprint_sha256": "569652f562c9224782ca8f7ff4c5ed09bb1fcc2a1117942dc984079ead4cc60f",
   "inventory_schema_version": "moira.lightbox-calculation-inventory/v2",
   "limitations": [
     "Family membership and reviewed structural disposition are not correctness or conformance evidence.",
@@ -38104,28 +38129,28 @@
       "phenomena-and-visibility": 137,
       "predictive-and-time": 170,
       "relationship": 45,
-      "specialist-and-compositional": 482,
+      "specialist-and-compositional": 483,
       "traditional-western": 136,
       "vedic-and-electional": 308
     },
     "canonical_by_exposure": {
       "production_user": 181,
       "public_api": 475,
-      "source_only": 847
+      "source_only": 848
     },
     "canonical_by_priority": {
       "P0": 181,
       "P1": 475,
-      "P2": 847
+      "P2": 848
     },
     "canonical_by_review_state": {
       "blocked": 0,
-      "reviewed": 1503,
+      "reviewed": 1504,
       "seeded": 0
     },
-    "canonical_entries": 1503,
+    "canonical_entries": 1504,
     "cross_transport_families": 60,
-    "entries_total": 1507,
+    "entries_total": 1508,
     "family_count": 189
   }
 }

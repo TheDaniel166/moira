@@ -178,6 +178,21 @@ def test_calendar_measurement_requires_complete_in_tolerance_backend_corpora(dir
         summarize(samples)
 
 
+def test_chart_shape_receipt_requires_complete_geometry_and_zero_decision_mismatches() -> None:
+    replay = _module()
+    samples = [
+        {"case": case, "residuals": {"angular_degrees": 0.0, "decision_mismatches": 0}}
+        for case in replay.CHART_SHAPE_CASES
+    ]
+    evidence = replay.chart_batch_residual_measurement(samples, surface="chart_shape")
+    assert evidence["surface_id"] == "rest:POST:/v1/chart-shape/classify"
+    with pytest.raises(replay.ReceiptReplayError, match="every reviewed case"):
+        replay.chart_batch_residual_measurement(samples[:-1], surface="chart_shape")
+    samples[0]["residuals"]["decision_mismatches"] = 0.5
+    with pytest.raises(replay.ReceiptReplayError, match="zero decision_mismatches"):
+        replay.chart_batch_residual_measurement(samples, surface="chart_shape")
+
+
 def test_time_scale_measurements_require_direct_surface_coverage() -> None:
     replay = _module()
     surface = "utc_to_ut1"
@@ -481,7 +496,7 @@ def test_r2a_core_rest_and_r2c_sidereal_and_r3a_chart_shape_contracts_are_bounde
         "regression",
         "release",
     }
-    assert core_rest["minimum_tests"] == 8
+    assert core_rest["minimum_tests"] == 42
     assert "paired /reduction routes" in core_rest["claim_scope"]
 
     sidereal_py = by_id["LB-SIDEREAL-PYTHON-TRUTH"]
@@ -512,7 +527,7 @@ def test_r2a_core_rest_and_r2c_sidereal_and_r3a_chart_shape_contracts_are_bounde
         "regression",
         "release",
     }
-    assert chart_shape["minimum_tests"] == 16
+    assert chart_shape["minimum_tests"] == 29
     assert "ten-planet canonical body set" in chart_shape["claim_scope"]
 
 
@@ -621,7 +636,7 @@ def test_r6a_catalog_and_core_tail_contracts_are_bounded() -> None:
         "LB-DEEP-SKY-BULK-PROJECTION-TRUTH": (1, 3),
         "LB-GALACTIC-FRAME-AND-REFERENCE-POINTS-TRUTH": (3, 3),
         "LB-FIXED-STARS-CATALOG-AND-BULK-TRUTH": (3, 4),
-        "LB-CORE-TAIL-HOUSES-ASPECT-AND-PIPELINE-TRUTH": (2, 5),
+        "LB-CORE-TAIL-HOUSES-ASPECT-AND-PIPELINE-TRUTH": (2, 19),
     }
     for claim_id, (surface_count, min_tests) in expected_claims.items():
         contract = by_id[claim_id]

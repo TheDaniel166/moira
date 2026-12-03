@@ -15,6 +15,7 @@ from moira import (
     analytical_vertex_speed,
     house_dynamics_from_armc,
 )
+from moira._ephemeris_time import _ut1_to_ephemeris_tt
 from moira.constants import HouseSystem, J2000
 from moira.houses import (
     HouseCusps, HousePlacementComparison, HousePolicy, HouseSystemComparison,
@@ -153,6 +154,7 @@ class ChartReductionContext:
     jd_ut: float
     jd_ut1: float
     jd_tt: float
+    major_body_ephemeris_jd_tt: float | None
     delta_t_seconds: float
     obliquity_deg: float
     time_unknown_requested: bool
@@ -203,6 +205,11 @@ def compute_chart_with_reduction(
     jd_ut = chart.jd_ut
     jd_ut1 = utc_to_ut1(jd_ut)
     jd_tt = utc_to_tt(jd_ut)
+    major_body_ephemeris_jd_tt = (
+        _ut1_to_ephemeris_tt(jd_ut1, engine._reader)
+        if any(name in Body.ALL_PLANETS for name in chart.planets)
+        else None
+    )
     lst_deg: float | None = None
     if request.observer_lat is not None and request.observer_lon is not None:
         lst_deg, _ = _sidereal_context(jd_ut, request.observer_lon)
@@ -230,6 +237,7 @@ def compute_chart_with_reduction(
         jd_ut=jd_ut,
         jd_ut1=jd_ut1,
         jd_tt=jd_tt,
+        major_body_ephemeris_jd_tt=major_body_ephemeris_jd_tt,
         delta_t_seconds=chart.delta_t,
         obliquity_deg=chart.obliquity,
         time_unknown_requested=request.time_unknown,

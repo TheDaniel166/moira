@@ -45,7 +45,9 @@ rejects nodes, angles, asteroids, omitted planets, or extra bodies.
 Gap measurement doctrine
 ------------------------
 All gaps are measured as **forward arcs** between consecutive planet
-longitudes after sorting.  The occupied arc is ``360.0 - largest_gap``.
+longitudes after sorting.  Equal longitudes are ordered by body name.  The
+closing gap completes the full circle, including when all ten bodies share
+one longitude.  The occupied arc is ``360.0 - largest_gap``.
 
 Jones does not present the seven types as rigid numerical bins.  He says that
 many charts plausibly fit more than one type and that classification is a
@@ -564,8 +566,7 @@ class ChartShapeWithTruth:
 
 def _sorted_longitudes(positions: Mapping[str, float]) -> list[tuple[float, str]]:
     """
-    Return (longitude, name) pairs sorted by normalised longitude ascending
-    (i.e., clockwise from 0 degrees).
+    Return (longitude, name) pairs sorted by normalized longitude, then name.
     """
     normalized: list[tuple[float, str]] = []
     for name, raw_longitude in positions.items():
@@ -580,7 +581,7 @@ def _sorted_longitudes(positions: Mapping[str, float]) -> list[tuple[float, str]
                 f"classify_chart_shape longitude for {name!r} must be finite"
             )
         normalized.append((normalize_degrees(longitude), name))
-    return sorted(normalized, key=lambda item: item[0])
+    return sorted(normalized)
 
 
 def _compute_gaps(sorted_lons: list[tuple[float, str]]) -> list[tuple[float, int, int]]:
@@ -595,7 +596,9 @@ def _compute_gaps(sorted_lons: list[tuple[float, str]]) -> list[tuple[float, int
     gaps: list[tuple[float, int, int]] = []
     for i in range(n):
         j = (i + 1) % n
-        gap = (sorted_lons[j][0] - sorted_lons[i][0]) % 360.0
+        gap = sorted_lons[j][0] - sorted_lons[i][0]
+        if j == 0:
+            gap += 360.0
         gaps.append((gap, i, j))
     return gaps
 

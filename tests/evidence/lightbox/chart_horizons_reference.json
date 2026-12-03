@@ -1,0 +1,295 @@
+{
+  "source": "NASA JPL Horizons observer tables, quantities 20 and 31",
+  "retrieved_date": "2026-12-03",
+  "ephemeris": "DE441",
+  "frame_boundary": "Horizons apparent observer ecliptic of date uses IAU76/80; Moira uses IAU2006/2000A.",
+  "scenarios": {
+    "j2000-geocentric": {
+      "reference_center": "500@399",
+      "site_lon_lat_elev_km": null,
+      "body_samples": {
+        "Sun": {
+          "command": "10",
+          "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%2710%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&TLIST_TYPE=%27JD%27&TLIST=%272451544.995742870495+2451545.000742870383+2451545.005742870271%27&TIME_TYPE=%27TT%27&CAL_FORMAT=%27JD%27&QUANTITIES=%2720%2C31%27&REF_SYSTEM=%27ICRF%27&APPARENT=%27AIRLESS%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+          "response_sha256": "4b605c96e86c71abaafac881c9c75608c50a6418d6a6d0a1ce00d77fb60e679a",
+          "samples": [
+            {
+              "jd_tt": 2451544.99574287,
+              "distance_au": 0.98332766333764,
+              "longitude_deg": 280.363812,
+              "latitude_deg": 0.0002381
+            },
+            {
+              "jd_tt": 2451545.00074287,
+              "distance_au": 0.983327626527,
+              "longitude_deg": 280.3689092,
+              "latitude_deg": 0.0002381
+            },
+            {
+              "jd_tt": 2451545.00574287,
+              "distance_au": 0.98332758982679,
+              "longitude_deg": 280.3740064,
+              "latitude_deg": 0.000238
+            }
+          ]
+        },
+        "Moon": {
+          "command": "301",
+          "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27301%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&TLIST_TYPE=%27JD%27&TLIST=%272451544.995742870495+2451545.000742870383+2451545.005742870271%27&TIME_TYPE=%27TT%27&CAL_FORMAT=%27JD%27&QUANTITIES=%2720%2C31%27&REF_SYSTEM=%27ICRF%27&APPARENT=%27AIRLESS%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+          "response_sha256": "84bbaea343eb408188621b2e2ba207e4a893359dd1318a0858825da61a6641b2",
+          "samples": [
+            {
+              "jd_tt": 2451544.99574287,
+              "distance_au": 0.00268989628691,
+              "longitude_deg": 223.2636776,
+              "latitude_deg": 5.1716295
+            },
+            {
+              "jd_tt": 2451545.00074287,
+              "distance_au": 0.00268998925443,
+              "longitude_deg": 223.323786,
+              "latitude_deg": 5.1707422
+            },
+            {
+              "jd_tt": 2451545.00574287,
+              "distance_au": 0.00269008204895,
+              "longitude_deg": 223.3838908,
+              "latitude_deg": 5.1698491
+            }
+          ]
+        },
+        "Mercury": {
+          "command": "199",
+          "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&TLIST_TYPE=%27JD%27&TLIST=%272451544.995742870495+2451545.000742870383+2451545.005742870271%27&TIME_TYPE=%27TT%27&CAL_FORMAT=%27JD%27&QUANTITIES=%2720%2C31%27&REF_SYSTEM=%27ICRF%27&APPARENT=%27AIRLESS%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+          "response_sha256": "ed5955d3807f2b8326e4aebf401a8ef868ded5c48abc86d9fce889c65e8c9013",
+          "samples": [
+            {
+              "jd_tt": 2451544.99574287,
+              "distance_au": 1.41544637587347,
+              "longitude_deg": 271.8814887,
+              "latitude_deg": -0.9943315
+            },
+            {
+              "jd_tt": 2451545.00074287,
+              "distance_au": 1.41546946905133,
+              "longitude_deg": 271.8892699,
+              "latitude_deg": -0.994819
+            },
+            {
+              "jd_tt": 2451545.00574287,
+              "distance_au": 1.41549254855055,
+              "longitude_deg": 271.8970512,
+              "latitude_deg": -0.9953065
+            }
+          ]
+        },
+        "Venus": {
+          "command": "299",
+          "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27299%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&TLIST_TYPE=%27JD%27&TLIST=%272451544.995742870495+2451545.000742870383+2451545.005742870271%27&TIME_TYPE=%27TT%27&CAL_FORMAT=%27JD%27&QUANTITIES=%2720%2C31%27&REF_SYSTEM=%27ICRF%27&APPARENT=%27AIRLESS%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+          "response_sha256": "e5db3c47212792550c508ffeb608d4694181dcaf3d37355cd740ed7f47bccd2d",
+          "samples": [
+            {
+              "jd_tt": 2451544.99574287,
+              "distance_au": 1.13754682084847,
+              "longitude_deg": 241.5597342,
+              "latitude_deg": 2.0664952
+            },
+            {
+              "jd_tt": 2451545.00074287,
+              "distance_au": 1.137579242454,
+              "longitude_deg": 241.5657794,
+              "latitude_deg": 2.0663548
+            },
+            {
+              "jd_tt": 2451545.00574287,
+              "distance_au": 1.13761166335734,
+              "longitude_deg": 241.5718246,
+              "latitude_deg": 2.0662144
+            }
+          ]
+        },
+        "Mars": {
+          "command": "4",
+          "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%274%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&TLIST_TYPE=%27JD%27&TLIST=%272451544.995742870495+2451545.000742870383+2451545.005742870271%27&TIME_TYPE=%27TT%27&CAL_FORMAT=%27JD%27&QUANTITIES=%2720%2C31%27&REF_SYSTEM=%27ICRF%27&APPARENT=%27AIRLESS%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+          "response_sha256": "4222239e4fcf52b5c5c7ebbd778acc359df7138dbfaf1ca6ddd51f45a42a6b3a",
+          "samples": [
+            {
+              "jd_tt": 2451544.99574287,
+              "distance_au": 1.84966074962206,
+              "longitude_deg": 327.9594137,
+              "latitude_deg": -1.0678375
+            },
+            {
+              "jd_tt": 2451545.00074287,
+              "distance_au": 1.84968786270409,
+              "longitude_deg": 327.9632921,
+              "latitude_deg": -1.0677752
+            },
+            {
+              "jd_tt": 2451545.00574287,
+              "distance_au": 1.84971497585068,
+              "longitude_deg": 327.9671705,
+              "latitude_deg": -1.0677128
+            }
+          ]
+        },
+        "Jupiter": {
+          "command": "5",
+          "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%275%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&TLIST_TYPE=%27JD%27&TLIST=%272451544.995742870495+2451545.000742870383+2451545.005742870271%27&TIME_TYPE=%27TT%27&CAL_FORMAT=%27JD%27&QUANTITIES=%2720%2C31%27&REF_SYSTEM=%27ICRF%27&APPARENT=%27AIRLESS%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+          "response_sha256": "08db20a02a2e905e3742bfc76acfbf9e3ba097fafee669f3d814de2f80a8f973",
+          "samples": [
+            {
+              "jd_tt": 2451544.99574287,
+              "distance_au": 4.62109751934734,
+              "longitude_deg": 25.2528698,
+              "latitude_deg": -1.2622126
+            },
+            {
+              "jd_tt": 2451545.00074287,
+              "distance_au": 4.62117513332553,
+              "longitude_deg": 25.2530736,
+              "latitude_deg": -1.2621868
+            },
+            {
+              "jd_tt": 2451545.00574287,
+              "distance_au": 4.62125274906819,
+              "longitude_deg": 25.2532774,
+              "latitude_deg": -1.2621609
+            }
+          ]
+        },
+        "Saturn": {
+          "command": "6",
+          "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%276%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&TLIST_TYPE=%27JD%27&TLIST=%272451544.995742870495+2451545.000742870383+2451545.005742870271%27&TIME_TYPE=%27TT%27&CAL_FORMAT=%27JD%27&QUANTITIES=%2720%2C31%27&REF_SYSTEM=%27ICRF%27&APPARENT=%27AIRLESS%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+          "response_sha256": "2e3fb148582d066b2249db0df85d08c61ce7eb1d6d888f2b4c67bc7afab1da7f",
+          "samples": [
+            {
+              "jd_tt": 2451544.99574287,
+              "distance_au": 8.65272444056042,
+              "longitude_deg": 40.395749,
+              "latitude_deg": -2.4448803
+            },
+            {
+              "jd_tt": 2451545.00074287,
+              "distance_au": 8.65279637448809,
+              "longitude_deg": 40.3956492,
+              "latitude_deg": -2.4448565
+            },
+            {
+              "jd_tt": 2451545.00574287,
+              "distance_au": 8.65286831221697,
+              "longitude_deg": 40.3955495,
+              "latitude_deg": -2.4448328
+            }
+          ]
+        },
+        "Uranus": {
+          "command": "7",
+          "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%277%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&TLIST_TYPE=%27JD%27&TLIST=%272451544.995742870495+2451545.000742870383+2451545.005742870271%27&TIME_TYPE=%27TT%27&CAL_FORMAT=%27JD%27&QUANTITIES=%2720%2C31%27&REF_SYSTEM=%27ICRF%27&APPARENT=%27AIRLESS%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+          "response_sha256": "899abe5cf885d8faf22b3712f17c79b6741e0ca97a780c8ba6fcffd58d8e5cfe",
+          "samples": [
+            {
+              "jd_tt": 2451544.99574287,
+              "distance_au": 20.7271213148084,
+              "longitude_deg": 314.8089227,
+              "latitude_deg": -0.658325
+            },
+            {
+              "jd_tt": 2451545.00074287,
+              "distance_au": 20.7271707153903,
+              "longitude_deg": 314.8091744,
+              "latitude_deg": -0.6583238
+            },
+            {
+              "jd_tt": 2451545.00574287,
+              "distance_au": 20.7272201100452,
+              "longitude_deg": 314.8094261,
+              "latitude_deg": -0.6583226
+            }
+          ]
+        },
+        "Neptune": {
+          "command": "8",
+          "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%278%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&TLIST_TYPE=%27JD%27&TLIST=%272451544.995742870495+2451545.000742870383+2451545.005742870271%27&TIME_TYPE=%27TT%27&CAL_FORMAT=%27JD%27&QUANTITIES=%2720%2C31%27&REF_SYSTEM=%27ICRF%27&APPARENT=%27AIRLESS%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+          "response_sha256": "4ac47ecd5edc4ae913f7931a528877b565da047ceeb49b758cfff065a71f9b22",
+          "samples": [
+            {
+              "jd_tt": 2451544.99574287,
+              "distance_au": 31.0244640684602,
+              "longitude_deg": 303.192822,
+              "latitude_deg": 0.2350044
+            },
+            {
+              "jd_tt": 2451545.00074287,
+              "distance_au": 31.0244975954419,
+              "longitude_deg": 303.1929999,
+              "latitude_deg": 0.2350032
+            },
+            {
+              "jd_tt": 2451545.00574287,
+              "distance_au": 31.024531115656,
+              "longitude_deg": 303.1931777,
+              "latitude_deg": 0.2350021
+            }
+          ]
+        },
+        "Pluto": {
+          "command": "9",
+          "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%279%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&TLIST_TYPE=%27JD%27&TLIST=%272451544.995742870495+2451545.000742870383+2451545.005742870271%27&TIME_TYPE=%27TT%27&CAL_FORMAT=%27JD%27&QUANTITIES=%2720%2C31%27&REF_SYSTEM=%27ICRF%27&APPARENT=%27AIRLESS%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+          "response_sha256": "86c341ab23dff2a5520496be70b609b497ce5ee1d8c2661c35791fe9ec724699",
+          "samples": [
+            {
+              "jd_tt": 2451544.99574287,
+              "distance_au": 31.0644007621765,
+              "longitude_deg": 251.4545885,
+              "latitude_deg": 10.8552317
+            },
+            {
+              "jd_tt": 2451545.00074287,
+              "distance_au": 31.0643609565081,
+              "longitude_deg": 251.4547643,
+              "latitude_deg": 10.855239
+            },
+            {
+              "jd_tt": 2451545.00574287,
+              "distance_au": 31.0643211445025,
+              "longitude_deg": 251.4549401,
+              "latitude_deg": 10.8552463
+            }
+          ]
+        }
+      }
+    },
+    "eclipse-topocentric-moon": {
+      "reference_center": "coord@399",
+      "site_lon_lat_elev_km": "-74.006,40.7128,0.010",
+      "body_samples": {
+        "Moon": {
+          "command": "301",
+          "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27301%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27coord%40399%27&TLIST_TYPE=%27JD%27&TLIST=%272460409.245800741017+2460409.250800740905+2460409.255800740793%27&TIME_TYPE=%27TT%27&CAL_FORMAT=%27JD%27&QUANTITIES=%2720%2C31%27&REF_SYSTEM=%27ICRF%27&APPARENT=%27AIRLESS%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%27-74.006%2C40.7128%2C0.010%27",
+          "response_sha256": "d83879e30cf2667b414bc5986d851840c5796601f29aad670fbecee74e7fad30",
+          "samples": [
+            {
+              "jd_tt": 2460409.245800741,
+              "distance_au": 0.00237021328556,
+              "longitude_deg": 18.7187972,
+              "latitude_deg": -0.1231267
+            },
+            {
+              "jd_tt": 2460409.250800741,
+              "distance_au": 0.00237051654806,
+              "longitude_deg": 18.7725763,
+              "latitude_deg": -0.1078092
+            },
+            {
+              "jd_tt": 2460409.255800741,
+              "distance_au": 0.00237084882449,
+              "longitude_deg": 18.8265037,
+              "latitude_deg": -0.0926652
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -131,6 +131,7 @@ def _serialize_chart_reduction_truth(
         jd_ut=reduction.jd_ut,
         jd_ut1=reduction.jd_ut1,
         jd_tt=reduction.jd_tt,
+        major_body_ephemeris_jd_tt=reduction.major_body_ephemeris_jd_tt,
         delta_t_seconds=reduction.delta_t_seconds,
         obliquity_deg=reduction.obliquity_deg,
         time_unknown_requested=reduction.time_unknown_requested,

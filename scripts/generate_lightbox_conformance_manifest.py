@@ -3098,6 +3098,78 @@ def _attach_sidereal_residual(entry: dict[str, Any], receipt_path: Path) -> None
     _verify_measured_entry(entry, receipt, reference)
 
 
+CHART_BATCH_PROFILE_BY_SURFACE = {
+    surface_id: profile for profile, (surface_id, _) in replay.CHART_BATCH_SURFACES.items()
+}
+
+
+def _attach_chart_batch_residual(entry: dict[str, Any], receipt_path: Path) -> None:
+    profile = CHART_BATCH_PROFILE_BY_SURFACE[entry["surface_id"]]
+    _, claim_id = replay.CHART_BATCH_SURFACES[profile]
+    field = f"{profile}_residual"
+    receipt = _measured_receipt(
+        entry, receipt_path, claim_id=claim_id, field=field,
+        schema_version=replay.CHART_BATCH_MEASUREMENT_SCHEMA,
+        summarize=partial(replay.chart_batch_residual_measurement, surface=profile),
+    )
+    if receipt is None:
+        return
+    measurement = receipt[field]
+    if profile == "aspect_strength":
+        comparator = "Exact rational arithmetic on the admitted orb and window, plus the categorical whole-sign identity."
+        derivation = "Check the admitted orb window, copy its operands, subtract geometric headroom and normalize exactness. Use the categorical identity for a whole-sign vessel."
+        stages = [
+            ("admission", "Check admitted geometry", ["AspectData or DeclinationAspect"], ["valid numeric operands or whole-sign category"]),
+            ("strength", "Compute geometric strength", ["admitted orb and allowed orb"], ["orb", "allowed orb", "surplus", "exactness"]),
+        ]
+        tolerance = "Orb and surplus residuals below 1e-12 degrees and exactness residual below 1e-15. Invalid vessels are refused."
+        scope = "The calculation takes the aspect admission as input. This measures arithmetic and domain semantics independently of how an aspect was detected or interpreted."
+        unit = "degrees and unitless ratio"
+    elif profile == "chart_shape":
+        comparator = "Jones source-based worked geometry with independently constructed circular gaps, body-dependent orbs and expected detector outcomes."
+        derivation = "Obtain the ten chart longitudes, normalize and order them, compute all forward gaps, apply the ordered detectors, then serialize the chosen geometry and its trace."
+        stages = [
+            ("geometry", "Recover the ordered wheel", ["ten planet longitudes"], ["ordered points", "gaps", "applicable boundary orbs"]),
+            ("detectors", "Apply the ordered Jones detectors", ["ordered points and gaps"], ["selected shape", "leading or handle planet", "clusters", "detector trace"]),
+        ]
+        tolerance = "Angular differences below 1e-12 degrees with zero decision mismatches in the seven types and the coincident limit."
+        scope = "Fixtures supply the chart's ten planet longitudes to the live REST classifier. The result follows the declared deterministic thresholds and tie-breaks. The fixture does not measure natal ephemerides or interpretation."
+        unit = "degrees and mismatches"
+    else:
+        comparator = "Frozen JPL Horizons DE441 observer quantities 20 and 31 for the sampled major bodies, plus independently selected position and node calls for chart assembly."
+        derivation = "Resolve civil time, separate the civil TT from the reader-bound major-body TT, evaluate selected apparent positions and optional nodes, and serialize the result and reduction stages."
+        stages = [
+            ("clock", "Resolve civil and reader-bound epochs", ["aware civil datetime", "admitted reader"], ["civil JD", "UT1", "civil TT", "major-body ephemeris TT when present"]),
+            ("outputs", "Assemble and serialize the chart", ["epochs", "requested body and node selection", "optional observer"], ["apparent positions", "nodes", "frame and observer trace"]),
+        ]
+        tolerance = "Sampled direction below 1 arcsecond geocentric and 2 arcseconds topocentric, range below 0.25 and 2 km respectively, and sampled geocentric rate below 0.002 degrees/day. Assembly cases require zero field mismatches."
+        scope = "The numerical authority comparison uses a J2000 geocentric snapshot and an April 2024 topocentric Moon. Horizons and Moira use different true-of-date frame realizations. Separate composition cases verify body selection, catalog routing, nodes, unknown-time handling and historical clocks. Individual catalog orbit accuracy and interpretive claims fall outside this comparison."
+        unit = "arcseconds, kilometres, degrees/day, and mismatches"
+
+    stage = entry["stage_derivation"]
+    stage["derivation_summary"] = derivation
+    stage["stages"] = [
+        {"stage_id": stage_id, "label": label, "operation": label,
+         "inputs": inputs, "outputs": outputs, "corrections": [], "references": stage["references"]}
+        for stage_id, label, inputs, outputs in stages
+    ]
+    metrics = {
+        "operand_degrees": "orb operands (deg)", "surplus_degrees": "surplus (deg)",
+        "exactness_ratio": "exactness (ratio)", "angular_degrees": "geometry (deg)",
+        "decision_mismatches": "decision mismatches", "direction_arcsec": "direction (arcsec)",
+        "distance_km": "distance (km)", "speed_deg_per_day": "rate (deg/day)", "field_mismatches": "field mismatches",
+    }
+    observed = ", ".join(
+        f"{value:.10g} {metrics[metric]}" for metric, value in measurement["max_abs_residuals"].items()
+    )
+    _finish_measured_admission(
+        entry, receipt, receipt_path, comparator=comparator,
+        corpus=[sample["case"] for sample in measurement["samples"]],
+        metric="Maximum absolute residual for each measured field",
+        tolerance=tolerance, observed=observed, limitation=scope, unit=unit,
+    )
+
+
 def _attach_time_scale_residual(entry: dict[str, Any], receipt_path: Path) -> None:
     surface = entry["surface_id"].removeprefix("python:moira.facade:")
     field = f"{surface}_residual"
@@ -3393,6 +3465,10 @@ def _attach_ecliptic_residual(entry: dict[str, Any], receipt_path: Path) -> None
 
 
 MEASURED_SURFACE_LABELS = {
+    "python:moira.facade:aspect_strength": "Admitted aspect strength",
+    "rest:POST:/v1/chart-shape/classify": "Jones chart-shape HTTP result",
+    "rest:POST:/v1/chart": "Primary chart result",
+    "rest:POST:/v1/chart/reduction": "Chart reduction result",
     "python:moira.facade:utc_to_tt": "Civil time to Terrestrial Time",
     "python:moira.facade:utc_to_ut1": "Civil time to Universal Time",
     "python:moira.facade:delta_t_from_jd": "TT minus UT1",
@@ -3439,7 +3515,9 @@ def build_manifest(
                 engine_version=engine_version,
                 inventory_fingerprint=fingerprint,
             )
-            if row["surface_id"] == replay.SIDEREAL_SURFACE_ID:
+            if row["surface_id"] in CHART_BATCH_PROFILE_BY_SURFACE:
+                _attach_chart_batch_residual(entry, receipt_path)
+            elif row["surface_id"] == replay.SIDEREAL_SURFACE_ID:
                 _attach_sidereal_residual(entry, receipt_path)
             elif row["surface_id"].removeprefix("python:moira.facade:") in replay.TIME_SCALE_CASES:
                 _attach_time_scale_residual(entry, receipt_path)

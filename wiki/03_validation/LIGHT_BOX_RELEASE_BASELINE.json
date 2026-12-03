@@ -1,12 +1,12 @@
 {
   "schema_version": "moira.lightbox-release-baseline/v2",
   "baseline_date": "2026-12-03",
-  "source_parent_revision": "b6ade286fb7fa175f9ecd7e8eb084a7c54e7c716",
+  "source_parent_revision": "f19ef44b87bdd507240594cc34326c1d6bee707c",
   "engine_version": "7.0.0",
-  "inventory_fingerprint_sha256": "4b4769f88d537ce3e9125f3d72aacb6d7b1adfb4e27b1f287b8f631efeaa3d91",
-  "canonical_entries": 1503,
+  "inventory_fingerprint_sha256": "569652f562c9224782ca8f7ff4c5ed09bb1fcc2a1117942dc984079ead4cc60f",
+  "canonical_entries": 1504,
   "minimum_partial": 219,
-  "maximum_unresolved": 1284,
+  "maximum_unresolved": 1285,
   "production_user_entries": 181,
   "maximum_production_user_unresolved": 0,
   "reviewed_families": 189,
@@ -14,9 +14,9 @@
   "boundary": "This baseline prevents public-surface drift and silent regression of reviewed coverage. It is not an accuracy baseline and does not certify unresolved calculations. Updating it requires a deliberate regenerated inventory and review.",
   "review": {
     "from_baseline_date": "2026-12-03",
-    "surface_change": "Current Moira main adds 13 Python exports and 0 REST operations, with 1 changed Python contracts and 0 changed REST contracts. The existing UranianPictureProfile vessel adds a defaulted groups field. There are no removed or reclassified surfaces. The additional canonical calculations are Uranian operations.",
-    "product_use": "Reviewed rebind of the October 31 audit. The consumer revisions, callsites, audit date and 181 production-user calculations are preserved. The additional Uranian operations have no reviewed product usage.",
-    "admissions": "The canonical denominator rises from 1,499 to 1,503. All 4 new rows enter unresolved. Existing reviewed calculations retain their requirements. Measured rows advance only on their matching exact-source receipts. New structural families are uranian-houses, uranian-timing.",
+    "surface_change": "Current Moira main adds the Uranian axis discovery calculation and two Uranian result vessels. UranianHouseProfile adds a house-picture method. Six REST operations share the new optional reader-bound major-body TT field. No public operations were removed or reclassified.",
+    "product_use": "The October 31 consumer revisions, callsites, audit date and 181 P0 calculations carry forward. Product usage of the new Uranian calculation remains unaudited.",
+    "admissions": "The denominator changes from 1,503 to 1,504. Uranian axis discovery enters unresolved. Existing reviewed calculations retain their evidence requirements. The reviewed family set is unchanged.",
     "unchanged": "The floor of 219 reviewed admissions, 181 production-user calculations, zero unresolved production-user calculations, and a minimum of 69 passing replay contracts carry forward."
   }
 }
