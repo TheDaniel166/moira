@@ -1121,9 +1121,9 @@
       "canonical_surface_count": 14,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
-        "conformant": 0,
+        "conformant": 4,
         "not_applicable": 0,
-        "partial": 4,
+        "partial": 0,
         "unresolved": 10
       },
       "documentation_leads": [
@@ -3772,9 +3772,9 @@
       "canonical_surface_count": 21,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
-        "conformant": 0,
+        "conformant": 7,
         "not_applicable": 0,
-        "partial": 12,
+        "partial": 5,
         "unresolved": 9
       },
       "documentation_leads": [
@@ -5639,9 +5639,9 @@
       "canonical_surface_count": 4,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
-        "conformant": 0,
+        "conformant": 2,
         "not_applicable": 0,
-        "partial": 2,
+        "partial": 0,
         "unresolved": 2
       },
       "documentation_leads": [
@@ -10038,9 +10038,9 @@
     "production_user_surface_count": 181,
     "reviewed_families": 189,
     "surface_conformance_counts": {
-      "conformant": 0,
+      "conformant": 13,
       "not_applicable": 0,
-      "partial": 219,
+      "partial": 206,
       "unresolved": 1284
     }
   }
