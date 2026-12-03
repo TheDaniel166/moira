@@ -27,8 +27,8 @@ A family disposition is not a conformance score. `Strong exemplar` means a patte
 
 | Per-surface conformance | Canonical surfaces |
 |---|---:|
-| `conformant` | 17 |
-| `partial` | 202 |
+| `conformant` | 18 |
+| `partial` | 201 |
 | `not_applicable` | 0 |
 | `unresolved` | 1285 |
 
@@ -144,7 +144,7 @@ A family disposition is not a conformance score. `Strong exemplar` means a patte
 | `narayana` | `specialist-and-compositional` | `partial` | `stage_5_remaining_tail` | 2 | 0 | 0 | 2 | 2 | 0 |
 | `natal-discovery` | `specialist-and-compositional` | `partial` | `stage_3_product_use` | 3 | 3 | 3 | 0 | 0 | 0 |
 | `nine-parts` | `vedic-and-electional` | `partial` | `stage_5_remaining_tail` | 1 | 0 | 0 | 1 | 0 | 0 |
-| `nodes` | `astronomy-and-chart-core` | `partial` | `stage_3_product_use,stage_5_remaining_tail` | 8 | 1 | 2 | 6 | 0 | 0 |
+| `nodes` | `astronomy-and-chart-core` | `partial` | `stage_3_product_use,stage_5_remaining_tail` | 8 | 1 | 1 | 6 | 0 | 0 |
 | `obliquity` | `astronomy-and-chart-core` | `partial` | `stage_3_product_use,stage_5_remaining_tail` | 4 | 1 | 0 | 2 | 0 | 0 |
 | `observances` | `specialist-and-compositional` | `partial` | `stage_5_remaining_tail` | 1 | 0 | 0 | 1 | 1 | 0 |
 | `occultations` | `phenomena-and-visibility` | `major_gap` | `stage_4_phenomena_relationships` | 8 | 0 | 0 | 8 | 0 | 0 |

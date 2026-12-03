@@ -20,8 +20,8 @@ Aliases remain visible but do not inflate the canonical denominator. Numeric res
 | All entries | 1508 |
 | Canonical entries | 1504 |
 | Alias entries | 4 |
-| Canonical conformant | 17 |
-| Canonical partial | 202 |
+| Canonical conformant | 18 |
+| Canonical partial | 201 |
 | Canonical not applicable | 0 |
 | Canonical unresolved | 1285 |
 
@@ -29,18 +29,24 @@ Aliases remain visible but do not inflate the canonical denominator. Numeric res
 
 | Disposition | Count |
 |---|---:|
-| `numeric` | 17 |
+| `numeric` | 21 |
 | `invariant` | 0 |
 | `doctrine_source` | 0 |
 | `regression_parity` | 0 |
 | `not_applicable` | 0 |
-| `unresolved` | 1487 |
+| `unresolved` | 1483 |
 
 ### Admitted aspect strength
 
 Exact-source replay measured a maximum absolute residual for each measured field of 0 exactness (ratio), 0 orb operands (deg), 0 surplus (deg). Orb and surplus residuals below 1e-12 degrees and exactness residual below 1e-15. Invalid vessels are refused.
 
 The calculation takes the aspect admission as input. This measures arithmetic and domain semantics independently of how an aspect was detected or interpreted.
+
+### Dated Python house cusps
+
+Exact-source replay measured a maximum circular cusp longitude residual of 0.0004737608195 degrees across 15 systems. Circular difference strictly below 0.001 degrees per compared cusp.
+
+The dated corpus exercises normal dispatch and the Python house path. The rows remain Partial pending direct measured evidence for the 12 additional house systems and remaining polar and policy modes.
 
 ### Julian date to civil datetime
 
@@ -96,6 +102,12 @@ Exact-source replay measured a maximum absolute wrapped angular residual of 0.00
 
 The sampled cases cover mean mode and all apparent correction combinations at five epochs with derived and explicit TT. Both sides use the same TT coordinate. The explicit TT offsets and caller corrections exercise routing with synthetic inputs. The experiment does not establish the physical accuracy of Delta T or of caller-supplied corrections outside those inputs.
 
+### True osculating lunar apogee
+
+Exact-source replay measured a maximum wrapped longitude and signed-rate residual of 0.003902398839 arcsec longitude, 2.077769068e-07 degrees/day rate. Longitude below 0.01 arcseconds and signed rate below 0.000002 degrees/day per case.
+
+Bounds the osculating apogee longitude and signed finite-difference rate at the sampled dates.
+
 ### True obliquity angle
 
 Exact-source replay measured a maximum absolute angular residual of 2.841257469e-05 arcsec scalar across 10 epoch/backend cases. Each component or scalar residual is strictly below 0.001 arcsec.
@@ -137,6 +149,18 @@ Fixtures supply the chart's ten planet longitudes to the live REST classifier. T
 Exact-source replay measured a maximum absolute residual for each measured field of 0.0631555558 direction (arcsec), 0.2588129392 distance (km), 0 field mismatches, 6.477314712e-06 rate (deg/day). Sampled direction below 1 arcsecond geocentric and 2 arcseconds topocentric, range below 0.25 and 2 km respectively, and sampled geocentric rate below 0.002 degrees/day. Assembly cases require zero field mismatches.
 
 The numerical authority comparison uses a J2000 geocentric snapshot and an April 2024 topocentric Moon. Horizons and Moira use different true-of-date frame realizations. Separate composition cases verify body selection, catalog routing, nodes, unknown-time handling and historical clocks. Individual catalog orbit accuracy and interpretive claims fall outside this comparison.
+
+### Dated houses HTTP result
+
+Exact-source replay measured a maximum circular cusp longitude residual of 2.649331066e-07 degrees across 15 systems. Circular difference strictly below 0.001 degrees per compared cusp.
+
+The HTTP comparison measures one nonpolar figure per represented system. The rows remain Partial pending direct measured evidence for the 12 additional house systems and remaining polar and policy modes.
+
+### Dated houses reduction result
+
+Exact-source replay measured a maximum circular cusp longitude residual of 2.649331066e-07 degrees across 15 systems. Circular difference strictly below 0.001 degrees per compared cusp.
+
+The HTTP comparison measures one nonpolar figure per represented system. The rows remain Partial pending direct measured evidence for the 12 additional house systems and remaining polar and policy modes.
 
 ## Required per-surface contract
 
@@ -283,7 +307,7 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:calculate_dispositorship_subsystem_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/dignities.py:3493` |
 | `python:moira.facade:calculate_galactic_houses` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/galactic_houses.py:626` |
 | `python:moira.facade:calculate_harmonic` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira/harmonics.py:887` |
-| `python:moira.facade:calculate_houses` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira/houses.py:4210` |
+| `python:moira.facade:calculate_houses` | `canonical` | `calculation` | `partial` | `embedded_result` | `numeric` | `embedded_result,generated_documentation` | `not_verified` | `moira/houses.py:4210` |
 | `python:moira.facade:calculate_longevity` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/longevity.py:387` |
 | `python:moira.facade:calculate_lot_chart_condition_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/lots.py:3039` |
 | `python:moira.facade:calculate_lot_condition_network_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/lots.py:3068` |
@@ -985,7 +1009,7 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:triplicity_score` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/triplicity.py:320` |
 | `python:moira.facade:tropical_to_sidereal` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:737` |
 | `python:moira.facade:tropical_to_sidereal_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:758` |
-| `python:moira.facade:true_lilith` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/nodes.py:452` |
+| `python:moira.facade:true_lilith` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,source_only,generated_documentation` | `verified` | `moira/nodes.py:452` |
 | `python:moira.facade:true_lilith_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/nodes.py:494` |
 | `python:moira.facade:true_obliquity` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,source_only,generated_documentation` | `verified` | `moira/obliquity.py:103` |
 | `python:moira.facade:true_obliquity_with_truth` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,source_only,generated_documentation` | `verified` | `moira/obliquity.py:123` |
@@ -1288,7 +1312,7 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `rest:POST:/v1/horary/lilly-moon` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/horary.py:81` |
 | `rest:POST:/v1/horary/lilly-reception` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/horary.py:67` |
 | `rest:POST:/v1/horary/perfection-routes` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/horary.py:51` |
-| `rest:POST:/v1/houses` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,paired_reduction_endpoint,generated_documentation` | `not_verified` | `moira_server/routers/chart.py:107` |
+| `rest:POST:/v1/houses` | `canonical` | `calculation` | `partial` | `embedded_result` | `numeric` | `embedded_result,paired_reduction_endpoint,generated_documentation` | `not_verified` | `moira_server/routers/chart.py:107` |
 | `rest:POST:/v1/houses/armc` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/chart.py:138` |
 | `rest:POST:/v1/houses/compare` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/chart.py:145` |
 | `rest:POST:/v1/houses/dynamics` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/chart.py:128` |
@@ -1296,7 +1320,7 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `rest:POST:/v1/houses/dynamics/armc` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/chart.py:162` |
 | `rest:POST:/v1/houses/placements/compare` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/chart.py:152` |
 | `rest:POST:/v1/houses/polar-admissibility` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/chart.py:185` |
-| `rest:POST:/v1/houses/reduction` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,paired_reduction_endpoint,generated_documentation` | `not_verified` | `moira_server/routers/chart.py:118` |
+| `rest:POST:/v1/houses/reduction` | `canonical` | `calculation` | `partial` | `embedded_result` | `numeric` | `embedded_result,paired_reduction_endpoint,generated_documentation` | `not_verified` | `moira_server/routers/chart.py:118` |
 | `rest:POST:/v1/huber/age-point` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:102` |
 | `rest:POST:/v1/huber/age-point-contacts` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:126` |
 | `rest:POST:/v1/huber/chart-intensity-profile` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/huber.py:118` |

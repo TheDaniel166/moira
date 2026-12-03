@@ -4,7 +4,7 @@
 
 - Engine version: `7.0.0`
 - Inventory structural fingerprint: `569652f562c9224782ca8f7ff4c5ed09bb1fcc2a1117942dc984079ead4cc60f`
-- Evidence source revision: `8bb830c2af84cde3d900efd9aa7597e0e03e58a5`
+- Evidence source revision: `1754b0290067047f2979973fe840768556a39558`
 - Artifact status: `exact_source_revision`
 - Publication disposition: `exact_release_status`
 
@@ -14,8 +14,8 @@ The Light Box doctrine is preserved. Universal current-release conformance is **
 
 | Per-surface status | Canonical calculations | P0 product-source calculations |
 |---|---:|---:|
-| Conformant | 17 | 13 |
-| Partial | 202 | 168 |
+| Conformant | 18 | 14 |
+| Partial | 201 | 167 |
 | Not applicable | 0 | 0 |
 | Unresolved | 1285 | 0 |
 

@@ -3188,6 +3188,7 @@
         "wiki/03_release/RELEASE_NOTES_6.8.2.md",
         "wiki/03_validation/CATEGORICAL_BOUNDARY_LEDGER_2026-05-04.md",
         "wiki/03_validation/EXPERIMENTAL_POLAR_HOUSE_PROOF.md",
+        "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
         "wiki/03_validation/PROVENANCE_REVIEW_RESPONSE_2026-04-15.md",
         "wiki/03_validation/SWISS_EPHEMERIS_EXTENSIBILITY_ROADMAP.md",
         "wiki/03_validation/SWISS_EPHEMERIS_NONE_SUPPORT_REPORT.md",
@@ -5570,9 +5571,9 @@
       "canonical_surface_count": 8,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
-        "conformant": 0,
+        "conformant": 1,
         "not_applicable": 0,
-        "partial": 2,
+        "partial": 1,
         "unresolved": 6
       },
       "documentation_leads": [
@@ -5592,6 +5593,7 @@
         "wiki/03_release/COMPATIBILITY_NOTES_6.2.2.md",
         "wiki/03_release/RELEASE_NOTES_6.2.2.md",
         "wiki/03_release/RELEASE_NOTES_6.7.0.md",
+        "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
         "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
         "wiki/03_validation/SWISS_EPHEMERIS_EXTENSIBILITY_ROADMAP.md",
         "wiki/03_validation/SWISS_EPHEMERIS_NONE_SUPPORT_REPORT.md",
@@ -10040,9 +10042,9 @@
     "production_user_surface_count": 181,
     "reviewed_families": 189,
     "surface_conformance_counts": {
-      "conformant": 17,
+      "conformant": 18,
       "not_applicable": 0,
-      "partial": 202,
+      "partial": 201,
       "unresolved": 1285
     }
   }

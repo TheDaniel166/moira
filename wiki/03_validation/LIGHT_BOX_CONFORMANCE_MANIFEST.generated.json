@@ -12607,8 +12607,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#d3204552b399f42443b67774fc7f8476cfb62fce2abbe0ea03c0bb4a386f5248",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#998538ada07ad25e62db0e613ae13b06f8a549014437d8cc10d20c737e5c1d12",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -12628,8 +12628,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#d3204552b399f42443b67774fc7f8476cfb62fce2abbe0ea03c0bb4a386f5248",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#998538ada07ad25e62db0e613ae13b06f8a549014437d8cc10d20c737e5c1d12",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -12650,8 +12650,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#d3204552b399f42443b67774fc7f8476cfb62fce2abbe0ea03c0bb4a386f5248",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#998538ada07ad25e62db0e613ae13b06f8a549014437d8cc10d20c737e5c1d12",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -12665,8 +12665,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#d3204552b399f42443b67774fc7f8476cfb62fce2abbe0ea03c0bb4a386f5248",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#998538ada07ad25e62db0e613ae13b06f8a549014437d8cc10d20c737e5c1d12",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -12681,8 +12681,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#d3204552b399f42443b67774fc7f8476cfb62fce2abbe0ea03c0bb4a386f5248",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#998538ada07ad25e62db0e613ae13b06f8a549014437d8cc10d20c737e5c1d12",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -12693,8 +12693,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#d3204552b399f42443b67774fc7f8476cfb62fce2abbe0ea03c0bb4a386f5248",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#998538ada07ad25e62db0e613ae13b06f8a549014437d8cc10d20c737e5c1d12",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": {
@@ -12704,8 +12704,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#d3204552b399f42443b67774fc7f8476cfb62fce2abbe0ea03c0bb4a386f5248",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#998538ada07ad25e62db0e613ae13b06f8a549014437d8cc10d20c737e5c1d12",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -12774,11 +12774,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#d3204552b399f42443b67774fc7f8476cfb62fce2abbe0ea03c0bb4a386f5248",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#998538ada07ad25e62db0e613ae13b06f8a549014437d8cc10d20c737e5c1d12",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
-        "source_revision": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5",
+        "source_revision": "1754b0290067047f2979973fe840768556a39558",
         "verification_status": "verified"
       },
       "residual": {
@@ -12790,8 +12790,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#d3204552b399f42443b67774fc7f8476cfb62fce2abbe0ea03c0bb4a386f5248",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#998538ada07ad25e62db0e613ae13b06f8a549014437d8cc10d20c737e5c1d12",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": "Orb and surplus residuals below 1e-12 degrees and exactness residual below 1e-15. Invalid vessels are refused.",
@@ -38501,10 +38501,19 @@
       "entry_role": "canonical",
       "evidence": {
         "authority_comparator": {
-          "disposition": "unresolved",
-          "notes": "Authority comparator has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#998538ada07ad25e62db0e613ae13b06f8a549014437d8cc10d20c737e5c1d12",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
+            }
+          ],
+          "values": [
+            "Frozen Swiss Ephemeris 2.10.02a dated tropical house cusp records."
+          ]
         },
         "classes": [
           "doctrine_source",
@@ -38512,492 +38521,122 @@
           "regression"
         ],
         "corpus": {
-          "disposition": "unresolved",
-          "notes": "Release-bound corpus has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#998538ada07ad25e62db0e613ae13b06f8a549014437d8cc10d20c737e5c1d12",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
+            }
+          ],
+          "values": [
+            "normal/B",
+            "normal/C",
+            "normal/E",
+            "normal/H",
+            "normal/K",
+            "normal/M",
+            "normal/O",
+            "normal/P",
+            "normal/R",
+            "normal/T",
+            "normal/U",
+            "normal/V",
+            "normal/W",
+            "normal/X",
+            "normal/Y",
+            "python/B",
+            "python/C",
+            "python/E",
+            "python/H",
+            "python/K",
+            "python/M",
+            "python/O",
+            "python/P",
+            "python/R",
+            "python/T",
+            "python/U",
+            "python/V",
+            "python/W",
+            "python/X",
+            "python/Y"
+          ]
         },
         "disposition": "partial",
         "exclusions": {
           "disposition": "documented",
-          "notes": "The admission is deliberately narrower than full Light Box conformance.",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "source",
-              "label": "Owning public transport source for this structural admission.",
-              "target": "moira/houses.py#L4210",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#998538ada07ad25e62db0e613ae13b06f8a549014437d8cc10d20c737e5c1d12",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
-            "No external-authority accuracy result, universal family coverage, or current-release numerical residual is claimed by this structural admission."
+            "The dated corpus exercises normal dispatch and the Python house path. The rows remain Partial pending direct measured evidence for the 12 additional house systems and remaining polar and policy modes."
           ]
         },
         "metric": {
-          "disposition": "unresolved",
-          "notes": "Release-bound metric has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "notes": "Existing test and documentation sources support structural review, but no replayed exact-release receipt has yet been admitted.",
-        "observed_result": {
-          "disposition": "unresolved",
-          "notes": "Release-bound observed result has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "receipts": [],
-        "tolerance_or_invariant": {
-          "disposition": "partial",
-          "notes": "These are candidate evidence sources, not a replayed exact-release receipt.",
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_dorotheus_electional_de441.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_houses_external_reference.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_houses_polar_external_reference.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_muhurta_dosha_ephemeris.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_muhurta_lagna_ephemeris.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_panchanga_shuddhi_ephemeris.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_forecasting_routes.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_vedic_wave4.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/test_api_reference_validation.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/tools/ritual.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_adversarial_dual_singularities.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_adversarial_house_singularities.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_adversarial_triple_singularities.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_chart_metadata_truth.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_derived_houses.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_doctrine_alignment.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_equal_mc.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_experimental_alcabitius.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_experimental_campanus.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_experimental_koch.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_experimental_placidus.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_experimental_regiomontanus.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_experimental_topocentric.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_hermetic_decans.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_horary_public_api.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_angle_branches.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_angularity.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_boundary.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_classification.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_comparison.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_distribution.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_dynamics.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_equatorial_division_geometry.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_event_root_geometry.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_hardening.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_inspectability.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_local_horizon_geometry.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_membership.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_pole_height_geometry.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_policy.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_projection_geometry.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_public_api.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_quadrant.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_quadrant_assembly.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_sidereal_frame.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_house_truth_preservation.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_huber.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_makransky_sunshine.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_moira_progressions.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_moira_synastry.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_mundane.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_phase2_helpers.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_polar_house_breadth_gauntlet.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_varshaphal.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_vertex_oracle.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "CHANGELOG.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "docs/architecture/MOIRA_SERVER_IMPLEMENTATION_PLAN.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "docs/superpowers/plans/2026-05-04-conftest-fixture-adoption.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "docs/superpowers/plans/2026-05-20-adversarial-singularity-tests.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/02_standards/API_REFERENCE.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/02_standards/HOUSES_BACKEND_STANDARD.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/02_standards/STELLIUM_ANALYSIS_STANDARD.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_release/COMPATIBILITY_NOTES_2.0.0.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_release/COMPATIBILITY_NOTES_5.2.1.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_release/RELEASE_NOTES_5.2.1.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_release/RELEASE_NOTES_6.8.2.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_validation/EXPERIMENTAL_POLAR_HOUSE_PROOF.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_validation/SWISS_EPHEMERIS_EXTENSIBILITY_ROADMAP.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_validation/SWISS_EPHEMERIS_SYMBOL_TABLE.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/06_roadmap/HOUSES_SOVEREIGNTY_REMEDIATION_ROADMAP.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/06_roadmap/MOIRA_ROADMAP.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/07_audit/WESTERN_SYSTEMS_AUDIT.md",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#998538ada07ad25e62db0e613ae13b06f8a549014437d8cc10d20c737e5c1d12",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
-            "Typed response invariants and doctrine/source constraints are exercised by the linked test sources."
+            "Maximum circular cusp longitude residual"
+          ]
+        },
+        "notes": "The dated corpus exercises normal dispatch and the Python house path. The rows remain Partial pending direct measured evidence for the 12 additional house systems and remaining polar and policy modes.",
+        "observed_result": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#998538ada07ad25e62db0e613ae13b06f8a549014437d8cc10d20c737e5c1d12",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
+            }
+          ],
+          "values": [
+            "0.0004737608195 degrees across 15 systems"
+          ]
+        },
+        "receipts": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#998538ada07ad25e62db0e613ae13b06f8a549014437d8cc10d20c737e5c1d12",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
+          }
+        ],
+        "tolerance_or_invariant": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#998538ada07ad25e62db0e613ae13b06f8a549014437d8cc10d20c737e5c1d12",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
+            }
+          ],
+          "values": [
+            "Circular difference strictly below 0.001 degrees per compared cusp."
           ]
         }
       },
       "notes": [
-        "Stage 2 structural exemplar admitted through 'core_houses_and_aspect_strength_vessel'.",
-        "Partial is not conformant; residual, authority/corpus, and exact release identity remain unresolved."
+        "The dated corpus exercises normal dispatch and the Python house path. The rows remain Partial pending direct measured evidence for the 12 additional house systems and remaining polar and policy modes."
       ],
       "ownership": {
         "source_line": 4210,
@@ -39092,6 +38731,12 @@
           {
             "kind": "documentation",
             "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+            "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+            "version_identity": "7.0.0"
+          },
+          {
+            "kind": "documentation",
+            "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
             "target": "wiki/03_validation/SWISS_EPHEMERIS_EXTENSIBILITY_ROADMAP.md",
             "version_identity": "7.0.0"
           },
@@ -39136,13 +38781,20 @@
         "verification_status": "not_verified"
       },
       "residual": {
-        "disposition": "unresolved",
-        "metric": null,
-        "observed_result": null,
-        "rationale": "A structural exemplar does not establish the appropriate residual class or an observed exact-release result. No numeric residual is invented.",
-        "receipt_references": [],
-        "tolerance_or_invariant": null,
-        "unit": null
+        "disposition": "numeric",
+        "metric": "Maximum circular cusp longitude residual",
+        "observed_result": "0.0004737608195 degrees across 15 systems",
+        "rationale": "The dated corpus exercises normal dispatch and the Python house path. The rows remain Partial pending direct measured evidence for the 12 additional house systems and remaining polar and policy modes.",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#998538ada07ad25e62db0e613ae13b06f8a549014437d8cc10d20c737e5c1d12",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
+          }
+        ],
+        "tolerance_or_invariant": "Circular difference strictly below 0.001 degrees per compared cusp.",
+        "unit": "degrees"
       },
       "semantics": {
         "corrections": {
@@ -39225,6 +38877,12 @@
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/EXPERIMENTAL_POLAR_HOUSE_PROOF.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
               "version_identity": "7.0.0"
             },
             {
@@ -39353,6 +39011,12 @@
             {
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/SWISS_EPHEMERIS_EXTENSIBILITY_ROADMAP.md",
               "version_identity": "7.0.0"
             },
@@ -39471,6 +39135,12 @@
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/EXPERIMENTAL_POLAR_HOUSE_PROOF.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
               "version_identity": "7.0.0"
             },
             {
@@ -39599,6 +39269,12 @@
             {
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/SWISS_EPHEMERIS_EXTENSIBILITY_ROADMAP.md",
               "version_identity": "7.0.0"
             },
@@ -39717,6 +39393,12 @@
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/EXPERIMENTAL_POLAR_HOUSE_PROOF.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
               "version_identity": "7.0.0"
             },
             {
@@ -39845,6 +39527,12 @@
             {
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/SWISS_EPHEMERIS_EXTENSIBILITY_ROADMAP.md",
               "version_identity": "7.0.0"
             },
@@ -39963,6 +39651,12 @@
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/EXPERIMENTAL_POLAR_HOUSE_PROOF.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
               "version_identity": "7.0.0"
             },
             {
@@ -40091,6 +39785,12 @@
             {
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/SWISS_EPHEMERIS_EXTENSIBILITY_ROADMAP.md",
               "version_identity": "7.0.0"
             },
@@ -40209,6 +39909,12 @@
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/EXPERIMENTAL_POLAR_HOUSE_PROOF.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
               "version_identity": "7.0.0"
             },
             {
@@ -40339,6 +40045,12 @@
           {
             "kind": "documentation",
             "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+            "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+            "version_identity": "7.0.0"
+          },
+          {
+            "kind": "documentation",
+            "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
             "target": "wiki/03_validation/SWISS_EPHEMERIS_EXTENSIBILITY_ROADMAP.md",
             "version_identity": "7.0.0"
           },
@@ -40463,6 +40175,12 @@
                 "kind": "documentation",
                 "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
                 "target": "wiki/03_validation/EXPERIMENTAL_POLAR_HOUSE_PROOF.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
                 "version_identity": "7.0.0"
               },
               {
@@ -55602,8 +55320,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -55623,8 +55341,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -55666,8 +55384,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -55681,8 +55399,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -55697,8 +55415,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -55709,8 +55427,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": {
@@ -55720,8 +55438,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -55827,11 +55545,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
-        "source_revision": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5",
+        "source_revision": "1754b0290067047f2979973fe840768556a39558",
         "verification_status": "verified"
       },
       "residual": {
@@ -55843,8 +55561,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": "Absolute residual strictly below 1e-06 seconds per case.",
@@ -60280,8 +59998,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -60300,8 +60018,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -60342,8 +60060,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -60357,8 +60075,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -60373,8 +60091,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -60385,8 +60103,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": {
@@ -60396,8 +60114,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -60479,11 +60197,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
-        "source_revision": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5",
+        "source_revision": "1754b0290067047f2979973fe840768556a39558",
         "verification_status": "verified"
       },
       "residual": {
@@ -60495,8 +60213,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": "Absolute comparison residual strictly below 5e-06 seconds.",
@@ -66326,8 +66044,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -66346,8 +66064,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -66379,8 +66097,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -66394,8 +66112,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -66410,8 +66128,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -66422,8 +66140,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": {
@@ -66433,8 +66151,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -66540,11 +66258,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
-        "source_revision": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5",
+        "source_revision": "1754b0290067047f2979973fe840768556a39558",
         "verification_status": "verified"
       },
       "residual": {
@@ -66556,8 +66274,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": "Each numeric residual is strictly below 0.001 arcsec, with the three original fixtures retaining their 1e-08 arcsec limit. Pole cases verify the 0° RA placeholder and omit a numeric RA residual.",
@@ -67564,8 +67282,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -67584,8 +67302,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -67617,8 +67335,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -67632,8 +67350,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -67648,8 +67366,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -67660,8 +67378,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": {
@@ -67671,8 +67389,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -67718,11 +67436,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
-        "source_revision": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5",
+        "source_revision": "1754b0290067047f2979973fe840768556a39558",
         "verification_status": "verified"
       },
       "residual": {
@@ -67734,8 +67452,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": "Each numeric residual is strictly below 0.001 arcsec, with the three original fixtures retaining their 1e-08 arcsec limit. Pole cases verify the 0° RA placeholder and omit a numeric RA residual.",
@@ -68635,8 +68353,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -68656,8 +68374,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -68685,8 +68403,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -68700,8 +68418,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -68716,8 +68434,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -68728,8 +68446,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": {
@@ -68739,8 +68457,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -68822,11 +68540,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
-        "source_revision": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5",
+        "source_revision": "1754b0290067047f2979973fe840768556a39558",
         "verification_status": "verified"
       },
       "residual": {
@@ -68838,8 +68556,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": "Each numeric residual is strictly below 0.001 arcsec. The azimuth element is a zero placeholder at the zenith, nadir, and geographic poles.",
@@ -69561,8 +69279,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -69582,8 +69300,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -69611,8 +69329,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -69626,8 +69344,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -69642,8 +69360,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -69654,8 +69372,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": {
@@ -69665,8 +69383,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -69718,11 +69436,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
-        "source_revision": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5",
+        "source_revision": "1754b0290067047f2979973fe840768556a39558",
         "verification_status": "verified"
       },
       "residual": {
@@ -69734,8 +69452,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": "Each numeric residual is strictly below 0.001 arcsec. Undefined azimuth uses a zero placeholder with azimuth_defined false.",
@@ -100578,8 +100296,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -100599,8 +100317,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -100642,8 +100360,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -100657,8 +100375,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -100673,8 +100391,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -100685,8 +100403,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": {
@@ -100696,8 +100414,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -100839,11 +100557,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
-        "source_revision": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5",
+        "source_revision": "1754b0290067047f2979973fe840768556a39558",
         "verification_status": "verified"
       },
       "residual": {
@@ -100855,8 +100573,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": "Absolute residual strictly below 5e-05 seconds per case.",
@@ -113189,8 +112907,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -113210,8 +112928,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -113285,8 +113003,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -113300,8 +113018,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -113316,8 +113034,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -113328,8 +113046,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": {
@@ -113339,8 +113057,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -113440,11 +113158,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
-        "source_revision": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5",
+        "source_revision": "1754b0290067047f2979973fe840768556a39558",
         "verification_status": "verified"
       },
       "residual": {
@@ -113456,8 +113174,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": "Absolute residual strictly below 0.001 arcsec per case.",
@@ -114479,8 +114197,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -114500,8 +114218,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -114565,8 +114283,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -114580,8 +114298,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -114596,8 +114314,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -114608,8 +114326,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": {
@@ -114619,8 +114337,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -114672,11 +114390,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
-        "source_revision": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5",
+        "source_revision": "1754b0290067047f2979973fe840768556a39558",
         "verification_status": "verified"
       },
       "residual": {
@@ -114688,8 +114406,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": "Absolute residual strictly below 0.001 arcsec per case.",
@@ -171542,189 +171260,137 @@
     },
     {
       "canonical_surface_id": "python:moira.facade:true_lilith",
-      "conformance_status": "partial",
+      "conformance_status": "conformant",
       "entry_role": "canonical",
       "evidence": {
         "authority_comparator": {
-          "disposition": "unresolved",
-          "notes": "Authority comparator has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#c3425c6ac4812470c87a46d3290e8332fec2742e8db30198ac51be0994f2caa9",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
+            }
+          ],
+          "values": [
+            "JPL Horizons DE441 geometric lunar vectors and ERFA true-of-date rotation. NAIF CSPICE independently reads the official IMCCE INPOP19a states."
+          ]
         },
         "classes": [
           "invariant",
-          "regression"
+          "regression",
+          "release"
         ],
         "corpus": {
-          "disposition": "unresolved",
-          "notes": "Release-bound corpus has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "disposition": "partial",
-        "exclusions": {
           "disposition": "documented",
-          "notes": "The admission is deliberately narrower than full Light Box conformance.",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "source",
-              "label": "Owning public transport source for this structural admission.",
-              "target": "moira/nodes.py#L452",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#c3425c6ac4812470c87a46d3290e8332fec2742e8db30198ac51be0994f2caa9",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
-            "No external-authority accuracy result, universal family coverage, or current-release numerical residual is claimed by this structural admission."
+            "historical-1500",
+            "historical-1850",
+            "j2000",
+            "eclipse-2024",
+            "recent-2026",
+            "rate-wrap",
+            "inpop19a-j2000",
+            "inpop19a-eclipse-2024"
+          ]
+        },
+        "disposition": "verified",
+        "exclusions": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#c3425c6ac4812470c87a46d3290e8332fec2742e8db30198ac51be0994f2caa9",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
+            }
+          ],
+          "values": [
+            "Bounds the osculating apogee longitude and signed finite-difference rate at the sampled dates."
           ]
         },
         "metric": {
-          "disposition": "unresolved",
-          "notes": "Release-bound metric has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "notes": "Existing test and documentation sources support structural review, but no replayed exact-release receipt has yet been admitted.",
-        "observed_result": {
-          "disposition": "unresolved",
-          "notes": "Release-bound observed result has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "receipts": [],
-        "tolerance_or_invariant": {
-          "disposition": "partial",
-          "notes": "These are candidate evidence sources, not a replayed exact-release receipt.",
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/integration/test_true_lilith_speed.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_batch.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_chart_metadata_truth.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_doctrine_alignment.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/unit/test_r2b_additive_truth.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "CHANGELOG.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "docs/superpowers/plans/2026-08-15-mean-lilith-iers.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "docs/superpowers/plans/2026-08-15-true-node-lilith-speed.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "docs/superpowers/specs/2026-08-15-mean-lilith-iers-and-de-smoothed-design.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "docs/superpowers/specs/2026-08-15-true-node-lilith-speed-design.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "docs/superpowers/specs/2026-09-15-orbital-core-design.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/02_standards/API_REFERENCE.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_release/COMPATIBILITY_NOTES_6.10.1.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_release/COMPATIBILITY_NOTES_6.2.2.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_release/RELEASE_NOTES_6.2.2.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_validation/SWISS_EPHEMERIS_TO_MOIRA_DRAFT.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_validation/SWISS_FAMILY_GAP_LEDGER_2026-04-09.md",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#c3425c6ac4812470c87a46d3290e8332fec2742e8db30198ac51be0994f2caa9",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
-            "Typed response invariants and doctrine/source constraints are exercised by the linked test sources."
+            "Maximum wrapped longitude and signed-rate residual"
+          ]
+        },
+        "notes": "Bounds the osculating apogee longitude and signed finite-difference rate at the sampled dates.",
+        "observed_result": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#c3425c6ac4812470c87a46d3290e8332fec2742e8db30198ac51be0994f2caa9",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
+            }
+          ],
+          "values": [
+            "0.003902398839 arcsec longitude, 2.077769068e-07 degrees/day rate"
+          ]
+        },
+        "receipts": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#c3425c6ac4812470c87a46d3290e8332fec2742e8db30198ac51be0994f2caa9",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
+          }
+        ],
+        "tolerance_or_invariant": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#c3425c6ac4812470c87a46d3290e8332fec2742e8db30198ac51be0994f2caa9",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
+            }
+          ],
+          "values": [
+            "Longitude below 0.01 arcseconds and signed rate below 0.000002 degrees/day per case."
           ]
         }
       },
       "notes": [
-        "Stage 2 structural exemplar admitted through 'source_truth_vessel'.",
-        "Partial is not conformant; residual, authority/corpus, and exact release identity remain unresolved."
+        "Bounds the osculating apogee longitude and signed finite-difference rate at the sampled dates."
       ],
       "ownership": {
         "source_line": 452,
         "source_path": "moira/nodes.py"
       },
       "public_exposure": {
-        "disposition": "partial",
+        "disposition": "verified",
         "modes": [
           "embedded_result",
           "source_only",
           "generated_documentation"
         ],
-        "notes": "The named source and response vessel establish current-source exposure. Exact released-artifact identity remains unverified.",
+        "notes": "The public Python surface was exercised by the exact-source replay.",
         "references": [
           {
             "kind": "source",
@@ -171795,6 +171461,12 @@
           {
             "kind": "documentation",
             "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+            "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+            "version_identity": "7.0.0"
+          },
+          {
+            "kind": "documentation",
+            "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
             "target": "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
             "version_identity": "7.0.0"
           },
@@ -171815,19 +171487,33 @@
       "release_identity": {
         "engine_version": "7.0.0",
         "inventory_fingerprint_sha256": "569652f562c9224782ca8f7ff4c5ed09bb1fcc2a1117942dc984079ead4cc60f",
-        "last_verified_on": null,
-        "receipt_references": [],
-        "source_revision": null,
-        "verification_status": "not_verified"
+        "last_verified_on": "2026-12-03",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#c3425c6ac4812470c87a46d3290e8332fec2742e8db30198ac51be0994f2caa9",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
+          }
+        ],
+        "source_revision": "1754b0290067047f2979973fe840768556a39558",
+        "verification_status": "verified"
       },
       "residual": {
-        "disposition": "unresolved",
-        "metric": null,
-        "observed_result": null,
-        "rationale": "A structural exemplar does not establish the appropriate residual class or an observed exact-release result. No numeric residual is invented.",
-        "receipt_references": [],
-        "tolerance_or_invariant": null,
-        "unit": null
+        "disposition": "numeric",
+        "metric": "Maximum wrapped longitude and signed-rate residual",
+        "observed_result": "0.003902398839 arcsec longitude, 2.077769068e-07 degrees/day rate",
+        "rationale": "Bounds the osculating apogee longitude and signed finite-difference rate at the sampled dates.",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#c3425c6ac4812470c87a46d3290e8332fec2742e8db30198ac51be0994f2caa9",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
+          }
+        ],
+        "tolerance_or_invariant": "Longitude below 0.01 arcseconds and signed rate below 0.000002 degrees/day per case.",
+        "unit": "arcseconds and degrees/day"
       },
       "semantics": {
         "corrections": {
@@ -171898,6 +171584,12 @@
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_release/RELEASE_NOTES_6.2.2.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
               "version_identity": "7.0.0"
             },
             {
@@ -171996,6 +171688,12 @@
             {
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
               "version_identity": "7.0.0"
             },
@@ -172084,6 +171782,12 @@
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_release/RELEASE_NOTES_6.2.2.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
               "version_identity": "7.0.0"
             },
             {
@@ -172182,6 +171886,12 @@
             {
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
               "version_identity": "7.0.0"
             },
@@ -172270,6 +171980,12 @@
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_release/RELEASE_NOTES_6.2.2.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
               "version_identity": "7.0.0"
             },
             {
@@ -172368,6 +172084,12 @@
             {
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
               "version_identity": "7.0.0"
             },
@@ -172456,6 +172178,12 @@
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_release/RELEASE_NOTES_6.2.2.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
               "version_identity": "7.0.0"
             },
             {
@@ -172554,6 +172282,12 @@
             {
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
               "version_identity": "7.0.0"
             },
@@ -172642,6 +172376,12 @@
               "kind": "documentation",
               "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
               "target": "wiki/03_release/RELEASE_NOTES_6.2.2.md",
+              "version_identity": "7.0.0"
+            },
+            {
+              "kind": "documentation",
+              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+              "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
               "version_identity": "7.0.0"
             },
             {
@@ -172742,6 +172482,12 @@
           {
             "kind": "documentation",
             "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+            "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
+            "version_identity": "7.0.0"
+          },
+          {
+            "kind": "documentation",
+            "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
             "target": "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
             "version_identity": "7.0.0"
           },
@@ -172836,6 +172582,12 @@
                 "kind": "documentation",
                 "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
                 "target": "wiki/03_release/RELEASE_NOTES_6.2.2.md",
+                "version_identity": "7.0.0"
+              },
+              {
+                "kind": "documentation",
+                "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
+                "target": "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
                 "version_identity": "7.0.0"
               },
               {
@@ -173336,8 +173088,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -173357,8 +173109,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -173382,8 +173134,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -173397,8 +173149,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -173413,8 +173165,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -173425,8 +173177,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": {
@@ -173436,8 +173188,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -173531,11 +173283,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
-        "source_revision": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5",
+        "source_revision": "1754b0290067047f2979973fe840768556a39558",
         "verification_status": "verified"
       },
       "residual": {
@@ -173547,8 +173299,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": "Each component or scalar residual is strictly below 0.001 arcsec.",
@@ -174413,8 +174165,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -174434,8 +174186,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -174459,8 +174211,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -174474,8 +174226,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -174490,8 +174242,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -174502,8 +174254,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": {
@@ -174513,8 +174265,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -174560,11 +174312,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
-        "source_revision": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5",
+        "source_revision": "1754b0290067047f2979973fe840768556a39558",
         "verification_status": "verified"
       },
       "residual": {
@@ -174576,8 +174328,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#81228042ec89c2e7e5084081dd27c4ead7f40381b8d0cd414e1511079143e52e",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#1a0bd470f2657c154d7b1aa621b6fa1863f1e27b2c75574cfd1aad8c04540720",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": "Each component or scalar residual is strictly below 0.001 arcsec.",
@@ -177001,8 +176753,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -177022,8 +176774,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -177058,8 +176810,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -177073,8 +176825,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -177089,8 +176841,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -177101,8 +176853,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": {
@@ -177112,8 +176864,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -177171,11 +176923,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
-        "source_revision": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5",
+        "source_revision": "1754b0290067047f2979973fe840768556a39558",
         "verification_status": "verified"
       },
       "residual": {
@@ -177187,8 +176939,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": "Absolute comparison residual strictly below 0.0001 seconds.",
@@ -177988,8 +177740,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -178009,8 +177761,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -178051,8 +177803,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -178066,8 +177818,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -178082,8 +177834,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -178094,8 +177846,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": {
@@ -178105,8 +177857,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -178194,11 +177946,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
-        "source_revision": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5",
+        "source_revision": "1754b0290067047f2979973fe840768556a39558",
         "verification_status": "verified"
       },
       "residual": {
@@ -178210,8 +177962,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#90b1036107e3e4ef8dfdc83f59f6792fa750229c7acb8c9dd4af29eac9362e15",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#770198320ee9f495101cdad2394c53705c409c007fd2de2553bd09527370998e",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": "Absolute comparison residual strictly below 0.0001 seconds.",
@@ -204074,8 +203826,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#1ef5d403c098fc906ab3cc6449dca9be245cd17a69b015ad50e9a42e160dbbd8",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#2251b39709f0ec7ae1b225d4f235890d13ad6a1dda7c9f1e6a530d9e48cf4622",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -204094,8 +203846,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#1ef5d403c098fc906ab3cc6449dca9be245cd17a69b015ad50e9a42e160dbbd8",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#2251b39709f0ec7ae1b225d4f235890d13ad6a1dda7c9f1e6a530d9e48cf4622",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -204128,8 +203880,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#1ef5d403c098fc906ab3cc6449dca9be245cd17a69b015ad50e9a42e160dbbd8",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#2251b39709f0ec7ae1b225d4f235890d13ad6a1dda7c9f1e6a530d9e48cf4622",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -204143,8 +203895,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#1ef5d403c098fc906ab3cc6449dca9be245cd17a69b015ad50e9a42e160dbbd8",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#2251b39709f0ec7ae1b225d4f235890d13ad6a1dda7c9f1e6a530d9e48cf4622",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -204159,8 +203911,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#1ef5d403c098fc906ab3cc6449dca9be245cd17a69b015ad50e9a42e160dbbd8",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#2251b39709f0ec7ae1b225d4f235890d13ad6a1dda7c9f1e6a530d9e48cf4622",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -204171,8 +203923,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#1ef5d403c098fc906ab3cc6449dca9be245cd17a69b015ad50e9a42e160dbbd8",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#2251b39709f0ec7ae1b225d4f235890d13ad6a1dda7c9f1e6a530d9e48cf4622",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": {
@@ -204182,8 +203934,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#1ef5d403c098fc906ab3cc6449dca9be245cd17a69b015ad50e9a42e160dbbd8",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#2251b39709f0ec7ae1b225d4f235890d13ad6a1dda7c9f1e6a530d9e48cf4622",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -204265,11 +204017,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#1ef5d403c098fc906ab3cc6449dca9be245cd17a69b015ad50e9a42e160dbbd8",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#2251b39709f0ec7ae1b225d4f235890d13ad6a1dda7c9f1e6a530d9e48cf4622",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
-        "source_revision": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5",
+        "source_revision": "1754b0290067047f2979973fe840768556a39558",
         "verification_status": "verified"
       },
       "residual": {
@@ -204281,8 +204033,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#1ef5d403c098fc906ab3cc6449dca9be245cd17a69b015ad50e9a42e160dbbd8",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#2251b39709f0ec7ae1b225d4f235890d13ad6a1dda7c9f1e6a530d9e48cf4622",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": "Sampled direction below 1 arcsecond geocentric and 2 arcseconds topocentric, range below 0.25 and 2 km respectively, and sampled geocentric rate below 0.002 degrees/day. Assembly cases require zero field mismatches.",
@@ -205007,8 +204759,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#f3861c2f7ff1ae7fbcd1e7fb401d9d0e2f21a4eda53c2d077e3b5b37591c6ced",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#613037af49c7abb8bcc79096656ea675195d45cce2a567119d767d384b91f054",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -205028,8 +204780,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#f3861c2f7ff1ae7fbcd1e7fb401d9d0e2f21a4eda53c2d077e3b5b37591c6ced",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#613037af49c7abb8bcc79096656ea675195d45cce2a567119d767d384b91f054",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -205051,8 +204803,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#f3861c2f7ff1ae7fbcd1e7fb401d9d0e2f21a4eda53c2d077e3b5b37591c6ced",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#613037af49c7abb8bcc79096656ea675195d45cce2a567119d767d384b91f054",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -205066,8 +204818,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#f3861c2f7ff1ae7fbcd1e7fb401d9d0e2f21a4eda53c2d077e3b5b37591c6ced",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#613037af49c7abb8bcc79096656ea675195d45cce2a567119d767d384b91f054",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -205082,8 +204834,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#f3861c2f7ff1ae7fbcd1e7fb401d9d0e2f21a4eda53c2d077e3b5b37591c6ced",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#613037af49c7abb8bcc79096656ea675195d45cce2a567119d767d384b91f054",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -205094,8 +204846,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#f3861c2f7ff1ae7fbcd1e7fb401d9d0e2f21a4eda53c2d077e3b5b37591c6ced",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#613037af49c7abb8bcc79096656ea675195d45cce2a567119d767d384b91f054",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": {
@@ -205105,8 +204857,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#f3861c2f7ff1ae7fbcd1e7fb401d9d0e2f21a4eda53c2d077e3b5b37591c6ced",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#613037af49c7abb8bcc79096656ea675195d45cce2a567119d767d384b91f054",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -205163,11 +204915,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#f3861c2f7ff1ae7fbcd1e7fb401d9d0e2f21a4eda53c2d077e3b5b37591c6ced",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#613037af49c7abb8bcc79096656ea675195d45cce2a567119d767d384b91f054",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
-        "source_revision": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5",
+        "source_revision": "1754b0290067047f2979973fe840768556a39558",
         "verification_status": "verified"
       },
       "residual": {
@@ -205179,8 +204931,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#f3861c2f7ff1ae7fbcd1e7fb401d9d0e2f21a4eda53c2d077e3b5b37591c6ced",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#613037af49c7abb8bcc79096656ea675195d45cce2a567119d767d384b91f054",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": "Angular differences below 1e-12 degrees with zero decision mismatches in the seven types and the coincident limit.",
@@ -205614,8 +205366,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#4c756ac07158d1680b86db89a88d51f38a7b8f5d2fb61126e7d533febedffa65",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5e5b0e7ff0dd49faea7707643bbbb0316992df8628e364975a7f6b2c6118b556",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -205634,8 +205386,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#4c756ac07158d1680b86db89a88d51f38a7b8f5d2fb61126e7d533febedffa65",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5e5b0e7ff0dd49faea7707643bbbb0316992df8628e364975a7f6b2c6118b556",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -205668,8 +205420,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#4c756ac07158d1680b86db89a88d51f38a7b8f5d2fb61126e7d533febedffa65",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5e5b0e7ff0dd49faea7707643bbbb0316992df8628e364975a7f6b2c6118b556",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -205683,8 +205435,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#4c756ac07158d1680b86db89a88d51f38a7b8f5d2fb61126e7d533febedffa65",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5e5b0e7ff0dd49faea7707643bbbb0316992df8628e364975a7f6b2c6118b556",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -205699,8 +205451,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#4c756ac07158d1680b86db89a88d51f38a7b8f5d2fb61126e7d533febedffa65",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5e5b0e7ff0dd49faea7707643bbbb0316992df8628e364975a7f6b2c6118b556",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -205711,8 +205463,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#4c756ac07158d1680b86db89a88d51f38a7b8f5d2fb61126e7d533febedffa65",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5e5b0e7ff0dd49faea7707643bbbb0316992df8628e364975a7f6b2c6118b556",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": {
@@ -205722,8 +205474,8 @@
             {
               "kind": "receipt",
               "label": "Exact-source replay",
-              "target": "tests/evidence/lightbox/receipts/local.generated.json#4c756ac07158d1680b86db89a88d51f38a7b8f5d2fb61126e7d533febedffa65",
-              "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5e5b0e7ff0dd49faea7707643bbbb0316992df8628e364975a7f6b2c6118b556",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
@@ -205799,11 +205551,11 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#4c756ac07158d1680b86db89a88d51f38a7b8f5d2fb61126e7d533febedffa65",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5e5b0e7ff0dd49faea7707643bbbb0316992df8628e364975a7f6b2c6118b556",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
-        "source_revision": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5",
+        "source_revision": "1754b0290067047f2979973fe840768556a39558",
         "verification_status": "verified"
       },
       "residual": {
@@ -205815,8 +205567,8 @@
           {
             "kind": "receipt",
             "label": "Exact-source replay",
-            "target": "tests/evidence/lightbox/receipts/local.generated.json#4c756ac07158d1680b86db89a88d51f38a7b8f5d2fb61126e7d533febedffa65",
-            "version_identity": "8bb830c2af84cde3d900efd9aa7597e0e03e58a5"
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5e5b0e7ff0dd49faea7707643bbbb0316992df8628e364975a7f6b2c6118b556",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
           }
         ],
         "tolerance_or_invariant": "Sampled direction below 1 arcsecond geocentric and 2 arcseconds topocentric, range below 0.25 and 2 km respectively, and sampled geocentric rate below 0.002 degrees/day. Assembly cases require zero field mismatches.",
@@ -244464,10 +244216,19 @@
       "entry_role": "canonical",
       "evidence": {
         "authority_comparator": {
-          "disposition": "unresolved",
-          "notes": "Authority comparator has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#2251b39709f0ec7ae1b225d4f235890d13ad6a1dda7c9f1e6a530d9e48cf4622",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
+            }
+          ],
+          "values": [
+            "Frozen Swiss Ephemeris 2.10.02a dated tropical house cusp records."
+          ]
         },
         "classes": [
           "doctrine_source",
@@ -244475,102 +244236,107 @@
           "regression"
         ],
         "corpus": {
-          "disposition": "unresolved",
-          "notes": "Release-bound corpus has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#2251b39709f0ec7ae1b225d4f235890d13ad6a1dda7c9f1e6a530d9e48cf4622",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
+            }
+          ],
+          "values": [
+            "B",
+            "C",
+            "E",
+            "H",
+            "K",
+            "M",
+            "O",
+            "P",
+            "R",
+            "T",
+            "U",
+            "V",
+            "W",
+            "X",
+            "Y"
+          ]
         },
         "disposition": "partial",
         "exclusions": {
           "disposition": "documented",
-          "notes": "The admission is deliberately narrower than full Light Box conformance.",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "source",
-              "label": "Owning public transport source for this structural admission.",
-              "target": "moira_server/routers/chart.py#L107",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#2251b39709f0ec7ae1b225d4f235890d13ad6a1dda7c9f1e6a530d9e48cf4622",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
-            "No external-authority accuracy result, universal family coverage, or current-release numerical residual is claimed by this structural admission."
+            "The HTTP comparison measures one nonpolar figure per represented system. The rows remain Partial pending direct measured evidence for the 12 additional house systems and remaining polar and policy modes."
           ]
         },
         "metric": {
-          "disposition": "unresolved",
-          "notes": "Release-bound metric has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "notes": "Existing test and documentation sources support structural review, but no replayed exact-release receipt has yet been admitted.",
-        "observed_result": {
-          "disposition": "unresolved",
-          "notes": "Release-bound observed result has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "receipts": [],
-        "tolerance_or_invariant": {
-          "disposition": "partial",
-          "notes": "These are candidate evidence sources, not a replayed exact-release receipt.",
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_chart_routes.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_dated_house_anchor_routes.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_house_boundary_geometry.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_house_dynamics_routes.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "CHANGELOG.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "docs/architecture/MOIRA_SERVER_IMPLEMENTATION_PLAN.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/02_services/REST_API_REFERENCE.md",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/03_release/COMPATIBILITY_NOTES_5.2.1.md",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#2251b39709f0ec7ae1b225d4f235890d13ad6a1dda7c9f1e6a530d9e48cf4622",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
-            "Typed response invariants and doctrine/source constraints are exercised by the linked test sources."
+            "Maximum circular cusp longitude residual"
+          ]
+        },
+        "notes": "The HTTP comparison measures one nonpolar figure per represented system. The rows remain Partial pending direct measured evidence for the 12 additional house systems and remaining polar and policy modes.",
+        "observed_result": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#2251b39709f0ec7ae1b225d4f235890d13ad6a1dda7c9f1e6a530d9e48cf4622",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
+            }
+          ],
+          "values": [
+            "2.649331066e-07 degrees across 15 systems"
+          ]
+        },
+        "receipts": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#2251b39709f0ec7ae1b225d4f235890d13ad6a1dda7c9f1e6a530d9e48cf4622",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
+          }
+        ],
+        "tolerance_or_invariant": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#2251b39709f0ec7ae1b225d4f235890d13ad6a1dda7c9f1e6a530d9e48cf4622",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
+            }
+          ],
+          "values": [
+            "Circular difference strictly below 0.001 degrees per compared cusp."
           ]
         }
       },
       "notes": [
-        "Stage 2 structural exemplar admitted through 'policy_reduction_vessel'.",
-        "Partial is not conformant; residual, authority/corpus, and exact release identity remain unresolved."
+        "The HTTP comparison measures one nonpolar figure per represented system. The rows remain Partial pending direct measured evidence for the 12 additional house systems and remaining polar and policy modes."
       ],
       "ownership": {
         "source_line": 107,
@@ -244626,13 +244392,20 @@
         "verification_status": "not_verified"
       },
       "residual": {
-        "disposition": "unresolved",
-        "metric": null,
-        "observed_result": null,
-        "rationale": "A structural exemplar does not establish the appropriate residual class or an observed exact-release result. No numeric residual is invented.",
-        "receipt_references": [],
-        "tolerance_or_invariant": null,
-        "unit": null
+        "disposition": "numeric",
+        "metric": "Maximum circular cusp longitude residual",
+        "observed_result": "2.649331066e-07 degrees across 15 systems",
+        "rationale": "The HTTP comparison measures one nonpolar figure per represented system. The rows remain Partial pending direct measured evidence for the 12 additional house systems and remaining polar and policy modes.",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#2251b39709f0ec7ae1b225d4f235890d13ad6a1dda7c9f1e6a530d9e48cf4622",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
+          }
+        ],
+        "tolerance_or_invariant": "Circular difference strictly below 0.001 degrees per compared cusp.",
+        "unit": "degrees"
       },
       "semantics": {
         "corrections": {
@@ -246152,10 +245925,19 @@
       "entry_role": "canonical",
       "evidence": {
         "authority_comparator": {
-          "disposition": "unresolved",
-          "notes": "Authority comparator has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5e5b0e7ff0dd49faea7707643bbbb0316992df8628e364975a7f6b2c6118b556",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
+            }
+          ],
+          "values": [
+            "Frozen Swiss Ephemeris 2.10.02a dated tropical house cusp records."
+          ]
         },
         "classes": [
           "doctrine_source",
@@ -246163,78 +245945,107 @@
           "regression"
         ],
         "corpus": {
-          "disposition": "unresolved",
-          "notes": "Release-bound corpus has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5e5b0e7ff0dd49faea7707643bbbb0316992df8628e364975a7f6b2c6118b556",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
+            }
+          ],
+          "values": [
+            "B",
+            "C",
+            "E",
+            "H",
+            "K",
+            "M",
+            "O",
+            "P",
+            "R",
+            "T",
+            "U",
+            "V",
+            "W",
+            "X",
+            "Y"
+          ]
         },
         "disposition": "partial",
         "exclusions": {
           "disposition": "documented",
-          "notes": "The admission is deliberately narrower than full Light Box conformance.",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "source",
-              "label": "Owning public transport source for this structural admission.",
-              "target": "moira_server/routers/chart.py#L118",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5e5b0e7ff0dd49faea7707643bbbb0316992df8628e364975a7f6b2c6118b556",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
-            "No external-authority accuracy result, universal family coverage, or current-release numerical residual is claimed by this structural admission."
+            "The HTTP comparison measures one nonpolar figure per represented system. The rows remain Partial pending direct measured evidence for the 12 additional house systems and remaining polar and policy modes."
           ]
         },
         "metric": {
-          "disposition": "unresolved",
-          "notes": "Release-bound metric has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "notes": "Existing test and documentation sources support structural review, but no replayed exact-release receipt has yet been admitted.",
-        "observed_result": {
-          "disposition": "unresolved",
-          "notes": "Release-bound observed result has not yet been assessed under the WP1 contract.",
-          "references": [],
-          "values": []
-        },
-        "receipts": [],
-        "tolerance_or_invariant": {
-          "disposition": "partial",
-          "notes": "These are candidate evidence sources, not a replayed exact-release receipt.",
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
           "references": [
             {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_chart_routes.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_dated_house_anchor_routes.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "test",
-              "label": "Inventory-linked test source reviewed as an evidence lead; it is not an exact release receipt.",
-              "target": "tests/server/test_server_profile_bundle_routes.py",
-              "version_identity": "7.0.0"
-            },
-            {
-              "kind": "documentation",
-              "label": "Inventory-linked documentation reviewed as a semantic lead; scope is limited to its text.",
-              "target": "wiki/02_services/REST_API_REFERENCE.md",
-              "version_identity": "7.0.0"
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5e5b0e7ff0dd49faea7707643bbbb0316992df8628e364975a7f6b2c6118b556",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
             }
           ],
           "values": [
-            "Typed response invariants and doctrine/source constraints are exercised by the linked test sources."
+            "Maximum circular cusp longitude residual"
+          ]
+        },
+        "notes": "The HTTP comparison measures one nonpolar figure per represented system. The rows remain Partial pending direct measured evidence for the 12 additional house systems and remaining polar and policy modes.",
+        "observed_result": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5e5b0e7ff0dd49faea7707643bbbb0316992df8628e364975a7f6b2c6118b556",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
+            }
+          ],
+          "values": [
+            "2.649331066e-07 degrees across 15 systems"
+          ]
+        },
+        "receipts": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5e5b0e7ff0dd49faea7707643bbbb0316992df8628e364975a7f6b2c6118b556",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
+          }
+        ],
+        "tolerance_or_invariant": {
+          "disposition": "documented",
+          "notes": "Exact-source replay of this public surface.",
+          "references": [
+            {
+              "kind": "receipt",
+              "label": "Exact-source replay",
+              "target": "tests/evidence/lightbox/receipts/local.generated.json#5e5b0e7ff0dd49faea7707643bbbb0316992df8628e364975a7f6b2c6118b556",
+              "version_identity": "1754b0290067047f2979973fe840768556a39558"
+            }
+          ],
+          "values": [
+            "Circular difference strictly below 0.001 degrees per compared cusp."
           ]
         }
       },
       "notes": [
-        "Stage 2 structural exemplar admitted through 'policy_reduction_vessel'.",
-        "Partial is not conformant; residual, authority/corpus, and exact release identity remain unresolved."
+        "The HTTP comparison measures one nonpolar figure per represented system. The rows remain Partial pending direct measured evidence for the 12 additional house systems and remaining polar and policy modes."
       ],
       "ownership": {
         "source_line": 118,
@@ -246272,13 +246083,20 @@
         "verification_status": "not_verified"
       },
       "residual": {
-        "disposition": "unresolved",
-        "metric": null,
-        "observed_result": null,
-        "rationale": "A structural exemplar does not establish the appropriate residual class or an observed exact-release result. No numeric residual is invented.",
-        "receipt_references": [],
-        "tolerance_or_invariant": null,
-        "unit": null
+        "disposition": "numeric",
+        "metric": "Maximum circular cusp longitude residual",
+        "observed_result": "2.649331066e-07 degrees across 15 systems",
+        "rationale": "The HTTP comparison measures one nonpolar figure per represented system. The rows remain Partial pending direct measured evidence for the 12 additional house systems and remaining polar and policy modes.",
+        "receipt_references": [
+          {
+            "kind": "receipt",
+            "label": "Exact-source replay",
+            "target": "tests/evidence/lightbox/receipts/local.generated.json#5e5b0e7ff0dd49faea7707643bbbb0316992df8628e364975a7f6b2c6118b556",
+            "version_identity": "1754b0290067047f2979973fe840768556a39558"
+          }
+        ],
+        "tolerance_or_invariant": "Circular difference strictly below 0.001 degrees per compared cusp.",
+        "unit": "degrees"
       },
       "semantics": {
         "corrections": {
@@ -337144,23 +336962,23 @@
   "summary": {
     "alias_entries": 4,
     "all_entries_by_status": {
-      "conformant": 17,
+      "conformant": 18,
       "not_applicable": 0,
-      "partial": 202,
+      "partial": 201,
       "unresolved": 1289
     },
     "canonical_by_residual_disposition": {
       "doctrine_source": 0,
       "invariant": 0,
       "not_applicable": 0,
-      "numeric": 17,
+      "numeric": 21,
       "regression_parity": 0,
-      "unresolved": 1487
+      "unresolved": 1483
     },
     "canonical_by_status": {
-      "conformant": 17,
+      "conformant": 18,
       "not_applicable": 0,
-      "partial": 202,
+      "partial": 201,
       "unresolved": 1285
     },
     "canonical_entries": 1504,
