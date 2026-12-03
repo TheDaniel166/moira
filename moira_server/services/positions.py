@@ -6,9 +6,10 @@ from dataclasses import dataclass
 from datetime import timezone
 
 from moira import Body, Moira, PlanetData, SkyPosition
+from moira._ephemeris_time import _ut1_to_ephemeris_tt
 from moira.batch import planet_time_series
 from moira.julian import datetime_from_jd, jd_from_datetime, local_sidereal_time, utc_to_tt, utc_to_ut1
-from moira.obliquity import nutation, true_obliquity
+from moira.obliquity import mean_obliquity, nutation
 from moira.planets import (
     PlanetReductionBreakdown,
     planet_at,
@@ -53,9 +54,28 @@ _PLANET_STAGE_SEQUENCE = [
     "ecliptic_projection",
     "planet_selection",
 ]
+
+_SINGLE_PLANET_STAGE_SEQUENCE = [
+    "datetime_to_jd",
+    "utc_to_tt",
+    "utc_to_ut1",
+    "bind_ephemeris_tt",
+    "planet_at",
+    "light_time",
+    "gravitational_deflection",
+    "annual_aberration",
+    "frame_bias",
+    "precession",
+    "nutation",
+    "optional_topocentric_parallax",
+    "optional_diurnal_aberration",
+    "ecliptic_projection",
+]
 _SKY_STAGE_SEQUENCE = [
     "datetime_to_jd",
     "utc_to_tt",
+    "utc_to_ut1",
+    "bind_ephemeris_tt",
     "light_time",
     "gravitational_deflection",
     "annual_aberration",
@@ -84,6 +104,7 @@ class PlanetPositionReductionContext:
     normalized_datetime_utc: str
     jd_ut: float
     jd_tt: float
+    ephemeris_jd_tt: float
     delta_t_seconds: float
     observer: PositionObserverContext
     stage_sequence: list[str]
@@ -104,6 +125,7 @@ class SkyPositionReductionContext:
     normalized_datetime_utc: str
     jd_ut: float
     jd_tt: float
+    ephemeris_jd_tt: float
     delta_t_seconds: float
     observer: PositionObserverContext
     stage_sequence: list[str]
@@ -135,13 +157,22 @@ def _require_supported_planet_body(body: str) -> None:
     )
 
 
+def _position_orientation(
+    jd_ut1: float, ephemeris_jd_tt: float, longitude: float | None, *, with_nutation: bool,
+) -> tuple[float | None, float]:
+    """Use the same epoch and mean/true frame terms as the position reducer."""
+    dpsi_deg, deps_deg = nutation(ephemeris_jd_tt) if with_nutation else (0.0, 0.0)
+    obliquity_deg = mean_obliquity(ephemeris_jd_tt) + deps_deg
+    if longitude is None:
+        return None, obliquity_deg
+    return local_sidereal_time(jd_ut1, longitude, dpsi_deg, obliquity_deg, ephemeris_jd_tt), obliquity_deg
+
+
 def _sidereal_context(jd_utc: float, longitude: float) -> tuple[float, float]:
-    jd_tt = utc_to_tt(jd_utc)
-    jd_ut1 = utc_to_ut1(jd_utc)
-    dpsi_deg, _ = nutation(jd_tt)
-    obliquity_deg = true_obliquity(jd_tt)
-    lst_deg = local_sidereal_time(jd_ut1, longitude, dpsi_deg, obliquity_deg, jd_tt)
-    return lst_deg, obliquity_deg
+    """Preserve the civil-clock orientation used by chart assembly."""
+    lst, obliquity = _position_orientation(utc_to_ut1(jd_utc), utc_to_tt(jd_utc), longitude, with_nutation=True)
+    assert lst is not None
+    return lst, obliquity
 
 
 def compute_planet_position(engine: Moira, request: PlanetPositionRequest) -> PlanetData:
@@ -154,9 +185,10 @@ def compute_planet_position(engine: Moira, request: PlanetPositionRequest) -> Pl
     reader = engine._reader
     jd_utc = jd_from_datetime(request.dt)
     jd_ut = utc_to_ut1(jd_utc)
-    lst_deg: float | None = None
-    if request.observer_lat is not None and request.observer_lon is not None:
-        lst_deg, _ = _sidereal_context(jd_utc, request.observer_lon)
+    ephemeris_jd_tt = _ut1_to_ephemeris_tt(jd_ut, reader)
+    lst_deg, _ = _position_orientation(
+        jd_ut, ephemeris_jd_tt, request.observer_lon, with_nutation=request.nutation,
+    )
     return planet_at(
         request.body,
         jd_ut,
@@ -185,9 +217,10 @@ def compute_planet_position_with_reduction(
     reader = engine._reader
     jd_utc = jd_from_datetime(request.dt)
     jd_ut = utc_to_ut1(jd_utc)
-    lst_deg: float | None = None
-    if request.observer_lat is not None and request.observer_lon is not None:
-        lst_deg, _ = _sidereal_context(jd_utc, request.observer_lon)
+    ephemeris_jd_tt = _ut1_to_ephemeris_tt(jd_ut, reader)
+    lst_deg, obliquity_deg = _position_orientation(
+        jd_ut, ephemeris_jd_tt, request.observer_lon, with_nutation=request.nutation,
+    )
     planet = planet_at(
         request.body,
         jd_ut,
@@ -221,7 +254,6 @@ def compute_planet_position_with_reduction(
         breakdown = None
 
     jd_tt = utc_to_tt(jd_utc)
-    obliquity_deg = true_obliquity(jd_tt)
     delta_t_seconds = (jd_tt - jd_ut) * 86400.0
     normalized_datetime_utc = datetime_from_jd(jd_utc).astimezone(timezone.utc).isoformat()
 
@@ -230,6 +262,7 @@ def compute_planet_position_with_reduction(
         normalized_datetime_utc=normalized_datetime_utc,
         jd_ut=jd_ut,
         jd_tt=jd_tt,
+        ephemeris_jd_tt=ephemeris_jd_tt,
         delta_t_seconds=delta_t_seconds,
         observer=PositionObserverContext(
             latitude=request.observer_lat,
@@ -237,7 +270,7 @@ def compute_planet_position_with_reduction(
             elevation_m=request.observer_elev_m,
             local_sidereal_time_deg=lst_deg,
         ),
-        stage_sequence=list(_PLANET_STAGE_SEQUENCE),
+        stage_sequence=list(_SINGLE_PLANET_STAGE_SEQUENCE),
         obliquity_deg=obliquity_deg,
         topocentric_requested=(request.observer_lat is not None and request.observer_lon is not None),
         topocentric_applied=planet.is_topocentric,
@@ -304,7 +337,10 @@ def compute_sky_position_with_reduction(
         relative_humidity=request.relative_humidity,
     )
     jd_tt = utc_to_tt(jd_utc)
-    lst_deg, obliquity_deg = _sidereal_context(jd_utc, request.longitude)
+    ephemeris_jd_tt = _ut1_to_ephemeris_tt(jd_ut, reader)
+    lst_deg, obliquity_deg = _position_orientation(
+        jd_ut, ephemeris_jd_tt, request.longitude, with_nutation=request.nutation,
+    )
     delta_t_seconds = (jd_tt - jd_ut) * 86400.0
     # Derive normalized from the jd used in computation (addressing the input-projection gap)
     normalized_datetime_utc = datetime_from_jd(jd_utc).astimezone(timezone.utc).isoformat()
@@ -313,6 +349,7 @@ def compute_sky_position_with_reduction(
         normalized_datetime_utc=normalized_datetime_utc,
         jd_ut=jd_ut,
         jd_tt=jd_tt,
+        ephemeris_jd_tt=ephemeris_jd_tt,
         delta_t_seconds=delta_t_seconds,
         observer=PositionObserverContext(
             latitude=request.latitude,

@@ -5,8 +5,8 @@
 - Schema: `moira.lightbox-calculation-inventory/v2`
 - Classification: `moira.lightbox-surface-classification/v1`
 - Engine version: `7.0.0`
-- Surface fingerprint: `4d9883445082fb85ee1742b2fe5f7cc9f950dfd42c3578ebd31f30b918b6d6d7`
-- API structural fingerprint: `569652f562c9224782ca8f7ff4c5ed09bb1fcc2a1117942dc984079ead4cc60f`
+- Surface fingerprint: `9d9db770e628e307c8b8a37ce70fc9f7b35ab15b202a6bd557a5926796c7584c`
+- API structural fingerprint: `2c37cb57bcd20e43798e12c89a4d33f653702cc2bb6f4f74c68b058ba8a2906d`
 - Structural fingerprint schema: `moira.lightbox-structural-fingerprint/v1`
 - REST schema renderer: FastAPI `0.136.3`, Pydantic `2.14.3`
 - Python authority: `moira.facade.__all__` plus runtime source ownership
@@ -165,7 +165,7 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:astrodynes_summary` | `astrodynes_summary` | `calculation` | yes | `canonical` | `moira/astrodynes.py:1841` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_api_surface_adversarial_audit.py` +2 |
 | `python:moira.facade:atmakaraka` | `atmakaraka` | `calculation` | yes | `canonical` | `moira/jaimini.py:660` | `docs/architecture/P9-03_JAIMINI_TRANSPORT_DESIGN.md` +4 | `tests/server/test_server_jaimini_routes.py` +2 |
 | `python:moira.facade:atmospheric_extinction` | `atmospheric_extinction` | `calculation` | yes | `canonical` | `moira/heliacal.py:3208` | `docs/architecture/MOIRA_SERVER_IMPLEMENTATION_PLAN.md` +2 | `tests/server/test_server_physical_visibility_contract.py` +3 |
-| `python:moira.facade:atmospheric_refraction` | `atmospheric_refraction` | `calculation` | yes | `canonical` | `moira/coordinates.py:902` | `wiki/02_services/REST_API_REFERENCE.md` +5 | `tests/integration/test_eclipse_footprint_nasa_reference.py` +9 |
+| `python:moira.facade:atmospheric_refraction` | `atmospheric_refraction` | `calculation` | yes | `canonical` | `moira/coordinates.py:902` | `wiki/02_services/REST_API_REFERENCE.md` +6 | `tests/integration/test_eclipse_footprint_nasa_reference.py` +9 |
 | `python:moira.facade:atmospheric_refraction_extended` | `atmospheric_refraction_extended` | `calculation` | yes | `canonical` | `moira/coordinates.py:941` | `wiki/02_standards/API_REFERENCE.md` +4 | `tests/unit/test_low_level_helpers.py` |
 | `python:moira.facade:available_in_kernel` | `available_in_kernel` | `reference_query` | no | `canonical` | `moira/asteroids.py:1028` | `docs/superpowers/specs/2026-05-21-asteroid-integration-design.md` +2 | `tests/unit/test_asteroid_api.py` |
 | `python:moira.facade:available_pancha_pakshi_profiles` | `available_pancha_pakshi_profiles` | `reference_query` | no | `canonical` | `moira/pancha_pakshi.py:2825` | `wiki/02_standards/API_REFERENCE.md` | `tests/server/test_server_pancha_pakshi_rest_completeness.py` +6 |
@@ -708,7 +708,7 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:nodes_and_apsides_at` | `nodes_and_apsides_at` | `calculation` | yes | `canonical` | `moira/nodes.py:732` | `wiki/02_standards/API_REFERENCE.md` +3 | `tests/oracle/test_oracle_validation.py` +2 |
 | `python:moira.facade:normal_progressed_horoscope` | `normal_progressed_horoscope` | `calculation` | yes | `canonical` | `moira/progressed_astrodynes.py:929` | — | `tests/unit/test_api_surface_adversarial_audit.py` +1 |
 | `python:moira.facade:normalize_degrees` | `normalize_degrees` | `calculation` | yes | `canonical` | `moira/coordinates.py:667` | `docs/superpowers/plans/2026-05-20-adversarial-singularity-tests.md` +9 | `tests/server/test_server_draconic_routes.py` +1 |
-| `python:moira.facade:nutation` | `nutation` | `calculation` | yes | `canonical` | `moira/obliquity.py:78` | `CHANGELOG.md` +95 | `tests/integration/test_astrocartography_physical_horizon.py` +58 |
+| `python:moira.facade:nutation` | `nutation` | `calculation` | yes | `canonical` | `moira/obliquity.py:78` | `CHANGELOG.md` +95 | `tests/integration/test_astrocartography_physical_horizon.py` +59 |
 | `python:moira.facade:observance_catalogue` | `observance_catalogue` | `reference_query` | no | `canonical` | `moira/observances.py:237` | — | `tests/integration/test_observances.py` +2 |
 | `python:moira.facade:orbit_class` | `orbit_class` | `calculation` | yes | `canonical` | `moira/orbits.py:3093` | `CHANGELOG.md` +4 | `tests/integration/test_sbdb_orbit_classes.py` +6 |
 | `python:moira.facade:orbit_classes_at` | `orbit_classes_at` | `calculation` | yes | `canonical` | `moira/orbits.py:3148` | `CHANGELOG.md` +3 | `tests/integration/test_sbdb_orbit_classes.py` +3 |

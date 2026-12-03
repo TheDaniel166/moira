@@ -85,7 +85,8 @@ class PositionPipelineTruthResponse(_StrictModel):
     requested_datetime: str
     normalized_datetime_utc: str
     jd_ut: float
-    jd_tt: float
+    jd_tt: float = Field(description="TT converted directly from the requested civil instant.")
+    ephemeris_jd_tt: float = Field(description="TT derived from UT1 for the serving planetary reader.")
     delta_t_seconds: float
     body: str
     observer: PositionObserverContextResponse

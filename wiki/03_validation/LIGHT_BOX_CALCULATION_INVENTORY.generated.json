@@ -50374,6 +50374,7 @@
       "documentation_paths": [
         "wiki/02_services/REST_API_REFERENCE.md",
         "wiki/02_standards/API_REFERENCE.md",
+        "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
         "wiki/03_validation/SWISS_EPHEMERIS_EXTENSIBILITY_ROADMAP.md",
         "wiki/03_validation/SWISS_EPHEMERIS_NONE_SUPPORT_REPORT.md",
         "wiki/03_validation/SWISS_EPHEMERIS_SYMBOL_TABLE.md",
@@ -66312,6 +66313,7 @@
         "tests/server/test_server_pancha_pakshi_astronomical_paksha.py",
         "tests/server/test_server_time_scale_adapters.py",
         "tests/server/test_server_website_routes.py",
+        "tests/support/lightbox_position_reference.py",
         "tests/tools/horizons.py",
         "tests/unit/test_astrocartography.py",
         "tests/unit/test_ayanamsa_doctrine.py",
@@ -90749,7 +90751,7 @@
     },
     {
       "alias_of": "rest:POST:/v1/positions/planet/reduction",
-      "api_contract_sha256": "bbf11a4eda7854a1536cd4f802be21448d5c8ef7c14edc5948b3f8657d5509f0",
+      "api_contract_sha256": "066b2d7953ce3203f2ecf63a9e88155b2ee5e508907aa10cf8fdf845acbfa563",
       "canonical_id": "rest:POST:/v1/positions/planet/reduction",
       "classification_basis": "website-transport-route",
       "classification_rationale": "website/support transport over an admitted calculation or inspection contract",
@@ -90779,7 +90781,7 @@
     },
     {
       "alias_of": "rest:POST:/v1/positions/sky/reduction",
-      "api_contract_sha256": "41732eafdd87908f43633474b4851d174b1208686e1c9476dfd20290fdded10f",
+      "api_contract_sha256": "b0d4ab86b3c93735b7f0f6b5b8fd927b0cd09f12d6d6d70ccc717d0bd9326edc",
       "canonical_id": "rest:POST:/v1/positions/sky/reduction",
       "classification_basis": "website-transport-route",
       "classification_rationale": "website/support transport over an admitted calculation or inspection contract",
@@ -91084,7 +91086,7 @@
     },
     {
       "alias_of": null,
-      "api_contract_sha256": "1a969f082b0cab67d495a7c41cac7fcdf2240a53ef2a068883a9423b767ab22b",
+      "api_contract_sha256": "96ce149460d2b99878e31410f70e3b0abb7820aa87eb42b08c92ad253ebc5f0b",
       "canonical_id": "rest:POST:/v1/positions/planet",
       "classification_basis": "conservative-operation-default",
       "classification_rationale": "conservative default for a versioned non-GET operation",
@@ -91119,7 +91121,7 @@
     },
     {
       "alias_of": null,
-      "api_contract_sha256": "ad2aa49a05896ec1bd157268e3b95ba5600ccfb96fc64a0b637a80ddbc3931f8",
+      "api_contract_sha256": "b55fb549b65910ade45f4b8ad2e2685a263baaf2a6c57f2686b6aa97c4fa55bd",
       "canonical_id": "rest:POST:/v1/positions/planet/reduction",
       "classification_basis": "conservative-operation-default",
       "classification_rationale": "conservative default for a versioned non-GET operation",
@@ -91151,7 +91153,7 @@
     },
     {
       "alias_of": null,
-      "api_contract_sha256": "39a2db4b171e56c353ce840a0e7a1fe438d4e6a81d9042f3a897af7602216cfc",
+      "api_contract_sha256": "fd67723d75aab993371d7829753631fb00ce82585469c890f158c68ea81138c8",
       "canonical_id": "rest:POST:/v1/positions/sky",
       "classification_basis": "conservative-operation-default",
       "classification_rationale": "conservative default for a versioned non-GET operation",
@@ -91185,7 +91187,7 @@
     },
     {
       "alias_of": null,
-      "api_contract_sha256": "cc3138a57cc5a11adee5d7d22045a9b9276e43754d38a25d11e882f01c983a37",
+      "api_contract_sha256": "0934087f216a816a315deb71626e5b7c47669497e20f5466d75affc393b176f2",
       "canonical_id": "rest:POST:/v1/positions/sky/reduction",
       "classification_basis": "conservative-operation-default",
       "classification_rationale": "conservative default for a versioned non-GET operation",
@@ -96681,7 +96683,7 @@
     "python_surface_ids_sha256": "267a49ad69f3432952175100fa18b5e351a9392c47aae8212857b613166bab9f",
     "rest_surface_ids_sha256": "d03885455ad882c5772646edcdf6cf1088d0088902b198c50770b7afec0622bf"
   },
-  "structural_fingerprint_sha256": "569652f562c9224782ca8f7ff4c5ed09bb1fcc2a1117942dc984079ead4cc60f",
+  "structural_fingerprint_sha256": "2c37cb57bcd20e43798e12c89a4d33f653702cc2bb6f4f74c68b058ba8a2906d",
   "structural_fingerprint_version": "moira.lightbox-structural-fingerprint/v1",
   "summary": {
     "python_aliases": 2,
@@ -96718,5 +96720,5 @@
     "rest_in_scope_without_test_mentions": 8,
     "rest_operations": 676
   },
-  "surface_fingerprint_sha256": "4d9883445082fb85ee1742b2fe5f7cc9f950dfd42c3578ebd31f30b918b6d6d7"
+  "surface_fingerprint_sha256": "9d9db770e628e307c8b8a37ce70fc9f7b35ab15b202a6bd557a5926796c7584c"
 }

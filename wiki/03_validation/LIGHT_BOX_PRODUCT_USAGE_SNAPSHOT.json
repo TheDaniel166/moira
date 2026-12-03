@@ -4204,7 +4204,7 @@
       "transport": "rest"
     }
   ],
-  "inventory_fingerprint_sha256": "569652f562c9224782ca8f7ff4c5ed09bb1fcc2a1117942dc984079ead4cc60f",
+  "inventory_fingerprint_sha256": "2c37cb57bcd20e43798e12c89a4d33f653702cc2bb6f4f74c68b058ba8a2906d",
   "limitations": [
     "Dynamic route construction and calls through engine-object methods require separate human review and are not guessed.",
     "A source callsite proves product use, not runtime reachability, correctness, frequency, or conformance.",
@@ -4222,7 +4222,8 @@
     "2026-12-02. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. Consumer coverage for the new Huber operations remains unaudited.",
     "2026-12-03. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. Consumer coverage for the new Huber and Uranian operations remains unaudited.",
     "2026-12-03. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. Consumer coverage for the new Uranian operations remains unaudited.",
-    "2026-12-03. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. The shared chart response adds the reader-bound major-body TT field. Product usage of the new Uranian axis discovery remains unaudited."
+    "2026-12-03. Reviewed inventory rebind for Moira main at engine version 7.0.0. The original audit date, consumer revisions and callsites carry forward. The shared chart response adds the reader-bound major-body TT field. Product usage of the new Uranian axis discovery remains unaudited.",
+    "2026-12-03. Reviewed inventory rebind for Moira 7.0.0 and the explicit ephemeris TT field in six shared position schemas. The original consumer revisions, callsites and audit date carry forward."
   ],
   "roots": [
     {

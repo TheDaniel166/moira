@@ -407,8 +407,9 @@ def test_planet_position_reduction_route_exposes_pipeline_truth(
     assert body["reduction"]["observer"]["local_sidereal_time_deg"] is not None
     assert body["reduction"]["jd_ut"] == pytest.approx(jd_ut, abs=1.0e-12)
     assert body["reduction"]["stages"][-1]["name"] == "Topocentric diurnal aberration"
-    assert "all_planets_at" in body["reduction"]["stage_sequence"]
-    assert "planet_selection" in body["reduction"]["stage_sequence"]
+    assert "bind_ephemeris_tt" in body["reduction"]["stage_sequence"]
+    assert "planet_at" in body["reduction"]["stage_sequence"]
+    assert body["reduction"]["center"] == "topocentric"
     # New correction controls reflected in reduction (requested == applied for default full)
     assert body["reduction"]["apparent"] is True
     assert body["reduction"]["aberration"] is True

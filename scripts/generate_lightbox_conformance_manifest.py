@@ -3559,11 +3559,76 @@ def _attach_house_node_residual(entry: dict[str, Any], receipt_path: Path) -> No
     )
 
 
+POSITION_PROFILE_BY_SURFACE = {
+    surface_id: profile for profile, (surface_id, _) in replay.POSITION_SURFACES.items()
+}
+
+
+def _attach_position_residual(entry: dict[str, Any], receipt_path: Path) -> None:
+    profile = POSITION_PROFILE_BY_SURFACE[entry["surface_id"]]
+    _, claim_id = replay.POSITION_SURFACES[profile]
+    field = f"{profile}_residual"
+    receipt = _measured_receipt(
+        entry, receipt_path, claim_id=claim_id, field=field,
+        schema_version=replay.POSITION_MEASUREMENT_SCHEMA,
+        summarize=partial(replay.position_residual_measurement, surface=profile),
+    )
+    if receipt is None:
+        return
+    measurement = receipt[field]
+    corpus = [sample["case"] for sample in measurement["samples"]]
+    inpop_measured = set(replay.POSITION_INPOP_CASES.get(profile, ())).issubset(corpus)
+    if profile == "planet_relative_to":
+        comparator = "Frozen Horizons DE441 geometric ICRF center-target states and ERFA true-of-date rotation."
+        if inpop_measured:
+            comparator += " Official INPOP19a geometric states independently read by CSPICE."
+        scope = "Sampled physical vectors, circular rates over the 1-day UT1 stencil, and invalid targets and centers."
+        tolerance = "Direction below 0.001 arcsec, range below 0.02 km and rate below 0.000002 degrees/day."
+    elif profile == "position_sky":
+        comparator = ("Horizons DE441 observer quantities 2, 4 and 20 for the airless sky, plus "
+                      "explicit flag, catalog composition and atmospheric parameter checks.")
+        scope = ("Airless directions, range and the tested correction settings have receipts. Refraction remains open: "
+                 "the present approximation evaluates Bennett's apparent-altitude formula on geometric altitude "
+                 "and has an unguarded denominator at −4.4°. The above-horizon parameter test measures the current model.")
+        tolerance = ("Equatorial direction below 2 arcsec, horizontal direction below 3 arcsec, range below 2 km, "
+                     "and above-horizon parameter calculation within 1e-8 arcsec.")
+    else:
+        comparator = ("Horizons DE441 observer quantities 20 and 31 and geometric vectors reduced with ERFA. "
+                      "Explicit witnesses check the full correction flag matrix, operative clock, and catalog routing.")
+        if inpop_measured:
+            comparator += " The short INPOP19a kernel also matches an independent CSPICE vector."
+        scope = ("Major-body authority results are sampled, and the asteroid and comet cases check route composition "
+                 "and supported-mode boundaries. Stage longitudes agree to the published six-decimal precision.")
+        tolerance = ("Apparent direction below 1 arcsec geocentric and 2 arcsec topocentric, "
+                     "range below 0.25 and 2 km respectively, rate below 0.002 degrees/day. "
+                     "Geometric direction below 0.001 arcsec and range below 0.02 km.")
+    if not inpop_measured:
+        scope += " An exact receipt must include every reviewed INPOP19a case to advance."
+    labels = {
+        "direction_arcsec": "arcsec direction", "distance_km": "km range", "speed_deg_per_day": "degrees/day rate",
+        "equatorial_arcsec": "arcsec equatorial direction", "horizontal_arcsec": "arcsec horizontal direction",
+        "refraction_arcsec": "arcsec refraction model", "policy_mismatches": "decision mismatches",
+    }
+    observed = ", ".join(f"{value:.10g} {labels[metric]}"
+                         for metric, value in measurement["max_abs_residuals"].items())
+    _finish_measured_admission(
+        entry, receipt, receipt_path, comparator=comparator, corpus=corpus,
+        metric="Maximum absolute residual by measured output",
+        tolerance=f"{tolerance} The named choices and refusals require zero mismatches.",
+        observed=observed, limitation=scope, unit="arcseconds, kilometres, degrees/day, and mismatches",
+        complete=inpop_measured and profile != "position_sky",
+    )
+
+
 MEASURED_SURFACE_LABELS = {
     "python:moira.facade:aspect_strength": "Admitted aspect strength",
     "rest:POST:/v1/chart-shape/classify": "Jones chart-shape HTTP result",
     "rest:POST:/v1/chart": "Primary chart result",
     "rest:POST:/v1/chart/reduction": "Chart reduction result",
+    "python:moira.facade:planet_relative_to": "Geometric center-relative planetary position",
+    "rest:POST:/v1/positions/planet": "Dated planetary HTTP result",
+    "rest:POST:/v1/positions/planet/reduction": "Dated planetary reduction result",
+    "rest:POST:/v1/positions/sky": "Dated sky HTTP result",
     "python:moira.facade:calculate_houses": "Dated Python house cusps",
     "rest:POST:/v1/houses": "Dated houses HTTP result",
     "rest:POST:/v1/houses/reduction": "Dated houses reduction result",
@@ -3618,6 +3683,8 @@ def build_manifest(
                 _attach_chart_batch_residual(entry, receipt_path)
             elif row["surface_id"] in HOUSE_NODE_PROFILE_BY_SURFACE:
                 _attach_house_node_residual(entry, receipt_path)
+            elif row["surface_id"] in POSITION_PROFILE_BY_SURFACE:
+                _attach_position_residual(entry, receipt_path)
             elif row["surface_id"] == replay.SIDEREAL_SURFACE_ID:
                 _attach_sidereal_residual(entry, receipt_path)
             elif row["surface_id"].removeprefix("python:moira.facade:") in replay.TIME_SCALE_CASES:

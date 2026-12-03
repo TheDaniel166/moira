@@ -392,6 +392,44 @@ catalog orbit and node accuracy remain governed by their own evidence.
   tests verify the BSP digest. A DE441-only replay records the six residuals
   and retains Partial status.
 
+### Relative planets and dated position routes
+
+- The relative-planet replay compares geometric center-target ICRF vectors
+  from [JPL Horizons](https://ssd-api.jpl.nasa.gov/doc/horizons.html). ERFA
+  rotates each epoch into the true equinox and ecliptic of date. The
+  center and the two UT1 stencil endpoints test direction, distance and
+  signed longitude rate, including a wrap through 0°. The optional
+  official short INPOP19a SPK is compared with independently read CSPICE
+  vectors. The default contextual reader and explicit reader are replayed.
+- The dated REST position envelopes preserve `jd_tt` from the civil instant
+  and identify the serving clock separately as `ephemeris_jd_tt`. The
+  observer sidereal angle and obliquity follow the reader's epoch and
+  selected mean or true frame. The planetary reduction exposes the actual
+  final center and names its single-body pipeline. The replay checks its
+  terminal stage at six-decimal longitude precision.
+- Ordinary and reduction planet routes replay the frozen apparent Horizons
+  chart samples through their own entry points. Geometric vectors verify
+  the mean and true modes and a historical clock. The correction matrix,
+  asteroid and comet selection, and refused body or observer requests have
+  separate result and truth witnesses. The catalog cases verify composition
+  and coverage behavior against the corresponding engine calculations.
+- The airless sky comparison measures both topocentric directions and range
+  against Horizons quantities 2, 4 and 20. Tests also exercise correction
+  combinations, asteroid and comet routing, and dry and humid refraction
+  parameter scaling above the horizon.
+- Sky refraction remains open. The present implementation adds
+  [Bennett's apparent-altitude approximation](https://www.cambridge.org/core/journals/journal-of-navigation/article/abs/calculation-of-astronomical-refraction-in-marine-navigation/C11786A8CFD408E9959C0EDCB9A64960)
+  to geometric altitude. Directly supplying −4.4° to
+  `atmospheric_refraction` divides by zero, and the below-horizon clamp
+  can return a negative correction. The sky receipt documents its measured
+  airless, transport and above-horizon model results while retaining Partial
+  until the atmospheric model and domain are resolved.
+- To advance the geometric and planetary receipts, set
+  `MOIRA_INPOP19A_SHORT_BSP` to the official short IMCCE BSP linked in
+  `tests/evidence/lightbox/position_reference.json`. The test verifies the
+  BSP digest. DE441-only replay retains its numerical evidence and Partial
+  status for these entries.
+
 ### True obliquity
 
 The `LB-FOUNDATION-FRAME-SINGULARITY-TRUTH` replay compares both true-obliquity

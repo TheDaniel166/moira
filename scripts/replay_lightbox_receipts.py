@@ -125,6 +125,61 @@ _HOUSE_NODE_LIMITS = {
         for case in (*_LILITH_CASES, *LILITH_INPOP_CASES)
     },
 }
+POSITION_MEASUREMENT_SCHEMA = "moira.lightbox-position-residual/v1"
+POSITION_SURFACES = {
+    "planet_relative_to": ("python:moira.facade:planet_relative_to", "LB-FOUNDATION-KERNEL-RELATIVE-TRUTH"),
+    "position_planet": ("rest:POST:/v1/positions/planet", "LB-CORE-POSITIONS-HOUSES-CHART-TRUTH"),
+    "position_planet_reduction": ("rest:POST:/v1/positions/planet/reduction", "LB-EXEMPLAR-CORE-REDUCTIONS"),
+    "position_sky": ("rest:POST:/v1/positions/sky", "LB-CORE-POSITIONS-HOUSES-CHART-TRUTH"),
+}
+_POSITION_MATCH = {"policy_mismatches": 1.0}
+_GEOMETRIC_POSITION = {"direction_arcsec": 0.001, "distance_km": 0.02}
+_RELATIVE_POSITION = {**_GEOMETRIC_POSITION, "speed_deg_per_day": 2e-6}
+POSITION_INPOP_CASES = {
+    "planet_relative_to": ("inpop-moon-earth", "inpop-mars-jupiter", "inpop-mercury-venus"),
+    "position_planet": ("inpop-geometric-moon",),
+    "position_planet_reduction": ("inpop-geometric-moon",),
+}
+_PLANET_POSITION_LIMITS = {
+    **{
+        f"j2000-geocentric/{body}": {"direction_arcsec": 1.0, "distance_km": 0.25, "speed_deg_per_day": 0.002}
+        for body in CHART_AUTHORITY_BODIES
+    },
+    "eclipse-topocentric-moon/Moon": {"direction_arcsec": 2.0, "distance_km": 2.0},
+    **{
+        case: _GEOMETRIC_POSITION
+        for case in ("geometric-nutation-0", "geometric-nutation-1", "historical-moon",
+                     *POSITION_INPOP_CASES["position_planet"])
+    },
+    **{f"{mode}-flags-{i:04b}": _POSITION_MATCH for mode in ("geo", "topo") for i in range(16)},
+    **{
+        case: _POSITION_MATCH
+        for case in ("asteroid-geocentric", "asteroid-topocentric", "comet-geocentric", "comet-topocentric-refused",
+                     "comet-partial-refused", "unadmitted-planet", "partial-observer", "planet-naive-datetime")
+    },
+}
+_POSITION_LIMITS = {
+    "planet_relative_to": {
+        **{
+            case: _RELATIVE_POSITION
+            for case in ("earth-sun", "moon-earth-historical", "mars-jupiter", "sun-neptune",
+                         "pluto-saturn-historical", "mercury-earth", "mercury-sun-wrap", "venus-uranus",
+                         *POSITION_INPOP_CASES["planet_relative_to"])
+        },
+        **{case: _POSITION_MATCH for case in ("same-body", "unadmitted-target", "unadmitted-center")},
+    },
+    "position_planet": _PLANET_POSITION_LIMITS,
+    "position_planet_reduction": _PLANET_POSITION_LIMITS,
+    "position_sky": {
+        **{
+            case: {"equatorial_arcsec": 2.0, "horizontal_arcsec": 3.0, "distance_km": 2.0}
+            for case in ("sky-sun-london", "sky-moon-new-york", "sky-saturn-paranal", "sky-mars-sydney")
+        },
+        **{f"sky-flags-{i:04b}": _POSITION_MATCH for i in range(16)},
+        **{case: _POSITION_MATCH for case in ("sky-asteroid", "sky-comet")},
+        **{case: {"refraction_arcsec": 1e-8} for case in ("sky-refraction-dry", "sky-refraction-humid")},
+    },
+}
 SIDEREAL_CLAIM_ID = "LB-FOUNDATION-TIME-TRUTH"
 TIME_SCALE_MEASUREMENT_SCHEMA = "moira.lightbox-time-scale-residual/v1"
 TIME_SCALE_EOP_CASES = {
@@ -415,6 +470,18 @@ def house_node_residual_measurement(samples: Any, *, surface: str) -> dict[str, 
     return _named_case_residual_measurement(
         samples, surface=surface, surface_id=HOUSE_NODE_SURFACES[surface][0],
         schema_version=schema, cases=cases,
+    )
+
+
+def position_residual_measurement(samples: Any, *, surface: str) -> dict[str, Any]:
+    """Validate one exact set of authority comparisons and public-mode decisions."""
+    cases = _POSITION_LIMITS[surface]
+    optional = POSITION_INPOP_CASES.get(surface, ())
+    if optional and isinstance(samples, list) and len(samples) == len(cases) - len(optional):
+        cases = {case: limits for case, limits in cases.items() if case not in optional}
+    return _named_case_residual_measurement(
+        samples, surface=surface, surface_id=POSITION_SURFACES[surface][0],
+        schema_version=POSITION_MEASUREMENT_SCHEMA, cases=cases,
     )
 
 
@@ -864,6 +931,7 @@ def replay_contract(
     for surfaces, summarize in (
         (CHART_BATCH_SURFACES, chart_batch_residual_measurement),
         (HOUSE_NODE_SURFACES, house_node_residual_measurement),
+        (POSITION_SURFACES, position_residual_measurement),
     ):
         for surface, (_, claim_id) in surfaces.items():
             measurement_contracts[claim_id] = (

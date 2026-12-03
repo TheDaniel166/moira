@@ -340,9 +340,10 @@ def test_r2b_foundation_truth_contracts_are_bounded() -> None:
         "regression",
         "release",
     }
-    assert kernel["minimum_tests"] == 13
+    assert kernel["minimum_tests"] == 24
     assert "tests/integration/test_lightbox_true_lilith.py" in kernel["pytest_targets"]
-    assert "INPOP19a must be available" in kernel["exclusions"][0]
+    assert "tests/integration/test_lightbox_relative_planet.py" in kernel["pytest_targets"]
+    assert "INPOP19a comparison cases" in kernel["exclusions"][0]
 
 
 def test_r1b_relationship_surfaces_have_bounded_replay_contracts() -> None:
@@ -497,8 +498,8 @@ def test_r2a_core_rest_and_r2c_sidereal_and_r3a_chart_shape_contracts_are_bounde
         "regression",
         "release",
     }
-    assert core_rest["minimum_tests"] == 44
-    assert "frozen Swiss reference" in core_rest["claim_scope"]
+    assert core_rest["minimum_tests"] == 53
+    assert "airless Horizons equatorial and horizontal directions" in core_rest["claim_scope"]
 
     sidereal_py = by_id["LB-SIDEREAL-PYTHON-TRUTH"]
     assert set(sidereal_py["surface_ids"]) == R2C_SIDEREAL_PYTHON_SURFACES
@@ -852,3 +853,20 @@ def test_dated_house_receipt_requires_the_polar_witness_and_refusal(surface):
     ref["residuals"]["policy_mismatches"] = 1
     with pytest.raises(replay.ReceiptReplayError, match="requires zero policy_mismatches"):
         replay.house_node_residual_measurement(samples, surface=surface)
+
+
+@pytest.mark.parametrize("surface", ["planet_relative_to", "position_planet", "position_planet_reduction"])
+def test_position_receipts_require_all_primary_cases_and_consistent_kernel_coverage(surface):
+    replay = _module()
+    cases = replay._POSITION_LIMITS[surface]
+    optional = replay.POSITION_INPOP_CASES[surface]
+    samples = [{"case": name, "residuals": dict.fromkeys(limits, 0)} for name, limits in cases.items()]
+    mandatory = [sample for sample in samples if sample["case"] not in optional]
+    for corpus in (samples, mandatory):
+        assert replay.position_residual_measurement(corpus, surface=surface)["samples"] == corpus
+    with pytest.raises(replay.ReceiptReplayError, match="requires every reviewed case"):
+        replay.position_residual_measurement(mandatory[:-1], surface=surface)
+    incomplete = [sample for sample in samples if sample["case"] != optional[0]]
+    if len(optional) > 1:
+        with pytest.raises(replay.ReceiptReplayError, match="requires every reviewed case"):
+            replay.position_residual_measurement(incomplete, surface=surface)

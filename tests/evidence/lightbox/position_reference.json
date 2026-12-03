@@ -1,0 +1,492 @@
+{
+  "source": "JPL Horizons DE441 geometric ICRF vectors and airless observer quantities 2, 4, and 20",
+  "reference_frame_boundary": "Horizons apparent coordinates use a different true-of-date realization from Moira IAU2006/2000A.",
+  "relative_de441": [
+    {
+      "case": "earth-sun",
+      "body": "Earth",
+      "center": "Sun",
+      "jd_ut1": 2451545.0,
+      "reference_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27399%27&CENTER=%27500%4010%27&EPHEM_TYPE=%27VECTORS%27&TIME_TYPE=%27TDB%27&TLIST_TYPE=%27JD%27&TLIST=%272451544.500738755334+2451545.000738759991+2451545.500738765579%27&REF_SYSTEM=%27ICRF%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-S%27&VEC_TABLE=%272%27&VEC_CORR=%27NONE%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+      "response_sha256": "8a319799983b6781ebf0497a3e9fc1fede47d64b71a526242c4a8d9f144d1893",
+      "samples": [
+        {
+          "jd_tt": 2451544.5007387563,
+          "jd_tdb": 2451544.5007387553,
+          "xyz_km": [
+            -25212833.1875361,
+            132968706.727992,
+            57648317.89549275
+          ]
+        },
+        {
+          "jd_tt": 2451545.000738761,
+          "jd_tdb": 2451545.00073876,
+          "xyz_km": [
+            -26500935.40897476,
+            132757097.0304551,
+            57556579.61272746
+          ]
+        },
+        {
+          "jd_tt": 2451545.500738766,
+          "jd_tdb": 2451545.5007387656,
+          "xyz_km": [
+            -27787016.48173398,
+            132535120.7369803,
+            57460352.45269974
+          ]
+        }
+      ]
+    },
+    {
+      "case": "moon-earth-historical",
+      "body": "Moon",
+      "center": "Earth",
+      "jd_ut1": 2268923.5,
+      "reference_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27301%27&CENTER=%27500%40399%27&EPHEM_TYPE=%27VECTORS%27&TIME_TYPE=%27TDB%27&TLIST_TYPE=%27JD%27&TLIST=%272268923.003375278786+2268923.503375250380+2268924.003375218716%27&REF_SYSTEM=%27ICRF%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-S%27&VEC_TABLE=%272%27&VEC_CORR=%27NONE%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+      "response_sha256": "146a9c83292f6d09577075459a4a696d0f0a1834663df956a4298c1025cef8b3",
+      "samples": [
+        {
+          "jd_tt": 2268923.003375277,
+          "jd_tdb": 2268923.003375279,
+          "xyz_km": [
+            -366183.4273300734,
+            114609.2370879516,
+            87796.2810394809
+          ]
+        },
+        {
+          "jd_tt": 2268923.5033752485,
+          "jd_tdb": 2268923.5033752504,
+          "xyz_km": [
+            -377403.8604701966,
+            76150.49402295059,
+            71722.52395138642
+          ]
+        },
+        {
+          "jd_tt": 2268924.0033752164,
+          "jd_tdb": 2268924.0033752187,
+          "xyz_km": [
+            -383882.0831030084,
+            36775.36346332265,
+            54763.70993110929
+          ]
+        }
+      ]
+    },
+    {
+      "case": "mars-jupiter",
+      "body": "Mars",
+      "center": "Jupiter",
+      "jd_ut1": 2460310.5,
+      "reference_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%274%27&CENTER=%27500%405%27&EPHEM_TYPE=%27VECTORS%27&TIME_TYPE=%27TDB%27&TLIST_TYPE=%27JD%27&TLIST=%272460310.000800636597+2460310.500800637994+2460311.000800639857%27&REF_SYSTEM=%27ICRF%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-S%27&VEC_TABLE=%272%27&VEC_CORR=%27NONE%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+      "response_sha256": "576ac8ec9176fac260bc006af203f8efaf24010eb695ae69bdbfa15054288a24",
+      "samples": [
+        {
+          "jd_tt": 2460310.000800638,
+          "jd_tdb": 2460310.0008006366,
+          "xyz_km": [
+            -567928446.9207398,
+            -690778097.7893221,
+            -288084145.5446028
+          ]
+        },
+        {
+          "jd_tt": 2460310.500800639,
+          "jd_tdb": 2460310.500800638,
+          "xyz_km": [
+            -566454193.7216362,
+            -691261766.0959159,
+            -288333122.2171211
+          ]
+        },
+        {
+          "jd_tt": 2460311.000800641,
+          "jd_tdb": 2460311.00080064,
+          "xyz_km": [
+            -564978628.1675563,
+            -691740631.9006786,
+            -288579939.533272
+          ]
+        }
+      ]
+    },
+    {
+      "case": "sun-neptune",
+      "body": "Sun",
+      "center": "Neptune",
+      "jd_ut1": 2451545.0,
+      "reference_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%2710%27&CENTER=%27500%408%27&EPHEM_TYPE=%27VECTORS%27&TIME_TYPE=%27TDB%27&TLIST_TYPE=%27JD%27&TLIST=%272451544.500738755334+2451545.000738759991+2451545.500738765579%27&REF_SYSTEM=%27ICRF%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-S%27&VEC_TABLE=%272%27&VEC_CORR=%27NONE%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+      "response_sha256": "d45f8181156407a5220e740e10dae8a91171fc2172064841df35941ea672988d",
+      "samples": [
+        {
+          "jd_tt": 2451544.5007387563,
+          "jd_tdb": 2451544.5007387553,
+          "xyz_km": [
+            -2514853783.05834,
+            3437898711.671777,
+            1469759674.225774
+          ]
+        },
+        {
+          "jd_tt": 2451545.000738761,
+          "jd_tdb": 2451545.00073876,
+          "xyz_km": [
+            -2515046713.582545,
+            3437773919.742825,
+            1469713389.437117
+          ]
+        },
+        {
+          "jd_tt": 2451545.500738766,
+          "jd_tdb": 2451545.5007387656,
+          "xyz_km": [
+            -2515239636.978249,
+            3437649118.772791,
+            1469667100.776582
+          ]
+        }
+      ]
+    },
+    {
+      "case": "pluto-saturn-historical",
+      "body": "Pluto",
+      "center": "Saturn",
+      "jd_ut1": 2396758.5,
+      "reference_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%279%27&CENTER=%27500%406%27&EPHEM_TYPE=%27VECTORS%27&TIME_TYPE=%27TDB%27&TLIST_TYPE=%27JD%27&TLIST=%272396758.000108864624+2396758.500108869746+2396759.000108874869%27&REF_SYSTEM=%27ICRF%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-S%27&VEC_TABLE=%272%27&VEC_CORR=%27NONE%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+      "response_sha256": "a162001db5ff7490e81631ba167156a4059961da098a4835b949fba75ebd6947",
+      "samples": [
+        {
+          "jd_tt": 2396758.0001088646,
+          "jd_tdb": 2396758.0001088646,
+          "xyz_km": [
+            4647893756.101707,
+            3819360708.153644,
+            -592612234.8171698
+          ]
+        },
+        {
+          "jd_tt": 2396758.5001088697,
+          "jd_tdb": 2396758.5001088697,
+          "xyz_km": [
+            4647920698.535696,
+            3819115682.980069,
+            -592710343.5769126
+          ]
+        },
+        {
+          "jd_tt": 2396759.000108875,
+          "jd_tdb": 2396759.000108875,
+          "xyz_km": [
+            4647947759.299332,
+            3818870676.81115,
+            -592808448.3077404
+          ]
+        }
+      ]
+    },
+    {
+      "case": "mercury-earth",
+      "body": "Mercury",
+      "center": "Earth",
+      "jd_ut1": 2451545.0000041095,
+      "reference_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&CENTER=%27500%40399%27&EPHEM_TYPE=%27VECTORS%27&TIME_TYPE=%27TDB%27&TLIST_TYPE=%27JD%27&TLIST=%272451544.500742864795+2451545.000742869452+2451545.500742875040%27&REF_SYSTEM=%27ICRF%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-S%27&VEC_TABLE=%272%27&VEC_CORR=%27NONE%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+      "response_sha256": "b247f014a89fed202de12a18849ad1cc36e8e68ad664f2d72b1b313f529d8a87",
+      "samples": [
+        {
+          "jd_tt": 2451544.5007428657,
+          "jd_tdb": 2451544.500742865,
+          "xyz_km": [
+            4162575.244547848,
+            -192507001.2391371,
+            -87268188.29044245
+          ]
+        },
+        {
+          "jd_tt": 2451545.0007428704,
+          "jd_tdb": 2451545.0007428695,
+          "xyz_km": [
+            7041594.131044958,
+            -192685610.4419065,
+            -87549890.19940883
+          ]
+        },
+        {
+          "jd_tt": 2451545.5007428755,
+          "jd_tdb": 2451545.500742875,
+          "xyz_km": [
+            9932774.2990845,
+            -192810176.3517434,
+            -87805243.72608852
+          ]
+        }
+      ]
+    },
+    {
+      "case": "mercury-sun-wrap",
+      "body": "Mercury",
+      "center": "Sun",
+      "jd_ut1": 2451576.6858923733,
+      "reference_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27199%27&CENTER=%27500%4010%27&EPHEM_TYPE=%27VECTORS%27&TIME_TYPE=%27TDB%27&TLIST_TYPE=%27JD%27&TLIST=%272451576.186631457880+2451576.686631461140+2451577.186631464399%27&REF_SYSTEM=%27ICRF%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-S%27&VEC_TABLE=%272%27&VEC_CORR=%27NONE%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+      "response_sha256": "4bad1e0a819e84f999ba6923b846fe5789bd009bceff1b54354c098b78a62f61",
+      "samples": [
+        {
+          "jd_tt": 2451576.1866314486,
+          "jd_tdb": 2451576.186631458,
+          "xyz_km": [
+            53267384.12770218,
+            1419.096170842007,
+            -5523807.037544666
+          ]
+        },
+        {
+          "jd_tt": 2451576.686631452,
+          "jd_tdb": 2451576.686631461,
+          "xyz_km": [
+            52904350.02521711,
+            1933533.486997279,
+            -4454093.81363546
+          ]
+        },
+        {
+          "jd_tt": 2451577.186631455,
+          "jd_tdb": 2451577.1866314644,
+          "xyz_km": [
+            52453942.72912311,
+            3862441.802681017,
+            -3377031.341553118
+          ]
+        }
+      ]
+    },
+    {
+      "case": "venus-uranus",
+      "body": "Venus",
+      "center": "Uranus",
+      "jd_ut1": 2460409.5,
+      "reference_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27299%27&CENTER=%27500%407%27&EPHEM_TYPE=%27VECTORS%27&TIME_TYPE=%27TDB%27&TLIST_TYPE=%27JD%27&TLIST=%272460409.000800949056+2460409.500800954178+2460410.000800958369%27&REF_SYSTEM=%27ICRF%27&REF_PLANE=%27FRAME%27&OUT_UNITS=%27KM-S%27&VEC_TABLE=%272%27&VEC_CORR=%27NONE%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+      "response_sha256": "67ba5e7a0c5a7be3cd25e823874bf783231dab5edc4123bbe9418fd18e432c74",
+      "samples": [
+        {
+          "jd_tt": 2460409.00080093,
+          "jd_tdb": 2460409.000800949,
+          "xyz_km": [
+            -1685826679.141364,
+            -2163103105.902925,
+            -928938108.3307103
+          ]
+        },
+        {
+          "jd_tt": 2460409.500800935,
+          "jd_tdb": 2460409.500800954,
+          "xyz_km": [
+            -1685163079.906715,
+            -2161929224.998757,
+            -928438495.8045348
+          ]
+        },
+        {
+          "jd_tt": 2460410.0008009393,
+          "jd_tdb": 2460410.0008009584,
+          "xyz_km": [
+            -1684519494.251941,
+            -2160750424.009899,
+            -927935402.5900469
+          ]
+        }
+      ]
+    }
+  ],
+  "relative_inpop19a": {
+    "archive_url": "https://ftp.imcce.fr/pub/ephem/planets/inpop19a/inpop19a_TDB_m100_p100_spice.tar.gz",
+    "bsp_sha256": "01f095b148ef1e5aad6f95213c188ca5b0d8a58901d19a95b0c11082b1d3a0c6",
+    "oracle": "CSPICE CSPICE_N0067 spkgeo",
+    "cases": [
+      {
+        "case": "inpop-moon-earth",
+        "body": "Moon",
+        "center": "Earth",
+        "jd_ut1": 2451545.0,
+        "samples": [
+          {
+            "jd_tt": 2451544.5007387563,
+            "jd_tdb": 2451544.5007387553,
+            "xyz_km": [
+              -317614.4441379699,
+              -236511.34610225243,
+              -62696.693617785495
+            ]
+          },
+          {
+            "jd_tt": 2451545.000738761,
+            "jd_tdb": 2451545.00073876,
+            "xyz_km": [
+              -291567.30586743203,
+              -266759.3451407486,
+              -76121.71818938777
+            ]
+          },
+          {
+            "jd_tt": 2451545.500738766,
+            "jd_tdb": 2451545.5007387656,
+            "xyz_km": [
+              -262122.02455003737,
+              -293953.6947271264,
+              -88682.25749474337
+            ]
+          }
+        ]
+      },
+      {
+        "case": "inpop-mars-jupiter",
+        "body": "Mars",
+        "center": "Jupiter",
+        "jd_ut1": 2460310.5,
+        "samples": [
+          {
+            "jd_tt": 2460310.000800638,
+            "jd_tdb": 2460310.0008006366,
+            "xyz_km": [
+              -567928448.5291721,
+              -690778097.689261,
+              -288084142.2106021
+            ]
+          },
+          {
+            "jd_tt": 2460310.500800639,
+            "jd_tdb": 2460310.500800638,
+            "xyz_km": [
+              -566454195.3310082,
+              -691261766.0012136,
+              -288333118.8777175
+            ]
+          },
+          {
+            "jd_tt": 2460311.000800641,
+            "jd_tdb": 2460311.00080064,
+            "xyz_km": [
+              -564978629.7778584,
+              -691740631.8113339,
+              -288579936.18846965
+            ]
+          }
+        ]
+      },
+      {
+        "case": "inpop-mercury-venus",
+        "body": "Mercury",
+        "center": "Venus",
+        "jd_ut1": 2460409.25,
+        "samples": [
+          {
+            "jd_tt": 2460408.750800927,
+            "jd_tdb": 2460408.7508009463,
+            "xyz_km": [
+              -162617943.811483,
+              17024139.611747175,
+              19451158.260854922
+            ]
+          },
+          {
+            "jd_tt": 2460409.2508009323,
+            "jd_tdb": 2460409.2508009514,
+            "xyz_km": [
+              -163129372.27368516,
+              13944802.85358711,
+              17952893.844359223
+            ]
+          },
+          {
+            "jd_tt": 2460409.750800937,
+            "jd_tdb": 2460409.750800956,
+            "xyz_km": [
+              -163554208.4305027,
+              10874196.819904149,
+              16451549.000176763
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "de441_sky": [
+    {
+      "case": "sky-sun-london",
+      "request": {
+        "body": "Sun",
+        "dt": "2000-01-01T12:00:00Z",
+        "latitude": 51.5,
+        "longitude": -0.1,
+        "elevation_m": 0,
+        "refraction": false
+      },
+      "jd_tt": 2451545.0007428704,
+      "ra_deg": 281.278462587,
+      "dec_deg": -23.034816909,
+      "azimuth_deg": 179.121769877,
+      "altitude_deg": 15.460794845,
+      "distance_au": 0.98331614879952,
+      "reference_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%2710%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%27-0.1%2C51.5%2C0.0%27&EPHEM_TYPE=%27OBSERVER%27&TIME_TYPE=%27TT%27&TLIST_TYPE=%27JD%27&TLIST=%272451545.000742870383%27&CAL_FORMAT=%27JD%27&QUANTITIES=%272%2C4%2C20%27&REF_SYSTEM=%27ICRF%27&APPARENT=%27AIRLESS%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+      "response_sha256": "281aef1672c9368c34184e0c1c77b65c75a28912c16ad1e63fe1a72291a9f16c"
+    },
+    {
+      "case": "sky-moon-new-york",
+      "request": {
+        "body": "Moon",
+        "dt": "2024-04-08T18:00:00Z",
+        "latitude": 40.7128,
+        "longitude": -74.006,
+        "elevation_m": 10,
+        "refraction": false
+      },
+      "jd_tt": 2460409.2508007404,
+      "ra_deg": 17.361241257,
+      "dec_deg": 7.254690483,
+      "azimuth_deg": 207.637537855,
+      "altitude_deg": 53.584921493,
+      "distance_au": 0.00237051654803,
+      "reference_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27301%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%27-74.006%2C40.7128%2C0.01%27&EPHEM_TYPE=%27OBSERVER%27&TIME_TYPE=%27TT%27&TLIST_TYPE=%27JD%27&TLIST=%272460409.250800740439%27&CAL_FORMAT=%27JD%27&QUANTITIES=%272%2C4%2C20%27&REF_SYSTEM=%27ICRF%27&APPARENT=%27AIRLESS%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+      "response_sha256": "90e00b5fdb24a0e75df343547eb0b1a8142718a81fcce8a568faee82bdb94d1d"
+    },
+    {
+      "case": "sky-saturn-paranal",
+      "request": {
+        "body": "Saturn",
+        "dt": "2024-04-08T05:00:00Z",
+        "latitude": -24.6252,
+        "longitude": -70.4042,
+        "elevation_m": 2635,
+        "refraction": false
+      },
+      "jd_tt": 2460408.7091340744,
+      "ra_deg": 346.28173377,
+      "dec_deg": -7.694983042,
+      "azimuth_deg": 128.73062777,
+      "altitude_deg": -42.825258044,
+      "distance_au": 10.5185068421884,
+      "reference_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%276%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%27-70.4042%2C-24.6252%2C2.635%27&EPHEM_TYPE=%27OBSERVER%27&TIME_TYPE=%27TT%27&TLIST_TYPE=%27JD%27&TLIST=%272460408.709134074394%27&CAL_FORMAT=%27JD%27&QUANTITIES=%272%2C4%2C20%27&REF_SYSTEM=%27ICRF%27&APPARENT=%27AIRLESS%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+      "response_sha256": "e092cb2ce76aaa706842b6925a62cfa9a7e11bc850d9f407ef8affba4f5650ec"
+    },
+    {
+      "case": "sky-mars-sydney",
+      "request": {
+        "body": "Mars",
+        "dt": "2024-04-08T04:00:00Z",
+        "latitude": -33.86,
+        "longitude": 151.21,
+        "elevation_m": 40,
+        "refraction": false
+      },
+      "jd_tt": 2460408.6674674074,
+      "ra_deg": 344.425398672,
+      "dec_deg": -7.984586192,
+      "azimuth_deg": 278.279130657,
+      "altitude_deg": 26.221137198,
+      "distance_au": 2.0630250525247,
+      "reference_url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%274%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&SITE_COORD=%27151.21%2C-33.86%2C0.04%27&EPHEM_TYPE=%27OBSERVER%27&TIME_TYPE=%27TT%27&TLIST_TYPE=%27JD%27&TLIST=%272460408.667467407417%27&CAL_FORMAT=%27JD%27&QUANTITIES=%272%2C4%2C20%27&REF_SYSTEM=%27ICRF%27&APPARENT=%27AIRLESS%27&ANG_FORMAT=%27DEG%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&OBJ_DATA=%27NO%27",
+      "response_sha256": "4603f79b0736b21b6497f9e95ac611065f03bb9f3c5dee32f9501d8bae9a7dd0"
+    }
+  ]
+}
