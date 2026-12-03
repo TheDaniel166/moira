@@ -97,6 +97,12 @@ __all__ = [
 ]
 
 
+def _wrap_sidereal_longitude(angle: float) -> float:
+    """Keep a negative result rounded to 360° on the last side of the seam."""
+    wrapped = angle % 360.0
+    return math.nextafter(360.0, -math.inf) if wrapped == 360.0 else wrapped
+
+
 def _require_finite(name: str, value: float) -> float:
     """Return one finite numeric input or fail at the owning boundary."""
 
@@ -481,7 +487,7 @@ def _doctrinal_truth_at_tt(
         requested_mode=mode,
         effective_path=resolved.effective_path,
         ayanamsa_unwrapped_deg=resolved.value_deg,
-        ayanamsa_deg=resolved.value_deg % 360.0,
+        ayanamsa_deg=_wrap_sidereal_longitude(resolved.value_deg),
         reference_value_j2000_deg=None,
         precession_longitude_deg=None,
         drift_correction_deg=None,
@@ -528,7 +534,7 @@ def _named_ayanamsa_truth_at_tt(
                 else "user_defined_reference_plus_precession_plus_drift"
             ),
             ayanamsa_unwrapped_deg=value,
-            ayanamsa_deg=value % 360.0,
+            ayanamsa_deg=_wrap_sidereal_longitude(value),
             reference_value_j2000_deg=reference,
             precession_longitude_deg=precession,
             drift_correction_deg=drift,
@@ -566,7 +572,7 @@ def _named_ayanamsa_truth_at_tt(
         except FileNotFoundError:
             fallback_reason = "star_registry_unavailable"
         else:
-            value = (star.longitude - target_sidereal) % 360.0
+            value = _wrap_sidereal_longitude(star.longitude - target_sidereal)
             star_truth = star.computation_truth
             return AyanamsaComputationTruth(
                 jd_ut=jd_ut,
@@ -624,7 +630,7 @@ def _named_ayanamsa_truth_at_tt(
             )
         ),
         ayanamsa_unwrapped_deg=value,
-        ayanamsa_deg=value % 360.0,
+        ayanamsa_deg=_wrap_sidereal_longitude(value),
         reference_value_j2000_deg=reference,
         precession_longitude_deg=precession,
         drift_correction_deg=drift,
@@ -731,7 +737,7 @@ def _tropical_to_sidereal_at_tt(
     tropical_longitude = _require_finite("tropical_longitude", tropical_longitude)
     jd_tt = _require_finite("jd_tt", jd_tt)
     ayan = _ayanamsa_at_tt(jd_tt, system, mode)
-    return (tropical_longitude - ayan) % 360.0
+    return _wrap_sidereal_longitude(tropical_longitude - ayan)
 
 
 def tropical_to_sidereal(
@@ -765,10 +771,10 @@ def tropical_to_sidereal_with_truth(
 
     longitude = _require_finite("tropical_longitude", tropical_longitude)
     ayanamsa_truth = ayanamsa_with_truth(jd, system, mode)
-    normalized_input = longitude % 360.0
+    normalized_input = _wrap_sidereal_longitude(longitude)
     # Preserve the established scalar operation order exactly; the normalized
     # terms are disclosed separately rather than substituted into arithmetic.
-    output = (longitude - ayanamsa_truth.ayanamsa_unwrapped_deg) % 360.0
+    output = _wrap_sidereal_longitude(longitude - ayanamsa_truth.ayanamsa_unwrapped_deg)
     return SiderealLongitudeConversionTruth(
         direction="tropical_to_sidereal",
         input_longitude_deg=longitude,
@@ -811,8 +817,8 @@ def sidereal_to_tropical_with_truth(
 
     longitude = _require_finite("sidereal_longitude", sidereal_longitude)
     ayanamsa_truth = ayanamsa_with_truth(jd, system, mode)
-    normalized_input = longitude % 360.0
-    output = (longitude + ayanamsa_truth.ayanamsa_unwrapped_deg) % 360.0
+    normalized_input = _wrap_sidereal_longitude(longitude)
+    output = _wrap_sidereal_longitude(longitude + ayanamsa_truth.ayanamsa_unwrapped_deg)
     return SiderealLongitudeConversionTruth(
         direction="sidereal_to_tropical",
         input_longitude_deg=longitude,
@@ -880,13 +886,7 @@ def _nakshatra_sector(sidereal_longitude: float) -> tuple[float, int, float]:
         "sidereal_longitude",
         sidereal_longitude,
     )
-    sid_lon = sidereal_longitude % 360.0
-
-    # A negative value infinitesimally below zero can round its positive
-    # remainder to 360.0. Preserve its lawful place in Revati rather than
-    # turning it into the 0-degree seam.
-    if sid_lon == 360.0:
-        sid_lon = math.nextafter(360.0, -math.inf)
+    sid_lon = _wrap_sidereal_longitude(sidereal_longitude)
 
     scaled = sid_lon * 3.0 / 40.0
     candidate = int(round(scaled))
@@ -1025,7 +1025,9 @@ def _nakshatra_position_from_sidereal(
 ) -> NakshatraPosition:
     """Build the canonical nakshatra vessel from a sidereal longitude."""
     sid_lon, idx, degrees_in = _nakshatra_sector(sidereal_longitude)
-    pada = min(int(degrees_in / PADA_SPAN) + 1, 4)
+    # Compare absolute rational boundaries. Subtracting a rounded sector
+    # start first can put an exact pada boundary in the preceding quarter.
+    pada = 1 + sum(sid_lon >= (4 * idx + quarter) * 10.0 / 3.0 for quarter in (1, 2, 3))
     return NakshatraPosition(
         nakshatra=NAKSHATRA_NAMES[idx],
         nakshatra_index=idx,
@@ -1071,7 +1073,7 @@ def _nakshatra_truth_from_conversion(
         result=position,
         truth=NakshatraComputationTruth(
             tropical_longitude_deg=tropical_longitude,
-            normalized_tropical_longitude_deg=(tropical_longitude % 360.0),
+            normalized_tropical_longitude_deg=_wrap_sidereal_longitude(tropical_longitude),
             sidereal_longitude_deg=position.sidereal_lon,
             nakshatra_index=position.nakshatra_index,
             sector_start_longitude_deg=sector_start,
@@ -1136,10 +1138,10 @@ def all_nakshatras_at_with_truth(
     truths: dict[str, NakshatraComputationTruth] = {}
     for name, raw_longitude in positions.items():
         longitude = _require_finite(f"positions[{name!r}]", raw_longitude)
-        normalized_input = longitude % 360.0
-        sidereal_longitude = (
+        normalized_input = _wrap_sidereal_longitude(longitude)
+        sidereal_longitude = _wrap_sidereal_longitude(
             longitude - ayanamsa_truth.ayanamsa_unwrapped_deg
-        ) % 360.0
+        )
         conversion = SiderealLongitudeConversionTruth(
             direction="tropical_to_sidereal",
             input_longitude_deg=longitude,

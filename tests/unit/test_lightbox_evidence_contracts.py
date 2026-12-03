@@ -894,3 +894,27 @@ def test_sky_position_receipt_requires_optical_authorities_and_boundary_decision
     boundary["residuals"]["optical_boundary_arcsec"] = 0.01
     with pytest.raises(replay.ReceiptReplayError, match="optical_boundary_arcsec exceeds its strict tolerance"):
         replay.position_residual_measurement(samples, surface=surface)
+
+
+
+@pytest.mark.parametrize(("surface", "required_case"), [
+    ("ayanamsa_scalar", "j2000/star-true-chitrapaksha-apparent/true"),
+    ("ayanamsa_rest", "modern/user-negative/mean"),
+    ("nakshatra_position", "sector-pada-boundaries"),
+])
+def test_sidereal_selection_receipts_require_public_modes(surface, required_case):
+    replay = _module()
+    cases = replay.sidereal_selection_case_limits(surface)
+    samples = [{"case": name, "residuals": dict.fromkeys(limits, 0)} for name, limits in cases.items()]
+    result = replay.sidereal_selection_measurement(samples, surface=surface)
+    assert result["schema_version"] == replay.SIDEREAL_SELECTION_SCHEMA
+    assert required_case in cases
+    with pytest.raises(replay.ReceiptReplayError, match="requires every reviewed case"):
+        replay.sidereal_selection_measurement(
+            [item for item in samples if item["case"] != required_case], surface=surface,
+        )
+    if surface == "ayanamsa_rest":
+        sample = next(item for item in samples if item["case"] == required_case)
+        sample["residuals"]["angle_arcsec"] = cases[required_case]["angle_arcsec"]
+        with pytest.raises(replay.ReceiptReplayError, match="angle_arcsec exceeds its strict tolerance"):
+            replay.sidereal_selection_measurement(samples, surface=surface)

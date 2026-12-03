@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
+
 from fastapi import APIRouter, Depends
 
 from moira import Moira
+from moira.spk_reader import use_reader_override
 
 from ..dependencies import get_engine, with_engine_reader
 
@@ -36,6 +39,13 @@ from ..services.sidereal import (
 router = APIRouter(prefix="/v1", tags=["sidereal"])
 
 
+def _sidereal_reader(engine: Moira):
+    # These routes also serve kernel-free selections. Bind an existing
+    # instance reader without invoking the kernel-required property.
+    reader = getattr(engine, "_reader_obj", None)
+    return use_reader_override(reader) if reader is not None else nullcontext()
+
+
 @router.post("/chart/sidereal", response_model=SiderealChartResponse)
 @with_engine_reader
 def sidereal_chart_route(
@@ -56,9 +66,11 @@ def sidereal_ayanamsa_systems_route() -> AyanamsaSystemsEnvelopeResponse:
 @router.post("/sidereal/ayanamsa", response_model=SiderealAyanamsaResponse)
 def sidereal_ayanamsa_route(
     request: SiderealAyanamsaRequest,
+    engine: Moira = Depends(get_engine),
 ) -> SiderealAyanamsaResponse:
     """Compute one date-specific ayanamsa value."""
-    return compute_sidereal_ayanamsa(request)
+    with _sidereal_reader(engine):
+        return compute_sidereal_ayanamsa(request)
 
 
 @router.get("/sidereal/galactic-ayanamsa-presets", response_model=GalacticAyanamsaPresetsResponse)
@@ -82,9 +94,11 @@ def sidereal_convert_route(
 )
 def nakshatra_position_route(
     request: SiderealNakshatraPositionRequest,
+    engine: Moira = Depends(get_engine),
 ) -> SiderealNakshatraPositionEnvelopeResponse:
     """Return mechanical Nakshatra placement for one tropical longitude."""
-    return compute_nakshatra_position(request)
+    with _sidereal_reader(engine):
+        return compute_nakshatra_position(request)
 
 
 @router.post("/nakshatra/bulk", response_model=SiderealNakshatraBulkEnvelopeResponse)

@@ -10,11 +10,12 @@ from __future__ import annotations
 
 import importlib
 import sys
+from contextlib import nullcontext
 from datetime import datetime
 from datetime import date
 from fractions import Fraction
 from typing import Any
-from .spk_reader import MissingEphemerisKernelError
+from .spk_reader import MissingEphemerisKernelError, use_reader_override
 
 _shadbala = importlib.import_module("moira.shadbala")
 _varga = importlib.import_module("moira.varga")
@@ -339,7 +340,9 @@ Canon: Moira Sovereign Facade Architecture; moira.panchanga,
         """Compute ayanamsa for a UT Julian Day using the owning sidereal engine."""
         facade = _facade_module()
         selected_system = facade.Ayanamsa.LAHIRI if system is None else system
-        return facade.ayanamsa(jd, selected_system, mode)
+        reader = getattr(self, "_reader_obj", None)
+        with use_reader_override(reader) if reader is not None else nullcontext():
+            return facade.ayanamsa(jd, selected_system, mode)
 
     def tropical_to_sidereal(
         self,

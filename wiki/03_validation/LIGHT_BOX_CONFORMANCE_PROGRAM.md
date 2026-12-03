@@ -451,6 +451,45 @@ catalog orbit and node accuracy remain governed by their own evidence.
   BSP digest. DE441-only replay retains its numerical evidence and Partial
   status for these entries.
 
+### Dated ayanamsa and single-longitude Nakshatra placement
+
+- The public scalar and dated REST ayanamsa calls replay 17 named systems,
+  35 typed selections and three caller-defined J2000 anchors in mean and
+  true modes at two UT1 epochs. This includes all ten modern live-star
+  names, both source catalogues and products for all five polar stars,
+  both readings of the libration, the Sūryadeva reconstruction, the four
+  Grahalāghava year/stepping selections and all eight Galactic presets.
+  The single-position Nakshatra route replays the same selections in true
+  mode. Ayanamsa inputs are UT1 Julian days, and the receipt compares the
+  operative TT with the clock at the same epoch after one conversion.
+- [ERFA P03 precession](https://github.com/liberfa/erfa/blob/v2.0.1/src/p06e.c)
+  and IAU 2000A provide the frame reduction. Independent ERFA stellar and
+  Galactic paths use the same catalogue operands and DE441 where relevant.
+  Textual arithmetic uses the published rules and worked examples in the
+  [ayanamsa source dossier](../05_research/fixed_stars/AYANAMSA_ANCHORS_IN_ORIGINAL_TEXTS.md).
+  The replay accepts strictly below 0.001 arcsec for polynomial, textual
+  and Galactic paths and below 0.01 or 0.02 arcsec for astrometric and
+  apparent star paths, respectively. The named `swetest` fixture measures
+  cross-model agreement in its separately documented bands.
+- Both REST routes use the serving engine's reader for apparent stars and
+  report the requested and actual reduction. Kernel-free selections can
+  still resolve without a reader, while an apparent selection without a
+  reader returns a kernel-readiness error. Named missing-star and
+  missing-registry fallbacks are tested separately from reader failures.
+  The scalar preserves its documented unwrapped offset and the REST
+  offset is in [0°, 360°).
+- [The PAC Panchang explanation](https://packolkata.imd.gov.in/panchang/en/explanation)
+  defines the 27 equal 13°20′ divisions used by the single-position route.
+  The corpus exercises all 107 internal boundaries of the four quarters
+  per mansion, a value on either side of each, each immediately preceding
+  binary64 value and the 0°/360° seam. Exact boundaries begin the new
+  quarter. The first predecessor of an internal mansion boundary retains
+  the documented recovery rule; the zodiac seam retains the preceding
+  mansion for negative values below zero.
+- The result certifies the recorded model reductions and partition, with
+  the source-choice and catalogue limits described in the
+  [ayanamsa doctrine standard](../02_standards/AYANAMSA_DOCTRINE_STANDARD.md).
+
 ### True obliquity
 
 The `LB-FOUNDATION-FRAME-SINGULARITY-TRUTH` replay compares both true-obliquity

@@ -420,12 +420,18 @@
       ],
       "evidence_classes": ["invariant", "regression", "release"],
       "pytest_targets": [
-        "tests/unit/test_sidereal.py::TestSiderealCalculationTruthAndFiniteBoundary"
+        "tests/unit/test_sidereal.py::TestSiderealCalculationTruthAndFiniteBoundary",
+        "tests/unit/test_ayanamsa_doctrine.py",
+        "tests/integration/test_galactic_ayanamsa_erfa.py",
+        "tests/server/test_lightbox_sidereal_selection.py::test_lightbox_sidereal_catalogue_is_complete",
+        "tests/server/test_lightbox_sidereal_selection.py::test_lightbox_ayanamsa_scalar_authority",
+        "tests/server/test_lightbox_sidereal_selection.py::test_lightbox_sidereal_swiss_corroboration",
+        "tests/server/test_lightbox_sidereal_selection.py::test_lightbox_sidereal_fallback_and_refusal"
       ],
       "minimum_tests": 11,
-      "claim_scope": "The additive sidereal and Nakshatra Python truth surfaces preserve legacy return values while exposing UT1/TT epochs, delta-T seconds, polynomial precession/drift/nutation components, live star-anchor evaluation, explicit missing-star fallback disclosure, single-evaluation bulk ayanamsa reuse, equal 27-Nakshatra / 4-pada partition truth, and strict finite-input validation.",
+      "claim_scope": "The additive sidereal and Nakshatra Python truth surfaces preserve legacy return values while exposing UT1/TT epochs, delta-T seconds, polynomial precession/drift/nutation components, live star-anchor evaluation, explicit missing-star fallback disclosure, single-evaluation bulk ayanamsa reuse, equal 27-Nakshatra / 4-pada partition truth, and strict finite-input validation. The scalar ayanamsa has direct model-specific residuals through its public entry point.",
       "exclusions": [
-        "The replay does not adjudicate competing traditional ayanamsa doctrines, does not establish an external astronomical ephemeris residual beyond existing sidereal unit benchmarks, and does not cover Panchanga, Dasha, or Varga calculations."
+        "The replay does not adjudicate competing traditional ayanamsa doctrines, bounds numerical results to the selected rules, astronomical operands, and recorded samples, and does not cover Panchanga, Dasha, or Varga calculations."
       ]
     },
     {
@@ -443,12 +449,17 @@
         "tests/server/test_server_sidereal_routes.py::test_sidereal_conversion_route_matches_engine",
         "tests/server/test_server_sidereal_routes.py::test_sidereal_conversion_route_resolves_ayanamsa_once",
         "tests/server/test_server_sidereal_routes.py::test_nakshatra_position_route_matches_engine",
-        "tests/server/test_server_sidereal_routes.py::test_nakshatra_bulk_route_matches_engine"
+        "tests/server/test_server_sidereal_routes.py::test_nakshatra_bulk_route_matches_engine",
+        "tests/unit/test_sidereal_nakshatra_boundaries.py",
+        "tests/server/test_lightbox_sidereal_selection.py::test_lightbox_sidereal_rest_authority",
+        "tests/server/test_lightbox_sidereal_selection.py::test_lightbox_sidereal_swiss_corroboration",
+        "tests/server/test_lightbox_sidereal_selection.py::test_lightbox_sidereal_fallback_and_refusal",
+        "tests/server/test_lightbox_sidereal_selection.py::test_lightbox_nakshatra_sectors_padas_and_zodiac_seam"
       ],
       "minimum_tests": 7,
-      "claim_scope": "The four sidereal and Nakshatra utility REST routes preserve engine parity while embedding typed computation_truth for polynomial and star-anchored ayanamsa reduction, tropical/sidereal conversion, single-longitude Nakshatra lookup, and shared-ayanamsa bulk Nakshatra placement.",
+      "claim_scope": "The four sidereal and Nakshatra utility REST routes preserve engine parity while embedding typed computation_truth for polynomial and star-anchored ayanamsa reduction, tropical/sidereal conversion, single-longitude Nakshatra lookup, and shared-ayanamsa bulk Nakshatra placement. The dated ayanamsa and single Nakshatra routes add direct model-specific residuals, typed caller-defined selections, and boundary evidence.",
       "exclusions": [
-        "The replay is a transport-and-engine parity check and does not admit user-defined ayanamsa payloads over REST, Abhijit or Manazil schemes, or Panchanga/Dasha interpretation."
+        "The measured scope is dated ayanamsa and 27 equal Nakshatras with four padas each. It does not cover Abhijit or Manazil schemes, or Panchanga/Dasha interpretation."
       ]
     },
     {

@@ -737,12 +737,12 @@ ADMISSION_CONTRACTS: Mapping[str, Mapping[str, Any]] = {
     },
     "sidereal_utility_vessel": {
         "inspectability_mode": "embedded_result",
-        "summary": "The sidereal and Nakshatra utility routes return their effective ayanamsa reduction path, UT1/TT epochs, delta-T, polynomial or live-star-anchor components, fallback state, and equal-mansion partition truth beside the result.",
+        "summary": "The sidereal and Nakshatra utility routes return their effective ayanamsa reduction path, the UT1 and TT epochs, resolved model terms, fallback state, and equal-mansion partition truth beside the result.",
         "stage_label": "Sidereal and Nakshatra utility computation truth",
-        "operation": "Validate finite UT1 Julian date and longitude inputs, resolve the named ayanamsa on TT, apply mechanical longitude conversion or 27-Nakshatra segmentation, and return computation truth and provenance beside the result.",
+        "operation": "Validate finite UT1 Julian date and longitude inputs, resolve the selected ayanamsa on TT, apply mechanical longitude conversion or 27-Nakshatra segmentation, and return computation truth and provenance beside the result.",
         "semantic_values": {
             "inputs": [
-                "A finite UT1 Julian date, named built-in ayanamsa system, true/mean mode, and finite longitude or bounded named longitude map are exposed by OpenAPI."
+                "OpenAPI exposes a finite UT1 Julian date, a named or typed ayanamsa selection, and the applicable true/mean mode or input longitudes. Nakshatra placement uses true mode."
             ],
             "units": [
                 "Julian dates use days, delta-T uses seconds, and ayanamsa, precession, drift, nutation, longitudes, and Nakshatra spans use degrees."
@@ -751,22 +751,22 @@ ADMISSION_CONTRACTS: Mapping[str, Mapping[str, Any]] = {
                 "The response distinguishes tropical ecliptic of date from the selected sidereal zodiac frame and names the anchor star where applicable."
             ],
             "origin": [
-                "Ayanamsa offsets are anchored to J2000 polynomial reference values or live star positions; no observer-local topocentric or house origin is implied."
+                "Ayanamsa zero may be set by a J2000 reference, live stellar anchor, source-defined arithmetic or fixed Galactic coordinates. The star paths are geocentric."
             ],
             "timescale": [
-                "Input epochs are caller-supplied UT1 Julian dates; computation truth discloses the resolved TT Julian date and delta-T seconds."
+                "Input epochs are caller-supplied UT1 Julian dates; computation truth discloses the UT1 and resolved TT Julian dates."
             ],
             "corrections": [
-                "IAU 2006 general precession, secular drift, IAU 2000A nutation in longitude, or live star-anchor evaluation are disclosed by computation truth."
+                "Computation truth discloses the applicable frame, precession, drift, nutation, anchor product, Galactic projection or textual terms."
             ],
             "policies_defaults": [
                 "System identity, requested/effective mode, effective reduction path, and equal 27-Nakshatra / 4-pada partition constants are returned explicitly."
             ],
             "fallbacks": [
-                "Star-anchor lookup fallback to the polynomial path and exact-boundary Nakshatra/pada clamping are disclosed explicitly when they occur."
+                "Named star lookup fallbacks identify the missing star or registry. Nakshatra placement uses half-open quarters and documents one-predecessor-ULP recovery at internal mansion boundaries."
             ],
             "refusal_behavior": [
-                "Typed request validation and engine guards reject unknown systems, invalid modes, non-finite JDs or longitudes, and empty or oversized bulk maps."
+                "Typed request validation and engine guards reject unknown systems, invalid modes, non-finite JDs or longitudes, and empty or oversized bulk maps. Apparent stellar selections require a reader."
             ],
         },
         "public_modes": ["embedded_result", "generated_documentation"],
@@ -3629,6 +3629,60 @@ def _attach_position_residual(entry: dict[str, Any], receipt_path: Path) -> None
     )
 
 
+SIDEREAL_SELECTION_PROFILE = {
+    surface_id: profile for profile, (surface_id, _) in replay.SIDEREAL_SELECTION_SURFACES.items()
+}
+
+
+def _attach_sidereal_selection_residual(entry: dict[str, Any], receipt_path: Path) -> None:
+    profile = SIDEREAL_SELECTION_PROFILE[entry["surface_id"]]
+    _, claim_id = replay.SIDEREAL_SELECTION_SURFACES[profile]
+    field = f"{profile}_residual"
+    receipt = _measured_receipt(
+        entry, receipt_path, claim_id=claim_id, field=field,
+        schema_version=replay.SIDEREAL_SELECTION_SCHEMA,
+        summarize=partial(replay.sidereal_selection_measurement, surface=profile),
+    )
+    if receipt is None:
+        return
+    data = receipt[field]
+    comparator = (
+        "ERFA P03 and IAU 2000A, independent stellar and Galactic geometry with the declared catalogue/DE441 inputs, "
+        "and source-defined Grahalāghava, libration and trepidation arithmetic."
+    )
+    scope = (
+        "The scalar and dated REST routes cover 17 named and 35 finite typed selections, plus three caller-defined "
+        "anchors, in both modes at two UT1 epochs. The recorded clock operands, fallbacks and refusals are checked."
+    )
+    tolerance = (
+        "Strictly below 0.001 arcsec for polynomial, historical formula and Galactic reductions; 0.01 and "
+        "0.02 arcsec for astrometric and apparent live-star reductions respectively; "
+        "less than 0.0001 seconds for the operative TT clock. Decisions require zero mismatches."
+    )
+    if profile == "nakshatra_position":
+        comparator += " Rational 27-mansion and 108-quarter partition from the equivalent 13°20′ and 3°20′ spans."
+        scope = (
+            "The single-longitude REST route uses true mode across every selection at the two UT1 epochs. "
+            "It checks all internal quarter boundaries, neighboring positions, the mansion predecessor recovery, "
+            "the 0° seam, the canonical names and rulers, and the applied-model truth."
+        )
+    else:
+        comparator += " Frozen Astro.com swetest samples corroborate named comparisons at two epochs."
+        tolerance += " Swiss cross-model bands are 36 arcsec for epoch-polynomial and 126 arcsec for star-based names."
+    labels = {
+        "angle_arcsec": "arcsec ayanamsa", "sidereal_arcsec": "arcsec sidereal longitude",
+        "clock_seconds": "seconds TT clock difference", "policy_mismatches": "decision mismatches",
+        "swiss_polynomial_arcsec": "arcsec Swiss epoch-polynomial", "swiss_star_arcsec": "arcsec Swiss star-based",
+    }
+    observed = ", ".join(f"{value:.10g} {labels[metric]}" for metric, value in data["max_abs_residuals"].items())
+    _finish_measured_admission(
+        entry, receipt, receipt_path, comparator=comparator, corpus=[row["case"] for row in data["samples"]],
+        metric="Maximum absolute residual by measured output", tolerance=tolerance, observed=observed,
+        limitation=scope + " The authority is model-specific and establishes the reduction at the recorded inputs.",
+        unit="arcseconds, seconds and mismatches",
+    )
+
+
 MEASURED_SURFACE_LABELS = {
     "python:moira.facade:aspect_strength": "Admitted aspect strength",
     "rest:POST:/v1/chart-shape/classify": "Jones chart-shape HTTP result",
@@ -3638,6 +3692,9 @@ MEASURED_SURFACE_LABELS = {
     "rest:POST:/v1/positions/planet": "Dated planetary HTTP result",
     "rest:POST:/v1/positions/planet/reduction": "Dated planetary reduction result",
     "rest:POST:/v1/positions/sky": "Dated sky HTTP result",
+    "python:moira.facade:ayanamsa": "Scalar ayanamsa",
+    "rest:POST:/v1/sidereal/ayanamsa": "Dated ayanamsa HTTP result",
+    "rest:POST:/v1/nakshatra/position": "Single-longitude Nakshatra and pada HTTP result",
     "python:moira.facade:calculate_houses": "Dated Python house cusps",
     "rest:POST:/v1/houses": "Dated houses HTTP result",
     "rest:POST:/v1/houses/reduction": "Dated houses reduction result",
@@ -3692,6 +3749,8 @@ def build_manifest(
                 _attach_chart_batch_residual(entry, receipt_path)
             elif row["surface_id"] in HOUSE_NODE_PROFILE_BY_SURFACE:
                 _attach_house_node_residual(entry, receipt_path)
+            elif row["surface_id"] in SIDEREAL_SELECTION_PROFILE:
+                _attach_sidereal_selection_residual(entry, receipt_path)
             elif row["surface_id"] in POSITION_PROFILE_BY_SURFACE:
                 _attach_position_residual(entry, receipt_path)
             elif row["surface_id"] == replay.SIDEREAL_SURFACE_ID:

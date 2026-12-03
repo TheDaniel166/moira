@@ -125,6 +125,40 @@ _HOUSE_NODE_LIMITS = {
         for case in (*_LILITH_CASES, *LILITH_INPOP_CASES)
     },
 }
+SIDEREAL_SELECTION_SCHEMA = "moira.lightbox-sidereal-selection/v1"
+SIDEREAL_SELECTION_SURFACES = {
+    "ayanamsa_scalar": ("python:moira.facade:ayanamsa", "LB-SIDEREAL-PYTHON-TRUTH"),
+    "ayanamsa_rest": ("rest:POST:/v1/sidereal/ayanamsa", "LB-SIDEREAL-REST-TRUTH"),
+    "nakshatra_position": ("rest:POST:/v1/nakshatra/position", "LB-SIDEREAL-REST-TRUTH"),
+}
+_SIDEREAL_MODELS = {
+    **{
+        f"named-{name}": 0.001
+        for name in ("lahiri", "fagan-bradley", "krishnamurti", "raman", "yukteshwar", "djwhal-khul", "de-luce")
+    },
+    **{
+        f"star-{name}-{product}": limit
+        for name in ("true-chitrapaksha", "aldebaran-15-tau", "true-revati", "true-pushya", "true-mula")
+        for product, limit in (("astrometric", 0.01), ("apparent", 0.02))
+    },
+    **{
+        f"polar-{source}-{name}-{product}": limit
+        for source in ("surya_siddhanta", "grahalaghava")
+        for name in ("ashvini", "pushya", "chitra", "mula", "revati")
+        for product, limit in (("astrometric", 0.01), ("apparent", 0.02))
+    },
+    **{
+        f"graha-{convention}-{stepping}": 0.001
+        for convention in ("current", "elapsed") for stepping in ("annual", "continuous")
+    },
+    **{
+        f"galactic-{preset}": 0.001
+        for preset in ("centre_sagittarius", "centre_gil_brand", "centre_cochrane", "centre_wilhelm",
+                       "centre_mid_mula", "equator_allwise_2024", "equator_liu_2011", "equator_liu_2011_mid_mula")
+    },
+    **{name: 0.001 for name in ("libration-600", "libration-30", "trepidation", "user-standard", "user-negative",
+                               "user-wrap")},
+}
 POSITION_MEASUREMENT_SCHEMA = "moira.lightbox-position-residual/v1"
 SKY_POSITION_MEASUREMENT_SCHEMA = "moira.lightbox-sky-position-residual/v2"
 POSITION_SURFACES = {
@@ -505,6 +539,39 @@ def position_residual_measurement(samples: Any, *, surface: str) -> dict[str, An
     schema = SKY_POSITION_MEASUREMENT_SCHEMA if surface == "position_sky" else POSITION_MEASUREMENT_SCHEMA
     return _named_case_residual_measurement(
         samples, surface=surface, surface_id=POSITION_SURFACES[surface][0], schema_version=schema, cases=cases,
+    )
+
+
+def sidereal_selection_case_limits(surface: str) -> dict[str, dict[str, float]]:
+    """Enumerate the reviewed coverage and strict model-specific residual bounds."""
+    is_nakshatra = surface == "nakshatra_position"
+    modes = ("true",) if is_nakshatra else ("mean", "true")
+    cases = {}
+    for epoch in ("j2000", "modern"):
+        for mode in modes:
+            for name, model_limit in _SIDEREAL_MODELS.items():
+                limit = 0.001 if name.startswith("star-") and mode == "mean" else model_limit
+                fields = {"angle_arcsec": limit, "clock_seconds": 0.0001, "policy_mismatches": 1.0}
+                if is_nakshatra:
+                    fields["sidereal_arcsec"] = limit
+                cases[f"{epoch}/{name}/{mode}"] = fields
+    for name in ("anchor_star_not_found", "star_registry_unavailable"):
+        cases[name] = {"angle_arcsec": 0.001, "policy_mismatches": 1.0}
+    cases["admission-policy"] = {"policy_mismatches": 1.0}
+    if not is_nakshatra:
+        cases["swetest-cross-model"] = {"swiss_polynomial_arcsec": 36.0, "swiss_star_arcsec": 126.0}
+    if surface == "ayanamsa_rest":
+        cases["half-open-output"] = {"policy_mismatches": 1.0}
+    if is_nakshatra:
+        cases["sector-pada-boundaries"] = {"policy_mismatches": 1.0}
+    return cases
+
+
+def sidereal_selection_measurement(samples: Any, *, surface: str) -> dict[str, Any]:
+    """Require direct measurements through the complete named Sidereal matrix."""
+    return _named_case_residual_measurement(
+        samples, surface=surface, surface_id=SIDEREAL_SELECTION_SURFACES[surface][0],
+        schema_version=SIDEREAL_SELECTION_SCHEMA, cases=sidereal_selection_case_limits(surface),
     )
 
 
@@ -955,6 +1022,7 @@ def replay_contract(
         (CHART_BATCH_SURFACES, chart_batch_residual_measurement),
         (HOUSE_NODE_SURFACES, house_node_residual_measurement),
         (POSITION_SURFACES, position_residual_measurement),
+        (SIDEREAL_SELECTION_SURFACES, sidereal_selection_measurement),
     ):
         for surface, (_, claim_id) in surfaces.items():
             measurement_contracts[claim_id] = (
