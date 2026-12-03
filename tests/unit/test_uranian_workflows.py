@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from moira import (
-    Moira, UranianFactor, UranianHouseAxis, UranianHouseAxisMatch, uranian_activation_search,
+    Moira, UranianFactor, UranianHouseAxis, UranianHouseAxisMatch, UranianHouseReflection, uranian_activation_search,
     uranian_discover_axes, uranian_house_profile,
     uranian_picture_profile, uranian_sensitive_point,
 )
@@ -103,6 +103,104 @@ def test_all_six_house_columns_of_kroencke_worked_example(kroencke_house_example
     assert {
         p.factor for p, expected in zip(meridian.placements, calculated["meridian"], strict=True) if p.house != expected
     } == {"Mean Node", "Hades", "Zeus", "Apollon"}
+
+
+@pytest.mark.parametrize("meridian_method", ["equatorial", "equal_ecliptic"])
+def test_lefeldt_reflection_plate_with_directed_pairs_and_original_wheel_placements(
+    kroencke_house_example, meridian_method,
+):
+    _, positions, _ = kroencke_house_example
+    profile = uranian_house_profile(positions, obliquity_deg=23.45, meridian_method=meridian_method)
+    # Kröncke, Grundstrukturen, p. 75, after Lefeldt, Methodik I, pp. 132–133.
+    expected = {
+        "earth": ((1, 9), (2, 8), (3, 7), (4, 6), (5, 5), (11, 11), (12, 10)),
+        "meridian": ((1, 12), (2, 11), (3, 10), (4, 9), (5, 8), (6, 7)),
+        "sun": ((1, 6), (2, 5), (3, 4), (10, 9), (11, 8), (12, 7)),
+        "ascendant": ((2, 2), (3, 1), (4, 12), (5, 11), (6, 10), (7, 9), (8, 8)),
+        "moon": ((1, 12), (2, 11), (3, 10), (4, 9), (5, 8), (6, 7)),
+        "node": ((2, 2), (3, 1), (4, 12), (5, 11), (6, 10), (7, 9), (8, 8)),
+    }
+    all_reflections = profile.house_reflections()
+    assert len(all_reflections) == 39
+    assert tuple(dict.fromkeys(row.frame for row in all_reflections)) == tuple(expected)
+    for wheel in profile.frames:
+        rows = profile.house_reflections(f" {wheel.name.upper()} ")
+        assert rows == tuple(row for row in all_reflections if row.frame == wheel.name)
+        assert tuple((row.active_house, row.receiving_house) for row in rows) == expected[wheel.name]
+        for row in rows:
+            assert isinstance(row, UranianHouseReflection)
+            assert row.meridian_method == meridian_method
+            assert row.source == "https://www.astrax.de/pdf/AstrologieGrundstrukturen.pdf#page=75"
+            assert row.active_placements == tuple(p for p in wheel.placements if p.house == row.active_house)
+            assert row.receiving_placements == tuple(p for p in wheel.placements if p.house == row.receiving_house)
+    assert any(not row.active_placements or not row.receiving_placements for row in all_reflections)
+
+
+@pytest.mark.parametrize("frame", [True, "", "planet:Jupiter"])
+def test_lefeldt_reflections_require_a_hamburg_wheel_name(kroencke_house_example, frame):
+    _, _, profile = kroencke_house_example
+    with pytest.raises(ValueError, match="one of the six Hamburg house wheels"):
+        profile.house_reflections(frame)
+
+
+@pytest.mark.parametrize(("frame", "anchor", "pair", "jupiter_longitudes"), [
+    ("earth", "Aries Point", (1, 9), (195, 75)),
+    ("meridian", "MC", (1, 12), (215, 185)),
+    ("sun", "Sun", (1, 6), (5, 155)),
+    ("ascendant", "ASC", (3, 1), (55, 115)),
+    ("moon", "Moon", (1, 12), (150, 120)),
+    ("node", "True Node", (3, 1), (210, 270)),
+])
+def test_lefeldt_reflection_replays_kroenckes_jupiter_examples(frame, anchor, pair, jupiter_longitudes):
+    # Kröncke's six WSL examples put Jupiter in each of the two numbered houses in turn.
+    # These interior longitudes instantiate the diagrams using equal 30° wheels.
+    positions = {"MC": 110, "ASC": 40, "Sun": 80, "Moon": 45, "True Node": 195}
+    for index, jupiter in enumerate(jupiter_longitudes):
+        profile = uranian_house_profile(
+            {**positions, "Jupiter": jupiter}, obliquity_deg=23.45,
+            node_name="True Node", meridian_method="equal_ecliptic",
+        )
+        row = next(r for r in profile.house_reflections(frame) if (r.active_house, r.receiving_house) == pair)
+        reciprocal = next(house for house in pair if house != 1)
+        here, there = (1, reciprocal) if index == 0 else (reciprocal, 1)
+        placements = row.active_placements if here == row.active_house else row.receiving_placements
+        assert any(p.factor == "Jupiter" and p.house == here for p in placements)
+        jupiter_wheel = profile.planet_house_frame("Jupiter")
+        assert next(p.house for p in jupiter_wheel.placements if p.factor == anchor) == there
+
+
+@pytest.mark.parametrize("meridian_method", ["equatorial", "equal_ecliptic"])
+def test_lefeldt_reflection_carter_positions_and_printed_example_differences(meridian_method):
+    # Grundstrukturen p. 37 supplies coordinates; pp. 76–94 supply the worked labels.
+    positions = {
+        "MC": 115 + Fraction(31, 60), "ASC": 203 + Fraction(29, 60),
+        "Sun": 188 + Fraction(191, 3600), "Moon": 253 + Fraction(40, 60),
+        "Mean Node": 140 + Fraction(29, 60), "Saturn": 241 + Fraction(56, 60),
+        "Mars": 325 + Fraction(53, 60), "Pluto": 103 + Fraction(32, 60),
+        "Kronos": 153 + Fraction(58, 60),
+    }
+    profile = uranian_house_profile(positions, obliquity_deg=23.45, meridian_method=meridian_method)
+    # Ordered as comparison factor in the base wheel, then base anchor in the comparison wheel.
+    # P. 92's sentence for Node says 12; its calculation and pp. 93–94 give 3.
+    cases = (
+        ("earth", "Aries Point", "Sun", (1, 9), (1, 9)),
+        ("meridian", "MC", "Saturn", (1, 12), (2, 11)),
+        ("sun", "Sun", "Pluto", (1, 6), (1, 6)),
+        ("ascendant", "ASC", "Saturn", (1, 3), (2, 2)),
+        ("moon", "Moon", "Mars", (1, 12), (12, 1)),
+        ("node", "Mean Node", "Kronos", (1, 3), (1, 3)),
+    )
+    for frame, anchor, comparison, printed, calculated in cases:
+        pairs = {frozenset((row.active_house, row.receiving_house)) for row in profile.house_reflections(frame)}
+        assert frozenset(printed) in pairs
+        base_wheel = next(wheel for wheel in profile.frames if wheel.name == frame)
+        comparison_wheel = profile.planet_house_frame(comparison)
+        observed = (
+            next(p.house for p in base_wheel.placements if p.factor == comparison),
+            next(p.house for p in comparison_wheel.placements if p.factor == anchor),
+        )
+        assert observed == calculated
+        assert frozenset(observed) in pairs
 
 
 def test_kroenckes_eighth_house_axis_replays_all_six_ordered_house_labels(kroencke_house_example):

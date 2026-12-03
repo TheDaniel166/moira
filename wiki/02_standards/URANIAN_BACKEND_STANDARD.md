@@ -257,6 +257,59 @@ The five other frames divide the ecliptic into 30° houses in both modes.
 [Witte’s natal cusp table, pp. 35–36](https://www.astrax.de/pdf/26_Der%20progressive%20Meridian%20waehrend%20eines%20Jahres.pdf#page=2) ·
 [Lefeldt, *Methodik I*, pp. 30–31, and Kröncke’s worked table](https://www.astrax.de/pdf/WSL_Anleitg_Haeuser-Ordnung.pdf)
 
+### Lefeldt’s house reflections
+
+Call `profile.house_reflections()` for all six wheels or
+`profile.house_reflections("ascendant")` for one wheel. Each
+`UranianHouseReflection` gives the active and receiving house numbers,
+both houses’ original placements, the Meridian method, and the source.
+The rows follow the profile’s wheel order, then ascending active house.
+Empty houses retain their rows. A self-reflection returns the same
+placements on both sides.
+
+The arrows give the active-to-receiving direction in Lefeldt’s scheme.
+Kröncke explains the pairings by moving the wheel’s 0° Capricorn mark
+(cusp four) to the comparison factor and reading the original wheel
+anchor’s house on that comparison wheel. The published numbered schedule
+applies to both Meridian methods. Each row carries the occupants from
+the profile’s existing cusp calculation. [Kröncke, *Grundstrukturen der Astrologie*, pp. 73–75, after Lefeldt, *Methodik I*, pp. 132–133](https://www.astrax.de/pdf/AstrologieGrundstrukturen.pdf#page=75)
+
+| Wheel | Active → receiving |
+| --- | --- |
+| Earth (Aries Point) | 1→9, 2→8, 3→7, 4→6, 5→5, 11→11, 12→10 |
+| Meridian (MC) | 1→12, 2→11, 3→10, 4→9, 5→8, 6→7 |
+| Sun | 1→6, 2→5, 3→4, 10→9, 11→8, 12→7 |
+| Ascendant | 2→2, 3→1, 4→12, 5→11, 6→10, 7→9, 8→8 |
+| Moon | 1→12, 2→11, 3→10, 4→9, 5→8, 6→7 |
+| Node | 2→2, 3→1, 4→12, 5→11, 6→10, 7→9, 8→8 |
+
+The regression tests also replay Kröncke’s Jupiter constructions on
+30° wheels, placing Jupiter in each house of the illustrated pair in
+turn and checking the reciprocal placement. [Earth](https://astrologiewslforum.astrax.de/viewtopic.php?t=23) ·
+[Meridian](https://astrologiewslforum.astrax.de/viewtopic.php?t=26) ·
+[Sun](https://astrologiewslforum.astrax.de/viewtopic.php?t=27) ·
+[Ascendant](https://astrologiewslforum.astrax.de/viewtopic.php?f=50&t=28) ·
+[Moon](https://astrologiewslforum.astrax.de/viewtopic.php?t=29) ·
+[Node](https://astrologiewslforum.astrax.de/viewtopic.php?t=32)
+
+Kröncke’s Carter examples illustrate these arrows with Saturn (Meridian
+and Ascendant), the Sun (Earth), Pluto (Sun), Mars (Moon), and Kronos
+(Node). The Earth, Sun, and Node labels also reproduce from the printed
+coordinates. The ordered house numbers below give the comparison factor’s
+house in the base wheel, followed by the base anchor’s house in the
+comparison wheel. [Carter’s coordinates, p. 37](https://www.astrax.de/pdf/AstrologieGrundstrukturen.pdf#page=37) ·
+[Worked examples, pp. 76–94](https://www.astrax.de/pdf/AstrologieGrundstrukturen.pdf#page=76)
+
+| Wheel and comparison factor | Worked labels | Calculated from p. 37 |
+| --- | --- | --- |
+| Meridian / Saturn | 1, 12 | 2, 11 |
+| Ascendant / Saturn | 1, 3 | 2, 2 |
+| Moon / Mars | 1, 12 | 12, 1 |
+
+One sentence in the Node example on p. 92 gives house 12. Its preceding
+calculation, the arrow direction, and pp. 93–94 give house 3, consistent
+with the Node plate’s 3→1 arrow. [Node worked example, pp. 92–94](https://www.astrax.de/pdf/AstrologieGrundstrukturen.pdf#page=92)
+
 ### Planet-centered houses and cross-house axes
 
 `profile.planet_house_frame("Uranus")` uses Uranus as the start of the

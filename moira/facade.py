@@ -1411,7 +1411,7 @@ from .uranian_pictures import (
 )
 from .uranian_houses import (
     UranianHouseAxis, UranianHouseAxisMatch, UranianHouseFrame, UranianHousePicture,
-    UranianHousePlacement, UranianHouseProfile, uranian_house_profile,
+    UranianHousePlacement, UranianHouseProfile, UranianHouseReflection, uranian_house_profile,
 )
 from .uranian_timing import (
     UranianActivationPass, UranianActivationSearch, UranianActivationWindow, UranianForecastProfile,
@@ -3301,7 +3301,7 @@ __all__ = [
     "UranianPictureGroup", "UranianPictureProfile", "UranianSensitiveHit", "UranianSensitivePoint",
     "uranian_discover_axes", "uranian_picture_profile", "uranian_sensitive_point",
     "UranianHouseAxis", "UranianHouseAxisMatch", "UranianHouseFrame", "UranianHousePicture",
-    "UranianHousePlacement", "UranianHouseProfile", "uranian_house_profile",
+    "UranianHousePlacement", "UranianHouseProfile", "UranianHouseReflection", "uranian_house_profile",
     "UranianActivationPass", "UranianActivationSearch", "UranianActivationWindow", "UranianForecastProfile",
     "UranianPersonalDailyHoroscope", "uranian_activation_search", "uranian_forecast_profile",
     "uranian_personal_daily_horoscope",

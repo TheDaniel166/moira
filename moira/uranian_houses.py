@@ -1,4 +1,4 @@
-"""Hamburg School house charts and house-seeded planetary pictures."""
+"""Hamburg School house charts, house reflections, and house-seeded pictures."""
 
 from __future__ import annotations
 
@@ -20,17 +20,30 @@ from .uranian_pictures import (
 
 __all__ = [
     "UranianHousePlacement", "UranianHouseFrame", "UranianHousePicture", "UranianHouseProfile",
-    "UranianHouseAxis", "UranianHouseAxisMatch", "uranian_house_profile",
+    "UranianHouseAxis", "UranianHouseAxisMatch", "UranianHouseReflection", "uranian_house_profile",
 ]
 
 _WITTE_MERIDIAN = "https://www.astrax.de/pdf/38_Die%20Haeuser%20des%20Geburtsmeridians_1924_AstrBlaetter_55-60.pdf#page=3"
 _LEFELDT = "https://www.astrax.de/pdf/WSL_Anleitg_Haeuser-Ordnung.pdf"
+_LEFELDT_REFLECTIONS = "https://www.astrax.de/pdf/AstrologieGrundstrukturen.pdf#page=75"
 _WITTE_PLANET_HOUSES = "https://www.astrax.de/pdf/41_Die%20Haeuser%20der%20Planeten_1924%20AstrBlaetter%20119-121.pdf#page=3"
 _MeridianMethod = Literal["equatorial", "equal_ecliptic"]
 _FIXED_HOUSE_WHEELS = {
     "aries point": "earth", "mc": "meridian", "sun": "sun", "asc": "ascendant", "moon": "moon",
 }
 _AMBIGUOUS_NODE = "The selected node is ambiguous in this older house profile. Rebuild it with the original node_name."
+
+# Active to receiving house, including the self-arrows in Lefeldt's plate.
+_MERIDIAN_REFLECTIONS = ((1, 12), (2, 11), (3, 10), (4, 9), (5, 8), (6, 7))
+_ASCENDANT_REFLECTIONS = ((2, 2), (3, 1), (4, 12), (5, 11), (6, 10), (7, 9), (8, 8))
+_HOUSE_REFLECTIONS = {
+    "earth": ((1, 9), (2, 8), (3, 7), (4, 6), (5, 5), (11, 11), (12, 10)),
+    "meridian": _MERIDIAN_REFLECTIONS,
+    "sun": ((1, 6), (2, 5), (3, 4), (10, 9), (11, 8), (12, 7)),
+    "ascendant": _ASCENDANT_REFLECTIONS,
+    "moon": _MERIDIAN_REFLECTIONS,
+    "node": _ASCENDANT_REFLECTIONS,
+}
 
 
 def _house_factor_key(name: str) -> str:
@@ -89,6 +102,19 @@ class UranianHouseFrame:
     cusps_deg: tuple[float, ...]
     aligned_cusps_deg: tuple[float, ...]
     placements: tuple[UranianHousePlacement, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class UranianHouseReflection:
+    """A directed Lefeldt house pair with both houses' original wheel placements."""
+
+    frame: str
+    active_house: int
+    receiving_house: int
+    active_placements: tuple[UranianHousePlacement, ...]
+    receiving_placements: tuple[UranianHousePlacement, ...]
+    meridian_method: _MeridianMethod
+    source: str = _LEFELDT_REFLECTIONS
 
 
 @dataclass(frozen=True, slots=True)
@@ -192,6 +218,42 @@ class UranianHouseProfile:
         if type(house) is not int or not 1 <= house <= 12:
             raise ValueError("house must be an integer from 1 through 12")
         return tuple(p for frame in self.frames for p in frame.placements if p.house == house)
+
+    def house_reflections(self, frame: str | None = None) -> tuple[UranianHouseReflection, ...]:
+        """Return Lefeldt's active-to-receiving house pairs in profile order.
+
+        Specify a wheel name to select a single wheel. Each row retains its
+        existing occupants, including empty houses and houses paired with
+        themselves. The numbered pairings apply to both Meridian methods.
+        """
+        if frame is not None:
+            if not isinstance(frame, str):
+                raise ValueError("frame must name one of the six Hamburg house wheels")
+            frame = frame.strip().casefold()
+            if frame not in _HOUSE_REFLECTIONS:
+                raise ValueError("frame must name one of the six Hamburg house wheels")
+
+        reflections = []
+        for wheel in self.frames:
+            if frame is not None and wheel.name != frame:
+                continue
+            pairs = _HOUSE_REFLECTIONS.get(wheel.name)
+            if pairs is None:
+                continue
+            occupants: dict[int, list[UranianHousePlacement]] = {}
+            for placement in wheel.placements:
+                occupants.setdefault(placement.house, []).append(placement)
+            by_house = {house: tuple(placements) for house, placements in occupants.items()}
+            reflections.extend(
+                UranianHouseReflection(
+                    wheel.name, active, receiving, by_house.get(active, ()),
+                    by_house.get(receiving, ()), self.meridian_method,
+                )
+                for active, receiving in pairs
+            )
+        if frame is not None and not reflections:
+            raise ValueError(f"This Uranian house profile has no {frame!r} wheel")
+        return tuple(reflections)
 
     def picture_profile(self, house: int, axis_deg: float, *, dial_deg: float = 22.5,
                         orb_deg: float = 1.0) -> UranianPictureProfile:
