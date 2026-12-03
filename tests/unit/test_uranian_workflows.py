@@ -1,13 +1,14 @@
 """Primary examples and numerical invariants for Hamburg house and timing work."""
 
 from datetime import datetime, timezone
+from fractions import Fraction
 from math import inf, nextafter
 from types import SimpleNamespace
 
 import pytest
 
 from moira import (
-    UranianFactor, uranian_activation_search, uranian_house_profile,
+    Moira, UranianFactor, uranian_activation_search, uranian_discover_axes, uranian_house_profile,
     uranian_picture_profile, uranian_sensitive_point,
 )
 from moira import uranian_timing as timing
@@ -59,6 +60,36 @@ def test_all_six_house_columns_of_kroencke_worked_example():
         == {frozenset(("Sun", "Apollon")), frozenset(("Mars", "Cupido"))}
         for picture in pictures.pictures
     )
+
+    # All four terms from WSL p. 4, using the same 22 printed positions.
+    half_sums = {
+        ("Apollon", "Sun"): 7 + 32 / 60,
+        ("Cupido", "Mars"): 7 + 12.5 / 60,
+        ("Neptune", "Neptune"): 6 + 55 / 60,
+        ("Apollon", "Poseidon"): 8 + 1 / 60,
+    }
+    complete, = profile.discover_pictures(1, pairs=half_sums, min_terms=4)
+    assert complete.house == 1
+    assert complete.meridian_method == "equal_ecliptic"
+    assert complete.axis.axis_deg == pytest.approx(7 + 28 / 60, abs=1e-12, rel=0)
+    assert complete.axis.span_deg == pytest.approx(1 + 6 / 60, abs=1e-12, rel=0)
+    assert (complete.axis.factor_count, complete.axis.operand_count) == (6, 8)
+    assert {
+        tuple(factor.name for factor in term.factors): term.geometry.dial_longitude_deg
+        for term in complete.axis.terms
+    } == pytest.approx(half_sums, abs=1e-12, rel=0)
+    assert {(placement.factor, placement.frame) for placement in complete.placements} == {
+        ("Sun", "node"), ("Apollon", "node"), ("Mars", "node"), ("Cupido", "node"),
+        ("Neptune", "node"), ("Poseidon", "meridian"), ("Poseidon", "ascendant"),
+    }
+    assert all(placement.house == 1 for placement in complete.placements)
+    assert any(
+        half_sums.keys() <= {tuple(f.name for f in term.factors) for term in picture.axis.terms}
+        for picture in profile.discover_pictures(1, min_terms=4)
+    )
+    with pytest.raises(ValueError, match="Unknown Uranian operand"):
+        profile.discover_pictures(1, pairs=(("Sun", "Jupiter"),))
+
     canonical = uranian_house_profile(positions, obliquity_deg=23.45)
     meridian = next(frame for frame in canonical.frames if frame.name == "meridian")
     assert {
@@ -144,6 +175,71 @@ def test_higher_order_group_requires_disjoint_pairwise_matches():
     assert len(uranian_picture_profile(60, [*natal, inside], orb_deg=1).groups) == 1
     assert not uranian_picture_profile(60, [*natal, outside], orb_deg=1).groups
     assert not uranian_picture_profile(60, [*natal, UranianFactor("Stationary", 60)], orb_deg=1).groups
+
+
+def test_wittes_1925_common_axis_is_discovered_from_the_printed_operands():
+    # Witte, Direktionen und Planetenbilder p. 53. The diagram puts the
+    # directed Sun and Saturn outside the natal Jupiter and Saturn. Use
+    # the natal longitudes and 62°23′ arc printed in his 1923 paper, pp.
+    # 35–36. At that input precision the inferred center is 10°22′45″,
+    # which rounds to Witte's 10°23′ on both axis ends.
+    sun = 306 + Fraction(58, 60)
+    arc = 62 + Fraction(23, 60)
+    saturn = UranianFactor("Saturn", 129 + Fraction(3, 60))
+    factors = (
+        UranianFactor("Sun", (sun + arc) % 360, "directed"),
+        UranianFactor("Saturn", saturn.longitude_deg + arc, "directed"),
+        UranianFactor("Jupiter", 71 + Fraction(41, 60)),
+        saturn,
+    )
+    axes = uranian_discover_axes(factors, dial_deg=360, orb_deg=Fraction(1, 60))
+    assert len(axes) == 2
+    for axis, sign_start in zip(axes, (90, 270), strict=True):
+        assert axis.axis_deg == pytest.approx(sign_start + 10 + 22.75 / 60, abs=1e-12, rel=0)
+        assert axis.axis_deg == pytest.approx(sign_start + 10 + 23 / 60, abs=16 / 3600, rel=0)
+        assert axis.span_deg == pytest.approx(1.5 / 60, abs=1e-12, rel=0)
+        assert (axis.factor_count, axis.operand_count) == (4, 4)
+        inner, outer = axis.terms
+        assert inner.factors == (factors[2], saturn)
+        assert outer.factors == (factors[1], factors[0])
+        assert (inner.geometry.matched_longitude_deg, outer.geometry.matched_longitude_deg) == pytest.approx(
+            (sign_start + 10 + 22 / 60, sign_start + 10 + 23.5 / 60), abs=1e-12, rel=0,
+        )
+
+
+def test_discovered_axis_wraps_and_includes_exact_orb_boundary():
+    left, right = UranianFactor("Left", 359.75), UranianFactor("Right", 0.25)
+    pairs = (left, left), (right, right)
+    axis, = uranian_discover_axes([right, left], pairs=pairs, dial_deg=90, orb_deg=0.25)
+    assert (axis.axis_deg, axis.span_deg) == (0, 0.5)
+    assert tuple(term.geometry.dial_offset_deg for term in axis.terms) == (-0.25, 0.25)
+    assert uranian_discover_axes([left, right], pairs=reversed(pairs), dial_deg=90, orb_deg=0.25) == (axis,)
+    assert not uranian_discover_axes([left, right], pairs=pairs, dial_deg=90, orb_deg=nextafter(0.25, 0))
+
+
+def test_discovery_returns_maximal_arcs_without_chaining_through_outliers():
+    factors = tuple(UranianFactor(name, lon) for name, lon in zip("ABC", (20, 21, 22), strict=True))
+    pairs = tuple((factor, factor) for factor in factors)
+    groups = uranian_discover_axes(factors, pairs=pairs, orb_deg=0.5)
+    assert [axis.axis_deg for axis in groups] == [20.5, 21.5]
+    assert [[term.factors[0].name for term in axis.terms] for axis in groups] == [list("AB"), list("BC")]
+    assert not uranian_discover_axes(factors, pairs=pairs, orb_deg=0.5, min_terms=3)
+    assert not uranian_discover_axes(factors, pairs=[factors[:2], factors[1::-1]], orb_deg=0)
+    engine = Moira.__new__(Moira)
+    engine._reader_obj = None
+    assert engine.uranian_discover_axes(factors, pairs=pairs, orb_deg=0.5) == groups
+
+
+def test_discovered_axis_validates_orb_and_operand_identity():
+    a, b = UranianFactor("A", 15), UranianFactor("B", 16)
+    with pytest.raises(ValueError, match="quarter of the dial"):
+        uranian_discover_axes([a, b], dial_deg=90, orb_deg=22.5)
+    with pytest.raises(ValueError, match="min_terms"):
+        uranian_discover_axes([a, b], min_terms=True)
+    with pytest.raises(ValueError, match="Unknown Uranian operand"):
+        uranian_discover_axes([a, b], pairs=[(a, UranianFactor("A", 15, "directed"))])
+    with pytest.raises(ValueError, match="conflicts"):
+        uranian_discover_axes([a, b], pairs=[(a, UranianFactor("B", 17))])
 
 
 @pytest.mark.requires_ephemeris(content_identity="DE441")

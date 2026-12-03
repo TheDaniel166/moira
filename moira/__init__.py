@@ -40,11 +40,13 @@ from .lifeclock import (
     LifeClockEvent, LifeClockResult, huber_lifeclock, huber_nodal_age_point, huber_temperament_age_point,
 )
 from .uranian_pictures import (
-    UranianAxisTerm, UranianFactor, UranianLongitudeEvidence, UranianPicture,
+    UranianAxisTerm, UranianDiscoveredAxis, UranianFactor, UranianLongitudeEvidence, UranianPicture,
     UranianPictureGroup, UranianPictureProfile, UranianSensitiveHit, UranianSensitivePoint,
-    uranian_picture_profile, uranian_sensitive_point,
+    uranian_discover_axes, uranian_picture_profile, uranian_sensitive_point,
 )
-from .uranian_houses import UranianHouseFrame, UranianHousePlacement, UranianHouseProfile, uranian_house_profile
+from .uranian_houses import (
+    UranianHouseFrame, UranianHousePicture, UranianHousePlacement, UranianHouseProfile, uranian_house_profile,
+)
 from .uranian_timing import (
     UranianActivationPass, UranianActivationSearch, UranianActivationWindow, UranianForecastProfile,
     UranianPersonalDailyHoroscope, uranian_activation_search, uranian_forecast_profile,
@@ -1729,10 +1731,10 @@ from .mundane import (
 )
 
 __all__ = [
-    "UranianAxisTerm", "UranianFactor", "UranianLongitudeEvidence", "UranianPicture",
+    "UranianAxisTerm", "UranianDiscoveredAxis", "UranianFactor", "UranianLongitudeEvidence", "UranianPicture",
     "UranianPictureGroup", "UranianPictureProfile", "UranianSensitiveHit", "UranianSensitivePoint",
-    "uranian_picture_profile", "uranian_sensitive_point",
-    "UranianHouseFrame", "UranianHousePlacement", "UranianHouseProfile", "uranian_house_profile",
+    "uranian_discover_axes", "uranian_picture_profile", "uranian_sensitive_point",
+    "UranianHouseFrame", "UranianHousePicture", "UranianHousePlacement", "UranianHouseProfile", "uranian_house_profile",
     "UranianActivationPass", "UranianActivationSearch", "UranianActivationWindow", "UranianForecastProfile",
     "UranianPersonalDailyHoroscope", "uranian_activation_search", "uranian_forecast_profile",
     "uranian_personal_daily_horoscope",

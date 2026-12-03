@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from bisect import bisect_right
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from fractions import Fraction
 from typing import Literal
@@ -11,14 +11,23 @@ from typing import Literal
 from .coordinates import ecliptic_to_equatorial
 from .houses import _meridian
 from .uranian_pictures import (
-    UranianFactor, UranianPictureProfile, _CIRCLE, _degrees, _display_longitude, uranian_picture_profile,
+    UranianDiscoveredAxis, UranianFactor, UranianPictureProfile, _CIRCLE, _degrees, _display_longitude,
+    uranian_discover_axes, uranian_picture_profile,
 )
 
-__all__ = ["UranianHousePlacement", "UranianHouseFrame", "UranianHouseProfile", "uranian_house_profile"]
+__all__ = [
+    "UranianHousePlacement", "UranianHouseFrame", "UranianHousePicture", "UranianHouseProfile",
+    "uranian_house_profile",
+]
 
 _WITTE_MERIDIAN = "https://www.astrax.de/pdf/38_Die%20Haeuser%20des%20Geburtsmeridians_1924_AstrBlaetter_55-60.pdf#page=3"
 _LEFELDT = "https://www.astrax.de/pdf/WSL_Anleitg_Haeuser-Ordnung.pdf"
 _MeridianMethod = Literal["equatorial", "equal_ecliptic"]
+
+
+def _house_factor_key(name: str) -> str:
+    key = name.strip().casefold()
+    return "asc" if key == "ascendant" else key
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,6 +54,17 @@ class UranianHouseFrame:
 
 
 @dataclass(frozen=True, slots=True)
+class UranianHousePicture:
+    """A complete equation with the house placements that admit its operands."""
+
+    house: int
+    axis: UranianDiscoveredAxis
+    placements: tuple[UranianHousePlacement, ...]
+    meridian_method: _MeridianMethod
+    source: str = _LEFELDT
+
+
+@dataclass(frozen=True, slots=True)
 class UranianHouseProfile:
     """Lefeldt's six wheels and the policy used for the Meridian column."""
 
@@ -68,6 +88,46 @@ class UranianHouseProfile:
             axis_deg, (UranianFactor(name, longitude) for name, longitude in positions.items()),
             dial_deg=dial_deg, orb_deg=orb_deg,
         )
+
+    def discover_pictures(
+        self,
+        house: int,
+        *,
+        pairs: Iterable[tuple[str, str]] | None = None,
+        dial_deg: float = 22.5,
+        orb_deg: float = 1.0,
+        min_terms: int = 2,
+    ) -> tuple[UranianHousePicture, ...]:
+        """Discover complete equations across wheels for one numbered house.
+
+        Use the original zodiacal longitudes of its occupants. Every result
+        carries all placements in that house for each participating factor,
+        including placements on different wheels. Supply name pairs to
+        restrict discovery to specific terms or replay a published equation.
+        """
+        placements_by_factor: dict[str, list[UranianHousePlacement]] = {}
+        for placement in self.placements_in_house(house):
+            placements_by_factor.setdefault(_house_factor_key(placement.factor), []).append(placement)
+        factors = {
+            key: UranianFactor(placements[0].factor, placements[0].longitude_deg)
+            for key, placements in placements_by_factor.items()
+        }
+
+        def factor_for(name: str) -> UranianFactor:
+            if not isinstance(name, str) or _house_factor_key(name) not in factors:
+                raise ValueError(f"Unknown Uranian operand {name!r} in house {house}")
+            return factors[_house_factor_key(name)]
+
+        selected = None if pairs is None else ((factor_for(a), factor_for(b)) for a, b in pairs)
+        axes = uranian_discover_axes(
+            factors.values(), pairs=selected, dial_deg=dial_deg, orb_deg=orb_deg, min_terms=min_terms,
+        )
+        pictures = []
+        for axis in axes:
+            occupants = sorted({_house_factor_key(factor.name) for term in axis.terms for factor in term.factors})
+            placements = tuple(p for key in occupants for p in placements_by_factor[key])
+            pictures.append(UranianHousePicture(house, axis, placements, self.meridian_method))
+        return tuple(pictures)
 
 
 def uranian_house_profile(
@@ -98,8 +158,7 @@ def uranian_house_profile(
     for name, longitude in longitudes.items():
         if not isinstance(name, str) or not name.strip():
             raise ValueError("house factor names must be nonempty strings")
-        key = name.strip().casefold()
-        key = "asc" if key == "ascendant" else key
+        key = _house_factor_key(name)
         if key in positions:
             raise ValueError(f"duplicate house factor {name!r}")
         positions[key] = (name.strip(), _degrees(longitude, name) % _CIRCLE)

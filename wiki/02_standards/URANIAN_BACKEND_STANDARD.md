@@ -191,6 +191,32 @@ profile = uranian_picture_profile(
 The legacy midpoint, picture, and weighting functions admit `MC` in the
 `extended` set and keep its canonical spelling for case-insensitive input.
 
+### Automatic axis discovery
+
+`uranian_discover_axes(factors, *, pairs=None, dial_deg=90, orb_deg=1.5,
+min_terms=2)` returns every maximal group of terms within a common dial arc.
+It generates unordered half-sums including A/A. The optional `pairs`
+argument limits the search to selected operand pairs. A factor may
+participate in several terms, and A/A keeps both operand occurrences.
+
+The discovered axis is the midpoint of the extreme terms on the enclosing
+arc. Witte gives this construction for two half-sums. Moira extends it to
+more terms using an inclusive radius of `orb_deg` per term, so the total
+spread can be up to twice the orb. The radius is smaller than one quarter
+of the dial to keep the arc within an open semicircle. Discovery works
+across the zero seam and returns maximal arcs independently, so a chain of
+nearby terms can't combine endpoints that exceed the allowed spread.
+Each result retains its dial center, spread, original and matched
+longitudes, distinct factor count, and total operand count. On the full
+wheel the two ends of a distinct-factor midpoint can support different
+axes. A/A contributes the direct factor.
+
+The 1925 worked example is replayed from the printed radix positions and
+solar arc. The directed Sun and Saturn and the natal Jupiter and Saturn
+give an inferred center of 10°22′45″ Cancer/Capricorn, which rounds to
+the printed 10°23′. [Witte, *Direktionen und Planetenbilder*, p. 53](https://www.astrax.de/pdf/44_Direktionen%20und%20Planetenbilder.pdf#page=3) ·
+[Witte’s input positions and solar arc, pp. 35–36](https://www.astrax.de/pdf/26_Der%20progressive%20Meridian%20waehrend%20eines%20Jahres.pdf#page=2)
+
 ## 10. Hamburg House Profile
 
 `uranian_house_profile(longitudes, obliquity_deg=..., node_name="Mean Node")`
@@ -204,6 +230,18 @@ longitudes are normalized to the half-open range [0°, 360°).
 `placements_in_house(n)` gathers the placements across the frames.
 `picture_profile(n, axis_deg)` uses the gathered unique factors at their
 original zodiacal longitudes for the midpoint calculation.
+
+`discover_pictures(n)` finds complete equations from those same occupants
+without requiring an axis. Each `UranianHousePicture` returns the discovered
+axis and all contributing placements across the six frames. An optional
+`pairs` argument takes factor-name pairs to restrict discovery or replay a
+published selection. For example, the first-house equation in the WSL
+worked example consists of Sun/Apollon, Mars/Cupido, Neptune/Neptune,
+and Apollon/Poseidon. The four half-sums have six distinct factors, eight
+operand occurrences, and a 1°06′ spread on the 22°30′ dial. The complete
+replay preserves Poseidon's placements in both the Meridian and Ascendant
+first houses. Automatic discovery can also return larger groups containing
+the published terms. [Kröncke’s worked equation, p. 4](https://www.astrax.de/pdf/WSL_Anleitg_Haeuser-Ordnung.pdf#page=4)
 
 The default Meridian chart follows Witte's 30° divisions in right ascension
 and projects their intersections onto the ecliptic. His published natal

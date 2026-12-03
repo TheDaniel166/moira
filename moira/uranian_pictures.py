@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction
-from itertools import combinations
+from itertools import combinations, combinations_with_replacement
 from math import inf, nextafter
 from numbers import Real
 from typing import Literal
@@ -20,10 +20,11 @@ from .midpoints import _VALID_DIALS, _midpoint
 __all__ = [
     "UranianFactor", "UranianLongitudeEvidence", "UranianAxisTerm", "UranianPicture",
     "UranianSensitivePoint", "UranianSensitiveHit", "UranianPictureProfile", "UranianPictureGroup",
-    "uranian_sensitive_point", "uranian_picture_profile",
+    "UranianDiscoveredAxis", "uranian_sensitive_point", "uranian_picture_profile", "uranian_discover_axes",
 ]
 
 _WITTE = "https://www.astrax.de/pdf/31_Das%20Planetenbild_1924%20AstrBlaetter%2015-19.pdf#page=3"
+_WITTE_DISCOVERY = "https://www.astrax.de/pdf/44_Direktionen%20und%20Planetenbilder.pdf#page=3"
 _RUDOLPH = "https://witte-verlag.com/hamburger-hefte/datenbank/823-17-gesetze-fuer-planetenbilder.html"
 _Layer = Literal["natal", "progressed", "directed", "transiting"]
 _CIRCLE = Fraction(360)
@@ -131,6 +132,28 @@ class UranianPictureGroup:
     def activations(self) -> tuple[UranianAxisTerm, ...]:
         """Return terms containing a progressed, directed, or transiting factor."""
         return tuple(term for term in self.terms if any(factor.layer != "natal" for factor in term.factors))
+
+
+@dataclass(frozen=True, slots=True)
+class UranianDiscoveredAxis:
+    """A discovered common dial axis and every term on its enclosing arc."""
+
+    axis_deg: float
+    dial_deg: float
+    orb_deg: float
+    span_deg: float
+    terms: tuple[UranianAxisTerm, ...]
+    sources: tuple[str, str] = (_WITTE_DISCOVERY, _RUDOLPH)
+
+    @property
+    def factor_count(self) -> int:
+        """Count distinct chart-layer and factor-name combinations."""
+        return len({_factor_key(factor) for term in self.terms for factor in term.factors})
+
+    @property
+    def operand_count(self) -> int:
+        """Count all operand occurrences, including repetitions."""
+        return sum(len(term.factors) for term in self.terms)
 
 
 @dataclass(frozen=True, slots=True)
@@ -304,3 +327,99 @@ def uranian_picture_profile(
         _display_longitude(focus, _CIRCLE), axis_factor, float(dial), float(orb),
         terms, tuple(pictures), tuple(sensitive_hits), groups=_picture_groups(terms, edges),
     )
+
+
+def uranian_discover_axes(
+    factors: Iterable[UranianFactor],
+    *,
+    pairs: Iterable[tuple[UranianFactor, UranianFactor]] | None = None,
+    dial_deg: float = 90.0,
+    orb_deg: float = 1.5,
+    min_terms: int = 2,
+) -> tuple[UranianDiscoveredAxis, ...]:
+    """Find all maximal groups of half-sums sharing a common dial axis.
+
+    Generate unordered pairs including A/A, or restrict discovery to supplied
+    pairs. The same factor can occur in multiple terms and A/A retains both
+    operands. A/B has two ends on the full wheel. A/A contributes the direct
+    factor, as in the reference-axis profile.
+
+    Each group fits in an enclosing arc no wider than twice the inclusive
+    orb. The midpoint of its extreme terms gives the inferred axis, as in
+    Witte's two-term example. This extends the midpoint rule to larger
+    groups. Require the orb to be less than a quarter dial so the enclosing
+    arc lies within an open semicircle. Report the axis in dial coordinates
+    and keep each term's original ecliptic longitude alongside its match.
+    """
+    dial = _degrees(dial_deg, "Uranian dial")
+    if dial not in _VALID_DIALS:
+        raise ValueError("Uranian dial must be 360°, 90°, 45°, or 22.5°")
+    orb = _degrees(orb_deg, "Uranian orb")
+    span_limit = 2 * orb
+    if not 0 <= span_limit < dial / 2:
+        raise ValueError("discovery orb must be nonnegative and smaller than a quarter of the dial")
+    if type(min_terms) is not int or min_terms < 2:
+        raise ValueError("min_terms must be an integer of at least two")
+
+    supplied = {}
+    for factor in factors:
+        if not isinstance(factor, UranianFactor):
+            raise ValueError("axis discovery requires UranianFactor inputs")
+        key = _factor_key(factor)
+        if key in supplied:
+            raise ValueError(f"Duplicate Uranian factor {factor.name!r} in the {factor.layer} layer")
+        supplied[key] = factor
+    longitudes = {key: Fraction(factor.longitude_deg) % _CIRCLE for key, factor in supplied.items()}
+
+    if pairs is None:
+        keys = combinations_with_replacement(sorted(supplied), 2)
+    else:
+        selected = set()
+        for first, second in pairs:
+            operands = []
+            for factor in (first, second):
+                if not isinstance(factor, UranianFactor):
+                    raise ValueError("axis discovery pairs must contain UranianFactor operands")
+                key = _factor_key(factor)
+                if key not in supplied:
+                    raise ValueError(f"Unknown Uranian operand {factor.name!r} in the {factor.layer} layer")
+                if Fraction(factor.longitude_deg) % _CIRCLE != longitudes[key]:
+                    raise ValueError(f"Uranian operand {factor.name!r} conflicts with its supplied longitude")
+                operands.append(key)
+            selected.add(tuple(sorted(operands)))
+        keys = sorted(selected)
+
+    candidates = []
+    for first, second in keys:
+        longitude = _midpoint(longitudes[first], longitudes[second])
+        operands = (supplied[first], supplied[second])
+        candidates.append((longitude % dial, longitude, longitude, operands))
+        if first != second and dial == _CIRCLE:
+            opposite = (longitude + 180) % _CIRCLE
+            candidates.append((opposite, longitude, opposite, operands))
+
+    candidates.sort(key=lambda item: item[0])
+    count = len(candidates)
+    # Duplicate the ordered coordinates to sweep through the zero seam.
+    # An open semicircle cannot include both ends of the same term.
+    circular = candidates + [(phase + dial, lon, matched, ops) for phase, lon, matched, ops in candidates]
+    end = 0
+    discovered = []
+    for start, (first_phase, _, _, _) in enumerate(candidates):
+        while end < start + count and circular[end][0] - first_phase <= span_limit:
+            end += 1
+        if end - start < min_terms:
+            continue
+        last_phase = circular[end - 1][0]
+        previous_phase = circular[start + count - 1][0] - dial
+        if last_phase - previous_phase <= span_limit:
+            continue
+        axis = (first_phase + last_phase) / 2 % dial
+        terms = tuple(
+            UranianAxisTerm(ops, _evidence(lon, matched, axis, dial))
+            for _, lon, matched, ops in circular[start:end]
+        )
+        discovered.append(UranianDiscoveredAxis(
+            _display_longitude(axis, dial), float(dial), float(orb), float(last_phase - first_phase), terms,
+        ))
+    return tuple(sorted(discovered, key=lambda result: result.axis_deg))
