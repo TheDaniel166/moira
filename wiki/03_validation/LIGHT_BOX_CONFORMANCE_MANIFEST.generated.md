@@ -20,8 +20,8 @@ Aliases remain visible but do not inflate the canonical denominator. Numeric res
 | All entries | 1508 |
 | Canonical entries | 1504 |
 | Alias entries | 4 |
-| Canonical conformant | 25 |
-| Canonical partial | 194 |
+| Canonical conformant | 28 |
+| Canonical partial | 191 |
 | Canonical not applicable | 0 |
 | Canonical unresolved | 1285 |
 
@@ -29,18 +29,24 @@ Aliases remain visible but do not inflate the canonical denominator. Numeric res
 
 | Disposition | Count |
 |---|---:|
-| `numeric` | 25 |
+| `numeric` | 28 |
 | `invariant` | 0 |
 | `doctrine_source` | 0 |
 | `regression_parity` | 0 |
 | `not_applicable` | 0 |
-| `unresolved` | 1479 |
+| `unresolved` | 1476 |
 
 ### Admitted aspect strength
 
 Exact-source replay measured a maximum absolute residual for each measured field of 0 exactness (ratio), 0 orb operands (deg), 0 surplus (deg). Orb and surplus residuals below 1e-12 degrees and exactness residual below 1e-15. Invalid vessels are refused.
 
 The calculation takes the aspect admission as input. This measures arithmetic and domain semantics independently of how an aspect was detected or interpreted.
+
+### Scalar ayanamsa
+
+Exact-source replay measured a maximum absolute residual by measured output of 2.675282076e-05 arcsec ayanamsa, 0 seconds TT clock difference, 0 decision mismatches, 0.0732437448 arcsec Swiss epoch-polynomial, 108.9605134 arcsec Swiss star-based. Strictly below 0.001 arcsec for polynomial, historical formula and Galactic reductions; 0.01 and 0.02 arcsec for astrometric and apparent live-star reductions respectively; less than 0.0001 seconds for the operative TT clock. Decisions require zero mismatches. Swiss cross-model bands are 36 arcsec for epoch-polynomial and 126 arcsec for star-based names.
+
+The scalar and dated REST routes cover 17 named and 35 finite typed selections, plus three caller-defined anchors, in both modes at two UT1 epochs. The recorded clock operands, fallbacks and refusals are checked. The authority is model-specific and establishes the reduction at the recorded inputs.
 
 ### Dated Python house cusps
 
@@ -168,6 +174,12 @@ Exact-source replay measured a maximum circular cusp longitude residual by compa
 
 The dated HTTP result and policy truth are exercised directly. The corpus covers all 27 systems and the sampled observable modes of anchor selection, zodiac offset, polar search, fallback, and boundary disclosure. The archived A3 comparison belongs to the older table. Its dated replacement uses independent horizon and equatorial-arc geometry.
 
+### Single-longitude Nakshatra and pada HTTP result
+
+Exact-source replay measured a maximum absolute residual by measured output of 2.675282076e-05 arcsec ayanamsa, 0 seconds TT clock difference, 0 decision mismatches, 2.675282076e-05 arcsec sidereal longitude. Strictly below 0.001 arcsec for polynomial, historical formula and Galactic reductions; 0.01 and 0.02 arcsec for astrometric and apparent live-star reductions respectively; less than 0.0001 seconds for the operative TT clock. Decisions require zero mismatches.
+
+The single-longitude REST route uses true mode across every selection at the two UT1 epochs. It checks all internal quarter boundaries, neighboring positions, the mansion predecessor recovery, the 0° seam, the canonical names and rulers, and the applied-model truth. The authority is model-specific and establishes the reduction at the recorded inputs.
+
 ### Dated planetary HTTP result
 
 Exact-source replay measured a maximum absolute residual by measured output of 0.0631555558 arcsec direction, 0.2588129392 km range, 0 decision mismatches, 6.477314712e-06 degrees/day rate. Apparent direction below 1 arcsec geocentric and 2 arcsec topocentric, range below 0.25 and 2 km respectively, rate below 0.002 degrees/day. Geometric direction below 0.001 arcsec and range below 0.02 km. The named choices and refusals require zero mismatches.
@@ -185,6 +197,12 @@ Major-body authority results are sampled, and the asteroid and comet cases check
 Exact-source replay measured a maximum absolute residual by measured output of 0.3564853668 km range, 0.05064166565 arcsec equatorial direction, 0.2298399443 arcsec Horizons airless altitude, 31.84892377 arcsec Horizons bend, 0.4339236688 arcsec horizontal direction, 0.001156620989 arcsec optical altitude, 1.350143997e-07 arcsec optical boundary, 0 decision mismatches, 0.003464688149 arcsec published table. Airless equatorial direction below 2 arcsec, horizontal direction and elevation below 3 arcsec, range below 2 km. Same-profile optical altitude and boundary below 0.01 arcsec; published table below 0.02 arcsec. Horizons refraction increment differences below 45 arcsec near the horizon or 12 arcsec above 2 degrees under its nominal atmosphere. The named choices and refusals require zero mismatches.
 
 Both HTTP response forms expose and agree on the computed altitude, chosen model, bend, grazing-ray limit and domain decision. Direct witnesses cover disabled and skipped modes, weather, elevation, the zenith, both sides of the horizon and supported body routing. A spherical two-layer standard atmosphere represents the observer's inputs within its stated model domain. Terrain, ducting, weather profiles and horizon visibility remain outside this calculation.
+
+### Dated ayanamsa HTTP result
+
+Exact-source replay measured a maximum absolute residual by measured output of 2.675282076e-05 arcsec ayanamsa, 0 seconds TT clock difference, 0 decision mismatches, 0.0732437448 arcsec Swiss epoch-polynomial, 108.9605134 arcsec Swiss star-based. Strictly below 0.001 arcsec for polynomial, historical formula and Galactic reductions; 0.01 and 0.02 arcsec for astrometric and apparent live-star reductions respectively; less than 0.0001 seconds for the operative TT clock. Decisions require zero mismatches. Swiss cross-model bands are 36 arcsec for epoch-polynomial and 126 arcsec for star-based names.
+
+The scalar and dated REST routes cover 17 named and 35 finite typed selections, plus three caller-defined anchors, in both modes at two UT1 epochs. The recorded clock operands, fallbacks and refusals are checked. The authority is model-specific and establishes the reduction at the recorded inputs.
 
 ## Required per-surface contract
 
@@ -231,8 +249,8 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:all_lunar_occultations` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/occultations.py:4499` |
 | `python:moira.facade:all_mansions_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/manazil.py:444` |
 | `python:moira.facade:all_mansions_at_sidereal` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/manazil.py:470` |
-| `python:moira.facade:all_nakshatras_at` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:1102` |
-| `python:moira.facade:all_nakshatras_at_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:1127` |
+| `python:moira.facade:all_nakshatras_at` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:1104` |
+| `python:moira.facade:all_nakshatras_at_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:1129` |
 | `python:moira.facade:all_pattern_contributions` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2876` |
 | `python:moira.facade:all_planetary_nodes` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/planetary_nodes.py:270` |
 | `python:moira.facade:all_planetocentric_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/planetocentric.py:442` |
@@ -295,9 +313,9 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:atmospheric_refraction` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/coordinates.py:902` |
 | `python:moira.facade:atmospheric_refraction_extended` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/coordinates.py:941` |
 | `python:moira.facade:avasthas_for_datetime` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/sayanadi_dated.py:196` |
-| `python:moira.facade:ayanamsa` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:660` |
+| `python:moira.facade:ayanamsa` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,source_only,generated_documentation` | `verified` | `moira/sidereal.py:666` |
 | `python:moira.facade:ayanamsa_doctrine` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/ayanamsa_doctrine.py:809` |
-| `python:moira.facade:ayanamsa_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:710` |
+| `python:moira.facade:ayanamsa_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:716` |
 | `python:moira.facade:baker_vulcan_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/derived_points.py:173` |
 | `python:moira.facade:baker_vulcan_from_longitudes` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/derived_points.py:151` |
 | `python:moira.facade:baladi_avastha` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/avasthas.py:631` |
@@ -780,8 +798,8 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:nabhasa_yogas` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/yogas.py:2210` |
 | `python:moira.facade:naibod_longitude` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/progressions.py:1727` |
 | `python:moira.facade:naibod_right_ascension` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/progressions.py:1799` |
-| `python:moira.facade:nakshatra_of` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:1039` |
-| `python:moira.facade:nakshatra_of_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:1085` |
+| `python:moira.facade:nakshatra_of` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:1041` |
+| `python:moira.facade:nakshatra_of_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:1087` |
 | `python:moira.facade:named_muhurta_for_date` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/named_muhurta.py:330` |
 | `python:moira.facade:named_muhurta_from_solar_times` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/named_muhurta.py:269` |
 | `python:moira.facade:narayana_dasha` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/narayana.py:183` |
@@ -954,8 +972,8 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:shadbala_chart_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/shadbala.py:1886` |
 | `python:moira.facade:shadbala_condition_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/shadbala.py:1820` |
 | `python:moira.facade:shodhya_pinda` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/ashtakavarga.py:1245` |
-| `python:moira.facade:sidereal_to_tropical` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:783` |
-| `python:moira.facade:sidereal_to_tropical_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:804` |
+| `python:moira.facade:sidereal_to_tropical` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:789` |
+| `python:moira.facade:sidereal_to_tropical_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:810` |
 | `python:moira.facade:sign_strength_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/ashtakavarga.py:865` |
 | `python:moira.facade:sirius_ab_separation_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/multiple_stars.py:1488` |
 | `python:moira.facade:sirius_b_resolvable` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/multiple_stars.py:1502` |
@@ -1031,8 +1049,8 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:triplicity_assignment_for` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/triplicity.py:271` |
 | `python:moira.facade:triplicity_decan` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/decanates.py:303` |
 | `python:moira.facade:triplicity_score` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/triplicity.py:320` |
-| `python:moira.facade:tropical_to_sidereal` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:737` |
-| `python:moira.facade:tropical_to_sidereal_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:758` |
+| `python:moira.facade:tropical_to_sidereal` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:743` |
+| `python:moira.facade:tropical_to_sidereal_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/sidereal.py:764` |
 | `python:moira.facade:true_lilith` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,source_only,generated_documentation` | `verified` | `moira/nodes.py:452` |
 | `python:moira.facade:true_lilith_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/nodes.py:494` |
 | `python:moira.facade:true_obliquity` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,source_only,generated_documentation` | `verified` | `moira/obliquity.py:103` |
@@ -1171,7 +1189,7 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `rest:POST:/v1/chart-shape/classify` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,generated_documentation` | `verified` | `moira_server/routers/relationship.py:259` |
 | `rest:POST:/v1/chart/reduction` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,paired_reduction_endpoint,generated_documentation` | `verified` | `moira_server/routers/chart.py:86` |
 | `rest:POST:/v1/chart/relocated` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/forecasting.py:107` |
-| `rest:POST:/v1/chart/sidereal` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/dependencies.py:39` |
+| `rest:POST:/v1/chart/sidereal` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/dependencies.py:49` |
 | `rest:POST:/v1/comets/bulk` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira_server/routers/comets.py:32` |
 | `rest:POST:/v1/comets/position` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/comets.py:24` |
 | `rest:POST:/v1/composite/chart` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira_server/routers/relationship.py:247` |
@@ -1450,8 +1468,8 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `rest:POST:/v1/muhurta/vastu/direct` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/muhurta.py:170` |
 | `rest:POST:/v1/muhurta/vastu/windows` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/muhurta.py:184` |
 | `rest:POST:/v1/mundane/event-chart-profile` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/mundane.py:21` |
-| `rest:POST:/v1/nakshatra/bulk` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira_server/routers/sidereal.py:90` |
-| `rest:POST:/v1/nakshatra/position` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira_server/routers/sidereal.py:79` |
+| `rest:POST:/v1/nakshatra/bulk` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira_server/routers/sidereal.py:104` |
+| `rest:POST:/v1/nakshatra/position` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,generated_documentation` | `verified` | `moira_server/routers/sidereal.py:91` |
 | `rest:POST:/v1/natal-discovery/dispositors` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira_server/routers/natal_discovery.py:24` |
 | `rest:POST:/v1/natal-discovery/lunar-context` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira_server/routers/natal_discovery.py:36` |
 | `rest:POST:/v1/natal-discovery/shape` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira_server/routers/natal_discovery.py:30` |
@@ -1599,8 +1617,8 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `rest:POST:/v1/shadbala/chart/network` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/shadbala.py:57` |
 | `rest:POST:/v1/shadbala/chart/profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/shadbala.py:49` |
 | `rest:POST:/v1/shadbala/raman/from-inputs` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/shadbala.py:35` |
-| `rest:POST:/v1/sidereal/ayanamsa` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira_server/routers/sidereal.py:56` |
-| `rest:POST:/v1/sidereal/convert` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira_server/routers/sidereal.py:71` |
+| `rest:POST:/v1/sidereal/ayanamsa` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,generated_documentation` | `verified` | `moira_server/routers/sidereal.py:66` |
+| `rest:POST:/v1/sidereal/convert` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira_server/routers/sidereal.py:83` |
 | `rest:POST:/v1/solar-condition/events` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira_server/routers/generic_phenomena.py:95` |
 | `rest:POST:/v1/solar-condition/instant` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira_server/routers/generic_phenomena.py:83` |
 | `rest:POST:/v1/sothic/drift-rate` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/sothic.py:57` |

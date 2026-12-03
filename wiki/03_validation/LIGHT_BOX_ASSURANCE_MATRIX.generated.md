@@ -4,7 +4,7 @@
 
 - Engine version: `7.0.0`
 - Inventory structural fingerprint: `453ae3ea5254c3093ecdb88a3da417b20ea9988c85151fbd616802256f80fb27`
-- Receipt source revision: `3f7d5d158fd1ec5a54a5488fcc943ab0316b2153`
+- Receipt source revision: `8c80851e5fc6abfdceb6b2de539ee7b0cb994f13`
 - Receipt artifact status: `exact_source_revision`
 - Canonical surfaces: 1504
 - Surfaces with replay contracts: 219
@@ -88,8 +88,8 @@ The matrix keeps `not_run` cells visible. A passed regression or invariant cell 
 | `LB-RELATIONSHIP-TRANSIT-TRUTH` | 2 | `invariant,regression,release` | 2 | `passed` | `exact_source_revision` |
 | `LB-RISE-SET-PHENOMENA-TRUTH` | 1 | `invariant,regression,release` | 3 | `passed` | `exact_source_revision` |
 | `LB-SHADBALA-CHART-REST-TRUTH` | 2 | `doctrine_source,invariant,regression,release` | 4 | `passed` | `exact_source_revision` |
-| `LB-SIDEREAL-PYTHON-TRUTH` | 10 | `invariant,regression,release` | 11 | `passed` | `exact_source_revision` |
-| `LB-SIDEREAL-REST-TRUTH` | 4 | `invariant,regression,release` | 7 | `passed` | `exact_source_revision` |
+| `LB-SIDEREAL-PYTHON-TRUTH` | 10 | `invariant,regression,release` | 252 | `passed` | `exact_source_revision` |
+| `LB-SIDEREAL-REST-TRUTH` | 4 | `invariant,regression,release` | 97 | `passed` | `exact_source_revision` |
 | `LB-SOLAR-CONDITION-BOUNDARY-TRUTH` | 2 | `doctrine_source,invariant,regression,release` | 5 | `passed` | `exact_source_revision` |
 | `LB-STATION-MOTION-TRUTH` | 3 | `invariant,regression,release` | 12 | `passed` | `exact_source_revision` |
 | `LB-STELLIUMS-ANALYSIS-TRUTH` | 1 | `doctrine_source,invariant,regression,release` | 14 | `passed` | `exact_source_revision` |

@@ -736,6 +736,7 @@
         "tests/integration/test_ayanamsa_polar_erfa.py",
         "tests/server/test_server_ayanamsa_doctrine.py",
         "tests/server/test_server_rest_capability_parity.py",
+        "tests/support/lightbox_sidereal_reference.py",
         "tests/unit/test_ayanamsa_doctrine.py",
         "tests/unit/test_galactic_ayanamsa.py"
       ]
@@ -7892,9 +7893,9 @@
       "canonical_surface_count": 14,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
-        "conformant": 0,
+        "conformant": 3,
         "not_applicable": 0,
-        "partial": 14,
+        "partial": 11,
         "unresolved": 0
       },
       "documentation_leads": [
@@ -7983,6 +7984,7 @@
         "wiki/03_validation/D60_CROSS_ENGINE_VALIDATION_2026-10-07.md",
         "wiki/03_validation/GOCHARA_DATE_DERIVED_VALIDATION_2026-10-06.md",
         "wiki/03_validation/GOCHARA_WINDOWS_VALIDATION_2026-10-11.md",
+        "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
         "wiki/03_validation/MUHURTA_LAGNA_VALIDATION_2026-10-09.md",
         "wiki/03_validation/MUHURTA_PERSONAL_SEARCH_VALIDATION_2026-10-06.md",
         "wiki/03_validation/PANCHA_PAKSHI_PROFILE_LEDGER.md",
@@ -10044,9 +10046,9 @@
     "production_user_surface_count": 181,
     "reviewed_families": 189,
     "surface_conformance_counts": {
-      "conformant": 25,
+      "conformant": 28,
       "not_applicable": 0,
-      "partial": 194,
+      "partial": 191,
       "unresolved": 1285
     }
   }
