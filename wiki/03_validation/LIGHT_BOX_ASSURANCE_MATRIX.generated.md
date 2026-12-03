@@ -4,7 +4,7 @@
 
 - Engine version: `7.0.0`
 - Inventory structural fingerprint: `569652f562c9224782ca8f7ff4c5ed09bb1fcc2a1117942dc984079ead4cc60f`
-- Receipt source revision: `1754b0290067047f2979973fe840768556a39558`
+- Receipt source revision: `7f035e336098c13847c865f4bad20ad72f310db9`
 - Receipt artifact status: `exact_source_revision`
 - Canonical surfaces: 1504
 - Surfaces with replay contracts: 219
@@ -44,13 +44,13 @@ The matrix keeps `not_run` cells visible. A passed regression or invariant cell 
 | `LB-CLASSICAL-DIGNITIES-TRUTH` | 8 | `doctrine_source,invariant,regression,release` | 10 | `passed` | `exact_source_revision` |
 | `LB-CLASSICAL-LOTS-CHART-TRUTH` | 1 | `doctrine_source,invariant,regression,release` | 4 | `passed` | `exact_source_revision` |
 | `LB-COMETS-POSITION-AND-BULK-TRUTH` | 3 | `invariant,regression,release` | 4 | `passed` | `exact_source_revision` |
-| `LB-CORE-POSITIONS-HOUSES-CHART-TRUTH` | 4 | `invariant,regression,release` | 43 | `passed` | `exact_source_revision` |
-| `LB-CORE-TAIL-HOUSES-ASPECT-AND-PIPELINE-TRUTH` | 2 | `doctrine_source,invariant,regression,release` | 39 | `passed` | `exact_source_revision` |
+| `LB-CORE-POSITIONS-HOUSES-CHART-TRUTH` | 4 | `invariant,regression,release` | 71 | `passed` | `exact_source_revision` |
+| `LB-CORE-TAIL-HOUSES-ASPECT-AND-PIPELINE-TRUTH` | 2 | `doctrine_source,invariant,regression,release` | 175 | `passed` | `exact_source_revision` |
 | `LB-DEEP-SKY-BULK-PROJECTION-TRUTH` | 1 | `authority,invariant,regression,release` | 5 | `passed` | `exact_source_revision` |
 | `LB-DRACONIC-CHART-AND-POSITIONS-TRUTH` | 2 | `doctrine_source,invariant,regression,release` | 4 | `passed` | `exact_source_revision` |
 | `LB-ECLIPSE-HELIACAL-TWILIGHT-REST-TRUTH` | 6 | `invariant,regression,release` | 8 | `passed` | `exact_source_revision` |
 | `LB-EXEMPLAR-ASPECT-MOTION` | 1 | `invariant,regression,release` | 21 | `passed` | `exact_source_revision` |
-| `LB-EXEMPLAR-CORE-REDUCTIONS` | 4 | `invariant,regression,release` | 98 | `passed` | `exact_source_revision` |
+| `LB-EXEMPLAR-CORE-REDUCTIONS` | 4 | `invariant,regression,release` | 103 | `passed` | `exact_source_revision` |
 | `LB-EXEMPLAR-FRAME-POSITIONS` | 4 | `invariant,regression,release` | 15 | `passed` | `exact_source_revision` |
 | `LB-EXEMPLAR-HELLENISTIC-PROFILE` | 1 | `doctrine_source,invariant,regression,release` | 7 | `passed` | `exact_source_revision` |
 | `LB-EXEMPLAR-ORBITAL-ELEMENTS` | 1 | `authority,invariant,regression,release` | 24 | `passed` | `exact_source_revision` |

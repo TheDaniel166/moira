@@ -27,8 +27,8 @@ A family disposition is not a conformance score. `Strong exemplar` means a patte
 
 | Per-surface conformance | Canonical surfaces |
 |---|---:|
-| `conformant` | 18 |
-| `partial` | 201 |
+| `conformant` | 21 |
+| `partial` | 198 |
 | `not_applicable` | 0 |
 | `unresolved` | 1285 |
 
@@ -98,7 +98,7 @@ A family disposition is not a conformance score. `Strong exemplar` means a patte
 | `horary-moon` | `specialist-and-compositional` | `partial` | `stage_5_remaining_tail` | 4 | 0 | 0 | 4 | 0 | 0 |
 | `horary-perfection-routes` | `specialist-and-compositional` | `partial` | `stage_5_remaining_tail` | 5 | 0 | 0 | 5 | 0 | 0 |
 | `horary-reception` | `specialist-and-compositional` | `partial` | `stage_5_remaining_tail` | 7 | 0 | 0 | 7 | 0 | 0 |
-| `houses` | `astronomy-and-chart-core` | `partial` | `stage_2_exemplars` | 29 | 3 | 3 | 26 | 1 | 0 |
+| `houses` | `astronomy-and-chart-core` | `partial` | `stage_2_exemplars` | 29 | 3 | 0 | 26 | 1 | 0 |
 | `huber` | `specialist-and-compositional` | `partial` | `stage_3_product_use,stage_5_remaining_tail` | 18 | 2 | 2 | 16 | 0 | 0 |
 | `huber-charts` | `specialist-and-compositional` | `partial` | `stage_5_remaining_tail` | 2 | 0 | 0 | 2 | 0 | 0 |
 | `huber-clicks` | `specialist-and-compositional` | `partial` | `stage_5_remaining_tail` | 1 | 0 | 0 | 1 | 0 | 0 |

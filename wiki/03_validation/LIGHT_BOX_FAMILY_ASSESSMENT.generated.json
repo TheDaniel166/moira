@@ -3160,9 +3160,9 @@
       "canonical_surface_count": 29,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
-        "conformant": 0,
+        "conformant": 3,
         "not_applicable": 0,
-        "partial": 3,
+        "partial": 0,
         "unresolved": 26
       },
       "documentation_leads": [
@@ -3989,6 +3989,7 @@
         "tests/server/test_server_transit_routes.py",
         "tests/server/test_server_vedic_returns.py",
         "tests/server/test_track_b_horary_openapi.py",
+        "tests/support/lightbox_house_reference.py",
         "tests/test_api_reference_validation.py",
         "tests/test_native_parity.py",
         "tests/test_native_sidereal_phase1.py",
@@ -10042,9 +10043,9 @@
     "production_user_surface_count": 181,
     "reviewed_families": 189,
     "surface_conformance_counts": {
-      "conformant": 18,
+      "conformant": 21,
       "not_applicable": 0,
-      "partial": 201,
+      "partial": 198,
       "unresolved": 1285
     }
   }
