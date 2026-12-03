@@ -66,12 +66,21 @@ class _ScanBudgetExhausted(RuntimeError):
     """Private control signal; never converted into a successful empty scan."""
 
 
+class _UnresolvedMotion(ValueError):
+    """The sampled phase cannot witness motion at the requested epoch."""
+
+
 def _delta(a, b):
-    return (a - b + 180.0) % 360.0 - 180.0
+    delta = a - b
+    if delta >= 180.0:
+        return (a - 360.0) - b
+    if delta < -180.0:
+        return a - (b - 360.0)
+    return delta
 
 
-def _bisect_scalar(function, low, high, time_tolerance, value_tolerance):
-    """Refine a bracket without crossing a circular discontinuity."""
+def _bisect_scalar(function, low, high, time_tolerance, value_tolerance, *, in_orb=False):
+    """Refine a bracket, optionally returning its certified nonpositive side."""
     flo, fhi = function(low), function(high)
     if flo == 0:
         return low
@@ -82,17 +91,81 @@ def _bisect_scalar(function, low, high, time_tolerance, value_tolerance):
     for _ in range(90):
         middle = low / 2 + high / 2
         fm = function(middle)
-        if abs(fm) <= value_tolerance and high - low <= time_tolerance:
+        if fm == 0 or (not in_orb and abs(fm) <= value_tolerance and high - low <= time_tolerance):
             return middle
         if middle in (low, high):
-            if abs(fm) <= value_tolerance:
-                return middle
+            if in_orb:
+                time, value = (low, flo) if flo < 0 else (high, fhi)
+            else:
+                time, value = min(((low, flo), (high, fhi)), key=lambda pair: abs(pair[1]))
+            if abs(value) <= value_tolerance:
+                return time
             raise ValueError("root below time representation or angular tolerance")
         if flo * fm <= 0:
             high, fhi = middle, fm
         else:
             low, flo = middle, fm
+        if in_orb and high - low <= time_tolerance:
+            time, value = (low, flo) if flo < 0 else (high, fhi)
+            if abs(value) <= value_tolerance:
+                return time
     raise ValueError("root refinement did not converge")
+
+
+def _orb_windows(residual, times, orb, target_index, start_clip, end_clip, policy, reasons):
+    """Build connected windows from inclusive samples and bracketed transitions."""
+    def distance_from_edge(t):
+        return abs(residual(t)) - orb
+
+    def boundary(a, b, outside, inside):
+        exterior, interior = residual(outside), residual(inside)
+        if abs(exterior - interior) < 180:
+            # The exterior sample identifies the edge. A near-exact pass can
+            # lie close to the opposite edge of a narrow window.
+            sign = 1 if exterior > 0 else -1
+
+            def edge_residual(t):
+                return sign * residual(t) - orb
+        else:
+            # Across the antipodal sign seam the absolute distance remains
+            # continuous.
+            edge_residual = distance_from_edge
+        # Resolve the edges on the scale of the requested orb, including
+        # windows narrower than the ordinary angular tolerance.
+        tolerance = min(policy.angular_tolerance_deg, orb / 4)
+        try:
+            edge = _bisect_scalar(
+                edge_residual, a, b, policy.time_tolerance_days, tolerance, in_orb=True,
+            )
+            if distance_from_edge(edge) <= 0:
+                return edge
+        except ValueError:
+            pass
+        reasons.add("unresolved_orb_boundary")
+        return None
+
+    low, high = times[0], times[-1]
+    previous_value = distance_from_edge(low)
+    start = low if previous_value <= 0 else None
+    entry_status = "found" if previous_value == 0 else start_clip
+    for a, b in zip(times, times[1:]):
+        value = distance_from_edge(b)
+        if previous_value > 0 >= value:
+            start = boundary(a, b, a, b)
+            entry_status = "found"
+        elif previous_value <= 0 < value:
+            end = boundary(a, b, b, a)
+            if start is not None and end is not None:
+                if start == end and previous_value < 0:
+                    reasons.add("unresolved_orb_boundary")
+                else:
+                    yield _FixedWindow(target_index, start, end, entry_status, "found")
+            start = None
+        previous_value = value
+    if start == high and previous_value < 0:
+        reasons.add("unresolved_orb_boundary")
+    elif start is not None:
+        yield _FixedWindow(target_index, start, high, entry_status, "found" if previous_value == 0 else end_clip)
 
 
 def _scan_fixed_aspects(evaluator, targets, intervals, policy):
@@ -148,28 +221,53 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy):
 
             def velocity(t):
                 h = min(policy.velocity_step_days, (high - low) / 4)
-                if t + h == t or t - h == t:
-                    raise ValueError("interval too small for motion witness")
-                if t - h < low:
-                    return (4 * _delta(longitude(t + h), longitude(t)) - _delta(longitude(t + 2 * h), longitude(t))) / (2 * h)
-                if t + h > high:
-                    return (-4 * _delta(longitude(t - h), longitude(t)) + _delta(longitude(t - 2 * h), longitude(t))) / (2 * h)
-                return _delta(longitude(t + h), longitude(t - h)) / (2 * h)
+                phase = longitude(t)
+                while t + h != t and t - h != t:
+                    if t - h < low:
+                        neighbor = longitude(t + h)
+                        first = _delta(neighbor, phase)
+                        second = _delta(longitude(t + 2 * h), neighbor)
+                        estimate = 3 * first - second
+                    elif t + h > high:
+                        neighbor = longitude(t - h)
+                        first = _delta(phase, neighbor)
+                        second = _delta(neighbor, longitude(t - 2 * h))
+                        estimate = 3 * first - second
+                    else:
+                        first = _delta(phase, longitude(t - h))
+                        second = _delta(longitude(t + h), phase)
+                        estimate = first + second
+                    # Subdivide rapid stencils before differencing. A
+                    # one-sided extrapolation that reverses two increments
+                    # of the same sign also needs more local samples.
+                    reverses = first * second >= 0 and (first + second) * estimate < 0
+                    if max(abs(first), abs(second)) < 45 and not reverses:
+                        return estimate / (2 * h)
+                    h /= 2
+                raise _UnresolvedMotion("cannot resolve local phase motion at this UT1 epoch")
+
+            def resolved_velocity(t):
+                try:
+                    return velocity(t)
+                except _UnresolvedMotion:
+                    reasons.add("unresolved_motion")
+                    return None
 
             # Secant slopes can have the same sign even when an extremum
             # lies near a cell edge and two roots occur before its midpoint.
             # Bracket the velocity itself at every knot, including endpoints.
-            rates = {t: velocity(t) for t in times}
+            rates = {t: resolved_velocity(t) for t in times}
             brackets = [(a, b) for a, b in zip(times, times[1:])
-                        if rates[a] * rates[b] <= 0 and rates[a] != rates[b]
+                        if rates[a] is not None and rates[b] is not None
+                        and rates[a] * rates[b] <= 0 and rates[a] != rates[b]
                         and max(abs(rates[a]), abs(rates[b])) > policy.stationary_rate_tolerance]
             for a, m, b in zip(times, times[1:], times[2:]):
                 left = _delta(longitude(m), longitude(a)) / (m - a)
                 right = _delta(longitude(b), longitude(m)) / (b - m)
-                if left * right <= 0 and left != right and max(abs(left), abs(right)) > policy.stationary_rate_tolerance:
+                if left * right < 0 and max(abs(left), abs(right)) > policy.stationary_rate_tolerance:
                     if any(a <= low and high <= b for low, high in brackets):
                         continue
-                    if rates[a] * rates[b] <= 0:
+                    if rates[a] is not None and rates[b] is not None and rates[a] * rates[b] <= 0:
                         brackets.append((a, b))
                     else:
                         reasons.add("unresolved_extremum")
@@ -187,6 +285,7 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy):
 
             for target_index, (target, angle, orb) in enumerate(targets):
                 anchor = (target + angle) % 360
+                root_tolerance = min(policy.angular_tolerance_deg, orb) if orb > 0 else policy.angular_tolerance_deg
 
                 def residual(t):
                     return _delta(longitude(t), anchor)
@@ -194,13 +293,13 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy):
                 roots = []
                 near_continuous = set()
                 for a, b in zip(times, times[1:]):
-                    if abs(residual(a)) <= policy.angular_tolerance_deg and abs(residual(b)) <= policy.angular_tolerance_deg:
+                    if abs(residual(a)) <= root_tolerance and abs(residual(b)) <= root_tolerance:
                         near_continuous.update((a, b))
                 if near_continuous:
                     reasons.add("unresolved_near_continuous_contact")
                 for index, t in enumerate(times):
                     value = residual(t)
-                    if t in near_continuous or abs(value) > policy.angular_tolerance_deg:
+                    if t in near_continuous or abs(value) > root_tolerance:
                         continue
                     if value == 0:
                         roots.append(t)
@@ -215,14 +314,15 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy):
                         # angular and local timing tolerances. Ordinary near-
                         # zero interior samples are refined by their bracket,
                         # not emitted as extra exact passes.
-                        rate = abs(velocity(t))
-                        if abs(value) <= rate * policy.time_tolerance_days or rate <= policy.stationary_rate_tolerance:
+                        rate = rates[t]
+                        if rate is not None and (abs(value) <= abs(rate) * policy.time_tolerance_days
+                                                 or abs(rate) <= policy.stationary_rate_tolerance):
                             roots.append(t)
                 for a, b in zip(times, times[1:]):
                     fa, fb = residual(a), residual(b)
                     if fa * fb < 0 and abs(fb - fa) < 180:
                         try:
-                            roots.append(_bisect_scalar(residual, a, b, policy.time_tolerance_days, policy.angular_tolerance_deg))
+                            roots.append(_bisect_scalar(residual, a, b, policy.time_tolerance_days, root_tolerance))
                         except ValueError:
                             reasons.add("unresolved_exact_root")
                 roots.sort()
@@ -230,59 +330,25 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy):
                 for root in roots:
                     if not unique or root - unique[-1] > 4 * policy.time_tolerance_days:
                         unique.append(root)
+                resolved_roots = []
                 for root in unique:
-                    rate = velocity(root)
+                    rate = resolved_velocity(root)
+                    if rate is None:
+                        continue
                     motion = "stationary" if abs(rate) <= policy.stationary_rate_tolerance else "direct" if rate > 0 else "retrograde"
                     interval_passes.append(_FixedPass(target_index, root, angle, motion, abs(residual(root))))
+                    resolved_roots.append(root)
 
                 if orb == 0:
-                    interval_windows.extend(_FixedWindow(target_index, t, t, "found", "found") for t in unique)
+                    interval_windows.extend(_FixedWindow(target_index, t, t, "found", "found") for t in resolved_roots)
                     continue
 
-                def orb_residual(t):
-                    return abs(residual(t)) - orb
-
-                # Each exact root is a certified in-orb point, so it is a knot
-                # for the boundary search. Without it, an orb window narrower
-                # than one scan step has no sign change of |residual| - orb at
-                # any knot, and its exact contact would carry no window.
+                # Exact passes within this orb supply additional interior
+                # samples even when both original scan knots are outside.
                 orb_times = sorted(set(times).union(unique))
-                boundaries = {low, high}
-                verified_boundaries = set()
-                for index, t in enumerate(orb_times):
-                    value = orb_residual(t)
-                    if abs(value) > policy.angular_tolerance_deg:
-                        continue
-                    adjacent_crossing = ((index > 0 and orb_residual(orb_times[index - 1]) * value < 0)
-                                         or (index + 1 < len(orb_times) and orb_residual(orb_times[index + 1]) * value < 0))
-                    is_extremum = any(abs(t - s) <= 4 * policy.time_tolerance_days for s in stationary)
-                    endpoint_close = t in (low, high) and (abs(value) <= abs(velocity(t)) * policy.time_tolerance_days or abs(velocity(t)) <= policy.stationary_rate_tolerance)
-                    if value == 0 or (is_extremum and not adjacent_crossing) or endpoint_close:
-                        boundaries.add(t)
-                        verified_boundaries.add(t)
-                for a, b in zip(orb_times, orb_times[1:]):
-                    fa, fb = orb_residual(a), orb_residual(b)
-                    if fa * fb < 0:
-                        try:
-                            root = _bisect_scalar(orb_residual, a, b, policy.time_tolerance_days, policy.angular_tolerance_deg)
-                            boundaries.add(root)
-                            verified_boundaries.add(root)
-                        except ValueError:
-                            reasons.add("unresolved_orb_boundary")
-                ordered = sorted(boundaries)
-                pieces = [(a, b) for a, b in zip(ordered, ordered[1:]) if orb_residual(a / 2 + b / 2) <= 0]
-                # Retain isolated tangent contacts with the orb boundary too.
-                pieces.extend((t, t) for t in verified_boundaries)
-                merged = []
-                for a, b in sorted(pieces):
-                    if merged and a <= merged[-1][1] + policy.time_tolerance_days:
-                        merged[-1] = (merged[-1][0], max(merged[-1][1], b))
-                    else:
-                        merged.append((a, b))
-                for a, b in merged:
-                    entry = start_clip if a == low and a not in verified_boundaries else "found"
-                    exit_ = end_clip if b == high and b not in verified_boundaries else "found"
-                    interval_windows.append(_FixedWindow(target_index, a, b, entry, exit_))
+                interval_windows.extend(_orb_windows(
+                    residual, orb_times, orb, target_index, start_clip, end_clip, policy, reasons,
+                ))
             passes.extend(interval_passes)
             windows.extend(interval_windows)
             scanned.append((low, high))

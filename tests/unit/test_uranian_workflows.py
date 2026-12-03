@@ -1,7 +1,7 @@
 """Primary examples and numerical invariants for Hamburg house and timing work."""
 
 from datetime import datetime, timezone
-from math import nextafter
+from math import inf, nextafter
 from types import SimpleNamespace
 
 import pytest
@@ -95,6 +95,25 @@ def test_house_boundary_and_node_selection():
         profile.placements_in_house(True)
 
 
+def test_meridian_ic_and_aligned_aries_keep_half_open_boundaries():
+    positions = {"MC": 19, "IC": 199, "Before IC": nextafter(199, 0), "Sun": 45,
+                 "Moon": 90, "ASC": 22, "Mean Node": 45}
+    for meridian_method in ("equatorial", "equal_ecliptic"):
+        profile = uranian_house_profile(positions, obliquity_deg=23.45, meridian_method=meridian_method)
+        meridian = next(frame for frame in profile.frames if frame.name == "meridian")
+        assert meridian.cusps_deg[3] == 199
+        houses = {p.factor: p.house for p in meridian.placements}
+        assert (houses["Before IC"], houses["IC"], houses["MC"]) == (3, 4, 10)
+
+    positions["MC"] = nextafter(90, inf)
+    profile = uranian_house_profile(positions, obliquity_deg=23.45)
+    meridian = next(frame for frame in profile.frames if frame.name == "meridian")
+    aries = next(p for p in meridian.placements if p.factor == "Aries Point")
+    assert aries.aligned_longitude_deg == nextafter(360, 0)
+    assert all(0 <= cusp < 360 for frame in profile.frames for cusp in frame.aligned_cusps_deg)
+    assert all(0 <= p.aligned_longitude_deg < 360 for frame in profile.frames for p in frame.placements)
+
+
 def test_wittes_fifth_factor_and_third_midpoint_rules():
     # Exact numerical instantiation of the two constructions on Witte 1924 p. 16.
     positions = (("A", 20), ("B", 100), ("C", 45), ("D", 75), ("E", 53), ("F", 67))
@@ -164,6 +183,23 @@ def test_wittes_1881_daily_meridian_and_solar_shortcut(moira_engine):
     assert result.personal_armc_deg == pytest.approx(330 + 13 / 60, abs=3 / 60)
     assert result.personal_mc_deg == pytest.approx(328 + 2 / 60, abs=3 / 60)
     assert result.solar_shortcut_mc_deg == pytest.approx(331 + 44 / 60, abs=10 / 60)
+
+
+@pytest.mark.requires_ephemeris(content_identity="DE441")
+@pytest.mark.parametrize(("birth", "dates"), [
+    ((1990, 1, 27), [(2024, 2, 28), (2024, 2, 29), (2024, 3, 1), (2024, 3, 2)]),
+    ((1992, 2, 29), [(2023, 2, 27), (2023, 2, 28), (2023, 3, 1), (2023, 3, 2)]),
+])
+def test_daily_meridian_advances_once_per_civil_day(moira_engine, birth, dates):
+    charts = [
+        moira_engine.uranian_personal_daily_horoscope(_jd(*birth), _jd(*date), 52.5, 13.5, factors=("Sun",))
+        for date in dates
+    ]
+    assert {chart.sidereal_ephemeris_year for chart in charts} == {1920}
+    steps = [(b.personal_armc_deg - a.personal_armc_deg) % 360 for a, b in zip(charts, charts[1:])]
+    # The reference daily sidereal gain plus one civil day's symbolic advance
+    # is about 0.98835°. Allow 0.0001° for the changed progression epoch.
+    assert steps == pytest.approx([0.98835] * 3, abs=0.0001, rel=0)
 
 
 def test_activation_recovers_multiple_passes_and_three_orb_windows(monkeypatch):
@@ -236,6 +272,121 @@ def test_progressed_and_directed_searches_track_different_motions(monkeypatch):
         assert result.complete
         contact, = result.passes
         assert contact.jd_ut1 == pytest.approx(natal + offset, abs=4e-6, rel=0)
+
+
+@pytest.mark.parametrize(("movers", "expected"), [(("ASC",), 8), (("ASC", "Sun"), 4)])
+def test_unfolded_fast_sweep_recovers_all_dial_passes(monkeypatch, movers, expected):
+    day = _jd(2000, 1, 1)
+
+    def observe(jd, *_):
+        x = min(1, max(0, ((jd - day) * 86400 - 60) / 700))
+        positions = {"ASC": (270.5 + 180 * x * x * (3 - 2 * x)) % 360, "Sun": 0}
+        return {name: positions[name] for name in movers}
+
+    monkeypatch.setattr(timing, "_observed", observe)
+    result = uranian_activation_search(
+        11.25, movers, day, day + 1600 / 86400, natal_jd_ut1=day,
+        latitude_deg=0, longitude_deg=0, dial_deg=22.5, orb_deg=0.2, reader=object(),
+    )
+    assert result.complete
+    assert len(result.passes) == len(result.windows) == expected
+    for contact, window in zip(result.passes, result.windows, strict=True):
+        assert contact.motion == "direct"
+        assert contact.residual_deg <= 2e-5
+        assert window.start_jd_ut1 < contact.jd_ut1 < window.end_jd_ut1
+
+
+def test_polar_circle_sweep_does_not_claim_complete_empty_coverage():
+    # The canonical Ascendant traverses eight dial targets in this interval.
+    # At the abruptest part, available UT1 floats can be too coarse to meet
+    # the angular error bound for some crossings.
+    result = uranian_activation_search(
+        11.25, ("ASC",), 2451544.9949421296, 2451545.0075578704, natal_jd_ut1=2450500,
+        latitude_deg=66.56222317063404, longitude_deg=-10.457072358366702,
+        dial_deg=22.5, orb_deg=0.2, reader=object(),
+    )
+    assert len(result.passes) <= 8
+    if result.complete:
+        assert len(result.passes) == 8
+    else:
+        assert set(result.reasons) & {"unresolved_exact_root", "unresolved_orb_boundary", "subdivision_depth_exhausted"}
+
+
+@pytest.mark.parametrize(("minimum", "window_count"), [(1.125, 1), (nextafter(1.125, inf), 0)])
+def test_stationary_orb_tangent_has_an_inclusive_boundary(monkeypatch, minimum, window_count):
+    day = _jd(2000, 1, 1)
+    monkeypatch.setattr(timing, "planet_at", lambda name, jd, reader: SimpleNamespace(
+        longitude=minimum + (jd - day - 0.5) ** 2,
+    ))
+    result = uranian_activation_search(
+        1, ("Mercury",), day, day + 1, natal_jd_ut1=day, latitude_deg=0,
+        longitude_deg=0, dial_deg=360, orb_deg=0.125, reader=object(),
+    )
+    assert result.complete
+    assert len(result.windows) == window_count
+    if window_count:
+        window, = result.windows
+        assert window.start_jd_ut1 == window.end_jd_ut1 == day + 0.5
+
+
+@pytest.mark.parametrize("orb", [1e-6, 1e-12])
+def test_narrow_window_is_witnessed_or_marked_unresolved(monkeypatch, orb):
+    day = _jd(2000, 1, 1)
+
+    def longitude(jd):
+        return 60 + 15 * (jd - day - 0.543211)
+
+    monkeypatch.setattr(timing, "planet_at", lambda name, jd, reader: SimpleNamespace(longitude=longitude(jd)))
+    result = uranian_activation_search(
+        60, ("Mercury",), day, day + 1, natal_jd_ut1=day, latitude_deg=0, longitude_deg=0,
+        dial_deg=360, orb_deg=orb, reader=object(),
+    )
+    if orb == 1e-12:
+        assert not result.complete and "unresolved_exact_root" in result.reasons
+        assert not result.passes and not result.windows
+    else:
+        assert result.complete
+        contact, = result.passes
+        window, = result.windows
+        assert window.start_jd_ut1 < contact.jd_ut1 < window.end_jd_ut1
+        assert contact.residual_deg <= orb
+        assert all(abs(longitude(jd) - 60) <= orb for jd in (window.start_jd_ut1, window.end_jd_ut1))
+
+
+def test_narrow_retrograde_window_resolves_both_dial_edges(monkeypatch):
+    day = _jd(2000, 1, 1)
+    crossing = 2451544.6019611056
+    orb = 1e-5
+    monkeypatch.setattr(timing, "planet_at", lambda name, jd, reader: SimpleNamespace(
+        longitude=225 - 15 * (jd - crossing),
+    ))
+    result = uranian_activation_search(
+        0, ("Mercury",), day + 0.08, day + 0.12, natal_jd_ut1=day,
+        latitude_deg=0, longitude_deg=0, dial_deg=45, orb_deg=orb, reader=object(),
+    )
+    assert result.complete
+    contact, = result.passes
+    window, = result.windows
+    assert contact.motion == "retrograde"
+    # The linear motion crosses each signed edge at center ± orb / rate.
+    limit = orb / 15
+    assert crossing - limit <= window.start_jd_ut1 < crossing < window.end_jd_ut1 <= crossing + limit
+    assert window.end_jd_ut1 - window.start_jd_ut1 > limit
+
+
+@pytest.mark.requires_ephemeris(content_identity="DE441")
+def test_mercury_station_just_outside_orb_returns_no_window(moira_engine):
+    # Direct DE441 evaluation at the 2024-08-05 station bounds the closest
+    # separation at 0.100010° in this three-day window.
+    target = 154.20461141027835
+    closest = timing.planet_at("Mercury", 2460527.7056220435, reader=moira_engine._reader).longitude
+    assert target - closest == pytest.approx(0.10001, abs=1e-7)
+    result = moira_engine.uranian_activation_search(
+        target, ("Mercury",), _jd(2024, 8, 4), _jd(2024, 8, 7), natal_jd_ut1=_jd(2000, 1, 1),
+        latitude_deg=0, longitude_deg=0, dial_deg=360, orb_deg=0.1,
+    )
+    assert result.complete
+    assert not result.passes and not result.windows
 
 
 @pytest.mark.requires_ephemeris(content_identity="DE441")

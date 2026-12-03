@@ -5,6 +5,7 @@ from __future__ import annotations
 from bisect import bisect_right
 from collections.abc import Mapping
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Literal
 
 from .coordinates import ecliptic_to_equatorial
@@ -124,19 +125,22 @@ def uranian_house_profile(
             armc, _ = ecliptic_to_equatorial(anchor_deg, 0, obliquity)
             computed = _meridian(armc, obliquity)
             computed[9] = anchor_deg
+            computed[3] = _display_longitude(anchor + 180, _CIRCLE)
             cusps = tuple(computed)
         else:
             cusps = tuple(_display_longitude(anchor + 30 * (i - cusp_number), _CIRCLE) for i in range(1, 13))
 
         ordered = sorted((cusp, i) for i, cusp in enumerate(cusps, 1))
         boundaries, numbers = zip(*ordered)
-        rotation = 90 - cusps[9]
+        rotation = 90 - Fraction(cusps[9])
         placements = []
         for name, longitude in positions.values():
             lon = _display_longitude(longitude, _CIRCLE)
             house = numbers[bisect_right(boundaries, lon) - 1]
-            placements.append(UranianHousePlacement(frame, name, lon, house, (lon + rotation) % 360))
+            aligned = _display_longitude(longitude + rotation, _CIRCLE)
+            placements.append(UranianHousePlacement(frame, name, lon, house, aligned))
         frames.append(UranianHouseFrame(
-            frame, anchor_deg, cusp_number, cusps, tuple((cusp + rotation) % 360 for cusp in cusps), tuple(placements),
+            frame, anchor_deg, cusp_number, cusps,
+            tuple(_display_longitude(Fraction(cusp) + rotation, _CIRCLE) for cusp in cusps), tuple(placements),
         ))
     return UranianHouseProfile(tuple(frames), meridian_method)

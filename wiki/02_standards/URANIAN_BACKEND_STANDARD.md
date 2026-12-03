@@ -199,6 +199,8 @@ selected ascending lunar node. The six frames come back in Lefeldt's
 order. Earth, MC, and Moon anchor house 10. Sun anchors house 4, and
 Ascendant and Node anchor house 1. The overlay rotates each tenth cusp
 onto 0° Cancer. The original cusps determine half-open house membership.
+`MC + 180°` defines the equatorial Meridian's fourth cusp. Aligned
+longitudes are normalized to the half-open range [0°, 360°).
 `placements_in_house(n)` gathers the placements across the frames.
 `picture_profile(n, axis_deg)` uses the gathered unique factors at their
 original zodiacal longitudes for the midpoint calculation.
@@ -235,9 +237,14 @@ against a fixed longitude, picture-profile axis, axis term, or sensitive
 formula. It returns exact passes with motion, plus connected orb windows
 whose entry and exit can be clipped by the requested bounds. The search
 interpolates the index epoch between successive days at the natal UT1
-clock for the progressed and directed tracks. Its finite adaptive scan
-reports coverage, evaluation count, and any unresolved root or budget
-exhaustion. `complete` means completion of that scan. The source supplies
+clock for the progressed and directed tracks. It resolves motion on the
+full circle before checking equivalent dial targets. For moving midpoints
+it uses twice the midpoint longitude as the continuous angular phase.
+Orb windows require a sampled point within the requested orb. The finite
+adaptive scan reports coverage, evaluation count, and any unresolved
+crossing or budget exhaustion. For example, a rapid high-latitude Ascendant
+sweep can exceed the angular precision supported by representable UT1
+times. `complete` means completion of the finite scan. The source supplies
 the chart construction and dial geometry. Window boundaries and scan policy
 are Moira conventions.
 
@@ -245,11 +252,14 @@ are Moira conventions.
 
 `uranian_personal_daily_horoscope(natal_jd_ut1, target_jd_ut1, latitude_deg, longitude_deg)`
 implements Witte's 1921 personal-meridian calculation. The natal meridian
-in right ascension receives two mean sidereal arcs. The first compares the
-month and day of the event with the month and day of the birth in a shared
-ephemeris year. The second compares the symbolic progressed day with the
-birth date. The default reference year is Witte's 1919, with 1920 used
-when a February 29 date requires a leap year. The result also gives the
+in right ascension receives two mean sidereal arcs. The first transfers
+the actual civil-day offset from the birthday in the event year into the
+reference ephemeris. For a February 29 birth in a common event year,
+March 1 supplies that year's anniversary. The second arc compares the
+symbolic progressed day with the birth date. The default reference year
+is Witte's 1919 in common event years and 1920 in leap event years or for
+February 29 births. An explicit reference year still uses the actual
+civil-day offset. The result also gives the
 ecliptic MC, the Ascendant at the birthplace, and Witte's separate solar
 shortcut for the MC. The transit factors are calculated at the natal UT1
 clock on the target day.

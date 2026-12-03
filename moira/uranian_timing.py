@@ -249,7 +249,9 @@ def uranian_personal_daily_horoscope(
 
     The sidereal construction advances natal RA by the two ephemeris clock
     differences from a single reference year's sidereal ephemeris. The year
-    defaults to Witte's 1919, or 1920 for a February 29 date. The solar
+    defaults to 1919 in a common target year and 1920 in a leap target year
+    or for a February 29 birth. The event's day offset from the birthday
+    in its own year is carried into the reference calendar. The solar
     shortcut adds the solar direction and transit Sun's displacement in
     ecliptic longitude. Transit positions use the natal UT1 clock on the
     real target day.
@@ -258,15 +260,19 @@ def uranian_personal_daily_horoscope(
     birthplace = _location(latitude_deg, longitude_deg)
     birth_day, event_day = _midnight(natal), _midnight(target)
     _, birth_month, birth_date, _ = calendar_from_jd(birth_day)
-    _, event_month, event_date, _ = calendar_from_jd(event_day)
-    needs_leap_day = (2, 29) in ((birth_month, birth_date), (event_month, event_date))
+    event_year, event_month, event_date, _ = calendar_from_jd(event_day)
+    leap_birth = (birth_month, birth_date) == (2, 29)
+    leap_event_year = isleap(event_year)
+    needs_leap_day = leap_birth or (event_month, event_date) == (2, 29)
     year = sidereal_ephemeris_year
     if year is None:
-        year = 1920 if needs_leap_day else 1919
+        year = 1920 if leap_birth or leap_event_year else 1919
     if type(year) is not int or not 1583 <= year <= 9999 or (needs_leap_day and not isleap(year)):
         raise ValueError("sidereal_ephemeris_year must be a Gregorian year supporting both dates")
     birth_reference = julian_day(year, birth_month, birth_date, 0.0)
-    event_reference = julian_day(year, event_month, event_date, 0.0)
+    anniversary_month, anniversary_date = (3, 1) if leap_birth and not leap_event_year else (birth_month, birth_date)
+    anniversary = julian_day(event_year, anniversary_month, anniversary_date, 0.0)
+    event_reference = birth_reference + (event_day - anniversary)
     birth_sidereal = greenwich_mean_sidereal_time(birth_reference)
     # The ephemeris clock gains about four minutes per ephemeris day. The
     # 360° sidereal rotation during a fractional day must not enter this sum.
@@ -354,7 +360,8 @@ def uranian_activation_search(
 
     birth_sidereal = greenwich_mean_sidereal_time(_midnight(natal))
     birth_clock = natal - _midnight(natal)
-    scale = 360 / period
+    phase_scale = len(names)
+    phase_period = period * phase_scale
     fixed = _observed(natal, birthplace, tuple(dict.fromkeys((*names, Body.SUN))), reader) if layer == "directed" else {}
 
     def moving_longitude(jd: float) -> float:
@@ -370,28 +377,36 @@ def uranian_activation_search(
             else:
                 arc = planet_at(Body.SUN, epoch, reader=reader).longitude - fixed[Body.SUN]
                 positions = {name: fixed[name] + arc for name in names}
-        # A reduced dial (or a full-wheel, two-ended midpoint axis) removes
-        # the 180° branch change when either operand wraps around 0° Aries.
-        return (sum(positions.values()) / len(names)) % period * scale
+        # A midpoint axis has period 180°. Use twice its longitude so
+        # its two ends share a continuous 360° phase across operand wraps.
+        return sum(positions.values()) % 360
 
     fast_angle = layer == "transiting" and any(name in ("MC", "ASC") for name in names)
     policy = _FixedScanPolicy(
         step_days=1 / 48 if fast_angle else 0.5,
         time_tolerance_days=0.25 / 86400,
-        angular_tolerance_deg=2e-5 * scale,
-        curvature_tolerance_deg=0.1 * scale,
+        angular_tolerance_deg=2e-5 * phase_scale,
+        curvature_tolerance_deg=0.1 * phase_scale,
         max_evaluations=max_evaluations,
         max_subdivisions=max_evaluations,
         max_depth=18,
         velocity_step_days=1 / 1440,
-        stationary_rate_tolerance=2e-5 * scale,
+        stationary_rate_tolerance=2e-5 * phase_scale,
+    )
+    # Subdivide the full motion before testing the equivalent dial
+    # branches. Sampling an already folded dial can alias a rapid sweep
+    # into almost no change between the endpoints and midpoint.
+    phase_origin = focus * phase_scale % phase_period
+    targets = tuple(
+        (phase_origin + i * phase_period, 0.0, orb * phase_scale)
+        for i in range(round(360 / phase_period))
     )
     scan = _scan_fixed_aspects(
-        moving_longitude, ((focus % period * scale, 0.0, orb * scale),), ((start, end, "clipped", "clipped"),), policy,
+        moving_longitude, targets, ((start, end, "clipped", "clipped"),), policy,
     )
     return UranianActivationSearch(
         names, layer, focus, dial, orb, start, end,
-        tuple(UranianActivationPass(p.jd_ut1, p.residual_deg / scale, p.motion) for p in scan.passes),
+        tuple(UranianActivationPass(p.jd_ut1, p.residual_deg / phase_scale, p.motion) for p in scan.passes),
         tuple(UranianActivationWindow(w.start, w.end, w.entry_status, w.exit_status) for w in scan.windows),
         scan.complete, scan.reasons, scan.evaluations, scan.scanned_intervals,
     )
