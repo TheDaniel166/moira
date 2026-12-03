@@ -268,11 +268,19 @@ Empty houses retain their rows. A self-reflection returns the same
 placements on both sides.
 
 The arrows give the active-to-receiving direction in Lefeldt’s scheme.
-Kröncke explains the pairings by moving the wheel’s 0° Capricorn mark
-(cusp four) to the comparison factor and reading the original wheel
-anchor’s house on that comparison wheel. The published numbered schedule
-applies to both Meridian methods. Each row carries the occupants from
-the profile’s existing cusp calculation. [Kröncke, *Grundstrukturen der Astrologie*, pp. 73–75, after Lefeldt, *Methodik I*, pp. 132–133](https://www.astrax.de/pdf/AstrologieGrundstrukturen.pdf#page=75)
+Kröncke illustrates the pairings on a 30° wheel by placing cusp four
+(the 0° Capricorn mark) on the comparison factor and reading the base
+anchor’s house on that wheel. `house_reflections()` uses the fixed house
+numbers of the published plate and attaches the occupants from the
+profile’s cusp calculation. [Kröncke, *Grundstrukturen der Astrologie*, pp. 73–76, after Lefeldt, *Methodik I*, pp. 132–133](https://www.astrax.de/pdf/AstrologieGrundstrukturen.pdf#page=75)
+
+The Meridian method can change the occupants of a pair. With MC at 0°,
+Jupiter at 119°, and obliquity 23.45°, Jupiter is in house 1 on the
+equal-ecliptic Meridian wheel and in house 2 on the equatorial Meridian
+wheel. The plate pairs those houses with 12 and 11 respectively. MC is
+in house 12 on Jupiter’s separate planet-centered wheel. A reciprocal
+calculation can also differ from the plate at an exact cusp of an equal
+wheel, where each cusp starts its house.
 
 | Wheel | Active → receiving |
 | --- | --- |
@@ -305,6 +313,10 @@ comparison wheel. [Carter’s coordinates, p. 37](https://www.astrax.de/pdf/Astr
 | Meridian / Saturn | 1, 12 | 2, 11 |
 | Ascendant / Saturn | 1, 3 | 2, 2 |
 | Moon / Mars | 1, 12 | 12, 1 |
+
+The lower caption in the Earth diagram on p. 83 gives house 3 for Aries
+Point in the Sun wheel. The callout in the same diagram, the worked
+procedure on p. 82, and the coordinates give house 9. [Earth worked example, pp. 82–83](https://www.astrax.de/pdf/AstrologieGrundstrukturen.pdf#page=82)
 
 One sentence in the Node example on p. 92 gives house 12. Its preceding
 calculation, the arrow direction, and pp. 93–94 give house 3, consistent
