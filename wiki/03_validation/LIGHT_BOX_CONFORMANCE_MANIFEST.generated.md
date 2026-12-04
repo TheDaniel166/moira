@@ -4,7 +4,7 @@
 
 - Schema: `moira.lightbox-conformance-manifest/v2`
 - Engine version: `7.0.0`
-- Inventory structural fingerprint: `0463b9d2314b4735a5da13e54b0bea3cde7351c0b18e2db12377a332333e6108`
+- Inventory structural fingerprint: `ed09d98004cbc7e90ccd1c9cf67dc1e4a0a9204b32b3405c957c4a524c9c2e80`
 - Canonical schema: `wiki/03_validation/LIGHT_BOX_CONFORMANCE_SCHEMA.json`
 
 ## Boundary
@@ -17,24 +17,24 @@ Aliases remain visible but do not inflate the canonical denominator. Numeric res
 
 | Measure | Count |
 |---|---:|
-| All entries | 1508 |
-| Canonical entries | 1504 |
+| All entries | 1515 |
+| Canonical entries | 1511 |
 | Alias entries | 4 |
-| Canonical conformant | 33 |
-| Canonical partial | 186 |
+| Canonical conformant | 36 |
+| Canonical partial | 183 |
 | Canonical not applicable | 0 |
-| Canonical unresolved | 1285 |
+| Canonical unresolved | 1292 |
 
 ### Residual dispositions (canonical entries)
 
 | Disposition | Count |
 |---|---:|
-| `numeric` | 35 |
+| `numeric` | 38 |
 | `invariant` | 0 |
 | `doctrine_source` | 0 |
 | `regression_parity` | 0 |
 | `not_applicable` | 0 |
-| `unresolved` | 1469 |
+| `unresolved` | 1473 |
 
 ### Admitted aspect strength
 
@@ -239,6 +239,24 @@ Both HTTP response forms expose and agree on the computed altitude, chosen model
 Exact-source replay measured a maximum absolute residual by measured output of 2.675282076e-05 arcsec ayanamsa, 0 seconds TT clock difference, 0 decision mismatches, 0.0732437448 arcsec Swiss epoch-polynomial, 108.9605134 arcsec Swiss star-based. Strictly below 0.001 arcsec for polynomial, historical formula and Galactic reductions; 0.01 and 0.02 arcsec for astrometric and apparent live-star reductions respectively; less than 0.0001 seconds for the operative TT clock. Decisions require zero mismatches. Swiss cross-model bands are 36 arcsec for epoch-polynomial and 126 arcsec for star-based names.
 
 The scalar and dated REST routes cover 17 named and 35 finite typed selections, plus three caller-defined anchors, in both modes at two UT1 epochs. The recorded clock operands, fallbacks and refusals are checked. The authority is model-specific and establishes the reduction at the recorded inputs.
+
+### Planetary retrograde state
+
+Exact-source replay measured a maximum absolute residual by measured output of 9.535483514e-09 degrees/day, 0 decision mismatches. Rate residual strictly below 2e-7 degrees/day. Require zero decision mismatches.
+
+The replay covers all eight retrograding planetary bodies, the Sun/Moon policy, and six catalog bodies in 2024, including the empty Eros window. The receipt records the serving asteroid kernel for each case. The station response labels the planetary context on the catalog branch. The numerical evidence is bounded to the sampled windows and the strict sign-change search.
+
+### First planetary station in the requested horizon
+
+Exact-source replay measured a maximum absolute residual by measured output of 0.94435215 seconds epoch, 7.916355571e-06 arcsec longitude, 2.638895392e-05 seconds UTC label, 0 decision mismatches. Residuals strictly below 2 seconds for TT epoch, 0.002 arcsec for longitude, and 100 microseconds for the UTC label. Require zero decision mismatches.
+
+The replay covers all eight retrograding planetary bodies, the Sun/Moon policy, and six catalog bodies in 2024, including the empty Eros window. The receipt records the serving asteroid kernel for each case. The station response labels the planetary context on the catalog branch. The numerical evidence is bounded to the sampled windows and the strict sign-change search.
+
+### Planetary stations over a UT1 interval
+
+Exact-source replay measured a maximum absolute residual by measured output of 0.94435215 seconds epoch, 8.717915989e-06 arcsec longitude, 2.628566644e-05 seconds UTC label, 0 decision mismatches. Residuals strictly below 2 seconds for TT epoch, 0.002 arcsec for longitude, and 100 microseconds for the UTC label. Require zero decision mismatches.
+
+The replay covers all eight retrograding planetary bodies, the Sun/Moon policy, and six catalog bodies in 2024, including the empty Eros window. The receipt records the serving asteroid kernel for each case. The station response labels the planetary context on the catalog branch. The numerical evidence is bounded to the sampled windows and the strict sign-change search.
 
 ### Chart-wheel drawing packet
 
@@ -610,7 +628,7 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:find_sextile_chains` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2304` |
 | `python:moira.facade:find_small_learning_triangles` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1628` |
 | `python:moira.facade:find_stars` | `alias` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/stars.py:1013` |
-| `python:moira.facade:find_stations` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/stations.py:416` |
+| `python:moira.facade:find_stations` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/stations.py:415` |
 | `python:moira.facade:find_stelliums` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1936` |
 | `python:moira.facade:find_t_squares` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:1661` |
 | `python:moira.facade:find_thors_hammers` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2119` |
@@ -716,7 +734,7 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:is_in_joy` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/dignities.py:507` |
 | `python:moira.facade:is_in_sect` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/dignities.py:383` |
 | `python:moira.facade:is_resolvable` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/multiple_stars.py:617` |
-| `python:moira.facade:is_retrograde` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/stations.py:573` |
+| `python:moira.facade:is_retrograde` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/stations.py:572` |
 | `python:moira.facade:is_vargottama` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/varga.py:1377` |
 | `python:moira.facade:is_visible_tonight` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/heliacal.py:8076` |
 | `python:moira.facade:is_void_of_course` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/void_of_course.py:1220` |
@@ -863,7 +881,7 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:next_moon_phase` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/phenomena.py:665` |
 | `python:moira.facade:next_nasa_lunar_eclipse` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/compat/nasa/eclipse.py:259` |
 | `python:moira.facade:next_solar_eclipse_at_location` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/eclipse.py:8346` |
-| `python:moira.facade:next_station` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/stations.py:525` |
+| `python:moira.facade:next_station` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/stations.py:524` |
 | `python:moira.facade:next_transit` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/transits.py:1572` |
 | `python:moira.facade:next_void_of_course` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/void_of_course.py:1255` |
 | `python:moira.facade:nodes_and_apsides_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/nodes.py:732` |
@@ -989,7 +1007,7 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:resonance` | `canonical` | `calculation` | `partial` | `embedded_result` | `numeric` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/phenomena.py:869` |
 | `python:moira.facade:resonance_network` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/asteroid_families.py:357` |
 | `python:moira.facade:resonance_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `numeric` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/phenomena.py:837` |
-| `python:moira.facade:retrograde_periods` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/stations.py:617` |
+| `python:moira.facade:retrograde_periods` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/stations.py:616` |
 | `python:moira.facade:return_series` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/cycles.py:1117` |
 | `python:moira.facade:sade_sati_status` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/sade_sati.py:234` |
 | `python:moira.facade:sade_sati_windows` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/sade_sati.py:287` |
@@ -1099,14 +1117,21 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:true_obliquity_with_truth` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,source_only,generated_documentation` | `verified` | `moira/obliquity.py:123` |
 | `python:moira.facade:twelfth_part_of` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/twelfth_parts.py:75` |
 | `python:moira.facade:twilight_times` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/rise_set.py:994` |
-| `python:moira.facade:uranian_activation_search` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_timing.py:307` |
+| `python:moira.facade:uranian_activation_search` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_timing.py:412` |
 | `python:moira.facade:uranian_at` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira/uranian.py:367` |
-| `python:moira.facade:uranian_discover_axes` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_pictures.py:337` |
-| `python:moira.facade:uranian_forecast_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_timing.py:196` |
-| `python:moira.facade:uranian_house_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_houses.py:455` |
-| `python:moira.facade:uranian_personal_daily_horoscope` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_timing.py:243` |
-| `python:moira.facade:uranian_picture_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_pictures.py:257` |
-| `python:moira.facade:uranian_sensitive_point` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_pictures.py:203` |
+| `python:moira.facade:uranian_birth_time_rectification` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_rectification.py:321` |
+| `python:moira.facade:uranian_daily_lunar_chart` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_lunar.py:294` |
+| `python:moira.facade:uranian_discover_axes` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_pictures.py:461` |
+| `python:moira.facade:uranian_earth_year_chart` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_timing.py:357` |
+| `python:moira.facade:uranian_forecast_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_timing.py:234` |
+| `python:moira.facade:uranian_house_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_houses.py:464` |
+| `python:moira.facade:uranian_lunation_profection` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_lunar.py:231` |
+| `python:moira.facade:uranian_personal_daily_horoscope` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_timing.py:281` |
+| `python:moira.facade:uranian_picture_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_pictures.py:381` |
+| `python:moira.facade:uranian_rectification_solar_estimate` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_rectification.py:176` |
+| `python:moira.facade:uranian_sensitive_point` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_pictures.py:257` |
+| `python:moira.facade:uranian_sum_difference_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_pictures.py:278` |
+| `python:moira.facade:uranian_synodic_lunation` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/uranian_lunar.py:183` |
 | `python:moira.facade:ut_to_tt` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/julian.py:2581` |
 | `python:moira.facade:utc_to_tt` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,source_only,generated_documentation` | `verified` | `moira/julian.py:1830` |
 | `python:moira.facade:utc_to_tt_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/julian.py:2379` |
@@ -1678,10 +1703,10 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `rest:POST:/v1/stars/variable/pair` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/stars.py:137` |
 | `rest:POST:/v1/stars/variable/range` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/stars.py:121` |
 | `rest:POST:/v1/stars/variable/state` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/stars.py:114` |
-| `rest:POST:/v1/stations/is-retrograde` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira_server/routers/phenomena.py:315` |
-| `rest:POST:/v1/stations/next` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira_server/routers/phenomena.py:269` |
+| `rest:POST:/v1/stations/is-retrograde` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,generated_documentation` | `verified` | `moira_server/routers/phenomena.py:315` |
+| `rest:POST:/v1/stations/next` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,generated_documentation` | `verified` | `moira_server/routers/phenomena.py:269` |
 | `rest:POST:/v1/stations/retrograde-periods` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira_server/routers/phenomena.py:332` |
-| `rest:POST:/v1/stations/search` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira_server/routers/phenomena.py:257` |
+| `rest:POST:/v1/stations/search` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,generated_documentation` | `verified` | `moira_server/routers/phenomena.py:257` |
 | `rest:POST:/v1/stelliums/analyze` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira_server/routers/stelliums.py:13` |
 | `rest:POST:/v1/synastry/aspects` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira_server/routers/relationship.py:211` |
 | `rest:POST:/v1/synastry/contacts` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,generated_documentation` | `not_verified` | `moira_server/routers/relationship.py:224` |

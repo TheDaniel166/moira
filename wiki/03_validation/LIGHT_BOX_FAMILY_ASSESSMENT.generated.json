@@ -4127,6 +4127,8 @@
         "tests/unit/test_topocentric_jitter.py",
         "tests/unit/test_topocentric_multi_path_consistency.py",
         "tests/unit/test_transits.py",
+        "tests/unit/test_uranian_lunar.py",
+        "tests/unit/test_uranian_rectification.py",
         "tests/unit/test_uranian_workflows.py",
         "tests/unit/test_varshaphal.py",
         "tests/unit/test_vedic_facade.py",
@@ -6546,9 +6548,9 @@
       "canonical_surface_count": 80,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
-        "conformant": 4,
+        "conformant": 7,
         "not_applicable": 0,
-        "partial": 19,
+        "partial": 16,
         "unresolved": 57
       },
       "documentation_leads": [
@@ -9012,6 +9014,40 @@
         "wiki/02_standards/URANIAN_BACKEND_STANDARD.md"
       ],
       "domain_group": "specialist-and-compositional",
+      "family_id": "uranian-lunar",
+      "family_label": "Uranian Lunar",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/uranian_lunar.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 3,
+      "rest_surface_count": 0,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/unit/test_uranian_lunar.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
+      "canonical_surface_count": 4,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 4
+      },
+      "documentation_leads": [
+        "wiki/02_standards/URANIAN_BACKEND_STANDARD.md"
+      ],
+      "domain_group": "specialist-and-compositional",
       "family_id": "uranian-pictures",
       "family_label": "Uranian Pictures",
       "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
@@ -9022,7 +9058,7 @@
       ],
       "production_user_surface_count": 0,
       "production_user_surface_ids": [],
-      "python_surface_count": 3,
+      "python_surface_count": 4,
       "rest_surface_count": 0,
       "review_stages": [
         "stage_5_remaining_tail"
@@ -9035,13 +9071,47 @@
     },
     {
       "assessment_status": "partial",
-      "canonical_surface_count": 3,
+      "canonical_surface_count": 2,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
         "conformant": 0,
         "not_applicable": 0,
         "partial": 0,
-        "unresolved": 3
+        "unresolved": 2
+      },
+      "documentation_leads": [
+        "wiki/02_standards/URANIAN_BACKEND_STANDARD.md"
+      ],
+      "domain_group": "specialist-and-compositional",
+      "family_id": "uranian-rectification",
+      "family_label": "Uranian Rectification",
+      "finding": "Retain the implemented calculation while mapping its missing stage, semantic, evidence, residual, or release fields.",
+      "missing_documentation_surface_ids": [],
+      "missing_test_surface_ids": [],
+      "ownership_sources": [
+        "moira/uranian_rectification.py"
+      ],
+      "production_user_surface_count": 0,
+      "production_user_surface_ids": [],
+      "python_surface_count": 2,
+      "rest_surface_count": 0,
+      "review_stages": [
+        "stage_5_remaining_tail"
+      ],
+      "review_state": "reviewed",
+      "test_leads": [
+        "tests/unit/test_uranian_rectification.py"
+      ]
+    },
+    {
+      "assessment_status": "partial",
+      "canonical_surface_count": 4,
+      "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
+      "conformance_counts": {
+        "conformant": 0,
+        "not_applicable": 0,
+        "partial": 0,
+        "unresolved": 4
       },
       "documentation_leads": [
         "wiki/02_standards/URANIAN_BACKEND_STANDARD.md"
@@ -9057,7 +9127,7 @@
       ],
       "production_user_surface_count": 0,
       "production_user_surface_ids": [],
-      "python_surface_count": 3,
+      "python_surface_count": 4,
       "rest_surface_count": 0,
       "review_stages": [
         "stage_5_remaining_tail"
@@ -10015,7 +10085,7 @@
     }
   ],
   "generated_by": "scripts/generate_lightbox_family_assessment.py",
-  "inventory_fingerprint_sha256": "0463b9d2314b4735a5da13e54b0bea3cde7351c0b18e2db12377a332333e6108",
+  "inventory_fingerprint_sha256": "ed09d98004cbc7e90ccd1c9cf67dc1e4a0a9204b32b3405c957c4a524c9c2e80",
   "limitations": [
     "Family status guides remediation and cannot be aggregated into an accuracy or conformance percentage.",
     "A family can be reviewed while every member remains unresolved in the per-surface manifest.",
@@ -10027,30 +10097,30 @@
   "review_date": "2026-10-12",
   "schema_version": "moira.lightbox-family-assessment/v2",
   "summary": {
-    "canonical_surface_count": 1504,
+    "canonical_surface_count": 1511,
     "families_by_review_stage": {
       "stage_2_exemplars": 11,
       "stage_3_product_use": 46,
       "stage_4_phenomena_relationships": 9,
-      "stage_5_remaining_tail": 167
+      "stage_5_remaining_tail": 169
     },
     "families_by_status": {
       "major_gap": 11,
       "mixed": 3,
-      "partial": 171,
+      "partial": 173,
       "strong_exemplar": 4,
       "unresolved": 0
     },
     "families_with_missing_documentation": 29,
     "families_with_missing_tests": 5,
-    "family_count": 189,
+    "family_count": 191,
     "production_user_surface_count": 181,
-    "reviewed_families": 189,
+    "reviewed_families": 191,
     "surface_conformance_counts": {
-      "conformant": 33,
+      "conformant": 36,
       "not_applicable": 0,
-      "partial": 186,
-      "unresolved": 1285
+      "partial": 183,
+      "unresolved": 1292
     }
   }
 }
