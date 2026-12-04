@@ -28,9 +28,9 @@
   ],
   "doctrine_text_changed": false,
   "engine_version": "7.0.0",
-  "evidence_source_revision": "c90196d7176d936bbf5a80299f4b5ca35731194c",
+  "evidence_source_revision": "a3fa6537052b6e0c8ed77e86cd9c4dea2ae908a5",
   "generated_by": "scripts/generate_lightbox_public_status.py",
-  "inventory_fingerprint_sha256": "667e0e0301a62fb0414fdc960edbe6936d76d192bd67fe782d2585d9fe6bb15e",
+  "inventory_fingerprint_sha256": "0463b9d2314b4735a5da13e54b0bea3cde7351c0b18e2db12377a332333e6108",
   "limitations": [
     "This source-tree status is not a production deployment receipt.",
     "Bounded replay contracts cover 219 calculations and do not generalize to their entire families.",
