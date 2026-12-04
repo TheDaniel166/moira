@@ -1,22 +1,22 @@
 {
   "schema_version": "moira.lightbox-release-baseline/v2",
-  "baseline_date": "2026-12-03",
-  "source_parent_revision": "d351b2ce9fd5738dbc5776a96dc7649d6ecbe717",
+  "baseline_date": "2026-12-04",
+  "source_parent_revision": "9ee34b272bfbe2ef52004b08550248e55a5844f1",
   "engine_version": "7.0.0",
-  "inventory_fingerprint_sha256": "0463b9d2314b4735a5da13e54b0bea3cde7351c0b18e2db12377a332333e6108",
-  "canonical_entries": 1504,
+  "inventory_fingerprint_sha256": "ed09d98004cbc7e90ccd1c9cf67dc1e4a0a9204b32b3405c957c4a524c9c2e80",
+  "canonical_entries": 1511,
   "minimum_partial": 219,
-  "maximum_unresolved": 1285,
+  "maximum_unresolved": 1292,
   "production_user_entries": 181,
   "maximum_production_user_unresolved": 0,
-  "reviewed_families": 189,
+  "reviewed_families": 191,
   "minimum_replayed_contracts": 69,
   "boundary": "This baseline prevents public-surface drift and silent regression of reviewed coverage. It is not an accuracy baseline and does not certify unresolved calculations. Updating it requires a deliberate regenerated inventory and review.",
   "review": {
     "from_baseline_date": "2026-12-03",
-    "surface_change": "Current Moira main adds 1 Python exports and 0 REST operations, with 2 changed Python contracts and 0 changed REST contracts. The added UranianHouseReflection export is a supporting type. The UranianHouseAxisMatch and UranianHouseProfile contracts reflect upstream field changes. Calculation membership and classification are unchanged.",
-    "product_use": "Reviewed rebind of the October 31 audit. The consumer revisions, callsites, audit date and 181 production-user calculations are preserved. The Uranian type changes preserve P0 membership.",
-    "admissions": "The canonical denominator remains 1,504. Existing reviewed calculations retain their requirements. Measured rows advance only on their matching exact-source receipts. The reviewed family set is unchanged.",
+    "surface_change": "Current Moira main adds 25 Uranian Python exports, including seven canonical calculations and 18 supporting types. The REST inventory and existing surface contracts are unchanged.",
+    "product_use": "Reviewed rebind of the October 31 audit. The consumer revisions, callsites, audit date and 181 P0 calculations carry forward. The seven new calculations are P2.",
+    "admissions": "The canonical denominator rises from 1,504 to 1,511. The seven new calculations enter unresolved. Existing evidence requirements carry forward. New structurally reviewed families are uranian-lunar, uranian-rectification.",
     "unchanged": "The floor of 219 reviewed admissions, 181 production-user calculations, zero unresolved production-user calculations, and a minimum of 69 passing replay contracts carry forward."
   }
 }

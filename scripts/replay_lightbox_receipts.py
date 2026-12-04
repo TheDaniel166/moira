@@ -268,6 +268,15 @@ _POSITION_LIMITS = {
     },
 }
 SIDEREAL_CLAIM_ID = "LB-FOUNDATION-TIME-TRUTH"
+STATION_CLAIM_ID = "LB-STATION-MOTION-TRUTH"
+STATION_SCHEMA = "moira.lightbox-station-http/v2"
+STATION_REFERENCE_PATH = CONTRACTS_PATH.with_name("station_reference.json")
+STATION_ASTEROID_REFERENCE_PATH = CONTRACTS_PATH.with_name("station_asteroid_reference.json")
+STATION_SURFACES = {
+    "station_search": "rest:POST:/v1/stations/search",
+    "station_next": "rest:POST:/v1/stations/next",
+    "station_state": "rest:POST:/v1/stations/is-retrograde",
+}
 PHENOMENA_CLAIM_ID = "LB-PHENOMENA-CONJUNCTION-RESONANCE-TRUTH"
 PHENOMENA_SCHEMA = "moira.lightbox-conjunction-resonance/v1"
 PHENOMENA_REFERENCE_PATH = CONTRACTS_PATH.with_name("phenomena_reference.json")
@@ -655,6 +664,69 @@ def _named_case_residual_measurement(
         "max_abs_residuals": maxima,
         "samples": [measured[case] for case in cases],
     }
+
+
+@cache
+def station_reference() -> dict[str, Any]:
+    """Read the frozen DE441 apparent directions for the station corpus."""
+    return _load(STATION_REFERENCE_PATH)
+
+
+@cache
+def station_asteroid_reference() -> dict[str, Any]:
+    """Read independently reduced directions and rates from the installed catalog."""
+    return _load(STATION_ASTEROID_REFERENCE_PATH)
+
+
+def station_case_limits(surface: str) -> dict[str, dict[str, float]]:
+    decisions = {"decision_mismatches": 1}
+    if surface == "station_state":
+        limits = {"signed_speed_deg_per_day": 2e-7, **decisions}
+    else:
+        limits = {"epoch_seconds": 2.0, "longitude_arcsec": 0.002, "label_seconds": 0.0001, **decisions}
+    cases = {f"{body}/authority": limits for body in station_reference()}
+    cases.update({
+        f"{body}/installed-catalog": limits if surface == "station_state" or design["station_cases"] else decisions
+        for body, design in station_asteroid_reference()["bodies"].items()
+    })
+    cases.update({name: decisions for name in ("Sun/policy", "Moon/policy", "controls")})
+    return cases
+
+
+def station_residual_measurement(samples: Any, *, surface: str) -> dict[str, Any]:
+    """Bind complete station measurements to both references and the observed kernels."""
+    if not isinstance(samples, list):
+        raise ReceiptReplayError(f"{surface} requires every reviewed case")
+    asteroid_reference = station_asteroid_reference()
+    expected_sources = {
+        f"{body}/installed-catalog": design["source"]
+        for body, design in asteroid_reference["bodies"].items()
+    }
+    numeric_samples = []
+    catalog_samples = {}
+    for sample in samples:
+        case = sample.get("case") if isinstance(sample, dict) else None
+        if not isinstance(case, str) or case not in expected_sources:
+            numeric_samples.append(sample)
+            continue
+        if (
+            sample.keys() != {"case", "residuals", "kernel_source", "kernel_evaluations"}
+            or sample["kernel_source"] != expected_sources[case]
+            or type(sample["kernel_evaluations"]) is not int
+            or sample["kernel_evaluations"] <= 0
+        ):
+            raise ReceiptReplayError(f"{surface} case {case} lacks the reviewed serving kernel evidence")
+        numeric_samples.append({"case": case, "residuals": sample["residuals"]})
+        catalog_samples[case] = sample
+
+    measurement = _named_case_residual_measurement(
+        numeric_samples, surface=surface, surface_id=STATION_SURFACES[surface],
+        schema_version=STATION_SCHEMA, cases=station_case_limits(surface),
+    )
+    measurement["samples"] = [catalog_samples.get(sample["case"], sample) for sample in measurement["samples"]]
+    measurement["reference_sha256"] = _sha(station_reference())
+    measurement["asteroid_reference_sha256"] = _sha(asteroid_reference)
+    return measurement
 
 
 @cache
@@ -1115,6 +1187,10 @@ def replay_contract(
             ("ecliptic_residual", ECLIPTIC_SAMPLE_PROPERTY, ecliptic_residual_measurement),
         ),
     }
+    measurement_contracts[STATION_CLAIM_ID] = tuple(
+        (f"{surface}_residual", f"lightbox_{surface}", partial(station_residual_measurement, surface=surface))
+        for surface in STATION_SURFACES
+    )
     measurement_contracts[PHENOMENA_CLAIM_ID] = tuple(
         (f"{surface}_residual", f"lightbox_{surface}", partial(phenomena_residual_measurement, surface=surface))
         for surface in PHENOMENA_MODES

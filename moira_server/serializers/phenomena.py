@@ -184,7 +184,7 @@ def serialize_station_event(
         body=station_event.body,
         station_type=station_event.station_type,
         jd_ut=station_event.jd_ut,
-        datetime_utc=station_event.datetime_utc.isoformat(),
+        datetime_utc=station_event.calendar_utc.isoformat().replace(".000000+00:00", "+00:00"),
         longitude=station_event.longitude,
         computation_truth=(
             None

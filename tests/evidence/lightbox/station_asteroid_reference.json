@@ -1,0 +1,236 @@
+{
+  "method": {
+    "planetary_product": "DE441",
+    "reference_excerpt_sha256": "b72c8205c390403b4a9248b97c747329643cc73c0ad637d96526cec64f4de45d",
+    "spiceypy_version": "8.0.2",
+    "cspice_version": "CSPICE_N0067",
+    "pyerfa_version": "2.0.1.5",
+    "scipy_version": "1.17.1",
+    "observer_naif": 399,
+    "coordinates": "Apparent geocentric true ecliptic and equinox of date",
+    "light_time": "CSPICE CN",
+    "light_deflection": "ERFA ld, finite-distance Sun, Jupiter barycenter, Saturn barycenter",
+    "aberration": "ERFA ab",
+    "rate_half_span_tt_days": 0.5,
+    "scan_step_tt_days": 1.0,
+    "refinement": "SciPy Brent sign-change root"
+  },
+  "start_tt": 2460310.5,
+  "end_tt": 2460676.5,
+  "bodies": {
+    "Ceres": {
+      "source": {
+        "target_naif": 2000001,
+        "label": "moira-asteroids:0",
+        "catalog_id": "moira-asteroids",
+        "catalog_version": "2026.11.24.1",
+        "manifest_sha256": "6ba756bfc291983b306986b7f0e51319c88795d9723b5e4d97e13dd6d8260173",
+        "sha256": "8fe1dac53ccfb070adc5f5af687077f734fc9b9aa2492789bced6074f4f8163a",
+        "spk_type": 13
+      },
+      "station_cases": [
+        {
+          "tt": 2460445.7342254105,
+          "longitude_deg": 291.54413547107663,
+          "direction": -1
+        },
+        {
+          "tt": 2460548.8194379252,
+          "longitude_deg": 277.48995103791697,
+          "direction": 1
+        }
+      ],
+      "state_cases": [
+        {
+          "tt": 2460444.7342254105,
+          "speed_deg_per_day": 0.0060672258607610274
+        },
+        {
+          "tt": 2460446.7342254105,
+          "speed_deg_per_day": -0.006078896193344008
+        },
+        {
+          "tt": 2460547.8194379252,
+          "speed_deg_per_day": -0.005929621940879315
+        },
+        {
+          "tt": 2460549.8194379252,
+          "speed_deg_per_day": 0.00590898470375123
+        }
+      ]
+    },
+    "Vesta": {
+      "source": {
+        "target_naif": 2000004,
+        "label": "moira-asteroids:0",
+        "catalog_id": "moira-asteroids",
+        "catalog_version": "2026.11.24.1",
+        "manifest_sha256": "6ba756bfc291983b306986b7f0e51319c88795d9723b5e4d97e13dd6d8260173",
+        "sha256": "8fe1dac53ccfb070adc5f5af687077f734fc9b9aa2492789bced6074f4f8163a",
+        "spk_type": 13
+      },
+      "station_cases": [
+        {
+          "tt": 2460348.906138357,
+          "longitude_deg": 81.74707759578916,
+          "direction": 1
+        }
+      ],
+      "state_cases": [
+        {
+          "tt": 2460347.906138357,
+          "speed_deg_per_day": -0.007398220846056347
+        },
+        {
+          "tt": 2460349.906138357,
+          "speed_deg_per_day": 0.007354380753341161
+        }
+      ]
+    },
+    "Pallas": {
+      "source": {
+        "target_naif": 2000002,
+        "label": "moira-asteroids:0",
+        "catalog_id": "moira-asteroids",
+        "catalog_version": "2026.11.24.1",
+        "manifest_sha256": "6ba756bfc291983b306986b7f0e51319c88795d9723b5e4d97e13dd6d8260173",
+        "sha256": "8fe1dac53ccfb070adc5f5af687077f734fc9b9aa2492789bced6074f4f8163a",
+        "spk_type": 13
+      },
+      "station_cases": [
+        {
+          "tt": 2460399.054650416,
+          "longitude_deg": 248.59657390302576,
+          "direction": -1
+        },
+        {
+          "tt": 2460501.616945615,
+          "longitude_deg": 229.7746844495872,
+          "direction": 1
+        }
+      ],
+      "state_cases": [
+        {
+          "tt": 2460398.054650416,
+          "speed_deg_per_day": 0.007706895831688598
+        },
+        {
+          "tt": 2460400.054650416,
+          "speed_deg_per_day": -0.007780449348587126
+        },
+        {
+          "tt": 2460500.616945615,
+          "speed_deg_per_day": -0.007371806645750212
+        },
+        {
+          "tt": 2460502.616945615,
+          "speed_deg_per_day": 0.00730092171889396
+        }
+      ]
+    },
+    "Chiron": {
+      "source": {
+        "target_naif": 2002060,
+        "label": "moira-asteroids:82",
+        "catalog_id": "moira-asteroids",
+        "catalog_version": "2026.11.24.1",
+        "manifest_sha256": "6ba756bfc291983b306986b7f0e51319c88795d9723b5e4d97e13dd6d8260173",
+        "sha256": "053afa2e94b89fdbb19419bafd7a32fa377540a3214fe8fb563d4b6a8582f9f5",
+        "spk_type": 13
+      },
+      "station_cases": [
+        {
+          "tt": 2460518.0837694136,
+          "longitude_deg": 23.53437416242336,
+          "direction": -1
+        },
+        {
+          "tt": 2460674.3848997024,
+          "longitude_deg": 19.000620993864107,
+          "direction": 1
+        }
+      ],
+      "state_cases": [
+        {
+          "tt": 2460517.0837694136,
+          "speed_deg_per_day": 0.0008712182399222002
+        },
+        {
+          "tt": 2460519.0837694136,
+          "speed_deg_per_day": -0.0008644991311612671
+        },
+        {
+          "tt": 2460673.3848997024,
+          "speed_deg_per_day": -0.0009481924785212925
+        },
+        {
+          "tt": 2460675.3848997024,
+          "speed_deg_per_day": 0.00094318511475322
+        }
+      ]
+    },
+    "Eros": {
+      "source": {
+        "target_naif": 2000433,
+        "label": "moira-asteroids:17",
+        "catalog_id": "moira-asteroids",
+        "catalog_version": "2026.11.24.1",
+        "manifest_sha256": "6ba756bfc291983b306986b7f0e51319c88795d9723b5e4d97e13dd6d8260173",
+        "sha256": "373a9be77e6d5d386e4d8b3c357ec29428071acfc017aaacbb8f5cbac46e3bd9",
+        "spk_type": 13
+      },
+      "station_cases": [],
+      "state_cases": [
+        {
+          "tt": 2460402.0,
+          "speed_deg_per_day": 0.8620401718301309
+        },
+        {
+          "tt": 2460585.0,
+          "speed_deg_per_day": 0.7486574467089042
+        }
+      ]
+    },
+    "Sedna": {
+      "source": {
+        "target_naif": 2090377,
+        "label": "moira-asteroids:393",
+        "catalog_id": "moira-asteroids",
+        "catalog_version": "2026.11.24.1",
+        "manifest_sha256": "6ba756bfc291983b306986b7f0e51319c88795d9723b5e4d97e13dd6d8260173",
+        "sha256": "e944b148224d9240b93b593953be4a20badda50670df51b89c7dd6962c7758be",
+        "spk_type": 13
+      },
+      "station_cases": [
+        {
+          "tt": 2460352.152324846,
+          "longitude_deg": 59.454450127946785,
+          "direction": 1
+        },
+        {
+          "tt": 2460554.7787722885,
+          "longitude_deg": 61.20041346743933,
+          "direction": -1
+        }
+      ],
+      "state_cases": [
+        {
+          "tt": 2460351.152324846,
+          "speed_deg_per_day": -0.0001959910116084984
+        },
+        {
+          "tt": 2460353.152324846,
+          "speed_deg_per_day": 0.00020609525643067172
+        },
+        {
+          "tt": 2460553.7787722885,
+          "speed_deg_per_day": 0.00021739131071996098
+        },
+        {
+          "tt": 2460555.7787722885,
+          "speed_deg_per_day": -0.000215988485933849
+        }
+      ]
+    }
+  }
+}

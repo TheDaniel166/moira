@@ -600,3 +600,44 @@ status pending provenance and precision review of the adopted periods.
 Approximation errors in this
 contract concern the nominal model and do not establish dynamical libration
 or predict the recurrence of observed events. [NASA Saturn fact sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html)
+
+### Stations and retrograde state
+
+The planetary cases for the three HTTP paths use independent frozen Horizons airless apparent
+ICRF angles from DE441. The source fixture preserves request parameters,
+response digests, and near-station directional samples. ERFA rotates the
+directions into the true ecliptic of date. A local longitude fit and its
+wrapped centered difference at ±0.002 TT days independently establish
+the station and rate references. The corpus includes all eight
+retrograding planetary bodies, 21 stations over the recorded windows,
+and positive and negative rates for each body. [JPL Horizons manual](https://ssd.jpl.nasa.gov/horizons/manual.html)
+
+Search tests the entire sampled event sequence. Next checks the first
+event and its null headers. The state route tests the strict negative
+rule, including a zero rate. The evidence also covers Sun and Moon,
+explicit and default coarse steps, a deliberately coarse cell that
+misses an interior pair of sign changes, and invalid operands. The
+timing, longitude, and rate tolerances are 2 seconds, 0.002 arcseconds,
+and 2e-7 degrees per day. UTC labels are independently transformed back
+to TT with a 100-microsecond acceptance limit. The station formatter
+converts UT1 to UTC and can serialize a leap-second label.
+
+The catalog cases use the installed `moira-asteroids 2026.11.24.1` SPKs for
+Ceres, Vesta, Pallas, Chiron, Eros, and Sedna. CSPICE evaluates the kernel
+with converged light time. ERFA applies finite-distance deflection,
+aberration, and the true-ecliptic rotation. The reference uses a wrapped
+central difference at Â±0.5 TT days with obliquity at the central epoch.
+The 2024 window includes nine stations and 20 signed-rate samples.
+Eros exercises the empty search and next-station reason.
+
+The replay checks the actual routed asteroid state on all three paths
+and records the target, SPK type, catalog version, manifest hash, and
+kernel hash in each measured case. The station response describes the
+planetary context for these bodies. Install the catalog release named
+in the [reference fixture](../../tests/evidence/lightbox/station_asteroid_reference.json)
+for replay. Moira discovers it from the usual kernel directories or
+`MOIRA_SOVEREIGN_SMALL_BODY_MANIFEST`. A different serving kernel
+requires a new numerical comparison for its data. The evidence covers
+the sampled windows under the sign-change search policy.
+
+The offline reference builder is `scripts/build_lightbox_asteroid_station_reference.py`.

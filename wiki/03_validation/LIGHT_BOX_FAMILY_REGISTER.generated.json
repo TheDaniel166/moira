@@ -8736,7 +8736,7 @@
       "family_id": "stations",
       "family_label": "Stations",
       "ownership": {
-        "source_line": 416,
+        "source_line": 415,
         "source_path": "moira/stations.py"
       },
       "priority": "P2",
@@ -11394,7 +11394,7 @@
       "family_id": "stations",
       "family_label": "Stations",
       "ownership": {
-        "source_line": 573,
+        "source_line": 572,
         "source_path": "moira/stations.py"
       },
       "priority": "P2",
@@ -15077,7 +15077,7 @@
       "family_id": "stations",
       "family_label": "Stations",
       "ownership": {
-        "source_line": 525,
+        "source_line": 524,
         "source_path": "moira/stations.py"
       },
       "priority": "P2",
@@ -18235,7 +18235,7 @@
       "family_id": "stations",
       "family_label": "Stations",
       "ownership": {
-        "source_line": 617,
+        "source_line": 616,
         "source_path": "moira/stations.py"
       },
       "priority": "P2",
@@ -20993,7 +20993,7 @@
       "family_id": "uranian-timing",
       "family_label": "Uranian Timing",
       "ownership": {
-        "source_line": 307,
+        "source_line": 412,
         "source_path": "moira/uranian_timing.py"
       },
       "priority": "P2",
@@ -21037,6 +21037,56 @@
     },
     {
       "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.uranian_rectification",
+      "canonical_surface_id": "python:moira.facade:uranian_birth_time_rectification",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "uranian-rectification",
+      "family_label": "Uranian Rectification",
+      "ownership": {
+        "source_line": 321,
+        "source_path": "moira/uranian_rectification.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:uranian_birth_time_rectification",
+      "surface_kind": "calculation",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.uranian_lunar",
+      "canonical_surface_id": "python:moira.facade:uranian_daily_lunar_chart",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "uranian-lunar",
+      "family_label": "Uranian Lunar",
+      "ownership": {
+        "source_line": 294,
+        "source_path": "moira/uranian_lunar.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:uranian_daily_lunar_chart",
+      "surface_kind": "calculation",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
       "assignment_basis": "python owner module moira.uranian_pictures",
       "canonical_surface_id": "python:moira.facade:uranian_discover_axes",
       "domain_group": "specialist-and-compositional",
@@ -21045,7 +21095,7 @@
       "family_id": "uranian-pictures",
       "family_label": "Uranian Pictures",
       "ownership": {
-        "source_line": 337,
+        "source_line": 461,
         "source_path": "moira/uranian_pictures.py"
       },
       "priority": "P2",
@@ -21063,6 +21113,31 @@
     {
       "assessment_status": "partial",
       "assignment_basis": "python owner module moira.uranian_timing",
+      "canonical_surface_id": "python:moira.facade:uranian_earth_year_chart",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "uranian-timing",
+      "family_label": "Uranian Timing",
+      "ownership": {
+        "source_line": 357,
+        "source_path": "moira/uranian_timing.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:uranian_earth_year_chart",
+      "surface_kind": "calculation",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.uranian_timing",
       "canonical_surface_id": "python:moira.facade:uranian_forecast_profile",
       "domain_group": "specialist-and-compositional",
       "entry_role": "canonical",
@@ -21070,7 +21145,7 @@
       "family_id": "uranian-timing",
       "family_label": "Uranian Timing",
       "ownership": {
-        "source_line": 196,
+        "source_line": 234,
         "source_path": "moira/uranian_timing.py"
       },
       "priority": "P2",
@@ -21095,7 +21170,7 @@
       "family_id": "uranian-houses",
       "family_label": "Uranian Houses",
       "ownership": {
-        "source_line": 455,
+        "source_line": 464,
         "source_path": "moira/uranian_houses.py"
       },
       "priority": "P2",
@@ -21112,6 +21187,31 @@
     },
     {
       "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.uranian_lunar",
+      "canonical_surface_id": "python:moira.facade:uranian_lunation_profection",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "uranian-lunar",
+      "family_label": "Uranian Lunar",
+      "ownership": {
+        "source_line": 231,
+        "source_path": "moira/uranian_lunar.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:uranian_lunation_profection",
+      "surface_kind": "calculation",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
       "assignment_basis": "python owner module moira.uranian_timing",
       "canonical_surface_id": "python:moira.facade:uranian_personal_daily_horoscope",
       "domain_group": "specialist-and-compositional",
@@ -21120,7 +21220,7 @@
       "family_id": "uranian-timing",
       "family_label": "Uranian Timing",
       "ownership": {
-        "source_line": 243,
+        "source_line": 281,
         "source_path": "moira/uranian_timing.py"
       },
       "priority": "P2",
@@ -21145,7 +21245,7 @@
       "family_id": "uranian-pictures",
       "family_label": "Uranian Pictures",
       "ownership": {
-        "source_line": 257,
+        "source_line": 381,
         "source_path": "moira/uranian_pictures.py"
       },
       "priority": "P2",
@@ -21162,6 +21262,31 @@
     },
     {
       "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.uranian_rectification",
+      "canonical_surface_id": "python:moira.facade:uranian_rectification_solar_estimate",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "uranian-rectification",
+      "family_label": "Uranian Rectification",
+      "ownership": {
+        "source_line": 176,
+        "source_path": "moira/uranian_rectification.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:uranian_rectification_solar_estimate",
+      "surface_kind": "calculation",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
       "assignment_basis": "python owner module moira.uranian_pictures",
       "canonical_surface_id": "python:moira.facade:uranian_sensitive_point",
       "domain_group": "specialist-and-compositional",
@@ -21170,7 +21295,7 @@
       "family_id": "uranian-pictures",
       "family_label": "Uranian Pictures",
       "ownership": {
-        "source_line": 203,
+        "source_line": 257,
         "source_path": "moira/uranian_pictures.py"
       },
       "priority": "P2",
@@ -21182,6 +21307,56 @@
       "review_stage": "stage_5_remaining_tail",
       "review_state": "reviewed",
       "surface_id": "python:moira.facade:uranian_sensitive_point",
+      "surface_kind": "calculation",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.uranian_pictures",
+      "canonical_surface_id": "python:moira.facade:uranian_sum_difference_profile",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "uranian-pictures",
+      "family_label": "Uranian Pictures",
+      "ownership": {
+        "source_line": 278,
+        "source_path": "moira/uranian_pictures.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:uranian_sum_difference_profile",
+      "surface_kind": "composition_profile",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.uranian_lunar",
+      "canonical_surface_id": "python:moira.facade:uranian_synodic_lunation",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "uranian-lunar",
+      "family_label": "Uranian Lunar",
+      "ownership": {
+        "source_line": 183,
+        "source_path": "moira/uranian_lunar.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:uranian_synodic_lunation",
       "surface_kind": "calculation",
       "transport": "python"
     },
@@ -38083,7 +38258,7 @@
     }
   ],
   "generated_by": "scripts/generate_lightbox_family_register.py",
-  "inventory_fingerprint_sha256": "0463b9d2314b4735a5da13e54b0bea3cde7351c0b18e2db12377a332333e6108",
+  "inventory_fingerprint_sha256": "ed09d98004cbc7e90ccd1c9cf67dc1e4a0a9204b32b3405c957c4a524c9c2e80",
   "inventory_schema_version": "moira.lightbox-calculation-inventory/v2",
   "limitations": [
     "Family membership and reviewed structural disposition are not correctness or conformance evidence.",
@@ -38129,28 +38304,28 @@
       "phenomena-and-visibility": 137,
       "predictive-and-time": 170,
       "relationship": 45,
-      "specialist-and-compositional": 483,
+      "specialist-and-compositional": 490,
       "traditional-western": 136,
       "vedic-and-electional": 308
     },
     "canonical_by_exposure": {
       "production_user": 181,
       "public_api": 475,
-      "source_only": 848
+      "source_only": 855
     },
     "canonical_by_priority": {
       "P0": 181,
       "P1": 475,
-      "P2": 848
+      "P2": 855
     },
     "canonical_by_review_state": {
       "blocked": 0,
-      "reviewed": 1504,
+      "reviewed": 1511,
       "seeded": 0
     },
-    "canonical_entries": 1504,
+    "canonical_entries": 1511,
     "cross_transport_families": 60,
-    "entries_total": 1508,
-    "family_count": 189
+    "entries_total": 1515,
+    "family_count": 191
   }
 }

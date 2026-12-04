@@ -3398,6 +3398,72 @@ def _finish_measured_admission(
         _verify_measured_entry(entry, receipt, reference)
 
 
+def _attach_station_residual(entry: dict[str, Any], receipt_path: Path) -> None:
+    surface = next(key for key, value in replay.STATION_SURFACES.items() if value == entry["surface_id"])
+    field = f"{surface}_residual"
+    receipt = _measured_receipt(
+        entry, receipt_path, claim_id=replay.STATION_CLAIM_ID, field=field,
+        schema_version=replay.STATION_SCHEMA,
+        summarize=partial(replay.station_residual_measurement, surface=surface),
+    )
+    if receipt is None:
+        return
+
+    measurement = receipt[field]
+    maxima = measurement["max_abs_residuals"]
+    state = surface == "station_state"
+    if state:
+        decision = "Mark the body retrograde when the signed rate is strictly below zero."
+        observed = f"{maxima['signed_speed_deg_per_day']:.10g} degrees/day"
+        tolerance = "Rate residual strictly below 2e-7 degrees/day."
+        unit = "degrees/day and mismatches"
+        outputs = ["signed longitude rate in degrees/day and direct or retrograde state"]
+    else:
+        decision = "Bisect coarse cells that bracket a strict sign change and return ordered stations in the requested range."
+        if surface == "station_next":
+            decision = "Resolve the first station in the bounded search or return null with the machine-readable reason."
+        observed = (
+            f"{maxima['epoch_seconds']:.10g} seconds epoch, {maxima['longitude_arcsec']:.10g} arcsec longitude, "
+            f"{maxima['label_seconds']:.10g} seconds UTC label"
+        )
+        tolerance = "Residuals strictly below 2 seconds for TT epoch, 0.002 arcsec for longitude, and 100 microseconds for the UTC label."
+        unit = "seconds, arcseconds, and mismatches"
+        outputs = ["station epoch in UT1, UTC civil label, and crossing longitude"]
+    derivation = entry["stage_derivation"]
+    derivation["derivation_summary"] = (
+        "Reduce the direction to apparent geocentric true ecliptic longitude and sample its signed rate in TT. "
+        + decision
+    )
+    derivation["stages"] = [
+        {"stage_id": "rate", "label": "Sample the signed rate",
+         "operation": "Take the wrapped central difference of apparent longitudes at TT Â±0.002 days for planets or TT Â±0.5 days for catalog bodies, using the central obliquity for the latter.",
+         "inputs": ["UT1 epoch or search interval", "body and serving kernel"], "outputs": ["signed longitude rate"],
+         "corrections": ["light-time", "aberration", "deflection", "precession and nutation"],
+         "references": derivation["references"]},
+        {"stage_id": "decision", "label": "Resolve the requested station result", "operation": decision,
+         "inputs": ["signed longitude rate", "applied search controls when present"], "outputs": outputs,
+         "corrections": [], "references": derivation["references"]},
+    ]
+    _finish_measured_admission(
+        entry, receipt, receipt_path,
+        comparator=(
+            "JPL Horizons DE441 directions with ERFA and centered local longitude fits for planetary cases. "
+            "CSPICE and ERFA independently reduce the serving moira-asteroids 2026.11.24.1 kernels for small-body cases."
+        ),
+        corpus=[sample["case"] for sample in measurement["samples"]],
+        metric="Maximum absolute residual by measured output",
+        tolerance=f"{tolerance} Require zero decision mismatches.",
+        observed=f"{observed}, {maxima['decision_mismatches']:.0f} decision mismatches",
+        unit=unit,
+        limitation=(
+            "The replay covers all eight retrograding planetary bodies, the Sun/Moon policy, and six catalog bodies "
+            "in 2024, including the empty Eros window. The receipt records the serving asteroid kernel for each case. "
+            "The station response labels the planetary context on the catalog branch. The numerical evidence is bounded "
+            "to the sampled windows and the strict sign-change search."
+        ),
+    )
+
+
 def _attach_phenomena_residual(entry: dict[str, Any], receipt_path: Path) -> None:
     surface = entry["surface_id"].removeprefix("python:moira.facade:")
     field = f"{surface}_residual"
@@ -3814,6 +3880,9 @@ MEASURED_SURFACE_LABELS = {
     "python:moira.facade:ayanamsa": "Scalar ayanamsa",
     "rest:POST:/v1/sidereal/ayanamsa": "Dated ayanamsa HTTP result",
     "rest:POST:/v1/nakshatra/position": "Single-longitude Nakshatra and pada HTTP result",
+    "rest:POST:/v1/stations/search": "Planetary stations over a UT1 interval",
+    "rest:POST:/v1/stations/next": "First planetary station in the requested horizon",
+    "rest:POST:/v1/stations/is-retrograde": "Planetary retrograde state",
     "python:moira.facade:conjunctions_in_range": "Sampled apparent geocentric conjunction search",
     "python:moira.facade:conjunctions_in_range_with_truth": "Apparent geocentric conjunction search with solver truth",
     "python:moira.facade:heliocentric_conjunctions_in_range": "Sampled geometric heliocentric conjunction search",
@@ -3887,6 +3956,8 @@ def build_manifest(
                 _attach_time_scale_residual(entry, receipt_path)
             elif row["surface_id"] in {replay.CALENDAR_FORWARD_SURFACE_ID, replay.CALENDAR_INVERSE_SURFACE_ID}:
                 _attach_calendar_residual(entry, receipt_path)
+            elif row["surface_id"] in replay.STATION_SURFACES.values():
+                _attach_station_residual(entry, receipt_path)
             elif row["surface_id"].removeprefix("python:moira.facade:") in replay.PHENOMENA_MODES:
                 _attach_phenomena_residual(entry, receipt_path)
             elif row["surface_id"] == replay.SIDEREAL_VALUE_SURFACE_ID:

@@ -506,16 +506,51 @@ def test_r3c_station_surfaces_have_a_bounded_replay_contract() -> None:
     for surface_id in R3C_STATION_SURFACES:
         contract = by_surface[surface_id]
         assert set(contract["evidence_classes"]) == {
+            "authority",
             "invariant",
             "regression",
             "release",
         }
-        assert len(contract["pytest_targets"]) == 3
-        assert contract["minimum_tests"] == 12
-        assert "null next-station bodies remain null" in contract["claim_scope"]
+        assert len(contract["pytest_targets"]) == 4
+        assert "tests/server/test_lightbox_stations.py" in contract["pytest_targets"]
+        assert contract["minimum_tests"] == 51
+        assert "retain JSON null with documented reason headers" in contract["claim_scope"]
         assert "/v1/stations/retrograde-periods route is not admitted" in (
             contract["exclusions"][0]
         )
+
+
+def test_station_measurements_require_authority_catalog_and_control_cases() -> None:
+    replay = _module()
+    surface = "station_next"
+    cases = replay.station_case_limits(surface)
+    asteroid_reference = replay.station_asteroid_reference()
+    sources = {
+        f"{body}/installed-catalog": dict(design["source"])
+        for body, design in asteroid_reference["bodies"].items()
+    }
+    samples = [{"case": case, "residuals": dict.fromkeys(fields, 0)} for case, fields in cases.items()]
+    for sample in samples:
+        if sample["case"] in sources:
+            sample.update(kernel_source=sources[sample["case"]], kernel_evaluations=10)
+    result = replay.station_residual_measurement(samples, surface=surface)
+    assert result["reference_sha256"] == replay._sha(replay.station_reference())
+    assert result["asteroid_reference_sha256"] == replay._sha(asteroid_reference)
+    assert result["samples"] == samples
+    with pytest.raises(replay.ReceiptReplayError, match="every reviewed case"):
+        replay.station_residual_measurement(samples[:-1], surface=surface)
+    samples[0]["residuals"]["label_seconds"] = 0.001
+    with pytest.raises(replay.ReceiptReplayError, match="label_seconds exceeds"):
+        replay.station_residual_measurement(samples, surface=surface)
+    samples[0]["residuals"]["label_seconds"] = 0
+    sample = next(sample for sample in samples if sample["case"] == "Ceres/installed-catalog")
+    sample["kernel_evaluations"] = 0
+    with pytest.raises(replay.ReceiptReplayError, match="serving kernel evidence"):
+        replay.station_residual_measurement(samples, surface=surface)
+    sample["kernel_evaluations"] = 10
+    sample["kernel_source"]["sha256"] = "0" * 64
+    with pytest.raises(replay.ReceiptReplayError, match="serving kernel evidence"):
+        replay.station_residual_measurement(samples, surface=surface)
 
 
 def test_r3d_void_of_course_surfaces_have_a_bounded_replay_contract() -> None:

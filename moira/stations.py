@@ -33,7 +33,7 @@ from datetime import datetime
 
 from ._ephemeris_time import _bind_ephemeris_time
 from .constants import Body
-from .julian import CalendarDateTime, calendar_datetime_from_jd, datetime_from_jd, format_jd_utc
+from .julian import CalendarDateTime, format_calendar_utc, utc_calendar_from_ut1, utc_datetime_from_ut1
 from .planets import PLANET_LONGITUDE_RATE_SAMPLE_HALF_SPAN_DAYS, planet_at
 from .spk_reader import get_reader, KernelReader
 
@@ -98,8 +98,7 @@ class StationEvent:
             - Does not validate that station_type is a legal value.
             - Does not perform any I/O or kernel access.
         Dependencies:
-            - moira.julian.datetime_from_jd, calendar_datetime_from_jd,
-              format_jd_utc for time formatting.
+            - moira.julian UTC inverse and calendar formatting for the stored UT1 epoch.
         Structural invariants:
             - jd_ut is a finite float representing a valid Julian Day.
             - longitude is in [0, 360).
@@ -136,16 +135,16 @@ class StationEvent:
 
     @property
     def datetime_utc(self) -> datetime:
-        return datetime_from_jd(self.jd_ut)
+        return utc_datetime_from_ut1(self.jd_ut)
 
     @property
     def calendar_utc(self) -> CalendarDateTime:
-        return calendar_datetime_from_jd(self.jd_ut)
+        return utc_calendar_from_ut1(self.jd_ut)
 
     def __repr__(self) -> str:
         label = "SR" if self.station_type == "retrograde" else "SD"
         return (f"{self.body} {label} at {self.longitude:.4f}°  "
-                f"{format_jd_utc(self.jd_ut)}")
+                f"{format_calendar_utc(self.calendar_utc)}")
 
 
 @dataclass(slots=True, frozen=True)
