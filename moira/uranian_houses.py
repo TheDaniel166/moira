@@ -199,6 +199,15 @@ def _house_frame(
     )
 
 
+def _meridian_cusps(anchor: Fraction, obliquity: float) -> tuple[Fraction, ...]:
+    """Project Witte's equatorial divisions and retain the exact meridian axis."""
+    armc, _ = ecliptic_to_equatorial(_display_longitude(anchor, _CIRCLE), 0, obliquity)
+    cusps = [Fraction(cusp) for cusp in _meridian(armc, obliquity)]
+    cusps[9] = anchor
+    cusps[3] = (anchor + 180) % _CIRCLE
+    return tuple(cusps)
+
+
 @dataclass(frozen=True, slots=True)
 class UranianHouseProfile:
     """Lefeldt's six wheels and the policy used for the Meridian column."""
@@ -503,10 +512,7 @@ def uranian_house_profile(
     ):
         cusps = None
         if frame == "meridian" and meridian_method == "equatorial":
-            armc, _ = ecliptic_to_equatorial(_display_longitude(anchor, _CIRCLE), 0, obliquity)
-            cusps = [Fraction(cusp) for cusp in _meridian(armc, obliquity)]
-            cusps[9] = anchor
-            cusps[3] = (anchor + 180) % _CIRCLE
+            cusps = _meridian_cusps(anchor, obliquity)
         frames.append(_house_frame(frame, anchor, cusp_number, positions, cusps=cusps))
     longitude_ratios = tuple(
         (key, longitude.numerator, longitude.denominator)

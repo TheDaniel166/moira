@@ -1,10 +1,11 @@
-"""Witte's personal daily meridian and Kröncke's four-layer Hamburg forecast."""
+"""Hamburg Earth Year, personal daily meridian, and four-layer forecasting."""
 
 from __future__ import annotations
 
 from calendar import isleap
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from fractions import Fraction
 from math import floor
 from typing import Literal
 
@@ -17,7 +18,9 @@ from .midpoints import _VALID_DIALS
 from .nodes import mean_node, true_node
 from .planets import all_planets_at, planet_at
 from .spk_reader import KernelReader, get_reader
+from .transits import TransitComputationPolicy, _solar_crossing_in_window
 from .uranian import UranianBody, all_uranian_at, uranian_at
+from .uranian_houses import UranianHouseFrame, _house_frame
 from .uranian_pictures import (
     UranianAxisTerm, UranianFactor, UranianPictureProfile, UranianSensitivePoint,
     _CIRCLE, _degrees, _display_longitude, _Layer, uranian_picture_profile,
@@ -27,11 +30,17 @@ __all__ = [
     "UranianForecastProfile", "UranianPersonalDailyHoroscope", "UranianActivationPass",
     "UranianActivationWindow", "UranianActivationSearch", "uranian_forecast_profile",
     "uranian_personal_daily_horoscope", "uranian_activation_search",
+    "UranianEarthYearChart", "uranian_earth_year_chart",
 ]
 
 _FORECAST = "https://astrax.de/pdf/KEN2010_03_Prognose_Ablauf.pdf"
 _INDEX = "https://astrologiewslforum.astrax.de/viewtopic.php?t=50"
 _DAILY = "https://www.astrax.de/pdf/07_Das%20Tageshoroskop%20mit%20dem%20pers%20Meridian.pdf#page=2"
+_EARTH_YEAR = "https://www.astrax.de/pdf/13_Das%20Jahreshoroskop%20der%20Erde%201922.pdf#page=4"
+_EARTH_SYSTEM = "https://www.astrax.de/pdf/06_Das%20horoskopische%20System%20des%20Planeten%20Erde.pdf"
+_CAPRICORN = 270.0
+_EARTH_YEAR_FACTORS = ("Aries Point", *Body.ALL_PLANETS, Body.MEAN_NODE)
+_EARTH_YEAR_SOUTH_NODES = {Body.MEAN_NODE: "Mean South Node", Body.TRUE_NODE: "True South Node"}
 _DEFAULT_FACTORS = ("Aries Point", "MC", "ASC", Body.MEAN_NODE, *Body.ALL_PLANETS, *UranianBody.HAMBURG)
 _TIMING_NAMES = {
     name.casefold(): name
@@ -81,6 +90,35 @@ class UranianPersonalDailyHoroscope:
     solar_shortcut_mc_deg: float
     transiting: tuple[UranianFactor, ...]
     source: str = _DAILY
+
+
+@dataclass(frozen=True, slots=True)
+class UranianEarthYearChart:
+    """Witte's Earth wheel at the December ingress and its local Meridian."""
+
+    year: int
+    start_jd_ut1: float
+    end_jd_ut1: float
+    ingress_sun_longitude_deg: float
+    greenwich_sidereal_deg: float
+    obliquity_deg: float
+    longitude_deg: float
+    local_armc_deg: float
+    local_mc_deg: float
+    factors: tuple[UranianFactor, ...]
+    earth_wheel: UranianHouseFrame
+    sources: tuple[str, str] = (_EARTH_YEAR, _EARTH_SYSTEM)
+
+    @property
+    def local_ic_deg(self) -> float:
+        """Return Witte's target for the local solar chart."""
+        return _display_longitude(Fraction(self.local_mc_deg) + 180, _CIRCLE)
+
+    def at_longitude(self, longitude_deg: float) -> UranianEarthYearChart:
+        """Project the same Earth-year chart to another east-positive meridian."""
+        longitude = _earth_year_longitude(longitude_deg)
+        armc, mc = _earth_year_meridian(self.greenwich_sidereal_deg, self.obliquity_deg, longitude)
+        return replace(self, longitude_deg=longitude, local_armc_deg=armc, local_mc_deg=mc)
 
 
 @dataclass(frozen=True, slots=True)
@@ -301,6 +339,73 @@ def uranian_personal_daily_horoscope(
         natal, event_day, reference, progressed, birthplace, year, angles.armc, angles.mc,
         day_arc, progressed_arc, armc, mc, asc, solar_arc, transit_arc, solar_mc,
         _layer_factors(positions, names, "transiting"),
+    )
+
+
+def _earth_year_longitude(value: float) -> float:
+    longitude = _degrees(value, "longitude")
+    if not -180 <= longitude <= 180:
+        raise ValueError("Earth Year longitude must be in [-180°, 180°]")
+    return float(longitude)
+
+
+def _earth_year_meridian(greenwich: float, obliquity: float, longitude: float) -> tuple[float, float]:
+    armc = _display_longitude(Fraction(greenwich) + Fraction(longitude), _CIRCLE)
+    return armc, _mc_from_armc(armc, obliquity)
+
+
+def uranian_earth_year_chart(
+    year: int,
+    longitude_deg: float = 0.0,
+    *,
+    factors: Iterable[str] | None = None,
+    reader: KernelReader | None = None,
+) -> UranianEarthYearChart:
+    """Cast the Earth year named for the Gregorian year after its opening ingress.
+
+    The chart covers the half-open UT1 interval from the Sun's tropical
+    Capricorn ingress in December of year minus one to the next ingress.
+    The fixed Earth wheel starts house four at 270°. East longitude adds
+    to Greenwich apparent sidereal time before projecting the local MC.
+    The local MC is Witte's lunar target and its opposite is his solar target.
+    """
+    if type(year) is not int:
+        raise ValueError("Earth Year must be a Gregorian year given as an integer")
+    longitude = _earth_year_longitude(longitude_deg)
+    names = _factor_names(_EARTH_YEAR_FACTORS if factors is None else factors)
+    if "MC" in names or "ASC" in names:
+        raise ValueError("Earth Year factors use the fixed Earth wheel. Use local_mc_deg for the local Meridian.")
+    names = tuple(dict.fromkeys((*names, Body.SUN)))
+    reader = reader if reader is not None else get_reader()
+    policy = TransitComputationPolicy()
+
+    def sun_longitude(jd_ut1: float) -> float:
+        return planet_at(Body.SUN, jd_ut1, reader=reader).longitude
+
+    def december_ingress(calendar_year: int) -> float:
+        crossing = _solar_crossing_in_window(
+            _CAPRICORN, sun_longitude, julian_day(calendar_year, 12, 15), julian_day(calendar_year + 1, 1, 1), policy,
+        )
+        if crossing is None:
+            raise ValueError(f"No tropical Capricorn ingress found in December {calendar_year}")
+        return crossing.crossing_jd_ut
+
+    start, end = december_ingress(year - 1), december_ingress(year)
+    greenwich = _local_angles_at(start, 0.0, 0.0)
+    armc, mc = _earth_year_meridian(greenwich.armc, greenwich.obliquity, longitude)
+    positions = _observed(start, (0.0, 0.0), names, reader)
+    sampled_sun = positions[Body.SUN]
+    positions[Body.SUN] = _CAPRICORN
+    for north, south in _EARTH_YEAR_SOUTH_NODES.items():
+        if north in positions:
+            positions[south] = _display_longitude(Fraction(positions[north]) + 180, _CIRCLE)
+    earth_wheel = _house_frame(
+        "earth", Fraction(90), 10,
+        {name.casefold(): (name, Fraction(value)) for name, value in positions.items()},
+    )
+    return UranianEarthYearChart(
+        year, start, end, sampled_sun, greenwich.armc, greenwich.obliquity,
+        longitude, armc, mc, _layer_factors(positions, tuple(positions), "natal"), earth_wheel,
     )
 
 

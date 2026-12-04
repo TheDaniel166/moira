@@ -8,8 +8,8 @@ from types import SimpleNamespace
 import pytest
 
 from moira import (
-    Moira, UranianFactor, UranianHouseAxis, UranianHouseAxisMatch, UranianHouseReflection, uranian_activation_search,
-    uranian_discover_axes, uranian_house_profile,
+    Moira, UranianEarthYearChart, UranianFactor, UranianHouseAxis, UranianHouseAxisMatch, UranianHouseReflection,
+    uranian_activation_search, uranian_discover_axes, uranian_earth_year_chart, uranian_house_profile,
     uranian_picture_profile, uranian_sensitive_point,
 )
 from moira import uranian_houses
@@ -19,6 +19,89 @@ from moira.julian import jd_from_datetime
 
 def _jd(*parts):
     return jd_from_datetime(datetime(*parts, tzinfo=timezone.utc))
+
+
+def test_wittes_printed_earth_year_berlin_meridian_replays_from_angular_inputs():
+    # Das Jahreshoroskop der Erde 1922, p. 50. The printed angular Greenwich
+    # value is 230°02′. The same page's 15h22m09s converts to 230°32′15″.
+    longitude = 13 + 24 / 60
+    armc, mc = timing._earth_year_meridian(230 + 2 / 60, 23.45, longitude)
+    assert armc == pytest.approx(243 + 26 / 60, abs=1e-12, rel=0)
+    assert mc == pytest.approx(245 + 21 / 60, abs=1 / 60, rel=0)
+    assert (mc + 180) % 360 == pytest.approx(65 + 21 / 60, abs=1 / 60, rel=0)
+
+
+@pytest.mark.requires_ephemeris(content_identity="DE441")
+def test_earth_year_1922_keeps_the_fixed_earth_wheel_and_modern_berlin_meridian(moira_engine):
+    chart = moira_engine.uranian_earth_year_chart(1922, 13.4)
+    assert isinstance(chart, UranianEarthYearChart)
+    assert chart.year == 1922
+    assert chart.start_jd_ut1 == pytest.approx(_jd(1921, 12, 22, 9, 7, 23), abs=1 / 86400, rel=0)
+    assert chart.end_jd_ut1 == pytest.approx(_jd(1922, 12, 22, 14, 56, 52), abs=1 / 86400, rel=0)
+    assert chart.ingress_sun_longitude_deg == pytest.approx(270, abs=1e-6, rel=0)
+    for boundary in (chart.start_jd_ut1, chart.end_jd_ut1):
+        before, after = (
+            timing.planet_at("Sun", boundary + offset / 86400, reader=moira_engine._reader).longitude
+            for offset in (-2, 2)
+        )
+        assert before < 270 < after
+
+    # Witte p. 50, all original ecliptic houses and printed geocentric positions.
+    positions = {p.factor: p for p in chart.earth_wheel.placements}
+    for name, longitude, house in (
+        ("Sun", 270, 4), ("Mercury", 267 + 1 / 60, 3), ("Venus", 258 + 19 / 60, 3),
+        ("Mars", 207 + 35 / 60, 1), ("Jupiter", 196 + 10 / 60, 1), ("Saturn", 186 + 59 / 60, 1),
+        ("Uranus", 336 + 18 / 60, 6), ("Neptune", 135 + 40 / 60, 11),
+        ("Mean Node", 194 + 11 / 60, 1), ("Mean South Node", 14 + 11 / 60, 7),
+    ):
+        assert positions[name].house == house
+        assert positions[name].longitude_deg == pytest.approx(longitude, abs=1.6 / 60, rel=0)
+    assert positions["Sun"].longitude_deg == chart.earth_wheel.cusps_deg[3] == 270
+    assert positions["Aries Point"].house == 7
+    assert chart.earth_wheel.cusps_deg[9] == 90
+    assert positions["Moon"].house == 1
+    assert ((187 + 12 / 60) - positions["Moon"].longitude_deg) * 60 == pytest.approx(7.30, abs=0.04)
+    historic_moon = timing.planet_at("Moon", _jd(1921, 12, 22, 9, 20, 36), reader=moira_engine._reader).longitude
+    assert historic_moon == pytest.approx(187 + 12 / 60, abs=1 / 60, rel=0)
+
+    assert chart.greenwich_sidereal_deg == pytest.approx(227.22406, abs=0.0001, rel=0)
+    assert chart.local_armc_deg == pytest.approx(240.62406, abs=0.0001, rel=0)
+    assert chart.local_mc_deg == pytest.approx(242.68646, abs=0.0001, rel=0)
+    assert chart.local_ic_deg == pytest.approx(62.68646, abs=0.0001, rel=0)
+    greenwich = chart.at_longitude(0)
+    assert greenwich.local_armc_deg == chart.greenwich_sidereal_deg
+    assert greenwich.at_longitude(13.4) == chart
+    assert greenwich.factors is chart.factors and greenwich.earth_wheel is chart.earth_wheel
+    assert chart.at_longitude(180).local_mc_deg == chart.at_longitude(-180).local_mc_deg
+
+
+@pytest.mark.requires_ephemeris(content_identity="DE441")
+def test_earth_year_factor_selection_and_adjacent_years(moira_engine):
+    previous = moira_engine.uranian_earth_year_chart(1922, factors=())
+    chart = moira_engine.uranian_earth_year_chart(1923, -74, factors=("true node", "Cupido"))
+    assert previous.end_jd_ut1 == chart.start_jd_ut1
+    assert previous.factors == (UranianFactor("Sun", 270),)
+    positions = {factor.name: factor.longitude_deg for factor in chart.factors}
+    assert set(positions) == {"Sun", "True Node", "True South Node", "Cupido"}
+    assert (positions["True South Node"] - positions["True Node"]) % 360 == pytest.approx(180, abs=1e-12, rel=0)
+    assert chart.local_armc_deg == pytest.approx((chart.greenwich_sidereal_deg - 74) % 360, abs=1e-12, rel=0)
+
+
+@pytest.mark.parametrize(("year", "longitude", "factors", "message"), [
+    (True, 0, None, "given as an integer"),
+    (1922.0, 0, None, "given as an integer"),
+    (1922, True, None, "finite number"),
+    (1922, inf, None, "finite number"),
+    (1922, nextafter(180, inf), None, "longitude must be in"),
+    (1922, 0, ("ASC",), "fixed Earth wheel"),
+])
+def test_earth_year_validates_inputs_before_opening_a_kernel(year, longitude, factors, message, monkeypatch):
+    def unexpected_reader():
+        pytest.fail("Earth Year acquired a reader for invalid input")
+
+    monkeypatch.setattr(timing, "get_reader", unexpected_reader)
+    with pytest.raises(ValueError, match=message):
+        uranian_earth_year_chart(year, longitude, factors=factors)
 
 
 @pytest.fixture

@@ -190,15 +190,23 @@ from .uranian_pictures import (
     UranianAxisTerm, UranianDiscoveredAxis, UranianFactor, UranianLongitudeEvidence, UranianPicture,
     UranianPictureGroup, UranianPictureProfile, UranianSensitiveHit, UranianSensitivePoint,
     uranian_discover_axes, uranian_picture_profile, uranian_sensitive_point,
+    UranianSumDifferenceHit, UranianSumDifferencePoint, UranianSumDifferenceProfile,
+    uranian_sum_difference_profile,
 )
 from .uranian_houses import (
     UranianHouseAxis, UranianHouseAxisMatch, UranianHouseFrame, UranianHousePicture,
     UranianHousePlacement, UranianHouseProfile, UranianHouseReflection, uranian_house_profile,
 )
+from .uranian_lunar import (
+    UranianDailyLunarChart, UranianLunationPhase, UranianLunationProfection,
+    UranianLunarProjection, UranianLunarProjectionPoint, UranianSynodicLunation,
+    uranian_daily_lunar_chart, uranian_lunation_profection, uranian_synodic_lunation,
+)
 from .uranian_timing import (
     UranianActivationPass, UranianActivationSearch, UranianActivationWindow, UranianForecastProfile,
     UranianPersonalDailyHoroscope, uranian_activation_search, uranian_forecast_profile,
     uranian_personal_daily_horoscope,
+    UranianEarthYearChart, uranian_earth_year_chart,
 )
 
 # ── Fixed stars ──────────────────────────────────────────────────────────
@@ -460,11 +468,17 @@ _CLASSICAL_OWN: list[str] = [
     "UranianAxisTerm", "UranianDiscoveredAxis", "UranianFactor", "UranianLongitudeEvidence", "UranianPicture",
     "UranianPictureGroup", "UranianPictureProfile", "UranianSensitiveHit", "UranianSensitivePoint",
     "uranian_discover_axes", "uranian_picture_profile", "uranian_sensitive_point",
+    "UranianSumDifferenceHit", "UranianSumDifferencePoint", "UranianSumDifferenceProfile",
+    "uranian_sum_difference_profile",
     "UranianHouseAxis", "UranianHouseAxisMatch", "UranianHouseFrame", "UranianHousePicture",
     "UranianHousePlacement", "UranianHouseProfile", "UranianHouseReflection", "uranian_house_profile",
     "UranianActivationPass", "UranianActivationSearch", "UranianActivationWindow", "UranianForecastProfile",
     "UranianPersonalDailyHoroscope", "uranian_activation_search", "uranian_forecast_profile",
     "uranian_personal_daily_horoscope",
+    "UranianEarthYearChart", "uranian_earth_year_chart",
+    "UranianDailyLunarChart", "UranianLunationPhase", "UranianLunationProfection",
+    "UranianLunarProjection", "UranianLunarProjectionPoint", "UranianSynodicLunation",
+    "uranian_daily_lunar_chart", "uranian_lunation_profection", "uranian_synodic_lunation",
     "activated_midpoints", "midpoint_clusters",
     # Antiscia
     "AntisciaAspect", "find_antiscia", "antiscia_to_point",

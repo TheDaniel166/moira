@@ -191,6 +191,47 @@ profile = uranian_picture_profile(
 The legacy midpoint, picture, and weighting functions admit `MC` in the
 `extended` set and keep its canonical spelling for case-insensitive input.
 
+### Sum and difference pictures
+
+`uranian_sum_difference_profile(axis, factors)` finds sums and ordered
+differences around a fixed axis. The axis can be a longitude, a layer-qualified
+`UranianFactor`, or a `UranianSumDifferencePoint` that supplies the first side
+of an equation. Each hit retains the two factors and their layers, the
+reference longitude, and the signed full-circle and dial offsets. The profile
+is available through `Moira.uranian_sum_difference_profile`.
+
+For reference longitude `R`, the sum is `A + B − R` and the difference is
+`R + A − B`. Both wrap to 360° before matching. The Aries reference uses
+`R = 0°` and gives the familiar `A + B` and `A − B`. `reference="witte_earth"`
+uses the column convention in Witte’s 1922 Earth-year tables. The second
+factor is placed on 0° Capricorn, 0° Cancer for Moon, or 0° Libra for the
+lunar node identified by `node_name` (default `"Mean Node"`). For example,
+his printed Venus and Jupiter give `Capricorn + Venus − Jupiter` at
+2°09′ Pisces. The historical Moon and Node columns can produce different
+full-circle sums when the operands are swapped. Both are returned when
+their references differ. Distinct-factor differences retain both orders
+even when they coincide on a folded dial. Self-pairs retain both operand
+occurrences. [Witte, *Das Jahreshoroskop der Erde*, pp. 50–52](https://www.astrax.de/pdf/13_Das%20Jahreshoroskop%20der%20Erde%201922.pdf#page=5) ·
+[Kröncke, *Summen, Differenzen, Halbsummen*, pp. 14–15](https://www.astrax.de/pdf/KEN2011_07_02.07%2CSum%2CDiff%2CHalbs.pdf#page=14)
+
+The dial and inclusive orb apply to the full expressions. The defaults
+are Moira’s 22°30′ dial and 1° orb. Witte’s Oppau worked equation gives
+`Mars + MC = Uranus + ASC`, also written as `Mars − Uranus = ASC − MC`.
+Using his printed positions, the residual is 49′ on the 90°, 45°, and
+22°30′ dials. [Witte, *Das Verhältnis der sensitiven Punkte zu einander*, pp. 149–151](https://www.astrax.de/pdf/16_Das%20Verhaeltnis%20der%20sensitiven%20Punkte%20zueinander.pdf#page=5)
+
+```python
+from fractions import Fraction
+from moira import UranianFactor, UranianSumDifferencePoint, uranian_sum_difference_profile
+
+mars = UranianFactor("Mars", 151 + Fraction(9, 60))
+mc = UranianFactor("MC", 118 + Fraction(55, 60))
+uranus = UranianFactor("Uranus", 336 + Fraction(51, 60))
+asc = UranianFactor("ASC", 202 + Fraction(24, 60))
+axis = UranianSumDifferencePoint(mars, mc, "sum")
+profile = uranian_sum_difference_profile(axis, [uranus, asc], dial_deg=90, orb_deg=Fraction(49, 60))
+```
+
 ### Automatic axis discovery
 
 `uranian_discover_axes(factors, *, pairs=None, dial_deg=90, orb_deg=1.5,
@@ -448,3 +489,111 @@ contacts = moira.uranian_activation_search(
     natal_jd_ut1=birth_jd, latitude_deg=52.5, longitude_deg=13.5,
 )
 ```
+
+## 13. Earth Year Chart
+
+`uranian_earth_year_chart(year, longitude_deg=0)` casts Witte’s Earth Year
+at the tropical Sun’s direct entry into Capricorn. The year is named for
+the Gregorian year following the opening ingress, so the 1922 chart
+opens in December 1921. The returned interval is `[start_jd_ut1,
+end_jd_ut1)`, ending at the next Capricorn ingress. The fixed Earth
+wheel has 30° houses beginning at 0° Libra for house 1, 0° Capricorn for
+house 4, 0° Aries for house 7, and 0° Cancer for house 10. The Sun is
+placed exactly on the fourth cusp. The result also keeps the numerical
+Sun sample at the ingress. [Witte, *Das Jahreshoroskop der Erde 1922*, pp. 48–52](https://www.astrax.de/pdf/13_Das%20Jahreshoroskop%20der%20Erde%201922.pdf#page=2)
+
+For the local Meridian, add east-positive geographic longitude to
+Greenwich apparent sidereal time, then project that right ascension
+onto the ecliptic using true obliquity. The local MC supplies Witte’s
+monthly Moon target and the opposite IC supplies his local solar target.
+`chart.at_longitude()` recalculates these local angles with the same
+ingress and Earth wheel. [Witte’s Berlin example, p. 50](https://www.astrax.de/pdf/13_Das%20Jahreshoroskop%20der%20Erde%201922.pdf#page=4)
+
+The default factors are the Aries Point, the Sun through Pluto, and the
+mean lunar node and its antipode. An explicit `factors` list can select
+the true node or Moira’s Hamburg bodies. The Sun is always included and
+each selected north node contributes its corresponding south node.
+Call `Moira.uranian_earth_year_chart()` to use the engine’s reader.
+
+Witte prints Greenwich right ascension at **230°02′** and Berlin longitude
+at **13°24′ E**. Their sum projects to his printed **5°21′ Sagittarius**
+within one arcminute. The adjacent sidereal clock value of **15h22m09s**
+converts to **230°32′15″**. With DE441, Moira finds the ingress on
+December 22, 1921 at about **09:07:23 UT1**, with Berlin’s MC at about
+**2°41′ Sagittarius**. The house placements in Witte’s printed chart
+reproduce. The Moon’s modern longitude at ingress is about 7.3′ earlier
+than the printed position. At the historical time of about 09:20:36,
+the Moon reproduces to within one arcminute. [Printed clock, Berlin calculation, and chart, p. 50](https://www.astrax.de/pdf/13_Das%20Jahreshoroskop%20der%20Erde%201922.pdf#page=4)
+
+```python
+from moira import Moira
+
+moira = Moira()
+berlin = moira.uranian_earth_year_chart(1922, longitude_deg=13.4)
+greenwich = berlin.at_longitude(0)
+```
+
+## 14. Witte’s Lunar Timing
+
+### Synodic lunation
+
+`uranian_synodic_lunation(natal_jd_ut1, ordinal=0)` uses the directed
+natal Moon–Sun elongation. Each return to that elongation begins a
+symbolic life year. Ordinal 0 starts at birth, so Witte’s 63rd lunation
+has ordinal 62. Each result includes both boundaries, the Sun and Moon
+at those boundaries, and the interior 30° phase contacts. A natal
+elongation exactly on a twelfth aspect owns that contact at the cycle
+boundaries. [Witte, *Die Synodische Lunation*, pp. 52–55](https://www.astrax.de/pdf/14_Die%20Synodische%20Lunation.pdf#page=3)
+
+The recurring life-year fraction for each aspect comes from the Moon’s
+travel to that aspect in the first lunation divided by its travel over
+the complete first lunation. Both distances include any full-circle
+passage. Later cycles provide their own ephemeris positions at those
+aspects and keep the original fractions. This applies Witte’s lunar
+travel formula with computed arcs and extends the first aspect’s
+calculation to all twelfth aspects. His published calendar distributes
+the later contacts using approximate 30- and 31-day steps. [Witte, *Die Profektion und die Lunation*, pp. 85–89](https://www.astrax.de/pdf/15_Die%20Profektion%20und%20die%20Lunation.pdf#page=3)
+
+### Lunation-based profection
+
+`uranian_lunation_profection(natal_jd_ut1, target_jd_ut1, latitude_deg,
+longitude_deg)` selects the life year at the UT1 birthday clock and uses
+March 1 for a February 29 birthday in a common year. The target’s
+fraction within that year locates the neighboring phase dates. The
+calculator interpolates lunar travel between their corresponding
+ephemeris contacts and solves for that Moon longitude. This yields
+the symbolic epoch and Moon, which Witte treats as the symbolic
+Meridian. The symbolic Sun minus natal Sun is the profection arc
+applied to the selected radix factors. [Witte’s interpolation and arc, pp. 86–88](https://www.astrax.de/pdf/15_Die%20Profektion%20und%20die%20Lunation.pdf#page=4)
+
+For Witte’s Wilhelm II example, DE441 reproduces the first cycle’s
+approximately 390° of lunar travel and the conjunction on February 7,
+1864 in the 63rd cycle. Its first-cycle lunar-travel fraction maps to
+April 11, 1921 UT1. Witte’s rounded calendar gives April 10. At the
+birth clock on April 11 the computed profection arc is about **11°19′**.
+Witte prints **11°26′** in his worked calculation. [Witte’s worked example, pp. 53–55](https://www.astrax.de/pdf/14_Die%20Synodische%20Lunation.pdf#page=3) ·
+[Kröncke’s transcription of the radix, p. 2](https://www.astrax.de/pdf/KEN2010_01_Diff-werd-Halbs.pdf#page=2)
+
+### Daily lunar chart
+
+`uranian_daily_lunar_chart(jd_ut1, latitude_deg, longitude_deg)` returns
+Witte’s five house wheels at the event. Read the Sun in Earth houses,
+the Moon in Sun houses, the place in Moon houses, the planets and MC in
+place (Ascendant) houses, and the planets and place in Meridian houses.
+The Meridian uses projected equatorial divisions. The ecliptic place
+factor is `ASC − 90°`. The aligned placements put Sun on Capricorn,
+Ascendant on Libra, MC on Cancer, and Moon on Cancer in their respective
+wheels. [Witte, *Das Lunarhoroskop eines Tages*, pp. 187–188](https://www.astrax.de/pdf/43_Das%20Lunarhoroskop%20eines%20Tages%201924%20AstrBlaetter%20187-188.pdf#page=2)
+
+The two Earth projections apply the rotations from Moon to Cancer and
+from Cancer to Moon. Their mirrors use the Cancer–Capricorn axis. The
+two solar projections put Moon opposite Sun and Sun opposite Moon.
+Their mirrors use the solar meridian, applying Witte’s fixed reference
+axis construction to the solar comparison. Each point retains its
+original, projected, and mirror longitudes. The 1924 tables in
+*Vergleichende Astrologie* provide checks for the three printed wheel
+rotations and the example mirror point. [Witte’s reciprocal rotation tables](https://www.astrax.de/pdf/33_Das%20Tageshoroskop_AstrBlaetter_1924_26-28.pdf#page=3) ·
+[Witte’s comparison tables, pp. 138–139](https://astrax.de/pdf/42_Vergleichende%20Astrologie%201924%20AstrRundschau%20137-140.pdf#page=3)
+
+All three workflows accept UT1 Julian dates and are available as methods
+on `Moira`, which supplies the engine’s planetary reader.

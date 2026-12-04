@@ -21,12 +21,18 @@ __all__ = [
     "UranianFactor", "UranianLongitudeEvidence", "UranianAxisTerm", "UranianPicture",
     "UranianSensitivePoint", "UranianSensitiveHit", "UranianPictureProfile", "UranianPictureGroup",
     "UranianDiscoveredAxis", "uranian_sensitive_point", "uranian_picture_profile", "uranian_discover_axes",
+    "UranianSumDifferencePoint", "UranianSumDifferenceHit", "UranianSumDifferenceProfile",
+    "uranian_sum_difference_profile",
 ]
 
 _WITTE = "https://www.astrax.de/pdf/31_Das%20Planetenbild_1924%20AstrBlaetter%2015-19.pdf#page=3"
 _WITTE_DISCOVERY = "https://www.astrax.de/pdf/44_Direktionen%20und%20Planetenbilder.pdf#page=3"
+_WITTE_EARTH = "https://www.astrax.de/pdf/13_Das%20Jahreshoroskop%20der%20Erde%201922.pdf#page=5"
+_WITTE_EQUATIONS = "https://www.astrax.de/pdf/16_Das%20Verhaeltnis%20der%20sensitiven%20Punkte%20zueinander.pdf#page=5"
 _RUDOLPH = "https://witte-verlag.com/hamburger-hefte/datenbank/823-17-gesetze-fuer-planetenbilder.html"
 _Layer = Literal["natal", "progressed", "directed", "transiting"]
+_SumDifferenceKind = Literal["sum", "difference"]
+_SumDifferenceReference = Literal["aries", "witte_earth"]
 _CIRCLE = Fraction(360)
 
 
@@ -179,6 +185,54 @@ class UranianSensitiveHit:
 
 
 @dataclass(frozen=True, slots=True)
+class UranianSumDifferencePoint:
+    """A sum A + B − R or an ordered difference R + A − B."""
+
+    first: UranianFactor
+    second: UranianFactor
+    kind: _SumDifferenceKind
+    reference_deg: float = 0.0
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.first, UranianFactor) or not isinstance(self.second, UranianFactor):
+            raise ValueError("Uranian sum and difference operands must be UranianFactor instances")
+        if self.kind not in ("sum", "difference"):
+            raise ValueError("Uranian point kind must be sum or difference")
+        _degrees(self.reference_deg, "Uranian point reference")
+
+    def _longitude(self) -> Fraction:
+        first = Fraction(self.first.longitude_deg)
+        displacement = Fraction(self.second.longitude_deg) - Fraction(self.reference_deg)
+        return (first + displacement if self.kind == "sum" else first - displacement) % _CIRCLE
+
+    @property
+    def longitude_deg(self) -> float:
+        """Return the point's zodiacal longitude before dial folding."""
+        return _display_longitude(self._longitude(), _CIRCLE)
+
+
+@dataclass(frozen=True, slots=True)
+class UranianSumDifferenceHit:
+    """A sum or difference that meets the reference axis within the dial orb."""
+
+    point: UranianSumDifferencePoint
+    geometry: UranianLongitudeEvidence
+
+
+@dataclass(frozen=True, slots=True)
+class UranianSumDifferenceProfile:
+    """Sum and difference equations with a supplied longitude, factor, or point."""
+
+    axis_longitude_deg: float
+    axis: UranianFactor | UranianSumDifferencePoint | None
+    dial_deg: float
+    orb_deg: float
+    reference: _SumDifferenceReference
+    hits: tuple[UranianSumDifferenceHit, ...]
+    sources: tuple[str, str] = (_WITTE_EARTH, _WITTE_EQUATIONS)
+
+
+@dataclass(frozen=True, slots=True)
 class UranianPictureProfile:
     """Admitted equations and longitude evidence around a chosen dial axis."""
 
@@ -218,6 +272,76 @@ def _evidence(
         _display_longitude(longitude, _CIRCLE), _display_longitude(matched, _CIRCLE),
         _display_longitude(matched, dial), float(_signed_offset(longitude - axis, _CIRCLE)),
         float(_signed_offset(matched - axis, dial)),
+    )
+
+
+def uranian_sum_difference_profile(
+    axis: float | UranianFactor | UranianSumDifferencePoint,
+    factors: Iterable[UranianFactor],
+    *,
+    dial_deg: float = 22.5,
+    orb_deg: float = 1.0,
+    reference: _SumDifferenceReference = "aries",
+    node_name: str = "Mean Node",
+) -> UranianSumDifferenceProfile:
+    """Match full sums and ordered differences to a fixed axis on a Hamburg dial.
+
+    The Aries reference uses 0° for every pair. Witte's 1922 Earth tables
+    place the second factor on 0° Capricorn, 0° Cancer for the Moon, or
+    0° Libra for the selected lunar node. A sum uses both orders when the
+    references differ. A difference uses both orders for distinct factors.
+    Self-pairs retain both occurrences. The exact dial orb is inclusive.
+    Only the supplied factors generate candidates.
+    """
+    dial = _degrees(dial_deg, "Uranian dial")
+    if dial not in _VALID_DIALS:
+        raise ValueError("Uranian dial must be 360°, 90°, 45°, or 22.5°")
+    orb = _degrees(orb_deg, "Uranian orb")
+    if orb < 0:
+        raise ValueError("Uranian orb must be nonnegative")
+    if reference not in ("aries", "witte_earth"):
+        raise ValueError("Uranian reference must be aries or witte_earth")
+    if not isinstance(node_name, str) or not node_name.strip() or node_name.strip().casefold() == "moon":
+        raise ValueError("Uranian node name must be nonempty and distinct from Moon")
+
+    if isinstance(axis, UranianSumDifferencePoint):
+        focus = axis._longitude()
+    elif isinstance(axis, UranianFactor):
+        focus = Fraction(axis.longitude_deg) % _CIRCLE
+    else:
+        focus = _degrees(axis, "Uranian axis") % _CIRCLE
+
+    keys = set()
+    indexed = []
+    earth_origins = {"moon": 90, node_name.strip().casefold(): 180}
+    for factor in factors:
+        if not isinstance(factor, UranianFactor):
+            raise ValueError("Uranian sum and difference operands must be UranianFactor instances")
+        key = _factor_key(factor)
+        if key in keys:
+            raise ValueError(f"Duplicate Uranian factor {factor.name!r} in the {factor.layer} layer")
+        keys.add(key)
+        origin = earth_origins.get(key[1], 270) if reference == "witte_earth" else 0
+        indexed.append((factor, origin))
+
+    hits = []
+    for (first, first_ref), (second, second_ref) in combinations_with_replacement(indexed, 2):
+        points = [
+            UranianSumDifferencePoint(first, second, "sum", second_ref),
+            UranianSumDifferencePoint(first, second, "difference", second_ref),
+        ]
+        if first_ref != second_ref:
+            points.append(UranianSumDifferencePoint(second, first, "sum", first_ref))
+        if first is not second:
+            points.append(UranianSumDifferencePoint(second, first, "difference", first_ref))
+        for point in points:
+            longitude = point._longitude()
+            if abs(_signed_offset(longitude - focus, dial)) <= orb:
+                hits.append(UranianSumDifferenceHit(point, _evidence(longitude, longitude, focus, dial)))
+
+    axis_term = axis if isinstance(axis, (UranianFactor, UranianSumDifferencePoint)) else None
+    return UranianSumDifferenceProfile(
+        _display_longitude(focus, _CIRCLE), axis_term, float(dial), float(orb), reference, tuple(hits),
     )
 
 

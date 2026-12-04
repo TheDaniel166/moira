@@ -1,11 +1,15 @@
 """Source examples and exact dial geometry for the Hamburg picture workflow."""
 
 from datetime import datetime, timezone
+from fractions import Fraction
 from math import inf, nextafter
 
 import pytest
 
-from moira import UranianFactor, uranian_picture_profile, uranian_sensitive_point
+from moira import (
+    UranianFactor, UranianSumDifferencePoint, uranian_picture_profile, uranian_sensitive_point,
+    uranian_sum_difference_profile,
+)
 
 
 def test_witte_verlag_example_replays_at_zero_orb():
@@ -106,6 +110,116 @@ def test_invalid_axis_options_and_ambiguous_factor_identities_are_rejected():
         uranian_picture_profile(30, [mc, UranianFactor(" mc ", 30)])
     with pytest.raises(ValueError, match="axis conflicts"):
         uranian_picture_profile(mc, [UranianFactor("mc", 31)])
+
+
+def test_wittes_1922_earth_tables_preserve_the_column_factor_and_cardinal_reference():
+    # Das Jahreshoroskop der Erde, pp. 50–51. Use Witte's printed positions.
+    def minutes(degree, minute):
+        return Fraction(60 * degree + minute, 60)
+
+    factors = tuple(UranianFactor(name, minutes(deg, minute)) for name, deg, minute in (
+        ("Venus", 258, 19), ("Jupiter", 196, 10), ("Moon", 187, 12), ("True Node", 194, 11),
+    ))
+    profile = uranian_sum_difference_profile(
+        0, iter(factors), dial_deg=360, orb_deg=180, reference="witte_earth", node_name=" TRUE NODE ",
+    )
+    points = {}
+    for hit in profile.hits:
+        point = hit.point
+        points[(point.kind, point.first.name, point.second.name)] = point
+    for key, reference, degree, minute in (
+        (("sum", "Venus", "Jupiter"), 270, 184, 29),
+        (("difference", "Venus", "Jupiter"), 270, 332, 9),
+        (("difference", "Jupiter", "Venus"), 270, 207, 51),
+        (("sum", "Moon", "True Node"), 180, 201, 23),
+        (("sum", "True Node", "Moon"), 90, 291, 23),
+        (("difference", "Moon", "True Node"), 180, 173, 1),
+        (("difference", "True Node", "Moon"), 90, 96, 59),
+        (("sum", "Moon", "Moon"), 90, 284, 24),
+        (("difference", "Moon", "Moon"), 90, 90, 0),
+        (("sum", "True Node", "True Node"), 180, 208, 22),
+        (("difference", "True Node", "True Node"), 180, 180, 0),
+    ):
+        point = points[key]
+        assert point.reference_deg == reference
+        assert point.longitude_deg == float(minutes(degree, minute))
+    assert ("sum", "Jupiter", "Venus") not in points
+    assert points[("sum", "Moon", "Moon")].first is points[("sum", "Moon", "Moon")].second
+    assert len(profile.hits) == len(points) == 31
+
+
+@pytest.mark.parametrize(("kind", "anchor", "partner", "longitudes"), [
+    ("sum", ("Mars", "MC"), ("Uranus", "ASC"), ((270, 4), (179, 15))),
+    ("difference", ("Mars", "Uranus"), ("ASC", "MC"), ((174, 18), (83, 29))),
+])
+def test_wittes_printed_oppau_picture_in_sum_and_difference_forms(kind, anchor, partner, longitudes):
+    # Das Verhältnis der sensitiven Punkte, pp. 149 and 151. Witte writes
+    # Mars + MC = Uranus + ASC and rearranges to Mars − Uranus = ASC − MC.
+    factors = {name: UranianFactor(name, degree + Fraction(minute, 60)) for name, degree, minute in (
+        ("Mars", 151, 9), ("MC", 118, 55), ("Uranus", 336, 51), ("ASC", 202, 24),
+    )}
+    seed = UranianSumDifferencePoint(factors[anchor[0]], factors[anchor[1]], kind)
+    limit = Fraction(49, 60)
+    for dial in (90, 45, 22.5):
+        profile = uranian_sum_difference_profile(seed, factors.values(), dial_deg=dial, orb_deg=limit)
+        assert profile.axis is seed
+        assert profile.axis_longitude_deg == float(longitudes[0][0] + Fraction(longitudes[0][1], 60))
+        hit, = (
+            hit for hit in profile.hits
+            if hit.point.kind == kind and (hit.point.first.name, hit.point.second.name) == partner
+        )
+        assert hit.geometry.longitude_deg == float(longitudes[1][0] + Fraction(longitudes[1][1], 60))
+        assert hit.geometry.dial_offset_deg == -float(limit)
+
+    for dial, orb in ((360, limit), (90, limit - Fraction(1, 2**60))):
+        profile = uranian_sum_difference_profile(seed, factors.values(), dial_deg=dial, orb_deg=orb)
+        assert not any(
+            hit.point.kind == kind and (hit.point.first.name, hit.point.second.name) == partner
+            for hit in profile.hits
+        )
+
+
+def test_sum_difference_uses_exact_axis_and_keeps_layer_and_sign():
+    offset = Fraction(1, 2**60)
+    natal = UranianFactor("Sun", 350)
+    transit = UranianFactor("Sun", 10 + offset, "transiting")
+    seed = UranianSumDifferencePoint(natal, transit, "sum")
+    assert seed.longitude_deg == float(offset)
+    profile = uranian_sum_difference_profile(seed, [natal, transit], dial_deg=360, orb_deg=0)
+    hit, = profile.hits
+    assert hit.point == seed
+    assert (hit.point.first.layer, hit.point.second.layer) == ("natal", "transiting")
+    assert hit.geometry.longitude_deg == hit.geometry.matched_longitude_deg == float(offset)
+    at_zero = uranian_sum_difference_profile(0, [natal, transit], dial_deg=360, orb_deg=0)
+    assert all(hit.point.kind == "difference" for hit in at_zero.hits)
+
+    a, b = UranianFactor("A", 45), UranianFactor("B", 0)
+    profile = uranian_sum_difference_profile(45, [a, b], dial_deg=90, orb_deg=0)
+    observed = {(hit.point.kind, hit.point.first.name, hit.point.second.name): hit.geometry for hit in profile.hits}
+    assert observed[("difference", "A", "B")].longitude_deg == 45
+    assert observed[("difference", "B", "A")].longitude_deg == 315
+    assert observed[("difference", "B", "A")].dial_offset_deg == 0
+
+
+@pytest.mark.parametrize(("options", "message"), [
+    ({"reference": "capricorn"}, "reference must"),
+    ({"node_name": True}, "node name"),
+    ({"node_name": " moon "}, "node name"),
+    ({"orb_deg": True}, "finite number"),
+    ({"dial_deg": 60}, "dial must"),
+])
+def test_sum_difference_rejects_invalid_options(options, message):
+    with pytest.raises(ValueError, match=message):
+        uranian_sum_difference_profile(0, [], **options)
+
+
+@pytest.mark.requires_ephemeris(content_identity="DE441")
+def test_sum_difference_profile_through_moira_facade(moira_engine):
+    factors = [UranianFactor("Venus", 258), UranianFactor("Jupiter", 196)]
+    profile = moira_engine.uranian_sum_difference_profile(332, factors, dial_deg=360, orb_deg=0, reference="witte_earth")
+    hit, = profile.hits
+    assert hit.point == UranianSumDifferencePoint(*factors, "difference", 270)
+    assert profile == uranian_sum_difference_profile(332, factors, dial_deg=360, orb_deg=0, reference="witte_earth")
 
 
 @pytest.mark.requires_ephemeris(content_identity="DE441")
