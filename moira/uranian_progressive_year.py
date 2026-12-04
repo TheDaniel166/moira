@@ -6,7 +6,7 @@ from calendar import isleap
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction
-from math import ceil, floor, inf, nextafter
+from math import ceil, floor
 
 from .constants import Body
 from .houses import _local_angles_at
@@ -16,7 +16,9 @@ from .spk_reader import KernelReader, get_reader
 from .uranian_houses import UranianHouseFrame, _house_frame, _meridian_cusps
 from .uranian_lunar import UranianLunarProjection, _daily_longitude_projection, _life_year
 from .uranian_pictures import UranianFactor, _degrees
-from .uranian_timing import _december_capricorn_crossing, _factor_names, _layer_factors, _location, _observed
+from .uranian_timing import (
+    _certify_capricorn_ingress, _december_capricorn_crossing, _factor_names, _layer_factors, _location, _observed,
+)
 
 __all__ = [
     "UranianProgressiveYearChart", "UranianProgressiveYearMoment", "uranian_progressive_year_horoscope",
@@ -101,22 +103,7 @@ def _progressive_epoch(natal: float, target: float, fraction_after_noon: float, 
 
 def _first_capricorn_epoch(calendar_year: int, sun_longitude: Callable[[float], float]) -> float:
     crossing = _december_capricorn_crossing(calendar_year, sun_longitude)
-    low, high = crossing.bracket_start_jd_ut, crossing.bracket_end_jd_ut
-    # The generic solver may collapse the bracket at equality. Reopen its
-    # lower side in case multiple representable epochs share that longitude.
-    if low == high:
-        low = nextafter(high, -inf)
-        if sun_longitude(low) >= _CAPRICORN:
-            low = crossing.search_start_jd_ut
-    if not sun_longitude(low) < _CAPRICORN <= sun_longitude(high):
-        raise ValueError(f"Cannot certify the December {calendar_year} Capricorn ingress bracket")
-    while nextafter(low, inf) < high:
-        middle = low + (high - low) / 2
-        if sun_longitude(middle) < _CAPRICORN:
-            low = middle
-        else:
-            high = middle
-    return high
+    return _certify_capricorn_ingress(crossing, calendar_year, sun_longitude)
 
 
 def _solar_shortcut_mc(natal_mc: float, natal_sun: float, solar_arc: float, transit_sun: float) -> float:

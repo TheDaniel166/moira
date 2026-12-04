@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from math import asin, degrees, radians, sin, sqrt
 
@@ -65,6 +65,23 @@ class UranianDirectedDeclination:
     natal_declination_deg: float
     directed_longitude_deg: float
     directed_declination_deg: float
+    _natal_ratio: tuple[int, int] | None = field(default=None, repr=False, compare=False, kw_only=True)
+    _directed_ratio: tuple[int, int] | None = field(default=None, repr=False, compare=False, kw_only=True)
+
+    @property
+    def exact_natal_declination_deg(self) -> float | Fraction:
+        """Return the natal declination used to evaluate contacts."""
+        if self._natal_ratio is not None:
+            return Fraction(*self._natal_ratio)
+        supplied = self.natal.natal_declination_deg
+        return self.natal_declination_deg if supplied is None else supplied
+
+    @property
+    def exact_directed_declination_deg(self) -> float | Fraction:
+        """Return the directed declination used to evaluate contacts."""
+        if self._directed_ratio is not None:
+            return Fraction(*self._directed_ratio)
+        return self.directed_declination_deg
 
 
 @dataclass(frozen=True, slots=True)
@@ -182,6 +199,8 @@ def _declination_profile(
         directed_declinations.append(directed)
         positions.append(UranianDirectedDeclination(
             factor, float(radix), _display_longitude(directed_longitude, _CIRCLE), float(directed),
+            _natal_ratio=radix.as_integer_ratio() if radix != float(radix) else None,
+            _directed_ratio=directed.as_integer_ratio() if directed != float(directed) else None,
         ))
 
     contacts = []

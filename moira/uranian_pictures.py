@@ -36,7 +36,7 @@ _SumDifferenceReference = Literal["aries", "witte_earth"]
 _CIRCLE = Fraction(360)
 
 
-def _degrees(value: float, label: str) -> Fraction:
+def _degrees(value: float | Fraction, label: str) -> Fraction:
     if isinstance(value, bool) or not isinstance(value, Real):
         raise ValueError(f"{label} must be a finite number in degrees")
     try:
@@ -61,7 +61,7 @@ class UranianFactor:
     """A named ecliptic longitude belonging to one chart layer."""
 
     name: str
-    longitude_deg: float
+    longitude_deg: float | Fraction
     layer: _Layer = "natal"
 
     def __post_init__(self) -> None:
@@ -74,10 +74,12 @@ class UranianFactor:
 
 
 def _rotate_factors(factors: Iterable[UranianFactor], arc: Fraction) -> tuple[UranianFactor, ...]:
-    return tuple(
-        replace(factor, longitude_deg=_display_longitude(Fraction(factor.longitude_deg) + arc, _CIRCLE))
-        for factor in factors
-    )
+    rotated = []
+    for factor in factors:
+        longitude = (Fraction(factor.longitude_deg) + arc) % _CIRCLE
+        value = longitude if isinstance(factor.longitude_deg, Fraction) else _display_longitude(longitude, _CIRCLE)
+        rotated.append(replace(factor, longitude_deg=value))
+    return tuple(rotated)
 
 
 def _weighted_phase_motion(

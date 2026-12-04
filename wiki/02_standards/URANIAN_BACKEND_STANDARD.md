@@ -498,7 +498,8 @@ contacts = moira.uranian_activation_search(
 at the tropical Sun’s direct entry into Capricorn. The year is named for
 the Gregorian year following the opening ingress, so the 1922 chart
 opens in December 1921. The returned interval is `[start_jd_ut1,
-end_jd_ut1)`, ending at the next Capricorn ingress. The fixed Earth
+end_jd_ut1)`, ending at the next Capricorn ingress. Each boundary is
+the first representable UT1 sample at or beyond 0° Capricorn. The fixed Earth
 wheel has 30° houses beginning at 0° Libra for house 1, 0° Capricorn for
 house 4, 0° Aries for house 7, and 0° Cancer for house 10. The Sun is
 placed exactly on the fourth cusp. The result also keeps the numerical
@@ -849,6 +850,9 @@ the progressed IC, and (A=S_p-S_r). The three positions are (P_r+A),
 progressed Moon adds the reflection (2S_p-M_p). [Witte’s solar and lower-Meridian tables, pp. 14–15](https://www.astrax.de/pdf/34_35_Die%20Differenzierung%20der%20Radixsonne%20und%20die%20des%20unteren%20Geburtsme.pdf#page=3) ·
 [Witte’s progressed Moon reflection, p. 17](https://www.astrax.de/pdf/35_Die%20Differenzierung%20der%20Planeten.pdf#page=3)
 
+Applying any of the three rotations to a `Fraction` longitude preserves
+its rational value for subsequent equation evaluation.
+
 `uranian_differentiated_chart_profile(natal_jd_ut1, target_jd_ut1,
 latitude_deg, longitude_deg)` binds the positions to dates and a birth
 site. The default key is one day per birthday year, interpolated through
@@ -876,7 +880,8 @@ natal Sun. The first view rotates the first person’s positions by
 270° minus the second person’s Sun. The reciprocal view exchanges
 those roles. The result retains the two subjects, original positions,
 signed-reference rotations reduced on the circle, the solar sum, and
-both ends of the solar midpoint axis.
+both ends of the solar midpoint axis. A `Fraction` factor longitude
+stays exact under the reciprocal rotation.
 
 Optional transits are compared independently with both rotated radices.
 Specify the aspect angles and inclusive orb to reproduce a particular
@@ -896,9 +901,12 @@ in Wilhelm II’s reference. The two ends of the solar midpoint lie at
 `uranian_earth_year_local_returns(chart)` solves the local Sun return
 to the ingress IC and every Moon return to the ingress MC. These
 targets stay fixed throughout `[start_jd_ut1, end_jd_ut1)`. Each
-event retains the UT1 bracket, the residual at its first representable
-epoch at or after the crossing, actual transit factors, and the
-shifted annual chart. At the Sun return, the Sun-anchored wheel puts
+event retains a UT1 bracket from actual ephemeris samples, the residual
+at the returned epoch, actual transit factors, and the shifted annual
+chart. The epoch is normally the first representable instant at or after
+the crossing. When a solar return precedes the closing ingress within
+the same representable bracket, its chart uses the last in-year epoch.
+At the Sun return, the Sun-anchored wheel puts
 the target exactly on house four. The actual sampled Sun is retained
 with the transits. [Witte’s local solar and lunar targets, p. 50](https://www.astrax.de/pdf/13_Das%20Jahreshoroskop%20der%20Erde%201922.pdf#page=4)
 
@@ -934,8 +942,12 @@ midpoints on a signed line. The reference layer supplies Equator,
 North Pole, and South Pole. Supplying signed geographic latitude
 adds Zenith at (+phi) and Nadir at (-phi) under Witte’s convention.
 A solar-arc declination profile supplies natal and directed position
-witnesses and its birth latitude when available. The same factor name
-can appear in different layers.
+witnesses and its birth latitude when available. The witnesses retain
+the signed values used for the solar-arc contacts, including exact
+quadrature values before conversion to display floats. Those values
+are available as `exact_natal_declination_deg` and
+`exact_directed_declination_deg` on each solar-arc position. The same
+factor name can appear in different layers.
 
 Physical input declinations are in `[-90°, 90°]`. Derived totals remain
 signed linear values, even outside that range. Each equation returns
@@ -972,5 +984,7 @@ present in the result. Signed comparisons apply the inclusive orb to
 the effective period. A constant equation provides a constant result
 and, if within the orb, a continuous window. A variable equation
 returns isolated passes, connected orb windows, coverage, and the
-reason for an incomplete scan. Step size, root tolerances, and the
-evaluation budget are Moira search conventions.
+reason for an incomplete scan. An exact pass requires a zero-residual
+sample or an in-range sign-changing bracket. A nonzero stationary
+residual can still fall inside a positive orb. Step size, root tolerances,
+and the evaluation budget are Moira search conventions.

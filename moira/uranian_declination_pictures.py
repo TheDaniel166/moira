@@ -109,14 +109,13 @@ class UranianDeclinationPictureProfile:
 def _from_solar_directions(profile: UranianSolarArcDeclinationProfile) -> tuple[UranianDeclinationValue, ...]:
     values = []
     for position in profile.positions:
-        supplied = position.natal.natal_declination_deg
         values.extend((
             UranianDeclinationValue(
                 UranianDeclinationOperand(position.natal.name),
-                position.natal_declination_deg if supplied is None else supplied,
+                position.exact_natal_declination_deg,
             ),
             UranianDeclinationValue(
-                UranianDeclinationOperand(position.natal.name, "directed"), position.directed_declination_deg,
+                UranianDeclinationOperand(position.natal.name, "directed"), position.exact_directed_declination_deg,
             ),
         ))
     return tuple(values)

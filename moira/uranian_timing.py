@@ -6,7 +6,7 @@ from calendar import isleap
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from fractions import Fraction
-from math import floor
+from math import floor, inf, nextafter
 from typing import Literal
 
 from ._angles import _asc_from_armc
@@ -366,6 +366,34 @@ def _december_capricorn_crossing(
     return crossing
 
 
+def _first_direct_crossing_bracket(
+    residual: Callable[[float], float], low: float, high: float,
+) -> tuple[float, float]:
+    """Narrow a negative-to-nonnegative crossing to adjacent time samples."""
+    while nextafter(low, inf) < high:
+        middle = low + (high - low) / 2
+        if residual(middle) < 0:
+            low = middle
+        else:
+            high = middle
+    return low, high
+
+
+def _certify_capricorn_ingress(
+    crossing: CrossingSearchTruth, calendar_year: int, sun_longitude: Callable[[float], float],
+) -> float:
+    low, high = crossing.bracket_start_jd_ut, crossing.bracket_end_jd_ut
+    # At exact equality the generic solver may collapse the bracket,
+    # including when several adjacent epochs share that longitude.
+    if low == high:
+        low = nextafter(high, -inf)
+        if sun_longitude(low) >= _CAPRICORN:
+            low = crossing.search_start_jd_ut
+    if not sun_longitude(low) < _CAPRICORN <= sun_longitude(high):
+        raise ValueError(f"Cannot certify the December {calendar_year} Capricorn ingress bracket")
+    return _first_direct_crossing_bracket(lambda jd: sun_longitude(jd) - _CAPRICORN, low, high)[1]
+
+
 def uranian_earth_year_chart(
     year: int,
     longitude_deg: float = 0.0,
@@ -393,8 +421,10 @@ def uranian_earth_year_chart(
     def sun_longitude(jd_ut1: float) -> float:
         return planet_at(Body.SUN, jd_ut1, reader=reader).longitude
 
-    start = _december_capricorn_crossing(year - 1, sun_longitude).crossing_jd_ut
-    end = _december_capricorn_crossing(year, sun_longitude).crossing_jd_ut
+    opening = _december_capricorn_crossing(year - 1, sun_longitude)
+    closing = _december_capricorn_crossing(year, sun_longitude)
+    start = _certify_capricorn_ingress(opening, year - 1, sun_longitude)
+    end = _certify_capricorn_ingress(closing, year, sun_longitude)
     greenwich = _local_angles_at(start, 0.0, 0.0)
     armc, mc = _earth_year_meridian(greenwich.armc, greenwich.obliquity, longitude)
     positions = _observed(start, (0.0, 0.0), names, reader)

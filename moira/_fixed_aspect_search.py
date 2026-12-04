@@ -318,6 +318,10 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=Fa
                     if value == 0:
                         roots.append(t)
                         continue
+                    if exact_phase:
+                        # A small residual cannot certify a stationary touch
+                        # or an endpoint. Root brackets are refined below.
+                        continue
                     is_extremum = any(abs(t - s) <= 4 * policy.time_tolerance_days for s in stationary)
                     adjacent_crossing = ((index > 0 and residual(times[index - 1]) * value < 0)
                                          or (index + 1 < len(times) and residual(times[index + 1]) * value < 0))

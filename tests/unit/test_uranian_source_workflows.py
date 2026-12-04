@@ -26,6 +26,7 @@ from moira import (
     uranian_equation_search,
 )
 from moira import uranian_equations, uranian_timing
+from moira.coordinates import ecliptic_to_equatorial
 from moira.houses import _local_angles_at
 from moira.julian import calendar_from_jd, julian_day
 from moira.planets import planet_at
@@ -66,6 +67,28 @@ def test_differentiations_with_zero_arc_and_zodiac_wrap():
     assert crossing.forward.positions[0].longitude_deg == 1
     assert crossing.reverse.positions[0].longitude_deg == 357
     assert crossing.progressed_ic.positions[0].longitude_deg == 357
+
+
+def test_fractional_rotations_feed_exact_equations():
+    exact = Fraction(1, 10)
+    natal = (UranianFactor("Sun", exact), UranianFactor("Mars", Fraction(59, 60)))
+    profile = uranian_differentiation_from_geometry(natal, progressed_sun_deg=exact, progressed_ic_deg=exact)
+    assert profile.forward.positions == profile.reverse.positions == profile.progressed_ic.positions == natal
+    nonzero = uranian_differentiation_from_geometry(
+        natal, progressed_sun_deg=Fraction(2, 10), progressed_ic_deg=exact,
+    )
+    assert nonzero.forward.positions[1].longitude_deg == Fraction(13, 12)
+    first = UranianComparisonRadix("A", natal)
+    second = UranianComparisonRadix("B", (UranianFactor("Sun", 270),))
+    comparison = uranian_comparison_from_geometry(first, second)
+    assert comparison.first_in_second.positions == natal
+    eq = UranianLongitudeEquation(
+        "equal at zero rotation", linear((("Sun", "directed"),)), linear((("Sun", "natal"),)), orb_deg=0,
+    )
+    for positions in (profile.forward.positions, comparison.first_in_second.positions):
+        directed = replace(positions[0], layer="directed")
+        result = uranian_equations.uranian_evaluate_longitude_equation(eq, (natal[0], directed))
+        assert result.within_orb and result.signed_residual_deg == 0
 
 
 @pytest.mark.requires_ephemeris(content_identity="DE441")
@@ -201,6 +224,46 @@ def test_return_boundaries_belong_to_the_opening_year():
     assert tuple(_direct_returns(lambda jd: (jd - near_end) * 10, 0, 0, 4)) == ((near_end, near_end),)
 
 
+@pytest.mark.requires_ephemeris(content_identity="DE441")
+@pytest.mark.parametrize(("year", "target", "edge", "shares_ingress_bracket"), [
+    (2026, 270.0000002421531, "opening", False),
+    (1922, 269.99999992830044, "closing", False),
+    (1922, None, "closing", True),
+    (1922, 270.0, "opening", True),
+    (1922, None, "opening", True),
+])
+def test_earth_year_targets_next_to_capricorn_use_physical_brackets(
+    moira_engine, year, target, edge, shares_ingress_bracket,
+):
+    chart = moira_engine.uranian_earth_year_chart(year, factors=())
+
+    def sun(epoch):
+        return planet_at("Sun", epoch, reader=moira_engine._reader).longitude
+
+    for ingress in (chart.start_jd_ut1, chart.end_jd_ut1):
+        assert sun(nextafter(ingress, -inf)) < 270 <= sun(ingress)
+    boundary = chart.start_jd_ut1 if edge == "opening" else chart.end_jd_ut1
+    if target is None:
+        # The last few bits of the longitude differ between numerical
+        # backends. Place the target inside that backend's ingress bracket.
+        sample = boundary if edge == "opening" else nextafter(boundary, -inf)
+        target = (sun(sample) + 270) / 2
+
+    right_ascension = ecliptic_to_equatorial((target + 180) % 360, 0, chart.obliquity_deg)[0]
+    chart = chart.at_longitude(remainder(right_ascension - chart.greenwich_sidereal_deg, 360))
+    result = moira_engine.uranian_earth_year_local_returns(chart, factors=()).solar
+
+    assert result.target_longitude_deg == pytest.approx(target, abs=1e-12, rel=0)
+    assert sun(result.lower_jd_ut1) <= result.target_longitude_deg <= sun(result.upper_jd_ut1)
+    assert chart.start_jd_ut1 <= result.jd_ut1 < chart.end_jd_ut1
+    assert abs(result.jd_ut1 - boundary) * 86400 < .1
+    if shares_ingress_bracket:
+        assert result.upper_jd_ut1 == boundary
+        assert result.lower_jd_ut1 == nextafter(boundary, -inf)
+    expected_epoch = result.lower_jd_ut1 if shares_ingress_bracket and edge == "closing" else result.upper_jd_ut1
+    assert result.activation.target_jd_ut1 == result.jd_ut1 == expected_epoch
+
+
 def test_witte_leipzig_declination_equation_keeps_the_signed_discrepancy(moira_engine):
     op, expr = UranianDeclinationOperand, UranianDeclinationExpression
     mars, sun = (op(body, "transiting") for body in ("Mars", "Sun"))
@@ -246,6 +309,25 @@ def test_declination_pictures_consume_existing_solar_arc_profile():
     result = uranian_declination_picture_profile(profile, (formula,), orb_deg=Fraction(1, 60))
     assert result.solar_arc_profile is profile and result.equations[0].within_orb
     assert result.equations[0].signed_residual_deg == float(Fraction(1, 60))
+
+
+def test_declination_pictures_preserve_exact_computed_quadrature_values():
+    exact = 30 + Fraction(.1)
+    source = uranian_declination_parallels_from_geometry((
+        UranianDeclinationFactor("Moon", 90, .1),
+        UranianDeclinationFactor("Sun", 0, 0, exact),
+    ), solar_arc_deg=0, obliquity_deg=30, orb_deg=0)
+    assert any(c.directed.natal.name == "Moon" and c.radix.natal.name == "Sun" for c in source.contacts)
+    op, expr = UranianDeclinationOperand, UranianDeclinationExpression
+    reference = expr((op("Sun"),))
+    equations = tuple(
+        UranianDeclinationEquation(layer, expr((op("Moon", layer),)), reference)
+        for layer in ("natal", "directed")
+    )
+    result = uranian_declination_picture_profile(source, equations, orb_deg=0)
+    assert all(row.within_orb and row.signed_residual_deg == 0 for row in result.equations)
+    assert source.positions[0].directed_declination_deg == float(exact)
+    assert Fraction(source.positions[0].directed_declination_deg) != exact
 
 
 def linear(add, subtract=(), *, midpoint=False):
@@ -349,6 +431,37 @@ def test_equation_tangent_and_start_endpoint(monkeypatch, tangent):
     (hit,) = result.passes
     assert hit.jd_ut1 == start + (.5 if tangent else 0)
     assert hit.motion == ("stationary" if tangent else "direct")
+
+
+@pytest.mark.parametrize("orb", [0.0, 0.1])
+def test_stationary_near_miss_is_not_an_exact_pass(monkeypatch, orb):
+    start = 2450100.0
+
+    def observed(jd, location, names, reader):
+        return {"Sun": 8 * (jd - start - .5)**2 + 1e-6}
+
+    monkeypatch.setattr(uranian_equations, "_observed", observed)
+    formula = UranianLongitudeEquation("near tangency", linear((("Sun", "transiting"),)), orb_deg=orb)
+    result = uranian_equation_search(formula, start, start + 1, natal_jd_ut1=start - 1,
+                                     latitude_deg=0, longitude_deg=0, reader=object())
+    assert result.passes == ()
+    assert bool(result.windows) is (orb > 0)
+
+
+@pytest.mark.parametrize("endpoint", ["start", "end"])
+def test_exact_search_does_not_import_roots_outside_its_interval(monkeypatch, endpoint):
+    start = 2450100.0
+
+    def observed(jd, location, names, reader):
+        time = jd - start
+        phase = time + 1e-7 if endpoint == "start" else 1.0000001 - time
+        return {"Sun": phase}
+
+    monkeypatch.setattr(uranian_equations, "_observed", observed)
+    formula = UranianLongitudeEquation("outside interval", linear((("Sun", "transiting"),)), orb_deg=0)
+    result = uranian_equation_search(formula, start, start + 1, natal_jd_ut1=start - 1,
+                                     latitude_deg=0, longitude_deg=0, reader=object())
+    assert result.complete and result.passes == result.windows == ()
 
 
 @pytest.mark.parametrize("use_midpoint", [False, True])

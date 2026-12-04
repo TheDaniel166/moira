@@ -6,15 +6,17 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from fractions import Fraction
 from functools import lru_cache
-from math import remainder
+from math import inf, nextafter, remainder
 
 from .constants import Body
 from .planets import planet_at
 from .spk_reader import KernelReader, get_reader
-from .transits import _refine_solar_crossing
 from .uranian_houses import UranianHouseFrame, _house_frame
 from .uranian_pictures import UranianFactor, _CIRCLE, _degrees, _display_longitude, _rotate_factors
-from .uranian_timing import UranianEarthYearChart, _EARTH_YEAR_SOUTH_NODES, _factor_names, _layer_factors, _observed
+from .uranian_timing import (
+    UranianEarthYearChart, _EARTH_YEAR_SOUTH_NODES, _factor_names, _first_direct_crossing_bracket,
+    _layer_factors, _observed,
+)
 
 __all__ = [
     "UranianEarthYearActivation", "UranianEarthYearReturn", "UranianEarthYearLocalReturns",
@@ -127,7 +129,8 @@ def uranian_earth_year_activation(
 
 
 def _direct_returns(
-    longitude: Callable[[float], float], target: float, start: float, end: float,
+    longitude: Callable[[float], float], target: float, start: float, end: float, *,
+    include_closing_bracket: bool = False,
 ) -> Iterator[tuple[float, float]]:
     """Bracket direct luminary crossings and retain the first representable time."""
     def residual(jd: float) -> float:
@@ -137,6 +140,10 @@ def _direct_returns(
     prev = residual(left)
     if prev == 0:
         yield (left, left)
+    elif 0 < prev < 90:
+        before_start = nextafter(start, -inf)
+        if -90 < residual(before_start) < 0:
+            yield (before_start, start)
     while left < end:
         right = min(left + 1, end)
         current = residual(right)
@@ -144,11 +151,9 @@ def _direct_returns(
         if not 0 <= motion < 180:
             raise RuntimeError("Earth Year luminary motion exceeded the direct scan bound")
         if prev < 0 <= current:
-            # Sample the closing ingress to bracket the last possible hit,
-            # but assign a hit at that instant to the next year.
-            low, high = (right, right) if current == 0 else _refine_solar_crossing(residual, left, right, 0.0)
-            if high < end:
-                yield (low, high)
+            low, high = _first_direct_crossing_bracket(residual, left, right)
+            if high < end or include_closing_bracket:
+                yield (high, high) if residual(high) == 0 else (low, high)
         left, prev = right, current
 
 
@@ -160,6 +165,8 @@ def uranian_earth_year_local_returns(
 
     Roots use the year from its opening ingress inclusive to the next
     ingress exclusive. Each root retains actual ephemeris positions.
+    A solar return proven to precede the closing ingress within the same
+    floating-point bracket uses the last in-year epoch for its chart.
     """
     if not isinstance(chart, UranianEarthYearChart):
         raise ValueError("an Earth Year chart is required")
@@ -176,22 +183,25 @@ def uranian_earth_year_local_returns(
         return planet_at(body, jd, reader=reader).longitude
 
     def returns(body: str, target: float) -> Iterator[UranianEarthYearReturn]:
-        # Capricorn is exact at the defining ingress. Keep the ephemeris
-        # sample available separately in the result.
-        def at(jd: float) -> float:
-            return 270.0 if body == Body.SUN and jd in (start, end) else longitude(body, jd)
-
-        for lower, upper in _direct_returns(at, target, start, end):
-            actual = _event_factors(chart, upper, names, reader)
+        # The Sun reaches targets below Capricorn before ingress, even
+        # when both crossings share the same pair of representable epochs.
+        precedes_ingress = body == Body.SUN and target < _CAPRICORN
+        for lower, upper in _direct_returns(
+            lambda jd: longitude(body, jd), target, start, end, include_closing_bracket=precedes_ingress,
+        ):
+            if precedes_ingress and upper == start:
+                continue
+            epoch = lower if upper == end else upper
+            actual = _event_factors(chart, epoch, names, reader)
             event_sun = next(factor.longitude_deg for factor in actual if factor.name == Body.SUN)
-            activation = uranian_earth_year_activation_from_geometry(chart, upper, event_sun, transiting=actual)
+            activation = uranian_earth_year_activation_from_geometry(chart, epoch, event_sun, transiting=actual)
             solar_wheel = None
             if body == Body.SUN:
                 positions = {factor.name: (factor.name, Fraction(factor.longitude_deg)) for factor in actual}
                 positions[Body.SUN] = (Body.SUN, Fraction(target))
                 solar_wheel = _house_frame("sun", Fraction(target), 4, positions)
             yield UranianEarthYearReturn(
-                body, target, upper, lower, upper, remainder(longitude(body, upper) - target, 360.0),
+                body, target, epoch, lower, upper, remainder(longitude(body, epoch) - target, 360.0),
                 activation, solar_wheel,
             )
 
