@@ -28,13 +28,13 @@
   ],
   "doctrine_text_changed": false,
   "engine_version": "7.0.0",
-  "evidence_source_revision": "e1c3744c7c6e1b1447dc2ad78ba83f74ee74d23a",
+  "evidence_source_revision": "ca68d75289b530c7ef1f7ce32e34ffbf09d53bd9",
   "generated_by": "scripts/generate_lightbox_public_status.py",
-  "inventory_fingerprint_sha256": "ed09d98004cbc7e90ccd1c9cf67dc1e4a0a9204b32b3405c957c4a524c9c2e80",
+  "inventory_fingerprint_sha256": "bf8947398b142d4a80df166a00aca94868cd93c0127e7a3b1d9640870552d8b1",
   "limitations": [
     "This source-tree status is not a production deployment receipt.",
     "Bounded replay contracts cover 219 calculations and do not generalize to their entire families.",
-    "All 1511 residual dispositions remain unresolved until the appropriate numeric, invariant, doctrine/source, regression/parity, or not-applicable receipt is admitted."
+    "All 1512 residual dispositions remain unresolved until the appropriate numeric, invariant, doctrine/source, regression/parity, or not-applicable receipt is admitted."
   ],
   "links": {
     "assurance_matrix": "wiki/03_validation/LIGHT_BOX_ASSURANCE_MATRIX.generated.json",
@@ -46,31 +46,31 @@
   "publication_disposition": "exact_release_status",
   "schema_version": "moira.lightbox-current-status/v2",
   "summary": {
-    "canonical_calculations": 1511,
-    "conformant": 36,
+    "canonical_calculations": 1512,
+    "conformant": 38,
     "family_dispositions": {
       "major_gap": 11,
       "mixed": 3,
-      "partial": 173,
+      "partial": 174,
       "strong_exemplar": 4,
       "unresolved": 0
     },
     "not_applicable": 0,
-    "partial": 183,
+    "partial": 181,
     "production_user_by_status": {
-      "conformant": 30,
+      "conformant": 32,
       "not_applicable": 0,
-      "partial": 151,
+      "partial": 149,
       "unresolved": 0
     },
     "production_user_calculations": 181,
     "replayed_contracts": 69,
     "replayed_contracts_passed_exact_source": 69,
     "replayed_contracts_passed_local": 0,
-    "reviewed_families": 191,
+    "reviewed_families": 192,
     "surfaces_with_replay_contracts": 219,
-    "surfaces_without_replay_contracts": 1292,
-    "unresolved": 1292
+    "surfaces_without_replay_contracts": 1293,
+    "unresolved": 1293
   },
   "universal_current_conformance_supported": false
 }
