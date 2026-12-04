@@ -27,8 +27,8 @@ A family disposition is not a conformance score. `Strong exemplar` means a patte
 
 | Per-surface conformance | Canonical surfaces |
 |---|---:|
-| `conformant` | 29 |
-| `partial` | 190 |
+| `conformant` | 33 |
+| `partial` | 186 |
 | `not_applicable` | 0 |
 | `unresolved` | 1285 |
 
@@ -159,7 +159,7 @@ A family disposition is not a conformance score. `Strong exemplar` means a patte
 | `pattern-templates` | `specialist-and-compositional` | `partial` | `stage_5_remaining_tail` | 2 | 0 | 0 | 2 | 0 | 0 |
 | `patterns` | `specialist-and-compositional` | `mixed` | `stage_5_remaining_tail` | 38 | 0 | 0 | 38 | 0 | 0 |
 | `phase` | `phenomena-and-visibility` | `partial` | `stage_4_phenomena_relationships` | 8 | 0 | 0 | 8 | 0 | 0 |
-| `phenomena` | `phenomena-and-visibility` | `major_gap` | `stage_3_product_use,stage_4_phenomena_relationships` | 80 | 19 | 23 | 57 | 0 | 0 |
+| `phenomena` | `phenomena-and-visibility` | `major_gap` | `stage_3_product_use,stage_4_phenomena_relationships` | 80 | 19 | 19 | 57 | 0 | 0 |
 | `planetary-hours` | `traditional-western` | `partial` | `stage_3_product_use,stage_5_remaining_tail` | 4 | 3 | 4 | 0 | 0 | 0 |
 | `planetary-moons` | `specialist-and-compositional` | `partial` | `stage_5_remaining_tail` | 2 | 0 | 0 | 2 | 0 | 0 |
 | `planetary-nodes` | `astronomy-and-chart-core` | `partial` | `stage_5_remaining_tail` | 3 | 0 | 0 | 3 | 0 | 0 |

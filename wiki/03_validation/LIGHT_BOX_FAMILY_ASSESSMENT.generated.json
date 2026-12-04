@@ -6546,9 +6546,9 @@
       "canonical_surface_count": 80,
       "claim_boundary": "Reviewed is a structural gap disposition. Documentation/test paths are leads; only per-surface manifest receipts can establish conformance.",
       "conformance_counts": {
-        "conformant": 0,
+        "conformant": 4,
         "not_applicable": 0,
-        "partial": 23,
+        "partial": 19,
         "unresolved": 57
       },
       "documentation_leads": [
@@ -6595,6 +6595,7 @@
         "wiki/03_release/RELEASE_NOTES_6.9.9.md",
         "wiki/03_standards/VALIDATION_CASE_VENUS_STAR.md",
         "wiki/03_validation/ECLIPSE_ORACLE_LEDGER_2026-05-04.md",
+        "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
         "wiki/03_validation/PARTIAL_CLOSURE_ROADMAP.md",
         "wiki/03_validation/PHYSICAL_HELIACAL_VISIBILITY_API_INVENTORY.generated.md",
         "wiki/03_validation/SWISS_EPHEMERIS_EXTENSIBILITY_ROADMAP.md",
@@ -10046,9 +10047,9 @@
     "production_user_surface_count": 181,
     "reviewed_families": 189,
     "surface_conformance_counts": {
-      "conformant": 29,
+      "conformant": 33,
       "not_applicable": 0,
-      "partial": 190,
+      "partial": 186,
       "unresolved": 1285
     }
   }

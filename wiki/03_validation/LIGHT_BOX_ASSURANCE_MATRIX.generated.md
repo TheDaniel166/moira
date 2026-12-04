@@ -4,7 +4,7 @@
 
 - Engine version: `7.0.0`
 - Inventory structural fingerprint: `0463b9d2314b4735a5da13e54b0bea3cde7351c0b18e2db12377a332333e6108`
-- Receipt source revision: `a3fa6537052b6e0c8ed77e86cd9c4dea2ae908a5`
+- Receipt source revision: `4d422ed0778ff51910a640979beaa954af3cc7b1`
 - Receipt artifact status: `exact_source_revision`
 - Canonical surfaces: 1504
 - Surfaces with replay contracts: 219
@@ -20,7 +20,7 @@ The matrix keeps `not_run` cells visible. A passed regression or invariant cell 
 
 | Evidence class | Passed local | Passed exact source | Failed | Not run |
 |---|---:|---:|---:|---:|
-| `authority` | 0 | 34 | 0 | 1470 |
+| `authority` | 0 | 40 | 0 | 1464 |
 | `corroboration` | 0 | 0 | 0 | 1504 |
 | `invariant` | 0 | 219 | 0 | 1285 |
 | `doctrine_source` | 0 | 75 | 0 | 1429 |
@@ -72,7 +72,7 @@ The matrix keeps `not_run` cells visible. A passed regression or invariant cell 
 | `LB-NATAL-DISCOVERY-PACKETS-TRUTH` | 3 | `invariant,regression,release` | 27 | `passed` | `exact_source_revision` |
 | `LB-PANCHA-PAKSHI-SOURCE-SCOPED-REST-TRUTH` | 15 | `doctrine_source,invariant,regression,release` | 17 | `passed` | `exact_source_revision` |
 | `LB-PARAN-SEARCH-PACKET-REST-TRUTH` | 2 | `invariant,regression,release` | 4 | `passed` | `exact_source_revision` |
-| `LB-PHENOMENA-CONJUNCTION-RESONANCE-TRUTH` | 6 | `invariant,regression,release` | 6 | `passed` | `exact_source_revision` |
+| `LB-PHENOMENA-CONJUNCTION-RESONANCE-TRUTH` | 6 | `authority,invariant,regression,release` | 188 | `passed` | `exact_source_revision` |
 | `LB-PLANETARY-HOURS-TRUTH` | 4 | `invariant,regression,release` | 5 | `passed` | `exact_source_revision` |
 | `LB-PRIMARY-DIRECTION-TIME-KEYS` | 1 | `invariant,regression,release` | 10 | `passed` | `exact_source_revision` |
 | `LB-PRIMARY-DIRECTIONS-REST-TRUTH` | 2 | `doctrine_source,invariant,regression,release` | 4 | `passed` | `exact_source_revision` |

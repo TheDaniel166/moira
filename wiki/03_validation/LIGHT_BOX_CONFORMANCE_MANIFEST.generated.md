@@ -20,8 +20,8 @@ Aliases remain visible but do not inflate the canonical denominator. Numeric res
 | All entries | 1508 |
 | Canonical entries | 1504 |
 | Alias entries | 4 |
-| Canonical conformant | 29 |
-| Canonical partial | 190 |
+| Canonical conformant | 33 |
+| Canonical partial | 186 |
 | Canonical not applicable | 0 |
 | Canonical unresolved | 1285 |
 
@@ -29,12 +29,12 @@ Aliases remain visible but do not inflate the canonical denominator. Numeric res
 
 | Disposition | Count |
 |---|---:|
-| `numeric` | 29 |
+| `numeric` | 35 |
 | `invariant` | 0 |
 | `doctrine_source` | 0 |
 | `regression_parity` | 0 |
 | `not_applicable` | 0 |
-| `unresolved` | 1475 |
+| `unresolved` | 1469 |
 
 ### Admitted aspect strength
 
@@ -53,6 +53,18 @@ The scalar and dated REST routes cover 17 named and 35 finite typed selections, 
 Exact-source replay measured a maximum circular cusp longitude residual by comparator and refusal mismatches of 0.0004737608195° Swiss, 6.351172033e-08° geometry and polar, 1.338787126e-05° solar ephemeris, 0.02602067542° Makransky's table, 0 refusal mismatches. Per cusp: below 0.001° for Swiss and implicit Horizons solar cases, below 0.000002° for direct geometry and polar witnesses, and below 1.6 arcminutes for Makransky's rounded table. The named refusals require zero mismatches.
 
 Normal and forced-Python house dispatch both pass. The corpus covers all 27 systems and the sampled observable modes of anchor selection, zodiac offset, polar search, fallback, and boundary disclosure. The archived A3 comparison belongs to the older table. Its dated replacement uses independent horizon and equatorial-arc geometry.
+
+### Sampled apparent geocentric conjunction search
+
+Exact-source replay measured a maximum absolute residual by field and discrete mismatches of 0.001971423626 seconds, 2.378661748e-05 arcsec, 0 event mismatches, 0 decision mismatches. Absolute timing errors under 0.1 seconds and circular longitude errors under 0.002 arcsec. Require zero discrete mismatches.
+
+The Horizons corpus bounds the numerical claim. The sampled scans do not prove completeness. The geocentric verified mode has separate interval witnesses within its supported domain.
+
+### Apparent geocentric conjunction search with solver truth
+
+Exact-source replay measured a maximum absolute residual by field and discrete mismatches of 0.001971423626 seconds, 2.399043524e-05 arcsec, 0 event mismatches, 0 decision mismatches. Absolute timing errors under 0.1 seconds and circular longitude errors under 0.002 arcsec. Require zero discrete mismatches.
+
+The Horizons corpus bounds the numerical claim. The sampled scans do not prove completeness. The geocentric verified mode has separate interval witnesses within its supported domain.
 
 ### Julian date to civil datetime
 
@@ -90,6 +102,18 @@ Exact-source replay measured a maximum absolute altitude residual and wrapped az
 
 Geometric horizontal reduction at supplied coordinates and local sidereal time. The corpus excludes refraction, polar motion, epoch or frame inference, and ephemeris accuracy.
 
+### Sampled geometric heliocentric conjunction search
+
+Exact-source replay measured a maximum absolute residual by field and discrete mismatches of 8.046627045e-05 seconds, 1.190215926e-05 arcsec, 0 event mismatches, 0 decision mismatches. Absolute timing errors under 0.1 seconds and circular longitude errors under 0.002 arcsec. Require zero discrete mismatches.
+
+The Horizons corpus bounds the numerical claim. The sampled scans do not prove completeness. The geocentric verified mode has separate interval witnesses within its supported domain.
+
+### Geometric heliocentric conjunction search with solver truth
+
+Exact-source replay measured a maximum absolute residual by field and discrete mismatches of 8.046627045e-05 seconds, 1.190215926e-05 arcsec, 0 event mismatches, 0 decision mismatches. Absolute timing errors under 0.1 seconds and circular longitude errors under 0.002 arcsec. Require zero discrete mismatches.
+
+The Horizons corpus bounds the numerical claim. The sampled scans do not prove completeness. The geocentric verified mode has separate interval witnesses within its supported domain.
+
 ### Civil datetime to Julian date
 
 Exact-source replay measured a maximum absolute civil-time residual of 1.953373783e-05 seconds across 28 cases. Absolute residual strictly below 5e-05 seconds per case.
@@ -113,6 +137,18 @@ The sampled cases cover mean mode and all apparent correction combinations at fi
 Exact-source replay measured a maximum absolute residual by measured output of 5.268757755e-05 arcsec direction, 9.536743164e-07 km range, 0 decision mismatches, 5.337597031e-11 degrees/day rate. Direction below 0.001 arcsec, range below 0.02 km and rate below 0.000002 degrees/day. The named choices and refusals require zero mismatches.
 
 Sampled physical vectors, circular rates over the 1-day UT1 stencil, and invalid targets and centers.
+
+### Nominal orbital resonance arithmetic
+
+Exact-source replay measured a maximum absolute residual by field and discrete mismatches of 5.684341886e-14 ratio, 2.910383046e-11 days, 6.438664706e-14 approximation error, 0 decision mismatches. Absolute residuals under 1e-12 for ratio and approximation error and 1e-8 days for the beat interval. Require zero discrete mismatches.
+
+Arithmetic is verified against the fixed nominal table. The original authority and precision of every adopted period still require review. Current NASA Saturn data differ. The evidence does not establish dynamical libration or measured conjunction recurrence.
+
+### Nominal orbital resonance arithmetic with policy truth
+
+Exact-source replay measured a maximum absolute residual by field and discrete mismatches of 5.684341886e-14 ratio, 2.910383046e-11 days, 6.438664706e-14 approximation error, 0 decision mismatches. Absolute residuals under 1e-12 for ratio and approximation error and 1e-8 days for the beat interval. Require zero discrete mismatches.
+
+Arithmetic is verified against the fixed nominal table. The original authority and precision of every adopted period still require review. Current NASA Saturn data differ. The evidence does not establish dynamical libration or measured conjunction recurrence.
 
 ### True osculating lunar apogee
 
@@ -400,8 +436,8 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:composite_chart_reference_place` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/synastry.py:2612` |
 | `python:moira.facade:composite_harmonic` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/harmonics.py:1224` |
 | `python:moira.facade:compute_primary_directions_timeline` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/primary_directions/timeline.py:151` |
-| `python:moira.facade:conjunctions_in_range` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/phenomena.py:1107` |
-| `python:moira.facade:conjunctions_in_range_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/phenomena.py:1128` |
+| `python:moira.facade:conjunctions_in_range` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,source_only,generated_documentation` | `verified` | `moira/phenomena.py:1107` |
+| `python:moira.facade:conjunctions_in_range_with_truth` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,source_only,generated_documentation` | `verified` | `moira/phenomena.py:1128` |
 | `python:moira.facade:consolidate_paran_contours` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/parans.py:1633` |
 | `python:moira.facade:contra_antiscion` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/midpoints.py:838` |
 | `python:moira.facade:converse_duodenary_progression` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/progressions.py:2956` |
@@ -634,8 +670,8 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:heliacal_rising_event` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/stars.py:1472` |
 | `python:moira.facade:heliacal_setting` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/stars.py:1440` |
 | `python:moira.facade:heliacal_setting_event` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/stars.py:1589` |
-| `python:moira.facade:heliocentric_conjunctions_in_range` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/phenomena.py:1332` |
-| `python:moira.facade:heliocentric_conjunctions_in_range_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/phenomena.py:1363` |
+| `python:moira.facade:heliocentric_conjunctions_in_range` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,source_only,generated_documentation` | `verified` | `moira/phenomena.py:1332` |
+| `python:moira.facade:heliocentric_conjunctions_in_range_with_truth` | `canonical` | `calculation` | `conformant` | `embedded_result` | `numeric` | `embedded_result,source_only,generated_documentation` | `verified` | `moira/phenomena.py:1363` |
 | `python:moira.facade:heliocentric_planet_at` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/planets.py:4114` |
 | `python:moira.facade:hellenistic_chart_profile` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/hellenistic.py:1843` |
 | `python:moira.facade:hellenistic_superiority_truth` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/aspects.py:779` |
@@ -950,9 +986,9 @@ The schema rejects missing required fields and unknown fields. Cross-field valid
 | `python:moira.facade:relocated_solar_return` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/locational_forecasting.py:671` |
 | `python:moira.facade:resolve_aspect` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/aspect_registry.py:107` |
 | `python:moira.facade:resolve_pattern` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/patterns.py:2611` |
-| `python:moira.facade:resonance` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/phenomena.py:869` |
+| `python:moira.facade:resonance` | `canonical` | `calculation` | `partial` | `embedded_result` | `numeric` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/phenomena.py:869` |
 | `python:moira.facade:resonance_network` | `canonical` | `composition_profile` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/asteroid_families.py:357` |
-| `python:moira.facade:resonance_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `unresolved` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/phenomena.py:837` |
+| `python:moira.facade:resonance_with_truth` | `canonical` | `calculation` | `partial` | `embedded_result` | `numeric` | `embedded_result,source_only,generated_documentation` | `not_verified` | `moira/phenomena.py:837` |
 | `python:moira.facade:retrograde_periods` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/stations.py:617` |
 | `python:moira.facade:return_series` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/cycles.py:1117` |
 | `python:moira.facade:sade_sati_status` | `canonical` | `calculation` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `unresolved` | `moira/sade_sati.py:234` |
