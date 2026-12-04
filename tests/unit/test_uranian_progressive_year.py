@@ -1,12 +1,14 @@
 """Original-paper replays and calendar checks for Witte's progressive year."""
 
 from math import inf, nextafter, remainder
+from types import SimpleNamespace
 
 import pytest
 
 from moira import UranianProgressiveYearChart, uranian_progressive_year_horoscope
 from moira import uranian_progressive_year as progressive_year
 from moira.julian import calendar_from_jd, julian_day
+from moira.planets import planet_at
 
 _STOCKHOLM = (59 + 20 / 60, 18 + 4 / 60)
 _STRINDBERG = julian_day(1849, 1, 22, 8 - _STOCKHOLM[1] / 15)
@@ -86,6 +88,51 @@ def test_wittes_printed_annual_solar_shortcut_and_sidereal_constant():
     assert progressive_year._progressive_year_constant(birth) * 240 == pytest.approx(printed_seconds, abs=5, rel=0)
 
 
+@pytest.mark.requires_ephemeris(content_identity="DE441")
+def test_wittes_1870_source_replays_the_ephemeris_date_and_clock(moira_engine):
+    # Pp. 183–184 name astronomical January 13 at 14h34m Greenwich.
+    birth_noon = julian_day(1870, 1, 13, 12)
+    birth = birth_noon + (14 + 34 / 60) / 24
+    chart = moira_engine.uranian_progressive_year_horoscope(
+        birth, 1895, 53.55, 10, target_jd_ut1=julian_day(1895, 12, 18, 12), factors=(),
+        birth_table_noon_jd_ut1=birth_noon,
+    )
+    assert chart.event is not None
+    worked_noon = birth_noon + 25
+    expected = worked_noon + (12 + 49 / 60 + 1 / 3600) / 24
+    assert calendar_from_jd(expected)[:3] == (1870, 2, 8)
+    assert (chart.event.progressed_jd_ut1 - expected) * 86400 == pytest.approx(0, abs=5)
+    # The entries in Witte's sidereal sum give 10h40m44s after reduction.
+    assert chart.event.progressed_armc_deg * 240 == pytest.approx(10 * 3600 + 40 * 60 + 44, abs=5, rel=0)
+
+
+@pytest.mark.parametrize("hour", [0, 12])
+def test_sidereal_constant_has_no_jump_across_civil_midnight_or_greenwich_noon(hour):
+    boundary = julian_day(1900, 6, 1, hour)
+    before, at, after = (
+        progressive_year._progressive_year_constant(epoch)
+        for epoch in (nextafter(boundary, -inf), boundary, nextafter(boundary, inf))
+    )
+    assert remainder(before - at, 360) == pytest.approx(0, abs=1e-6, rel=0)
+    assert remainder(after - at, 360) == pytest.approx(0, abs=1e-6, rel=0)
+
+
+@pytest.mark.requires_ephemeris(content_identity="DE441")
+def test_event_epoch_and_meridian_are_continuous_at_natal_noon(moira_engine):
+    noon = julian_day(1900, 6, 1, 12)
+    target = julian_day(1926, 5, 14, 12)
+    first, middle, last = (
+        moira_engine.uranian_progressive_year_horoscope(
+            birth, 1926, 53.55, 10, target_jd_ut1=target, factors=(),
+        ).event
+        for birth in (nextafter(noon, -inf), noon, nextafter(noon, inf))
+    )
+    assert first is not None and middle is not None and last is not None
+    for side in (first, last):
+        assert (side.progressed_jd_ut1 - middle.progressed_jd_ut1) * 86400 == pytest.approx(0, abs=0.001)
+        assert remainder(side.progressed_mc_deg - middle.progressed_mc_deg, 360) == pytest.approx(0, abs=1e-5)
+
+
 def test_leap_day_uses_a_sidereal_interpolation_on_a_common_reference_year():
     constant = 257.0
     dates = (julian_day(1912, 2, 28), julian_day(1912, 2, 29), julian_day(1912, 3, 1))
@@ -95,18 +142,74 @@ def test_leap_day_uses_a_sidereal_interpolation_on_a_common_reference_year():
 
 
 @pytest.mark.requires_ephemeris(content_identity="DE441")
-def test_ingress_owns_the_opening_and_excludes_the_closing_instant(moira_engine):
-    chart = uranian_progressive_year_horoscope(_STRINDBERG, 1912, *_STOCKHOLM, factors=(), reader=moira_engine._reader)
+@pytest.mark.parametrize("year", [1912, 2025])
+def test_ingress_owns_first_crossed_sample_and_excludes_next_ingress(moira_engine, year):
+    reader = moira_engine._reader
+    chart = uranian_progressive_year_horoscope(_STRINDBERG, year, *_STOCKHOLM, factors=(), reader=reader)
     assert chart.event is None
+    for boundary in (chart.start_jd_ut1, chart.end_jd_ut1):
+        assert planet_at("Sun", nextafter(boundary, -inf), reader=reader).longitude < 270
+        assert planet_at("Sun", boundary, reader=reader).longitude >= 270
+    next_chart = moira_engine.uranian_progressive_year_horoscope(_STRINDBERG, year + 1, *_STOCKHOLM, factors=())
+    assert chart.end_jd_ut1 == next_chart.start_jd_ut1
     opening = moira_engine.uranian_progressive_year_horoscope(
-        _STRINDBERG, 1912, *_STOCKHOLM, target_jd_ut1=chart.start_jd_ut1, factors=(),
+        _STRINDBERG, year, *_STOCKHOLM, target_jd_ut1=chart.start_jd_ut1, factors=(),
     )
     assert opening.event == opening.opening
+    last = moira_engine.uranian_progressive_year_horoscope(
+        _STRINDBERG, year, *_STOCKHOLM, target_jd_ut1=nextafter(chart.end_jd_ut1, -inf), factors=(),
+    ).event
+    assert last is not None and _longitude(last.transiting, "Sun") < 270
     for outside in (nextafter(chart.start_jd_ut1, -inf), chart.end_jd_ut1):
         with pytest.raises(ValueError, match="half-open"):
             moira_engine.uranian_progressive_year_horoscope(
-                _STRINDBERG, 1912, *_STOCKHOLM, target_jd_ut1=outside, factors=(),
+                _STRINDBERG, year, *_STOCKHOLM, target_jd_ut1=outside, factors=(),
             )
+
+
+def test_capricorn_boundary_owns_the_first_of_equal_longitude_samples(monkeypatch):
+    first = julian_day(1911, 12, 22, 12)
+    collapsed = nextafter(first, inf)
+    crossing = SimpleNamespace(
+        bracket_start_jd_ut=collapsed, bracket_end_jd_ut=collapsed, search_start_jd_ut=first - 1,
+    )
+    monkeypatch.setattr(progressive_year, "_december_capricorn_crossing", lambda year, sun: crossing)
+
+    def longitude(epoch):
+        return 269.99999 if epoch < first else 270
+
+    assert progressive_year._first_capricorn_epoch(1911, longitude) == first
+
+
+@pytest.mark.requires_ephemeris(content_identity="DE441")
+@pytest.mark.parametrize("year", [1912, 1913])
+def test_first_year_opening_at_birth_uses_the_exact_radix(moira_engine, year):
+    initial = moira_engine.uranian_progressive_year_horoscope(_STRINDBERG, year, *_STOCKHOLM, factors=())
+    birth = initial.start_jd_ut1
+    for natal in (nextafter(birth, -inf), birth):
+        chart = moira_engine.uranian_progressive_year_horoscope(
+            natal, year, *_STOCKHOLM, factors=(), target_jd_ut1=birth,
+        )
+        assert chart.opening.progressed_jd_ut1 >= natal
+        if natal == birth:
+            assert chart.event == chart.opening
+            assert chart.opening.progressed_jd_ut1 == birth
+            assert chart.opening.progressed_mc_deg == chart.natal_mc_deg
+            assert chart.opening.solar_arc_deg == 0
+    with pytest.raises(ValueError, match="opening ingress"):
+        moira_engine.uranian_progressive_year_horoscope(nextafter(birth, inf), year, *_STOCKHOLM, factors=())
+
+
+@pytest.mark.parametrize("table_noon", [True, julian_day(1849, 1, 22), julian_day(1849, 1, 24, 12)])
+def test_invalid_birth_table_noon_is_rejected_without_a_reader(monkeypatch, table_noon):
+    def unexpected_reader():
+        pytest.fail("Invalid input requested an ephemeris")
+
+    monkeypatch.setattr(progressive_year, "get_reader", unexpected_reader)
+    with pytest.raises(ValueError, match="birth table noon|Birth table noon"):
+        uranian_progressive_year_horoscope(
+            _STRINDBERG, 1912, *_STOCKHOLM, birth_table_noon_jd_ut1=table_noon,
+        )
 
 
 @pytest.mark.parametrize("birth, year, target", [

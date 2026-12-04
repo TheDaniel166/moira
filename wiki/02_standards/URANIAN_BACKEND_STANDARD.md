@@ -686,20 +686,36 @@ transit confirmations are supplied by the caller. [Witte’s recurrence method a
 `uranian_progressive_year_horoscope(natal_jd_ut1, year, latitude_deg,
 longitude_deg)` opens a personal progressive year at the real Sun’s
 Capricorn ingress in December of `year - 1`. The closing ingress belongs
-to the following year. The opening must be on or after birth. An optional
-`target_jd_ut1` selects an event within that interval. The dates and
-clocks are UT1. [Witte, *Das progressive Jahreshoroskop*, pp. 37–40](https://astrax.de/pdf/37_Das%20progressive%20Jahreshoroskop_1924_AstrBlaetter_37-40.pdf#page=2)
+to the following year. Both boundaries use the first representable UT1
+epoch at which the computed Sun reaches or exceeds 270° in the crossing
+bracket. The opening must be on or after birth. An opening at birth
+uses the exact radix and a zero solar arc. An optional `target_jd_ut1`
+selects an event within that interval. The dates and clocks are UT1.
+[Witte, *Das progressive Jahreshoroskop*, pp. 37–40](https://astrax.de/pdf/37_Das%20progressive%20Jahreshoroskop_1924_AstrBlaetter_37-40.pdf#page=2)
 
-Witte’s sidereal constant takes the Greenwich noon immediately after
-birth and subtracts the sidereal arc from the preceding noon to birth.
-For the event’s month and day, subtract that constant from Greenwich
-noon sidereal time on the natal-year calendar and take the result modulo
-one revolution. Witte reads that fraction of a revolution as the
-progressed clock after Greenwich noon. Moira uses one ephemeris day per
-birthday year to select which noon accompanies that clock. An event on
-February 29 uses an interpolation between the surrounding noon sidereal
-readings when the natal-year calendar has no February 29. The event’s
-actual clock still controls its transits. [Witte, *Berechnung einer Konstante für Tage des progressiven Horoskops*, pp. 183–184](https://astrax.de/pdf/24_Berechnung%20e%20Konstanten%20f%20Tage%20d%20progr%20Horoskops.pdf#page=3)
+For births in the Greenwich morning, Witte’s constant takes the civil
+date’s Greenwich noon reading and subtracts the sidereal arc from the
+preceding noon to birth. Moira carries those two tabular readings
+continuously through the afternoon by interpolating to the next civil
+date’s pair. For the event’s month and day, subtract the constant from
+Greenwich noon sidereal time on the natal-year calendar and take the
+result modulo one revolution. Witte reads that fraction as the progressed
+clock after Greenwich noon. Moira counts one ephemeris day per birthday
+year to select the date. For a historical table that names a different
+birth day, `birth_table_noon_jd_ut1` supplies its Greenwich noon and
+sets the date origin independently of the recorded birth instant.
+February 29 uses an interpolation between the surrounding noon readings
+when absent from the natal-year calendar. The event’s actual clock
+controls its transits. [Witte, *Berechnung einer Konstante für Tage des progressiven Horoskops*, pp. 183–184](https://astrax.de/pdf/24_Berechnung%20e%20Konstanten%20f%20Tage%20d%20progr%20Horoskops.pdf#page=3)
+
+In Witte’s 1870 example, astronomical January 13 at 14h34m after
+Greenwich noon is January 14 at 02:34 UT1. Supply January 13
+at 12:00 UT1 as `birth_table_noon_jd_ut1`. For the December 18,
+1895 event the chart gives **February 8, 1870 at 00:48:59 UT1**.
+Witte’s February 7 at 12h49m01s after noon converts to **February 8
+at 00:49:01 UT1**. The printed sidereal terms add to 34h40m44s,
+or **10h40m44s** after reduction, about one hour below his printed
+total. [Witte’s ephemeris date and clock arithmetic, p. 184](https://astrax.de/pdf/24_Berechnung%20e%20Konstanten%20f%20Tage%20d%20progr%20Horoskops.pdf#page=4)
 
 The result includes the opening, a Greenwich-noon reference when that
 noon lies within the year, and the optional event. The reference uses

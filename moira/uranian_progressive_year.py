@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from calendar import isleap
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction
-from math import ceil, floor
+from math import ceil, floor, inf, nextafter
 
 from .constants import Body
 from .houses import _local_angles_at
@@ -16,7 +16,7 @@ from .spk_reader import KernelReader, get_reader
 from .uranian_houses import UranianHouseFrame, _house_frame, _meridian_cusps
 from .uranian_lunar import UranianLunarProjection, _daily_longitude_projection, _life_year
 from .uranian_pictures import UranianFactor, _degrees
-from .uranian_timing import _factor_names, _layer_factors, _location, _observed, uranian_earth_year_chart
+from .uranian_timing import _december_capricorn_crossing, _factor_names, _layer_factors, _location, _observed
 
 __all__ = [
     "UranianProgressiveYearChart", "UranianProgressiveYearMoment", "uranian_progressive_year_horoscope",
@@ -66,9 +66,15 @@ class UranianProgressiveYearChart:
 
 
 def _progressive_year_constant(natal: float) -> float:
-    prior_noon = floor(natal)
-    birth_sidereal_arc = (greenwich_mean_sidereal_time(natal) - greenwich_mean_sidereal_time(prior_noon)) % 360
-    return (greenwich_mean_sidereal_time(prior_noon + 1) - birth_sidereal_arc) % 360
+    civil_noon = floor(natal + 0.5)
+    previous = greenwich_mean_sidereal_time(civil_noon - 1)
+    table_sum = previous + greenwich_mean_sidereal_time(civil_noon)
+    if natal > civil_noon:
+        # Witte's morning examples use the two noon columns as printed.
+        # Over the afternoon interpolate to the next civil date's columns.
+        next_noon = greenwich_mean_sidereal_time(civil_noon + 1)
+        table_sum += ((next_noon - previous) % 360) * (2 * (natal - civil_noon))
+    return (table_sum - greenwich_mean_sidereal_time(natal)) % 360
 
 
 def _noon_clock(epoch: float, reference_year: int, constant: float) -> float:
@@ -82,12 +88,35 @@ def _noon_clock(epoch: float, reference_year: int, constant: float) -> float:
     return ((sidereal - constant) % 360) / 360
 
 
-def _progressive_epoch(natal: float, target: float, fraction_after_noon: float) -> float:
+def _progressive_epoch(natal: float, target: float, fraction_after_noon: float, table_offset_days: int) -> float:
+    if target == natal:
+        return natal
     age, birthday, next_birthday = _life_year(natal, target)
-    # The one-day-per-year estimate selects the ephemeris date. Witte's
-    # Greenwich-noon index then supplies the clock on that date.
+    # One day per birthday year selects the ephemeris date. The index
+    # supplies the clock; a named table birth noon can shift the date.
     estimate = natal + age + (target - birthday) / (next_birthday - birthday)
-    return floor(estimate - fraction_after_noon + 0.5) + fraction_after_noon
+    noon = floor(estimate - fraction_after_noon + 0.5) + table_offset_days
+    return max(natal, noon + fraction_after_noon)
+
+
+def _first_capricorn_epoch(calendar_year: int, sun_longitude: Callable[[float], float]) -> float:
+    crossing = _december_capricorn_crossing(calendar_year, sun_longitude)
+    low, high = crossing.bracket_start_jd_ut, crossing.bracket_end_jd_ut
+    # The generic solver may collapse the bracket at equality. Reopen its
+    # lower side in case multiple representable epochs share that longitude.
+    if low == high:
+        low = nextafter(high, -inf)
+        if sun_longitude(low) >= _CAPRICORN:
+            low = crossing.search_start_jd_ut
+    if not sun_longitude(low) < _CAPRICORN <= sun_longitude(high):
+        raise ValueError(f"Cannot certify the December {calendar_year} Capricorn ingress bracket")
+    while nextafter(low, inf) < high:
+        middle = low + (high - low) / 2
+        if sun_longitude(middle) < _CAPRICORN:
+            low = middle
+        else:
+            high = middle
+    return high
 
 
 def _solar_shortcut_mc(natal_mc: float, natal_sun: float, solar_arc: float, transit_sun: float) -> float:
@@ -96,7 +125,8 @@ def _solar_shortcut_mc(natal_mc: float, natal_sun: float, solar_arc: float, tran
 
 def uranian_progressive_year_horoscope(
     natal_jd_ut1: float, year: int, latitude_deg: float, longitude_deg: float, *,
-    target_jd_ut1: float | None = None, factors: Iterable[str] | None = None, reader: KernelReader | None = None,
+    target_jd_ut1: float | None = None, factors: Iterable[str] | None = None,
+    birth_table_noon_jd_ut1: float | None = None, reader: KernelReader | None = None,
 ) -> UranianProgressiveYearChart:
     """Cast Witte's personal progressive year at the December Capricorn ingress.
 
@@ -106,6 +136,8 @@ def uranian_progressive_year_horoscope(
     transits in Meridian houses. The progressed positions retain Earth and
     Sun houses and the reciprocal solar projections of his daily chart.
     The original approximate solar MC is returned for comparison.
+    A published birth-table noon can supply the ephemeris date convention
+    for a historical replay while retaining the actual birth instant.
     """
     natal = float(_degrees(natal_jd_ut1, "natal UT1 Julian date"))
     birthplace = _location(latitude_deg, longitude_deg)
@@ -113,27 +145,41 @@ def uranian_progressive_year_horoscope(
     if type(year) is not int or year <= natal_year:
         raise ValueError("Progressive Year must be an integer year after the birth year")
     target = None if target_jd_ut1 is None else float(_degrees(target_jd_ut1, "target UT1 Julian date"))
+    table_offset_days = 0
+    if birth_table_noon_jd_ut1 is not None:
+        table_noon = float(_degrees(birth_table_noon_jd_ut1, "birth table noon"))
+        if not table_noon.is_integer() or abs(table_noon - natal) >= 1:
+            raise ValueError("Birth table noon must be a Greenwich noon less than one day from birth")
+        table_offset_days = int(table_noon) - floor(natal + 0.5)
     names = tuple(dict.fromkeys((*_factor_names(factors), Body.SUN, Body.MOON)))
     reader = reader if reader is not None else get_reader()
-    earth_year = uranian_earth_year_chart(year, birthplace[1], factors=(Body.SUN,), reader=reader)
-    start, end = earth_year.start_jd_ut1, earth_year.end_jd_ut1
+
+    def sun_longitude(jd_ut1: float) -> float:
+        return planet_at(Body.SUN, jd_ut1, reader=reader).longitude
+
+    start = _first_capricorn_epoch(year - 1, sun_longitude)
+    end = _first_capricorn_epoch(year, sun_longitude)
     if start < natal:
         raise ValueError("Progressive Year's opening ingress must be at or after the birth instant")
     if target is not None and not start <= target < end:
         raise ValueError("Target must be inside the half-open Progressive Year")
 
-    natal_sun = planet_at(Body.SUN, natal, reader=reader).longitude
+    natal_sun = sun_longitude(natal)
     natal_mc = _local_angles_at(natal, *birthplace).mc
     constant = _progressive_year_constant(natal)
+
+    def epoch_for(real: float, fraction: float | None = None) -> float:
+        clock = _noon_clock(real, natal_year, constant) if fraction is None else fraction
+        return _progressive_epoch(natal, real, clock, table_offset_days)
 
     def moment(real: float, progressed_epoch: float) -> UranianProgressiveYearMoment:
         angles = _local_angles_at(progressed_epoch, *birthplace)
         progressed = _observed(progressed_epoch, birthplace, names, reader)
         transiting = _observed(real, birthplace, names, reader)
-        # Own the opening on the exact ingress, as in the Earth Year wheel.
+        # The fixed Earth wheel labels the certified boundary as 0 Capricorn.
         if real == start:
             transiting[Body.SUN] = float(_CAPRICORN)
-        solar_arc = (progressed[Body.SUN] - natal_sun) % 360
+        solar_arc = 0.0 if progressed_epoch == natal else (progressed[Body.SUN] - natal_sun) % 360
         sun = Fraction(progressed[Body.SUN])
         mc = Fraction(angles.mc)
         symbolic = {name: (name, Fraction(value)) for name, value in progressed.items()}
@@ -152,21 +198,19 @@ def uranian_progressive_year_horoscope(
             ),
         )
 
-    opening = moment(start, _progressive_epoch(natal, start, _noon_clock(start, natal_year, constant)))
+    opening = moment(start, epoch_for(start))
     noon_reference = None
     previous_clock = _noon_clock(ceil(start) - 1, natal_year, constant)
     for noon in range(ceil(start), ceil(end)):
         clock = _noon_clock(noon, natal_year, constant)
         if clock < previous_clock:
             # First real Greenwich noon after the index wraps to ephemeris noon.
-            noon_reference = moment(float(noon), _progressive_epoch(natal, noon, 0.0))
+            noon_reference = moment(float(noon), epoch_for(noon, 0.0))
             break
         previous_clock = clock
     event = None
     if target is not None:
-        event = opening if target == start else moment(
-            target, _progressive_epoch(natal, target, _noon_clock(target, natal_year, constant)),
-        )
+        event = opening if target == start else moment(target, epoch_for(target))
     return UranianProgressiveYearChart(
         year, start, end, natal, birthplace, natal_sun, natal_mc, constant, opening, noon_reference, event,
     )

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from calendar import isleap
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from math import floor
@@ -18,7 +18,7 @@ from .midpoints import _VALID_DIALS
 from .nodes import mean_node, true_node
 from .planets import all_planets_at, planet_at
 from .spk_reader import KernelReader, get_reader
-from .transits import TransitComputationPolicy, _solar_crossing_in_window
+from .transits import CrossingSearchTruth, TransitComputationPolicy, _solar_crossing_in_window
 from .uranian import UranianBody, all_uranian_at, uranian_at
 from .uranian_houses import UranianHouseFrame, _house_frame
 from .uranian_pictures import (
@@ -354,6 +354,18 @@ def _earth_year_meridian(greenwich: float, obliquity: float, longitude: float) -
     return armc, _mc_from_armc(armc, obliquity)
 
 
+def _december_capricorn_crossing(
+    calendar_year: int, sun_longitude: Callable[[float], float],
+) -> CrossingSearchTruth:
+    crossing = _solar_crossing_in_window(
+        _CAPRICORN, sun_longitude, julian_day(calendar_year, 12, 15),
+        julian_day(calendar_year + 1, 1, 1), TransitComputationPolicy(),
+    )
+    if crossing is None:
+        raise ValueError(f"No tropical Capricorn ingress found in December {calendar_year}")
+    return crossing
+
+
 def uranian_earth_year_chart(
     year: int,
     longitude_deg: float = 0.0,
@@ -377,20 +389,12 @@ def uranian_earth_year_chart(
         raise ValueError("Earth Year factors use the fixed Earth wheel. Use local_mc_deg for the local Meridian.")
     names = tuple(dict.fromkeys((*names, Body.SUN)))
     reader = reader if reader is not None else get_reader()
-    policy = TransitComputationPolicy()
 
     def sun_longitude(jd_ut1: float) -> float:
         return planet_at(Body.SUN, jd_ut1, reader=reader).longitude
 
-    def december_ingress(calendar_year: int) -> float:
-        crossing = _solar_crossing_in_window(
-            _CAPRICORN, sun_longitude, julian_day(calendar_year, 12, 15), julian_day(calendar_year + 1, 1, 1), policy,
-        )
-        if crossing is None:
-            raise ValueError(f"No tropical Capricorn ingress found in December {calendar_year}")
-        return crossing.crossing_jd_ut
-
-    start, end = december_ingress(year - 1), december_ingress(year)
+    start = _december_capricorn_crossing(year - 1, sun_longitude).crossing_jd_ut
+    end = _december_capricorn_crossing(year, sun_longitude).crossing_jd_ut
     greenwich = _local_angles_at(start, 0.0, 0.0)
     armc, mc = _earth_year_meridian(greenwich.armc, greenwich.obliquity, longitude)
     positions = _observed(start, (0.0, 0.0), names, reader)

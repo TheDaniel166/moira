@@ -705,11 +705,12 @@ Canon: Moira Sovereign Facade Architecture; Hellenistic and medieval
     def uranian_progressive_year_horoscope(
         self, natal_jd_ut1: float, year: int, latitude_deg: float, longitude_deg: float, *,
         target_jd_ut1: float | None = None, factors: Iterable[str] | None = None,
+        birth_table_noon_jd_ut1: float | None = None,
     ) -> UranianProgressiveYearChart:
         """Cast Witte's personal progressive year at the Capricorn ingress."""
         return _facade_module().uranian_progressive_year_horoscope(
             natal_jd_ut1, year, latitude_deg, longitude_deg, target_jd_ut1=target_jd_ut1,
-            factors=factors, reader=self._reader,
+            factors=factors, birth_table_noon_jd_ut1=birth_table_noon_jd_ut1, reader=self._reader,
         )
 
     def uranian_synodic_lunation(self, natal_jd_ut1: float, ordinal: int = 0) -> UranianSynodicLunation:
