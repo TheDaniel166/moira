@@ -680,3 +680,73 @@ groups give **18°06′ Libra** at the printed precision when using the
 stated 18°02′ Scorpio mean for the wedding group. Moira keeps fractional
 arcminutes through the intermediate means. Group membership and any
 transit confirmations are supplied by the caller. [Witte’s recurrence method and worked arithmetic, pp. 14–17](https://www.astrax.de/pdf/11_Die%20Bestimmung%20der%20unbekannten%20Geburtszeit.pdf#page=7)
+
+## 16. Witte’s Progressive Year Horoscope
+
+`uranian_progressive_year_horoscope(natal_jd_ut1, year, latitude_deg,
+longitude_deg)` opens a personal progressive year at the real Sun’s
+Capricorn ingress in December of `year - 1`. The closing ingress belongs
+to the following year. The opening must be on or after birth. An optional
+`target_jd_ut1` selects an event within that interval. The dates and
+clocks are UT1. [Witte, *Das progressive Jahreshoroskop*, pp. 37–40](https://astrax.de/pdf/37_Das%20progressive%20Jahreshoroskop_1924_AstrBlaetter_37-40.pdf#page=2)
+
+Witte’s sidereal constant takes the Greenwich noon immediately after
+birth and subtracts the sidereal arc from the preceding noon to birth.
+For the event’s month and day, subtract that constant from Greenwich
+noon sidereal time on the natal-year calendar and take the result modulo
+one revolution. Witte reads that fraction of a revolution as the
+progressed clock after Greenwich noon. Moira uses one ephemeris day per
+birthday year to select which noon accompanies that clock. An event on
+February 29 uses an interpolation between the surrounding noon sidereal
+readings when the natal-year calendar has no February 29. The event’s
+actual clock still controls its transits. [Witte, *Berechnung einer Konstante für Tage des progressiven Horoskops*, pp. 183–184](https://astrax.de/pdf/24_Berechnung%20e%20Konstanten%20f%20Tage%20d%20progr%20Horoskops.pdf#page=3)
+
+The result includes the opening, a Greenwich-noon reference when that
+noon lies within the year, and the optional event. The reference uses
+the first Greenwich noon at or after the daily index wraps, paired
+with the exact ephemeris noon used for the table. Each
+moment places the transits in equatorially projected Meridian houses
+anchored to the progressed local MC. It also returns the progressed
+positions in the fixed Earth houses and in Sun houses, with the
+progressed Sun on the fourth cusp. Following Witte’s daily-chart
+tables, the reciprocal rotations take the progressed Sun to
+0° Capricorn and 0° Capricorn to the progressed Sun. Both sets are
+reflected about the Cancer–Capricorn axis. The solar shortcut advances
+the natal MC by the solar arc and the transiting Sun’s displacement
+from the natal Sun. The two Meridian values are available separately.
+[Witte, *Das Tageshoroskop*, pp. 26–28](https://astrax.de/pdf/33_Das%20Tageshoroskop_AstrBlaetter_1924_26-28.pdf#page=2) ·
+[Witte’s shortcut and Strindberg calculations, pp. 39–40](https://astrax.de/pdf/37_Das%20progressive%20Jahreshoroskop_1924_AstrBlaetter_37-40.pdf#page=4)
+
+For August Strindberg, Witte separately gives 08:00 in Stockholm on
+January 22, 1849. The replay uses local mean time with longitude
+18°04′ E and latitude 59°20′ N. The 1912 year opens on December 22,
+1911, the date used in the check on p. 40. DE441 gives the progressed
+Sun at opening as **5°26′ Aries** and the solar arc as **63°13′**.
+The indexed reference is April 11, 1912, paired with March 26, 1849
+at Greenwich noon. Its progressed Sun and Moon are **5°44′ Aries**
+and **1°22′ Taurus**. With the May 14 death date sampled at noon UT1,
+the clock maps to **14:12 UT1** on March 26, 1849. Witte gives
+**14:08**. The local progressed MC is **27°21′ Taurus** against his
+**27°22′**. [Witte’s birth data and event, *Das Erdhoroskop*, p. 205](https://astrax.de/pdf/28_Das%20Erdhoroskop.pdf#page=5) ·
+[Printed year and event calculation, pp. 38–40](https://astrax.de/pdf/37_Das%20progressive%20Jahreshoroskop_1924_AstrBlaetter_37-40.pdf#page=3)
+
+Witte’s printed natal MC of 2°50′ Sagittarius gives his opening
+shortcut of **3°50′ Capricorn** using the printed solar arc. The
+08:00 Stockholm replay gives a natal MC of **3°32′ Sagittarius**,
+an opening solar shortcut of **4°32′ Capricorn**, and a sidereally
+calculated opening MC of **3°13′ Capricorn**. At the April 11 noon
+reference, the computed MC is **23°39′ Aries**. Witte’s approximation
+using 79 calendar days gives **25°21′ Aries**.
+[Witte’s approximate Meridian checks, pp. 39–40](https://astrax.de/pdf/37_Das%20progressive%20Jahreshoroskop_1924_AstrBlaetter_37-40.pdf#page=4)
+
+```python
+from moira import Moira
+from moira.julian import julian_day
+
+longitude = 18 + 4 / 60
+birth = julian_day(1849, 1, 22, 8 - longitude / 15)
+chart = Moira().uranian_progressive_year_horoscope(
+    birth, 1912, 59 + 20 / 60, longitude,
+    target_jd_ut1=julian_day(1912, 5, 14, 12),
+)
+```

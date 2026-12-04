@@ -202,6 +202,9 @@ from .uranian_lunar import (
     UranianLunarProjection, UranianLunarProjectionPoint, UranianSynodicLunation,
     uranian_daily_lunar_chart, uranian_lunation_profection, uranian_synodic_lunation,
 )
+from .uranian_progressive_year import (
+    UranianProgressiveYearChart, UranianProgressiveYearMoment, uranian_progressive_year_horoscope,
+)
 from .uranian_rectification import (
     UranianRectificationOperand, UranianRectificationEquation, UranianRectificationContact,
     UranianRectificationRow, UranianRectificationCandidate, UranianRectificationResult,
@@ -485,6 +488,7 @@ _CLASSICAL_OWN: list[str] = [
     "UranianDailyLunarChart", "UranianLunationPhase", "UranianLunationProfection",
     "UranianLunarProjection", "UranianLunarProjectionPoint", "UranianSynodicLunation",
     "uranian_daily_lunar_chart", "uranian_lunation_profection", "uranian_synodic_lunation",
+    "UranianProgressiveYearChart", "UranianProgressiveYearMoment", "uranian_progressive_year_horoscope",
     "UranianRectificationOperand", "UranianRectificationEquation", "UranianRectificationContact",
     "UranianRectificationRow", "UranianRectificationCandidate", "UranianRectificationResult",
     "UranianRectificationSolarWitness", "UranianRectificationSolarEstimate",

@@ -93,7 +93,7 @@ class UranianLunarProjectionPoint:
 
 @dataclass(frozen=True, slots=True)
 class UranianLunarProjection:
-    """One direction of the lunar comparison on a stated meridian axis."""
+    """One direction of a daily-chart comparison on a stated meridian axis."""
 
     name: str
     rotation_deg: float
@@ -257,6 +257,21 @@ def uranian_lunation_profection(
     return UranianLunationProfection(lunation, event, start, end, epoch, sun, moon, arc, radix, directed)
 
 
+def _daily_longitude_projection(
+    name: str, delta: Fraction, reference: Fraction, positions: Mapping[str, tuple[str, Fraction]],
+) -> UranianLunarProjection:
+    points = tuple(
+        UranianLunarProjectionPoint(
+            label, _display_longitude(value, _CIRCLE), _display_longitude(value + delta, _CIRCLE),
+            _display_longitude(2 * reference - value - delta, _CIRCLE),
+        )
+        for label, value in positions.values()
+    )
+    return UranianLunarProjection(
+        name, _display_longitude(delta, _CIRCLE), _display_longitude(reference, _CIRCLE), points,
+    )
+
+
 def _daily_lunar_geometry(
     inputs: Mapping[str, float], obliquity: float,
 ) -> tuple[float, tuple[UranianHouseFrame, ...], tuple[UranianLunarProjection, ...]]:
@@ -271,24 +286,13 @@ def _daily_lunar_geometry(
         _house_frame("ascendant", asc, 1, positions),
         _house_frame("meridian", mc, 10, positions, cusps=_meridian_cusps(mc, obliquity)),
     )
-    projections = []
-    for name, delta, reference in (
-        ("moon_to_cancer", 90 - moon, Fraction(90)),
-        ("cancer_to_moon", moon - 90, Fraction(90)),
-        ("moon_opposite_sun", sun + 180 - moon, sun),
-        ("sun_opposite_moon", moon + 180 - sun, sun),
-    ):
-        points = tuple(
-            UranianLunarProjectionPoint(
-                label, _display_longitude(value, _CIRCLE), _display_longitude(value + delta, _CIRCLE),
-                _display_longitude(2 * reference - value - delta, _CIRCLE),
-            )
-            for label, value in positions.values()
-        )
-        projections.append(UranianLunarProjection(
-            name, _display_longitude(delta, _CIRCLE), _display_longitude(reference, _CIRCLE), points,
-        ))
-    return _display_longitude(place, _CIRCLE), frames, tuple(projections)
+    projections = (
+        _daily_longitude_projection("moon_to_cancer", 90 - moon, Fraction(90), positions),
+        _daily_longitude_projection("cancer_to_moon", moon - 90, Fraction(90), positions),
+        _daily_longitude_projection("moon_opposite_sun", sun + 180 - moon, sun, positions),
+        _daily_longitude_projection("sun_opposite_moon", moon + 180 - sun, sun, positions),
+    )
+    return _display_longitude(place, _CIRCLE), frames, projections
 
 
 def uranian_daily_lunar_chart(

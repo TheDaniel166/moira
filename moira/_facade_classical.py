@@ -26,6 +26,7 @@ from .huber_rays import HuberSevenRays
 from .lifeclock import LifeClockResult
 from .uranian_houses import UranianHouseProfile
 from .uranian_lunar import UranianDailyLunarChart, UranianLunationProfection, UranianSynodicLunation
+from .uranian_progressive_year import UranianProgressiveYearChart
 from .uranian_rectification import (
     UranianRectificationEquation, UranianRectificationResult,
     UranianRectificationSolarEstimate, UranianRectificationSolarWitness,
@@ -104,7 +105,7 @@ Canon: Moira Sovereign Facade Architecture; Hellenistic and medieval
     "scope": "class",
     "id": "moira._facade_classical.ClassicalFacadeMixin",
     "risk": "medium",
-    "api": {"frozen": ["lots", "evaluate_lots", "hellenistic_chart_profile", "horary_evidence_at", "dignities", "solar_proximity_truth", "planetary_solar_phase_truth", "besieging_truth", "mutual_receptions", "astrodynes", "astrodynes_from_geometry", "normal_progressed_astrodynes", "practical_progressed_astrodynes", "progressed_astrodynes_geometry", "progressed_astrodynes_chart", "progressed_astrodyne_dated_aspect", "progressed_astrodyne_major_relation", "progressed_astrodyne_accessory_relation", "progressed_astrodyne_reenforcement", "progressed_astrodyne_total_influence", "progressed_astrodyne_compound_total_influence", "midpoints", "midpoints_to_point", "uranian_picture_profile", "uranian_discover_axes", "uranian_house_profile", "uranian_earth_year_chart", "uranian_synodic_lunation", "uranian_lunation_profection", "uranian_daily_lunar_chart", "uranian_birth_time_rectification", "uranian_rectification_solar_estimate", "uranian_forecast_profile", "uranian_personal_daily_horoscope", "uranian_activation_search", "harmonic", "harmonic_transit_forecast", "profection", "profection_activation_truth", "firdaria", "decennials", "decennial_sequence_truth", "current_decennials", "zodiacal_releasing", "zr_fortune_angularity_truth", "vimshottari_dasha", "vimshottari_dasha_by_nakshatra_time", "almuten_of_degree", "almuten_figuris", "huber_house_chart", "huber_moon_node_chart", "huber_click_horoscope", "huber_integration_chart", "huber_family_model", "huber_dynamic_counting", "huber_dynamic_quadrants", "huber_partner_dynamic_quadrants", "huber_local_horoscope", "huber_local_age_point", "huber_seven_rays", "huber_lifeclock", "huber_nodal_age_point", "huber_temperament_age_point", "huber_house_zones", "huber_age_point", "huber_age_point_contacts", "huber_dynamic_intensity", "huber_intensity_at", "huber_chart_intensity_profile", "nine_parts"], "internal": []},
+    "api": {"frozen": ["lots", "evaluate_lots", "hellenistic_chart_profile", "horary_evidence_at", "dignities", "solar_proximity_truth", "planetary_solar_phase_truth", "besieging_truth", "mutual_receptions", "astrodynes", "astrodynes_from_geometry", "normal_progressed_astrodynes", "practical_progressed_astrodynes", "progressed_astrodynes_geometry", "progressed_astrodynes_chart", "progressed_astrodyne_dated_aspect", "progressed_astrodyne_major_relation", "progressed_astrodyne_accessory_relation", "progressed_astrodyne_reenforcement", "progressed_astrodyne_total_influence", "progressed_astrodyne_compound_total_influence", "midpoints", "midpoints_to_point", "uranian_picture_profile", "uranian_discover_axes", "uranian_house_profile", "uranian_earth_year_chart", "uranian_progressive_year_horoscope", "uranian_synodic_lunation", "uranian_lunation_profection", "uranian_daily_lunar_chart", "uranian_birth_time_rectification", "uranian_rectification_solar_estimate", "uranian_forecast_profile", "uranian_personal_daily_horoscope", "uranian_activation_search", "harmonic", "harmonic_transit_forecast", "profection", "profection_activation_truth", "firdaria", "decennials", "decennial_sequence_truth", "current_decennials", "zodiacal_releasing", "zr_fortune_angularity_truth", "vimshottari_dasha", "vimshottari_dasha_by_nakshatra_time", "almuten_of_degree", "almuten_figuris", "huber_house_chart", "huber_moon_node_chart", "huber_click_horoscope", "huber_integration_chart", "huber_family_model", "huber_dynamic_counting", "huber_dynamic_quadrants", "huber_partner_dynamic_quadrants", "huber_local_horoscope", "huber_local_age_point", "huber_seven_rays", "huber_lifeclock", "huber_nodal_age_point", "huber_temperament_age_point", "huber_house_zones", "huber_age_point", "huber_age_point_contacts", "huber_dynamic_intensity", "huber_intensity_at", "huber_chart_intensity_profile", "nine_parts"], "internal": []},
     "state": {"mutable": false, "owners": []},
     "effects": {"signals_emitted": [], "io": [], "mutation": "none"},
     "concurrency": {"thread": "pure_computation", "cross_thread_calls": "safe_read_only"},
@@ -699,6 +700,16 @@ Canon: Moira Sovereign Facade Architecture; Hellenistic and medieval
         """Cast Witte's December ingress chart and project its local Meridian."""
         return _facade_module().uranian_earth_year_chart(
             year, longitude_deg, factors=factors, reader=self._reader,
+        )
+
+    def uranian_progressive_year_horoscope(
+        self, natal_jd_ut1: float, year: int, latitude_deg: float, longitude_deg: float, *,
+        target_jd_ut1: float | None = None, factors: Iterable[str] | None = None,
+    ) -> UranianProgressiveYearChart:
+        """Cast Witte's personal progressive year at the Capricorn ingress."""
+        return _facade_module().uranian_progressive_year_horoscope(
+            natal_jd_ut1, year, latitude_deg, longitude_deg, target_jd_ut1=target_jd_ut1,
+            factors=factors, reader=self._reader,
         )
 
     def uranian_synodic_lunation(self, natal_jd_ut1: float, ordinal: int = 0) -> UranianSynodicLunation:
