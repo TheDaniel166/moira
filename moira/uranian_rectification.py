@@ -25,6 +25,8 @@ _ALTONA = "https://www.astrax.de/pdf/11_Die%20Bestimmung%20der%20unbekannten%20G
 _HAMBURG = "https://astrologiewslforum.astrax.de/viewtopic.php?t=464#p982"
 _DIALS = (360, 180, 90, 45, 22.5)
 _FIXED_NATAL_FACTORS = ("Moon", "ASC", "MC")
+# Resolve individual factor motion on short stencils before folding a sum.
+_MAX_SCAN_STEP_MINUTES = 5.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -204,11 +206,28 @@ class _EquationSample:
     right: Fraction
     progressed_jd: float | None
     arc: Fraction | None
+    variable_longitudes: tuple[Fraction, ...]
+
+
+def _variable_terms(equation: UranianRectificationEquation) -> tuple[tuple[_Layer, str, int], ...]:
+    counts = Counter(equation.left)
+    counts.subtract(equation.right)
+    coefficients: Counter[tuple[_Layer, str]] = Counter()
+    for op, count in counts.items():
+        if op.layer == "transiting" or op.name == "Aries Point":
+            continue
+        if op.layer == "directed":
+            coefficients["natal", op.name] += count
+            coefficients["progressed", "Sun"] += count
+            coefficients["natal", "Sun"] -= count
+        else:
+            coefficients[op.layer, op.name] += count
+    return tuple((layer, name, count) for (layer, name), count in coefficients.items() if count)
 
 
 def _equation_sampler(
     equation: UranianRectificationEquation, natal_at: Callable[[float], dict[str, float]],
-    birthplace: tuple[float, float], reader: KernelReader,
+    birthplace: tuple[float, float], reader: KernelReader, terms: tuple[tuple[_Layer, str, int], ...],
 ) -> Callable[[float], _EquationSample]:
     operands = (*equation.left, *equation.right)
     event = float(equation.event_jd_ut1)
@@ -243,7 +262,8 @@ def _equation_sampler(
                 values.append(longitude)
             return sum(values, Fraction())
 
-        return _EquationSample(total(equation.left), total(equation.right), epoch, arc)
+        variable_longitudes = tuple(Fraction(layers[layer][name]) for layer, name, _ in terms)
+        return _EquationSample(total(equation.left), total(equation.right), epoch, arc, variable_longitudes)
 
     return sample
 
@@ -259,37 +279,36 @@ def _row(equation: UranianRectificationEquation, sample: _EquationSample) -> Ura
 
 def _search_equation(
     equation: UranianRectificationEquation, start: float, end: float,
-    sample: Callable[[float], _EquationSample], policy: _FixedScanPolicy,
+    sample: Callable[[float], _EquationSample], policy: _FixedScanPolicy, weights: tuple[int, ...],
 ) -> UranianRectificationContact:
-    counts = Counter(equation.left)
-    counts.subtract(equation.right)
-    coefficients: Counter[tuple[str, str]] = Counter()
-    for op, count in counts.items():
-        if op.layer == "transiting" or op.name == "Aries Point":
-            continue
-        if op.layer == "directed":
-            coefficients["natal", op.name] += count
-            coefficients["progressed", "Sun"] += count
-            coefficients["natal", "Sun"] -= count
-        else:
-            coefficients[op.layer, op.name] += count
-    varies = any(coefficients.values())
+    varies = bool(weights)
     if start == end or not varies:
         row = _row(equation, sample(start))
         exact = (start,) if varies and row.signed_offset_deg == 0 else ()
         windows = (UranianActivationWindow(start, end, "clipped", "clipped"),) if row.within_orb else ()
         return UranianRectificationContact(equation, exact, windows, 1, True, ())
 
-    def phase(jd: float) -> float:
+    def phase(jd: float) -> Fraction:
         parts = sample(jd)
-        return _display_longitude(parts.left - parts.right, _CIRCLE)
+        return parts.left - parts.right
+
+    def phase_motion(before: float, after: float) -> tuple[Fraction, Fraction]:
+        start_angles = sample(before).variable_longitudes
+        end_angles = sample(after).variable_longitudes
+        increments = tuple(
+            weight * _signed_offset(b - a, _CIRCLE)
+            for a, b, weight in zip(start_angles, end_angles, weights, strict=True)
+        )
+        return sum(increments, Fraction()), sum(map(abs, increments), Fraction())
 
     dial = Fraction(equation.dial_deg)
     start_phase = Fraction(equation.angle_deg) % dial
-    full_orb = Fraction(equation.orb_deg) == dial / 2
-    orb = 0.0 if full_orb else float(equation.orb_deg)
-    targets = tuple((float(start_phase + i * dial), 0.0, orb) for i in range(int(_CIRCLE / dial)))
-    scan = _scan_fixed_aspects(phase, targets, ((start, end, "clipped", "clipped"),), policy)
+    orb = Fraction(equation.orb_deg)
+    full_orb = orb == dial / 2
+    targets = tuple((start_phase + i * dial, 0, 0 if full_orb else orb) for i in range(int(_CIRCLE / dial)))
+    scan = _scan_fixed_aspects(
+        phase, targets, ((start, end, "clipped", "clipped"),), policy, exact_phase=True, phase_motion=phase_motion,
+    )
     windows = (
         (UranianActivationWindow(start, end, "clipped", "clipped"),) if full_orb
         else tuple(UranianActivationWindow(w.start, w.end, w.entry_status, w.exit_status) for w in scan.windows)
@@ -311,7 +330,9 @@ def uranian_birth_time_rectification(
     birthday year, with the fraction of the actual year; directions use
     the resulting solar arc. Return every witnessed contact and compare the
     hypotheses at their exact times, window edges and window midpoints.
-    The finite scan retains its coverage status for each equation.
+    The finite scan limits the initial sampling step to five minutes and
+    subdivides based on the unfolded motion of the equation's operands.
+    Each equation retains its coverage status.
     """
     start = float(_degrees(birth_start_jd_ut1, "birth start UT1 Julian date"))
     end = float(_degrees(birth_end_jd_ut1, "birth end UT1 Julian date"))
@@ -342,13 +363,21 @@ def uranian_birth_time_rectification(
     def natal_at(birth: float) -> dict[str, float]:
         return _observed(birth, birthplace, names, reader)
 
-    samplers = tuple(_equation_sampler(eq, natal_at, birthplace, reader) for eq in equations)
+    terms = tuple(_variable_terms(eq) for eq in equations)
+    samplers = tuple(
+        _equation_sampler(eq, natal_at, birthplace, reader, variables)
+        for eq, variables in zip(equations, terms, strict=True)
+    )
     policy = _FixedScanPolicy(
-        step_days=step / 1440, time_tolerance_days=0.25 / 86400, angular_tolerance_deg=2e-5,
+        step_days=min(step, _MAX_SCAN_STEP_MINUTES) / 1440,
+        time_tolerance_days=0.25 / 86400, angular_tolerance_deg=2e-5,
         curvature_tolerance_deg=0.1, max_evaluations=max_evaluations, max_subdivisions=max_evaluations,
         max_depth=18, velocity_step_days=1 / 1440, stationary_rate_tolerance=2e-5,
     )
-    contacts = tuple(_search_equation(eq, start, end, sample, policy) for eq, sample in zip(equations, samplers, strict=True))
+    contacts = tuple(
+        _search_equation(eq, start, end, sample, policy, tuple(count for _, _, count in variables))
+        for eq, sample, variables in zip(equations, samplers, terms, strict=True)
+    )
     trials = {start, end}
     for contact in contacts:
         trials.update(contact.exact_jd_ut1)

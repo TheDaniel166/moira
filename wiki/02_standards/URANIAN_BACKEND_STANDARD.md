@@ -610,7 +610,7 @@ events and the hypotheses to test. Each hypothesis specifies a date, the
 factors on both sides, their chart layers, a target angle, a dial, and
 an orb. Factors may repeat, as when Witte compared a sum with twice the
 natal Ascendant. [Witte’s Altona example, pp. 9–13](https://www.astrax.de/pdf/11_Die%20Bestimmung%20der%20unbekannten%20Geburtszeit.pdf#page=2) ·
-[Witte’s 1929 study-night transcript](https://astrologiewslforum.astrax.de/viewtopic.php?t=464#p982)
+[Witte’s July 25, 1929 study-night transcript](https://astrologiewslforum.astrax.de/viewtopic.php?t=464#p982)
 
 The search tests `sum(left) − sum(right) = angle` modulo the selected
 dial. The orb applies to the full sums. Use the 180° dial for doubled
@@ -626,11 +626,14 @@ finite scan status. Trial births include the search endpoints, exact
 contacts, and each orb window’s edges and midpoint. Each trial includes
 the natal Moon, Ascendant, and Midheaven, with a residual for every
 equation so callers can assess agreement across events. A constant
-equation can cover the whole search window. Root and edge times have
-numerical tolerance. The row’s inclusive orb flag compares the computed
-positions at that time, so a numerically refined boundary may sample just
-outside the orb. A scan that exhausts its budget reports incomplete
-coverage.
+equation can cover the whole search window. The initial step is at most
+five minutes. The scan subdivides further when the component motions
+would obscure turns in the summed angle. Orb windows and candidate
+flags use the same inclusive comparison on the computed positions.
+Root and edge times have numerical tolerance. With zero orb, a
+numerically refined contact yields a point window only if its sampled
+positions satisfy the equation exactly. A scan that exhausts its budget
+or cannot resolve an edge reports incomplete coverage.
 
 ```python
 from moira import Moira, UranianRectificationEquation, UranianRectificationOperand

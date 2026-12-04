@@ -72,10 +72,10 @@ class _UnresolvedMotion(ValueError):
 
 def _delta(a, b):
     delta = a - b
-    if delta >= 180.0:
-        return (a - 360.0) - b
-    if delta < -180.0:
-        return a - (b - 360.0)
+    if delta >= 180:
+        return (a - 360) - b
+    if delta < -180:
+        return a - (b - 360)
     return delta
 
 
@@ -112,7 +112,7 @@ def _bisect_scalar(function, low, high, time_tolerance, value_tolerance, *, in_o
     raise ValueError("root refinement did not converge")
 
 
-def _orb_windows(residual, times, orb, target_index, start_clip, end_clip, policy, reasons):
+def _orb_windows(residual, times, orb, target_index, start_clip, end_clip, policy, reasons, *, exact_phase):
     """Build connected windows from inclusive samples and bracketed transitions."""
     def distance_from_edge(t):
         return abs(residual(t)) - orb
@@ -158,23 +158,30 @@ def _orb_windows(residual, times, orb, target_index, start_clip, end_clip, polic
             if start is not None and end is not None:
                 if start == end and previous_value < 0:
                     reasons.add("unresolved_orb_boundary")
+                    if exact_phase:
+                        yield _FixedWindow(target_index, start, end, entry_status, "found")
                 else:
                     yield _FixedWindow(target_index, start, end, entry_status, "found")
             start = None
         previous_value = value
     if start == high and previous_value < 0:
         reasons.add("unresolved_orb_boundary")
+        if exact_phase:
+            yield _FixedWindow(target_index, high, high, entry_status, end_clip)
     elif start is not None:
         yield _FixedWindow(target_index, start, high, entry_status, "found" if previous_value == 0 else end_clip)
 
 
-def _scan_fixed_aspects(evaluator, targets, intervals, policy):
+def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=False, phase_motion=None):
     """Search directed ``(longitude, angle, orb)`` targets on covered intervals.
 
     Each interval is ``(start, end, start_clip_status, end_clip_status)``.
     Root and orb searches never leave it. Stationary touches are accepted
     only after refining a zero of the finite-difference angular velocity and
     verifying the exact residual. Unresolved extrema are reported explicitly.
+    Exact phase preserves the caller's arithmetic through orb comparisons.
+    A composite mover may supply signed and total component travel between
+    adjacent evaluations to detect motion that aliases on the full circle.
     """
     cache = {}
     subdivisions = 0
@@ -185,11 +192,20 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy):
         if jd not in cache:
             if len(cache) >= policy.max_evaluations:
                 raise _ScanBudgetExhausted
-            value = float(evaluator(jd))
+            value = evaluator(jd)
+            if not exact_phase:
+                value = float(value)
             if not math.isfinite(value):
                 raise ValueError("canonical mover returned nonfinite longitude")
-            cache[jd] = value % 360.0
+            cache[jd] = value % 360
         return cache[jd]
+
+    def movement(a, b):
+        va, vb = longitude(a), longitude(b)
+        if phase_motion is not None:
+            return phase_motion(a, b)
+        increment = _delta(vb, va)
+        return increment, abs(increment)
 
     for low, high, start_clip, end_clip in intervals:
         interval_passes, interval_windows = [], []
@@ -205,10 +221,10 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy):
             while pending:
                 a, b, depth = pending.pop()
                 m = a / 2 + b / 2
-                va, vm, vb = longitude(a), longitude(m), longitude(b)
                 knots.update((a, m, b))
-                first, second = _delta(vm, va), _delta(vb, vm)
-                ambiguous = max(abs(first), abs(second)) >= 45 or abs(second - first) > policy.curvature_tolerance_deg
+                first, first_travel = movement(a, m)
+                second, second_travel = movement(m, b)
+                ambiguous = max(first_travel, second_travel) >= 45 or abs(second - first) > policy.curvature_tolerance_deg
                 if ambiguous:
                     if depth >= policy.max_depth or m in (a, b):
                         reasons.add("subdivision_depth_exhausted")
@@ -221,27 +237,25 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy):
 
             def velocity(t):
                 h = min(policy.velocity_step_days, (high - low) / 4)
-                phase = longitude(t)
+                longitude(t)
                 while t + h != t and t - h != t:
                     if t - h < low:
-                        neighbor = longitude(t + h)
-                        first = _delta(neighbor, phase)
-                        second = _delta(longitude(t + 2 * h), neighbor)
+                        first, first_travel = movement(t, t + h)
+                        second, second_travel = movement(t + h, t + 2 * h)
                         estimate = 3 * first - second
                     elif t + h > high:
-                        neighbor = longitude(t - h)
-                        first = _delta(phase, neighbor)
-                        second = _delta(neighbor, longitude(t - 2 * h))
+                        first, first_travel = movement(t - h, t)
+                        second, second_travel = movement(t - 2 * h, t - h)
                         estimate = 3 * first - second
                     else:
-                        first = _delta(phase, longitude(t - h))
-                        second = _delta(longitude(t + h), phase)
+                        first, first_travel = movement(t - h, t)
+                        second, second_travel = movement(t, t + h)
                         estimate = first + second
                     # Subdivide rapid stencils before differencing. A
                     # one-sided extrapolation that reverses two increments
                     # of the same sign also needs more local samples.
                     reverses = first * second >= 0 and (first + second) * estimate < 0
-                    if max(abs(first), abs(second)) < 45 and not reverses:
+                    if max(first_travel, second_travel) < 45 and not reverses:
                         return estimate / (2 * h)
                     h /= 2
                 raise _UnresolvedMotion("cannot resolve local phase motion at this UT1 epoch")
@@ -262,8 +276,8 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy):
                         and rates[a] * rates[b] <= 0 and rates[a] != rates[b]
                         and max(abs(rates[a]), abs(rates[b])) > policy.stationary_rate_tolerance]
             for a, m, b in zip(times, times[1:], times[2:]):
-                left = _delta(longitude(m), longitude(a)) / (m - a)
-                right = _delta(longitude(b), longitude(m)) / (b - m)
+                left = movement(a, m)[0] / (m - a)
+                right = movement(m, b)[0] / (b - m)
                 if left * right < 0 and max(abs(left), abs(right)) > policy.stationary_rate_tolerance:
                     if any(a <= low and high <= b for low, high in brackets):
                         continue
@@ -336,18 +350,21 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy):
                     if rate is None:
                         continue
                     motion = "stationary" if abs(rate) <= policy.stationary_rate_tolerance else "direct" if rate > 0 else "retrograde"
-                    interval_passes.append(_FixedPass(target_index, root, angle, motion, abs(residual(root))))
+                    interval_passes.append(_FixedPass(target_index, root, angle, motion, float(abs(residual(root)))))
                     resolved_roots.append(root)
 
                 if orb == 0:
-                    interval_windows.extend(_FixedWindow(target_index, t, t, "found", "found") for t in resolved_roots)
+                    interval_windows.extend(
+                        _FixedWindow(target_index, t, t, "found", "found")
+                        for t in resolved_roots if not exact_phase or residual(t) == 0
+                    )
                     continue
 
                 # Exact passes within this orb supply additional interior
                 # samples even when both original scan knots are outside.
                 orb_times = sorted(set(times).union(unique))
                 interval_windows.extend(_orb_windows(
-                    residual, orb_times, orb, target_index, start_clip, end_clip, policy, reasons,
+                    residual, orb_times, orb, target_index, start_clip, end_clip, policy, reasons, exact_phase=exact_phase,
                 ))
             passes.extend(interval_passes)
             windows.extend(interval_windows)

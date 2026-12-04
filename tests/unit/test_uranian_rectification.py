@@ -57,7 +57,7 @@ def test_witte_altona_moon_and_ascendant_replay(moira_engine):
 
 @pytest.mark.requires_ephemeris(content_identity="DE441")
 def test_witte_emma_adel_replays_repeated_ascendant_and_half_circle(moira_engine):
-    # Ermittelung der zweifelhaften Geburtszeit, June 7, 1929.
+    # Ermittelung der zweifelhaften Geburtszeit, July 25, 1929.
     asc = Operand("asc")
     equation = Equation(
         "Separation of the parents", julian_day(1911, 11, 11, 12),
@@ -79,6 +79,22 @@ def test_witte_emma_adel_replays_repeated_ascendant_and_half_circle(moira_engine
     assert row.right_longitude_deg == pytest.approx(2 * candidate.ascendant_deg)
     assert abs(row.left_longitude_deg - row.right_longitude_deg) == pytest.approx(180, abs=2e-5, rel=0)
     assert row.signed_offset_deg == pytest.approx(0, abs=2e-5)
+
+
+@pytest.mark.requires_ephemeris(content_identity="DE441")
+def test_coarse_step_resolves_both_full_day_meridian_contacts(moira_engine):
+    start = julian_day(1900, 1, 1)
+    end = start + 1
+    mc = Operand("MC")
+    equation = Equation("doubled Meridian", end, (mc, mc), angle_deg=90)
+    result = moira_engine.uranian_birth_time_rectification(start, end, 0, 0, (equation,), step_minutes=1440)
+
+    assert result.complete
+    (contact,) = result.contacts
+    first, second = contact.exact_jd_ut1
+    _assert_near(first, julian_day(1900, 1, 1, _clock(8, 8, 3)), seconds=1)
+    _assert_near(second, julian_day(1900, 1, 1, _clock(20, 6, 5)), seconds=1)
+    assert len(contact.windows) == 2
 
 
 def test_witte_altona_recurrence_solar_arithmetic():
@@ -145,6 +161,65 @@ def test_rectification_wraps_the_dial_and_keeps_fixed_orb_cutoff(linear_birth_da
     assert outside.windows == ()
     assert result.candidates[0].rows[1].within_orb
     assert not result.candidates[0].rows[2].within_orb
+
+
+def test_composite_motion_sees_two_turns_with_identical_endpoint_and_midpoint_phase(monkeypatch):
+    start = julian_day(1900, 1, 1)
+    end = start + 1 / 512
+
+    def observed(jd, location, names, reader):
+        positions = {"Moon": 20, "Sun": 10, "ASC": 30, "MC": 360 * (jd - start)}
+        return {name: positions[name] for name in names}
+
+    monkeypatch.setattr(rectification, "_observed", observed)
+    # Choose an orb whose edges land on representable UT1 samples at this rate.
+    equation = Equation("multiple turns", end, (Operand("MC"),) * 1024, angle_deg=90, orb_deg=5.625)
+    result = uranian_birth_time_rectification(start, end, 0, 0, (equation,), reader=object())
+    (contact,) = result.contacts
+    assert result.complete
+    assert contact.exact_jd_ut1 == (start + 1 / 4096, start + 5 / 4096)
+    assert len(contact.windows) == 2
+
+
+@pytest.mark.parametrize("dial", [360, 180, 90, 45, 22.5])
+@pytest.mark.parametrize("sign", [-1, 1])
+def test_variable_orb_at_cutoff_agrees_with_exact_candidate_row(monkeypatch, dial, sign):
+    start = julian_day(1900, 1, 1)
+    end = start + 1 / 64
+    jupiter = Operand("Jupiter")
+    left = (Operand("Moon"), jupiter, jupiter) if sign == 1 else (Operand("Moon"),)
+    right = () if sign == 1 else (jupiter, jupiter)
+    for factor, inside in ((nextafter(0.125, -inf), True), (0.125, True), (nextafter(0.125, inf), False)):
+
+        def observed(jd, location, names, reader):
+            positions = {"Sun": 10, "Moon": 180 + sign * (jd - start), "ASC": 30, "MC": 50, "Jupiter": factor}
+            return {name: positions[name] for name in names}
+
+        monkeypatch.setattr(rectification, "_observed", observed)
+        equation = Equation("cutoff", end, left, right, angle_deg=180, orb_deg=0.25, dial_deg=dial)
+        result = uranian_birth_time_rectification(start, end, 0, 0, (equation,), reader=object())
+        (contact,) = result.contacts
+        (row,) = result.candidates[0].rows
+        assert row.within_orb is inside
+        assert bool(contact.windows) is inside
+        if inside:
+            (window,) = contact.windows
+            assert (window.start_jd_ut1, window.end_jd_ut1) == (start, start)
+        if factor >= 0.125:
+            assert result.complete
+
+
+@pytest.mark.parametrize("target, has_window", [(0.125, True), (nextafter(0.125, inf), False)])
+def test_zero_orb_windows_require_representable_exact_samples(linear_birth_day, target, has_window):
+    start, end = linear_birth_day
+    equation = Equation("zero orb", end, (Operand("Moon"),), angle_deg=target, orb_deg=0)
+    result = uranian_birth_time_rectification(start, end, 0, 0, (equation,), reader=object())
+    (contact,) = result.contacts
+    (exact,) = contact.exact_jd_ut1
+    _assert_near(exact, start + 0.28125, seconds=0.25)
+    assert bool(contact.windows) is has_window
+    candidate = next(item for item in result.candidates if item.birth_jd_ut1 == exact)
+    assert candidate.rows[0].within_orb is has_window
 
 
 def test_rectification_reports_exhausted_scan_budget(linear_birth_day):
