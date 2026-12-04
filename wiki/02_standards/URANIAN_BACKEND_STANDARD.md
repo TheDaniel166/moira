@@ -597,3 +597,83 @@ rotations and the example mirror point. [Witte’s reciprocal rotation tables](h
 
 All three workflows accept UT1 Julian dates and are available as methods
 on `Moira`, which supplies the engine’s planetary reader.
+
+## 15. Witte’s Birth-Time Rectification
+
+### Search a birth window with event equations
+
+`uranian_birth_time_rectification` compares trial births at one location
+across a window of up to one UT1 day. Witte first used selected contacts
+to estimate the natal Moon, then compared directed contacts to estimate
+the Ascendant and check the angles. The caller supplies the recorded
+events and the hypotheses to test. Each hypothesis specifies a date, the
+factors on both sides, their chart layers, a target angle, a dial, and
+an orb. Factors may repeat, as when Witte compared a sum with twice the
+natal Ascendant. [Witte’s Altona example, pp. 9–13](https://www.astrax.de/pdf/11_Die%20Bestimmung%20der%20unbekannten%20Geburtszeit.pdf#page=2) ·
+[Witte’s 1929 study-night transcript](https://astrologiewslforum.astrax.de/viewtopic.php?t=464#p982)
+
+The search tests `sum(left) − sum(right) = angle` modulo the selected
+dial. The orb applies to the full sums. Use the 180° dial for doubled
+positions being compared on a 90° dial. Natal and progressed angles use
+the birthplace. Event transits use an explicitly supplied event location
+or the birthplace by default. For the symbolic epoch, Moira uses one
+ephemeris day per UT1 birthday year, interpolated by the fraction of the
+actual year. Solar-arc directions advance the natal factor by the
+progressed Sun’s travel from the natal Sun. The Aries Point stays fixed.
+
+Each equation returns its exact times, inclusive orb windows, and
+finite scan status. Trial births include the search endpoints, exact
+contacts, and each orb window’s edges and midpoint. Each trial includes
+the natal Moon, Ascendant, and Midheaven, with a residual for every
+equation so callers can assess agreement across events. A constant
+equation can cover the whole search window. Root and edge times have
+numerical tolerance. The row’s inclusive orb flag compares the computed
+positions at that time, so a numerically refined boundary may sample just
+outside the orb. A scan that exhausts its budget reports incomplete
+coverage.
+
+```python
+from moira import Moira, UranianRectificationEquation, UranianRectificationOperand
+from moira.julian import julian_day
+
+asc = UranianRectificationOperand("ASC")
+separation = UranianRectificationEquation(
+    "Separation of the parents",
+    julian_day(1911, 11, 11, 12),
+    left=(UranianRectificationOperand("Moon", "directed"),
+          UranianRectificationOperand("Uranus", "transiting")),
+    right=(asc, asc),
+    dial_deg=180,
+    orb_deg=0.25,
+)
+result = Moira().uranian_birth_time_rectification(
+    julian_day(1902, 4, 23, 14), julian_day(1902, 4, 23, 15),
+    53.55, 10.0, (separation,),
+)
+birth = result.contacts[0].exact_jd_ut1[0]
+```
+
+For Altona on October 11, 1873, DE441 places the two Ascendant contacts
+at **09:32:24** and **09:32:35 UT1**. Witte’s printed **21:33 Greenwich**
+uses the astronomical day beginning at noon and corresponds to 09:33
+on the civil clock. The example uses noon UT1 for the two date-only
+events. Their separate lunar contacts occur around 07:22 and 09:10 UT1.
+For Emma Adel in Hamburg on April 23, 1902, the doubled Ascendant equation
+gives **14:39 UT1**, matching Witte’s **15:39 Central European Time**
+to within one second. [Printed Altona calculations, pp. 10–12](https://www.astrax.de/pdf/11_Die%20Bestimmung%20der%20unbekannten%20Geburtszeit.pdf#page=3) ·
+[Printed Hamburg calculation](https://astrologiewslforum.astrax.de/viewtopic.php?t=464#p982)
+
+### Infer the natal Sun from recurrences of progressed aspects
+
+`uranian_rectification_solar_estimate` takes selected groups of
+progressed Sun longitudes and associated event solar arcs as
+`UranianRectificationSolarWitness` objects. It subtracts each group’s
+mean event arc from its mean progressed Sun, then averages the implied
+natal Suns with equal group weight. Groups may cross Aries. A group’s
+longitudes or arcs must admit an unambiguous span shorter than 180°.
+To turn the estimate into a trial birth, use it as the target angle of a
+360° equation with the natal Sun alone on the left. Witte’s five Altona
+groups give **18°06′ Libra** at the printed precision when using the
+stated 18°02′ Scorpio mean for the wedding group. Moira keeps fractional
+arcminutes through the intermediate means. Group membership and any
+transit confirmations are supplied by the caller. [Witte’s recurrence method and worked arithmetic, pp. 14–17](https://www.astrax.de/pdf/11_Die%20Bestimmung%20der%20unbekannten%20Geburtszeit.pdf#page=7)

@@ -55,6 +55,12 @@ from .uranian_lunar import (
     UranianLunarProjection, UranianLunarProjectionPoint, UranianSynodicLunation,
     uranian_daily_lunar_chart, uranian_lunation_profection, uranian_synodic_lunation,
 )
+from .uranian_rectification import (
+    UranianRectificationOperand, UranianRectificationEquation, UranianRectificationContact,
+    UranianRectificationRow, UranianRectificationCandidate, UranianRectificationResult,
+    UranianRectificationSolarWitness, UranianRectificationSolarEstimate,
+    uranian_birth_time_rectification, uranian_rectification_solar_estimate,
+)
 from .uranian_timing import (
     UranianActivationPass, UranianActivationSearch, UranianActivationWindow, UranianForecastProfile,
     UranianPersonalDailyHoroscope, uranian_activation_search, uranian_forecast_profile,
@@ -1754,6 +1760,10 @@ __all__ = [
     "UranianDailyLunarChart", "UranianLunationPhase", "UranianLunationProfection",
     "UranianLunarProjection", "UranianLunarProjectionPoint", "UranianSynodicLunation",
     "uranian_daily_lunar_chart", "uranian_lunation_profection", "uranian_synodic_lunation",
+    "UranianRectificationOperand", "UranianRectificationEquation", "UranianRectificationContact",
+    "UranianRectificationRow", "UranianRectificationCandidate", "UranianRectificationResult",
+    "UranianRectificationSolarWitness", "UranianRectificationSolarEstimate",
+    "uranian_birth_time_rectification", "uranian_rectification_solar_estimate",
     "AbuMasharAnnualRevolution",
     "AnnualRevolutionChart",
     "AnnualRevolutionPlacement",
