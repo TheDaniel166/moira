@@ -8,7 +8,7 @@ The calculation uses exact arithmetic on the supplied numerical values.
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from itertools import combinations, combinations_with_replacement
 from math import inf, nextafter
@@ -71,6 +71,23 @@ class UranianFactor:
             raise ValueError("Uranian factor layer must be natal, progressed, directed, or transiting")
         _degrees(self.longitude_deg, f"{self.name} longitude")
         object.__setattr__(self, "name", self.name.strip())
+
+
+def _rotate_factors(factors: Iterable[UranianFactor], arc: Fraction) -> tuple[UranianFactor, ...]:
+    return tuple(
+        replace(factor, longitude_deg=_display_longitude(Fraction(factor.longitude_deg) + arc, _CIRCLE))
+        for factor in factors
+    )
+
+
+def _weighted_phase_motion(
+    before: tuple[Fraction, ...], after: tuple[Fraction, ...], weights: tuple[int, ...],
+) -> tuple[Fraction, Fraction]:
+    increments = tuple(
+        weight * _signed_offset(end - start, _CIRCLE)
+        for start, end, weight in zip(before, after, weights, strict=True)
+    )
+    return sum(increments, Fraction()), sum(map(abs, increments), Fraction())
 
 
 @dataclass(frozen=True, slots=True)

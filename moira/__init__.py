@@ -50,6 +50,28 @@ from .uranian_houses import (
     UranianHouseAxis, UranianHouseAxisMatch, UranianHouseFrame, UranianHousePicture,
     UranianHousePlacement, UranianHouseProfile, UranianHouseReflection, uranian_house_profile,
 )
+from .uranian_chart_profiles import (
+    UranianDifferentiatedLayer, UranianDifferentiatedChartProfile, UranianBirthChart,
+    UranianComparisonRadix, UranianComparisonContact, UranianComparisonDirection,
+    UranianComparisonProfile, uranian_differentiation_from_geometry,
+    uranian_differentiated_chart_profile, uranian_comparison_from_geometry,
+    uranian_comparison_profile,
+)
+from .uranian_declination_pictures import (
+    UranianDeclinationOperand, UranianDeclinationValue, UranianDeclinationExpression,
+    UranianDeclinationEquation, UranianDeclinationEquationResult,
+    UranianDeclinationPictureProfile, uranian_declination_picture_profile,
+)
+from .uranian_earth_year import (
+    UranianEarthYearActivation, UranianEarthYearReturn, UranianEarthYearLocalReturns,
+    uranian_earth_year_activation_from_geometry, uranian_earth_year_activation,
+    uranian_earth_year_local_returns,
+)
+from .uranian_equations import (
+    UranianLongitudeExpression, UranianLongitudeEquation, UranianLongitudeEquationResult,
+    UranianEquationPass, UranianEquationSearch, uranian_evaluate_longitude_equation,
+    uranian_equation_search,
+)
 from .uranian_declination import (
     UranianDeclinationFactor, UranianDirectedDeclination, UranianDeclinationContact,
     UranianSolarArcDeclinationProfile, UranianDeclinationArc, UranianDeclinationArcSolutions,
@@ -1770,6 +1792,20 @@ __all__ = [
     "UranianSolarArcDeclinationProfile", "UranianDeclinationArc", "UranianDeclinationArcSolutions",
     "uranian_solar_arc_declination_parallels", "uranian_declination_parallels_from_geometry",
     "uranian_solve_declination_arcs",
+    "UranianDifferentiatedLayer", "UranianDifferentiatedChartProfile", "UranianBirthChart",
+    "UranianComparisonRadix", "UranianComparisonContact", "UranianComparisonDirection",
+    "UranianComparisonProfile", "uranian_differentiation_from_geometry",
+    "uranian_differentiated_chart_profile", "uranian_comparison_from_geometry",
+    "uranian_comparison_profile",
+    "UranianDeclinationOperand", "UranianDeclinationValue", "UranianDeclinationExpression",
+    "UranianDeclinationEquation", "UranianDeclinationEquationResult",
+    "UranianDeclinationPictureProfile", "uranian_declination_picture_profile",
+    "UranianEarthYearActivation", "UranianEarthYearReturn", "UranianEarthYearLocalReturns",
+    "uranian_earth_year_activation_from_geometry", "uranian_earth_year_activation",
+    "uranian_earth_year_local_returns",
+    "UranianLongitudeExpression", "UranianLongitudeEquation", "UranianLongitudeEquationResult",
+    "UranianEquationPass", "UranianEquationSearch", "uranian_evaluate_longitude_equation",
+    "uranian_equation_search",
     "UranianDailyLunarChart", "UranianLunationPhase", "UranianLunationProfection",
     "UranianLunarProjection", "UranianLunarProjectionPoint", "UranianSynodicLunation",
     "uranian_daily_lunar_chart", "uranian_lunation_profection", "uranian_synodic_lunation",

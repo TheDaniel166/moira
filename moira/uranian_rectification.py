@@ -11,7 +11,7 @@ from functools import lru_cache
 from ._fixed_aspect_search import _FixedScanPolicy, _scan_fixed_aspects
 from .spk_reader import KernelReader, get_reader
 from .uranian_lunar import _life_year
-from .uranian_pictures import _CIRCLE, _Layer, _degrees, _display_longitude, _signed_offset
+from .uranian_pictures import _CIRCLE, _Layer, _degrees, _display_longitude, _signed_offset, _weighted_phase_motion
 from .uranian_timing import UranianActivationWindow, _factor_names, _location, _observed
 
 __all__ = [
@@ -293,13 +293,7 @@ def _search_equation(
         return parts.left - parts.right
 
     def phase_motion(before: float, after: float) -> tuple[Fraction, Fraction]:
-        start_angles = sample(before).variable_longitudes
-        end_angles = sample(after).variable_longitudes
-        increments = tuple(
-            weight * _signed_offset(b - a, _CIRCLE)
-            for a, b, weight in zip(start_angles, end_angles, weights, strict=True)
-        )
-        return sum(increments, Fraction()), sum(map(abs, increments), Fraction())
+        return _weighted_phase_motion(sample(before).variable_longitudes, sample(after).variable_longitudes, weights)
 
     dial = Fraction(equation.dial_deg)
     start_phase = Fraction(equation.angle_deg) % dial

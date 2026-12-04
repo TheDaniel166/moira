@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib
 import sys
 from datetime import date, datetime
+from fractions import Fraction
 from typing import Any, Iterable, Mapping
 
 from .chart import ChartContext
@@ -24,9 +25,17 @@ from .huber_dynamics import HuberDynamicCounting, HuberDynamicQuadrants, HuberPa
 from .huber_local import HuberLocalAgePoint, HuberLocalHoroscope
 from .huber_rays import HuberSevenRays
 from .lifeclock import LifeClockResult
+from .uranian_chart_profiles import (
+    UranianBirthChart, UranianComparisonProfile, UranianComparisonRadix, UranianDifferentiatedChartProfile,
+)
 from .uranian_declination import (
     UranianDeclinationArcSolutions, UranianDeclinationFactor, UranianSolarArcDeclinationProfile,
 )
+from .uranian_declination_pictures import (
+    UranianDeclinationEquation, UranianDeclinationPictureProfile, UranianDeclinationValue,
+)
+from .uranian_earth_year import UranianEarthYearActivation, UranianEarthYearLocalReturns
+from .uranian_equations import UranianEquationSearch, UranianLongitudeEquation, UranianLongitudeEquationResult
 from .uranian_houses import UranianHouseProfile
 from .uranian_lunar import UranianDailyLunarChart, UranianLunationProfection, UranianSynodicLunation
 from .uranian_progressive_year import UranianProgressiveYearChart
@@ -108,7 +117,7 @@ Canon: Moira Sovereign Facade Architecture; Hellenistic and medieval
     "scope": "class",
     "id": "moira._facade_classical.ClassicalFacadeMixin",
     "risk": "medium",
-    "api": {"frozen": ["lots", "evaluate_lots", "hellenistic_chart_profile", "horary_evidence_at", "dignities", "solar_proximity_truth", "planetary_solar_phase_truth", "besieging_truth", "mutual_receptions", "astrodynes", "astrodynes_from_geometry", "normal_progressed_astrodynes", "practical_progressed_astrodynes", "progressed_astrodynes_geometry", "progressed_astrodynes_chart", "progressed_astrodyne_dated_aspect", "progressed_astrodyne_major_relation", "progressed_astrodyne_accessory_relation", "progressed_astrodyne_reenforcement", "progressed_astrodyne_total_influence", "progressed_astrodyne_compound_total_influence", "midpoints", "midpoints_to_point", "uranian_picture_profile", "uranian_discover_axes", "uranian_house_profile", "uranian_earth_year_chart", "uranian_progressive_year_horoscope", "uranian_synodic_lunation", "uranian_lunation_profection", "uranian_daily_lunar_chart", "uranian_birth_time_rectification", "uranian_rectification_solar_estimate", "uranian_solar_arc_declination_parallels", "uranian_declination_parallels_from_geometry", "uranian_solve_declination_arcs", "uranian_forecast_profile", "uranian_personal_daily_horoscope", "uranian_activation_search", "harmonic", "harmonic_transit_forecast", "profection", "profection_activation_truth", "firdaria", "decennials", "decennial_sequence_truth", "current_decennials", "zodiacal_releasing", "zr_fortune_angularity_truth", "vimshottari_dasha", "vimshottari_dasha_by_nakshatra_time", "almuten_of_degree", "almuten_figuris", "huber_house_chart", "huber_moon_node_chart", "huber_click_horoscope", "huber_integration_chart", "huber_family_model", "huber_dynamic_counting", "huber_dynamic_quadrants", "huber_partner_dynamic_quadrants", "huber_local_horoscope", "huber_local_age_point", "huber_seven_rays", "huber_lifeclock", "huber_nodal_age_point", "huber_temperament_age_point", "huber_house_zones", "huber_age_point", "huber_age_point_contacts", "huber_dynamic_intensity", "huber_intensity_at", "huber_chart_intensity_profile", "nine_parts"], "internal": []},
+    "api": {"frozen": ["lots", "evaluate_lots", "hellenistic_chart_profile", "horary_evidence_at", "dignities", "solar_proximity_truth", "planetary_solar_phase_truth", "besieging_truth", "mutual_receptions", "astrodynes", "astrodynes_from_geometry", "normal_progressed_astrodynes", "practical_progressed_astrodynes", "progressed_astrodynes_geometry", "progressed_astrodynes_chart", "progressed_astrodyne_dated_aspect", "progressed_astrodyne_major_relation", "progressed_astrodyne_accessory_relation", "progressed_astrodyne_reenforcement", "progressed_astrodyne_total_influence", "progressed_astrodyne_compound_total_influence", "midpoints", "midpoints_to_point", "uranian_picture_profile", "uranian_discover_axes", "uranian_house_profile", "uranian_earth_year_chart", "uranian_progressive_year_horoscope", "uranian_synodic_lunation", "uranian_lunation_profection", "uranian_daily_lunar_chart", "uranian_birth_time_rectification", "uranian_rectification_solar_estimate", "uranian_solar_arc_declination_parallels", "uranian_declination_parallels_from_geometry", "uranian_solve_declination_arcs", "uranian_differentiation_from_geometry", "uranian_differentiated_chart_profile", "uranian_comparison_from_geometry", "uranian_comparison_profile", "uranian_declination_picture_profile", "uranian_earth_year_activation_from_geometry", "uranian_earth_year_activation", "uranian_earth_year_local_returns", "uranian_evaluate_longitude_equation", "uranian_equation_search", "uranian_forecast_profile", "uranian_personal_daily_horoscope", "uranian_activation_search", "harmonic", "harmonic_transit_forecast", "profection", "profection_activation_truth", "firdaria", "decennials", "decennial_sequence_truth", "current_decennials", "zodiacal_releasing", "zr_fortune_angularity_truth", "vimshottari_dasha", "vimshottari_dasha_by_nakshatra_time", "almuten_of_degree", "almuten_figuris", "huber_house_chart", "huber_moon_node_chart", "huber_click_horoscope", "huber_integration_chart", "huber_family_model", "huber_dynamic_counting", "huber_dynamic_quadrants", "huber_partner_dynamic_quadrants", "huber_local_horoscope", "huber_local_age_point", "huber_seven_rays", "huber_lifeclock", "huber_nodal_age_point", "huber_temperament_age_point", "huber_house_zones", "huber_age_point", "huber_age_point_contacts", "huber_dynamic_intensity", "huber_intensity_at", "huber_chart_intensity_profile", "nine_parts"], "internal": []},
     "state": {"mutable": false, "owners": []},
     "effects": {"signals_emitted": [], "io": [], "mutation": "none"},
     "concurrency": {"thread": "pure_computation", "cross_thread_calls": "safe_read_only"},
@@ -714,6 +723,85 @@ Canon: Moira Sovereign Facade Architecture; Hellenistic and medieval
         return _facade_module().uranian_progressive_year_horoscope(
             natal_jd_ut1, year, latitude_deg, longitude_deg, target_jd_ut1=target_jd_ut1,
             factors=factors, birth_table_noon_jd_ut1=birth_table_noon_jd_ut1, reader=self._reader,
+        )
+
+    def uranian_differentiation_from_geometry(
+        self, natal: Iterable[UranianFactor], *, progressed_sun_deg: float,
+        progressed_ic_deg: float, progressed_moon_deg: float | None = None,
+    ) -> UranianDifferentiatedChartProfile:
+        """Calculate Witte's differentiated positions from supplied geometry."""
+        return _facade_module().uranian_differentiation_from_geometry(
+            natal, progressed_sun_deg=progressed_sun_deg, progressed_ic_deg=progressed_ic_deg,
+            progressed_moon_deg=progressed_moon_deg,
+        )
+
+    def uranian_differentiated_chart_profile(
+        self, natal_jd_ut1: float, target_jd_ut1: float, latitude_deg: float, longitude_deg: float, **options,
+    ) -> UranianDifferentiatedChartProfile:
+        """Cast Witte's differentiated chart for a birth and event date."""
+        return _facade_module().uranian_differentiated_chart_profile(
+            natal_jd_ut1, target_jd_ut1, latitude_deg, longitude_deg, reader=self._reader, **options,
+        )
+
+    def uranian_comparison_from_geometry(
+        self, first: UranianComparisonRadix, second: UranianComparisonRadix, **options,
+    ) -> UranianComparisonProfile:
+        """Put each supplied radix into the other's Capricorn reference."""
+        return _facade_module().uranian_comparison_from_geometry(first, second, **options)
+
+    def uranian_comparison_profile(
+        self, first: UranianBirthChart, second: UranianBirthChart, **options,
+    ) -> UranianComparisonProfile:
+        """Compare two dated radices using Witte's reciprocal solar references."""
+        return _facade_module().uranian_comparison_profile(first, second, reader=self._reader, **options)
+
+    def uranian_earth_year_activation_from_geometry(
+        self, chart: UranianEarthYearChart, target_jd_ut1: float, transit_sun_deg: float, *,
+        transiting: Iterable[UranianFactor] = (),
+    ) -> UranianEarthYearActivation:
+        """Shift an annual chart from a supplied event Sun."""
+        return _facade_module().uranian_earth_year_activation_from_geometry(
+            chart, target_jd_ut1, transit_sun_deg, transiting=transiting,
+        )
+
+    def uranian_earth_year_activation(
+        self, chart: UranianEarthYearChart, target_jd_ut1: float, *, factors: Iterable[str] | None = None,
+    ) -> UranianEarthYearActivation:
+        """Calculate the Earth Year shift and transits at an event."""
+        return _facade_module().uranian_earth_year_activation(
+            chart, target_jd_ut1, factors=factors, reader=self._reader,
+        )
+
+    def uranian_earth_year_local_returns(
+        self, chart: UranianEarthYearChart, *, factors: Iterable[str] | None = None,
+    ) -> UranianEarthYearLocalReturns:
+        """Find the local Sun and Moon returns to Witte's ingress targets."""
+        return _facade_module().uranian_earth_year_local_returns(chart, factors=factors, reader=self._reader)
+
+    def uranian_declination_picture_profile(
+        self, values: Iterable[UranianDeclinationValue] | UranianSolarArcDeclinationProfile,
+        equations: Iterable[UranianDeclinationEquation], *, latitude_deg: float | Fraction | None = None,
+        orb_deg: float | Fraction = 1.0,
+    ) -> UranianDeclinationPictureProfile:
+        """Evaluate Witte's equations on the signed declination line."""
+        return _facade_module().uranian_declination_picture_profile(
+            values, equations, latitude_deg=latitude_deg, orb_deg=orb_deg,
+        )
+
+    def uranian_evaluate_longitude_equation(
+        self, equation: UranianLongitudeEquation, factors: Iterable[UranianFactor],
+    ) -> UranianLongitudeEquationResult:
+        """Evaluate a mixed-layer longitude picture from supplied factors."""
+        return _facade_module().uranian_evaluate_longitude_equation(equation, factors)
+
+    def uranian_equation_search(
+        self, equation: UranianLongitudeEquation, start_jd_ut1: float, end_jd_ut1: float, *,
+        natal_jd_ut1: float, latitude_deg: float, longitude_deg: float, **options,
+    ) -> UranianEquationSearch:
+        """Search event time for contacts in a complete mixed-layer picture."""
+        return _facade_module().uranian_equation_search(
+            equation, start_jd_ut1, end_jd_ut1, natal_jd_ut1=natal_jd_ut1,
+            latitude_deg=latitude_deg, longitude_deg=longitude_deg, reader=self._reader, **options,
         )
 
     def uranian_synodic_lunation(self, natal_jd_ut1: float, ordinal: int = 0) -> UranianSynodicLunation:

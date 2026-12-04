@@ -442,7 +442,9 @@ against a fixed longitude, picture-profile axis, axis term, or sensitive
 formula. It returns exact passes with motion, plus connected orb windows
 whose entry and exit can be clipped by the requested bounds. The search
 interpolates the index epoch between successive days at the natal UT1
-clock for the progressed and directed tracks. It resolves motion on the
+clock for the progressed and directed tracks. Only the selected movers
+contribute to the phase, including when one of the local angles is used.
+It resolves motion on the
 full circle before checking equivalent dial targets. For moving midpoints
 it uses twice the midpoint longitude as the continuous angular phase.
 Orb windows require a sampled point within the requested orb. The finite
@@ -835,3 +837,140 @@ profile = Moira().uranian_solar_arc_declination_parallels(
     birth, event, factors=("Neptune", "Mean Node"), orb_deg=1 / 60,
 )
 ```
+
+## 18. Witte’s Differentiated Chart
+
+`uranian_differentiation_from_geometry(natal, progressed_sun_deg=...,
+progressed_ic_deg=..., progressed_moon_deg=...)` returns three named
+rotations with the original factors in the same order. Let (P_r) be a
+natal factor, (S_r) the natal Sun, (S_p) the progressed Sun, (IC_p)
+the progressed IC, and (A=S_p-S_r). The three positions are (P_r+A),
+(P_r-A), and (P_r+S_p-IC_p), reduced on the full circle. A supplied
+progressed Moon adds the reflection (2S_p-M_p). [Witte’s solar and lower-Meridian tables, pp. 14–15](https://www.astrax.de/pdf/34_35_Die%20Differenzierung%20der%20Radixsonne%20und%20die%20des%20unteren%20Geburtsme.pdf#page=3) ·
+[Witte’s progressed Moon reflection, p. 17](https://www.astrax.de/pdf/35_Die%20Differenzierung%20der%20Planeten.pdf#page=3)
+
+`uranian_differentiated_chart_profile(natal_jd_ut1, target_jd_ut1,
+latitude_deg, longitude_deg)` binds the positions to dates and a birth
+site. The default key is one day per birthday year, interpolated through
+the current birthday year. A supplied `progressed_jd_ut1` replays an
+explicit ephemeris epoch. The default `meridian_method="solar_shortcut"`
+uses (IC_r+A+S_t-S_r), where (S_t) is the event Sun. The `sidereal`
+method calculates the local MC at the progressed instant and takes its
+opposite. The result records the IC method, clock, source operands, and
+epoch. [Witte’s solar shortcut, p. 15](https://www.astrax.de/pdf/34_35_Die%20Differenzierung%20der%20Radixsonne%20und%20die%20des%20unteren%20Geburtsme.pdf#page=4)
+
+Wilhelm II’s printed positions give a **62°23′** solar arc, a reverse Sun
+at **4°35′ Sagittarius**, an IC-referenced Sun at **22°49′ Gemini**, and
+the Moon reflection at **23°30′ Taurus**. In the DE441 replay, the birth
+uses January 27, 1859 at 10:07 Berlin local mean time, with longitude
+13°24′ east. The event uses noon UT1 on April 11, 1921. The calculated
+progressed Sun is **9°20′58″ Aries** and the solar-shortcut IC is
+**23°42′ Scorpio**, about 12′ beyond the printed IC. The printed
+geometry and dated replay are both retained in the tests.
+
+## 19. Reciprocal Two-Person Comparison
+
+`uranian_comparison_from_geometry(first, second)` accepts two
+`UranianComparisonRadix` values, each with a unique subject name and
+natal Sun. The first view rotates the first person’s positions by
+270° minus the second person’s Sun. The reciprocal view exchanges
+those roles. The result retains the two subjects, original positions,
+signed-reference rotations reduced on the circle, the solar sum, and
+both ends of the solar midpoint axis.
+
+Optional transits are compared independently with both rotated radices.
+Specify the aspect angles and inclusive orb to reproduce a particular
+aspect list. Moira defaults to the conjunction, sextile, square, trine,
+and opposition with a 1° orb. The dated
+`uranian_comparison_profile(first_birth, second_birth)` accepts two
+`UranianBirthChart` values. An event time optionally supplies the shared
+transit positions. An explicit event site allows transit ASC and MC.
+
+Witte’s two printed Sun positions give **12°55′ Aries** for Wilhelm II
+in Friedrich III’s reference and **17°05′ Virgo** for Friedrich III
+in Wilhelm II’s reference. The two ends of the solar midpoint lie at
+**15°30′30″ Gemini** and **15°30′30″ Sagittarius**. [Witte’s worked comparison, pp. 181–182](https://www.astrax.de/pdf/10_Die%20Ereignisse%20mit%20anderen%20Menschen%20aus%20dem%20eigenen%20Radixhoroskop.pdf#page=3)
+
+## 20. Local Earth Year Returns and Activation
+
+`uranian_earth_year_local_returns(chart)` solves the local Sun return
+to the ingress IC and every Moon return to the ingress MC. These
+targets stay fixed throughout `[start_jd_ut1, end_jd_ut1)`. Each
+event retains the UT1 bracket, the residual at its first representable
+epoch at or after the crossing, actual transit factors, and the
+shifted annual chart. At the Sun return, the Sun-anchored wheel puts
+the target exactly on house four. The actual sampled Sun is retained
+with the transits. [Witte’s local solar and lunar targets, p. 50](https://www.astrax.de/pdf/13_Das%20Jahreshoroskop%20der%20Erde%201922.pdf#page=4)
+
+`uranian_earth_year_activation(chart, target_jd_ut1)` applies the
+same shift at any instant inside the year. Each fixed longitude
+receives 270° minus the event Sun. The opening ingress has zero
+displacement by definition. Call
+`uranian_earth_year_activation_from_geometry` with the printed event
+Sun to replay a tabulated result. Witte’s example shifts the annual
+Neptune at **15°40′ Leo** to **13°20′ Pisces** when the Sun reaches
+**2°20′ Gemini**. [Witte’s moving Earth Year reference, p. 52](https://www.astrax.de/pdf/13_Das%20Jahreshoroskop%20der%20Erde%201922.pdf#page=6)
+
+The 1922 Berlin replay keeps the printed **5°21′ Sagittarius** target
+separate from the DE441 target near **2°41′ Sagittarius**. With the
+modern ingress and 13°24′ east longitude, the local solar return
+occurs once and the Moon reaches the fixed MC **14 times** inside that
+Earth Year.
+
+```python
+from moira import Moira
+
+engine = Moira()
+berlin = engine.uranian_earth_year_chart(1922, 13.4)
+returns = engine.uranian_earth_year_local_returns(berlin)
+first_lunar_jd = returns.lunar[0].jd_ut1
+```
+
+## 21. Planetary Pictures in Signed Declination
+
+`uranian_declination_picture_profile(values, equations, latitude_deg=...,
+orb_deg=...)` evaluates typed additions, subtractions, and two-factor
+midpoints on a signed line. The reference layer supplies Equator,
+North Pole, and South Pole. Supplying signed geographic latitude
+adds Zenith at (+phi) and Nadir at (-phi) under Witte’s convention.
+A solar-arc declination profile supplies natal and directed position
+witnesses and its birth latitude when available. The same factor name
+can appear in different layers.
+
+Physical input declinations are in `[-90°, 90°]`. Derived totals remain
+signed linear values, even outside that range. Each equation returns
+both totals, their signed residual, and the inclusive orb decision.
+Supply `Fraction` values for exact tabulated operands or orbs. Witte’s
+printed Mars minus Sun minus South Pole gives **+51°35′**, a **+15′**
+residual from the stated Leipzig latitude of **+51°20′**.
+[Witte’s signed declination equation, pp. 90–92](https://www.astrax.de/pdf/46_Ein%20Beitrag%20zur%20kriminalistischen%20Studie%2C%20Deklinationen.%201%2B2.pdf#page=4)
+
+## 22. Mixed-Layer Longitude Equation Timing
+
+`uranian_evaluate_longitude_equation(equation, factors)` evaluates a
+single snapshot for a typed `UranianLongitudeEquation`. A
+`UranianLongitudeExpression` has positive and negative operands or two
+midpoint addends. Each `UranianRectificationOperand` identifies the
+body and its natal, progressed, directed, or transiting layer. Operands
+can repeat. An empty right side denotes zero longitude before the
+equation’s angular offset. Witte’s natal Jupiter minus natal Venus
+compared with transiting Uranus minus transiting Node has a **−29′**
+residual on the 90° dial with his printed operands. [Witte’s mixed-layer equation, p. 54](https://www.astrax.de/pdf/44_Direktionen%20und%20Planetenbilder.pdf#page=4)
+
+`uranian_equation_search(equation, start_jd_ut1, end_jd_ut1, ...)` holds
+the radix fixed and scans event UT1. It accepts `witte_birthday` for
+birthday interpolation and `kroncke_index` for the existing activation
+index interpolated at the natal UT1 clock. Witte’s progressed angles
+use the birth location. Kröncke’s progressed angles and the transits
+use the selected event location. Directions apply the corresponding
+solar arc to radix longitudes.
+
+The search resolves each moving operand on the full circle before
+combining its signed motion. Midpoint axes use doubled phase and
+reduce the effective contact period to at most 180°. Both ends are
+present in the result. Signed comparisons apply the inclusive orb to
+the effective period. A constant equation provides a constant result
+and, if within the orb, a continuous window. A variable equation
+returns isolated passes, connected orb windows, coverage, and the
+reason for an incomplete scan. Step size, root tolerances, and the
+evaluation budget are Moira search conventions.

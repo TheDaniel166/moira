@@ -486,9 +486,9 @@ def uranian_activation_search(
             else:
                 arc = planet_at(Body.SUN, epoch, reader=reader).longitude - fixed[Body.SUN]
                 positions = {name: fixed[name] + arc for name in names}
-        # A midpoint axis has period 180°. Use twice its longitude so
-        # its two ends share a continuous 360° phase across operand wraps.
-        return sum(positions.values()) % 360
+        # A midpoint axis uses twice its longitude. The position helper
+        # can return both local angles even when only one was requested.
+        return sum(positions[name] for name in names) % 360
 
     fast_angle = layer == "transiting" and any(name in ("MC", "ASC") for name in names)
     policy = _FixedScanPolicy(
