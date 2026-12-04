@@ -517,18 +517,20 @@
         "python:moira.facade:heliocentric_conjunctions_in_range",
         "python:moira.facade:heliocentric_conjunctions_in_range_with_truth"
       ],
-      "evidence_classes": ["invariant", "regression", "release"],
+      "evidence_classes": ["authority", "invariant", "regression", "release"],
       "pytest_targets": [
+        "tests/integration/test_lightbox_conjunction_resonance.py",
+        "tests/unit/test_geocentric_conjunction_search.py",
         "tests/unit/test_phenomena_regressions.py::test_bounded_resonance_is_the_closest_allowed_fraction",
         "tests/unit/test_phenomena_regressions.py::test_resonance_rejects_identical_bodies",
         "tests/unit/test_phenomena_regressions.py::test_resonance_with_truth_exposes_period_and_approximation_truth",
         "tests/unit/test_phenomena_regressions.py::test_conjunction_range_rejects_solver_result_beyond_end",
         "tests/unit/test_phenomena_regressions.py::test_conjunction_ranges_with_truth_expose_solver_and_frame_truth"
       ],
-      "minimum_tests": 5,
-      "claim_scope": "The orbital resonance and geocentric/heliocentric range-conjunction Python surfaces preserve legacy return values while exposing mean sidereal period and bounded rational approximation truth (limit_denominator=50) alongside explicit geocentric apparent vs heliocentric true-ecliptic reference-frame, center, coarse-step, 96-iteration bisection, and 64-step sub-second root-polish truth.",
+      "minimum_tests": 170,
+      "claim_scope": "Separate receipts compare apparent geocentric and geometric heliocentric ecliptic-longitude conjunctions with DE441 Horizons and ERFA. Verified geocentric interval results have their own cases. The resonance APIs measure all ordered distinct nominal sidereal-period pairs with exact rational arithmetic and an exhaustive denominator search.",
       "exclusions": [
-        "The replay verifies bounded period-table resonance and ecliptic-longitude conjunction root-finding; it does not claim dynamical mean-motion libration capture or topocentric conjunction times."
+        "The numerical conjunction evidence is bounded to the named dates, serving kernel, and search policies. The sampled searches carry no interval-completeness proof. The nominal period table carries no claim of dynamical libration or actual conjunction recurrence."
       ]
     },
     {

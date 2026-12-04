@@ -194,6 +194,28 @@ def test_chart_shape_receipt_requires_complete_geometry_and_zero_decision_mismat
         replay.chart_batch_residual_measurement(samples, surface="chart_shape")
 
 
+def test_verified_conjunction_receipt_requires_both_modes_and_all_reference_fields() -> None:
+    replay = _module()
+    surface = "conjunctions_in_range_with_truth"
+    cases = replay.phenomena_case_limits(surface)
+    samples = [
+        {"case": name, "residuals": dict.fromkeys(limits, 0)}
+        for name, limits in cases.items()
+    ]
+    evidence = replay.phenomena_residual_measurement(samples, surface=surface)
+    assert {row["case"].split("/")[0] for row in evidence["samples"]} == {"geocentric", "verified"}
+    assert evidence["reference_sha256"] == replay._sha(replay.phenomena_reference())
+    with pytest.raises(replay.ReceiptReplayError, match="every reviewed case"):
+        replay.phenomena_residual_measurement(samples[:-1], surface=surface)
+    samples[-1]["residuals"]["event_mismatches"] = 1
+    with pytest.raises(replay.ReceiptReplayError, match="zero event_mismatches"):
+        replay.phenomena_residual_measurement(samples, surface=surface)
+    samples[-1]["residuals"]["event_mismatches"] = 0
+    samples[-1]["residuals"]["epoch_seconds"] = cases[samples[-1]["case"]]["epoch_seconds"]
+    with pytest.raises(replay.ReceiptReplayError, match="epoch_seconds exceeds its strict tolerance"):
+        replay.phenomena_residual_measurement(samples, surface=surface)
+
+
 @pytest.fixture
 def time_scale_samples():
     replay = _module()
@@ -579,7 +601,7 @@ def test_r4_phenomena_horizon_visibility_and_locational_contracts_are_bounded() 
 
     expected_claims = {
         "LB-PLANETARY-HOURS-TRUTH": (4, 5),
-        "LB-PHENOMENA-CONJUNCTION-RESONANCE-TRUTH": (6, 5),
+        "LB-PHENOMENA-CONJUNCTION-RESONANCE-TRUTH": (6, 170),
         "LB-VISIBILITY-ASSESSMENT-TRUTH": (1, 4),
         "LB-ASTROCARTOGRAPHY-REST-TRUTH": (6, 6),
         "LB-LOCATIONAL-PROJECTION-REST-TRUTH": (4, 5),

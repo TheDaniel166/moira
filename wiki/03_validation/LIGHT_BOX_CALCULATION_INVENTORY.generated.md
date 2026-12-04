@@ -5,7 +5,7 @@
 - Schema: `moira.lightbox-calculation-inventory/v2`
 - Classification: `moira.lightbox-surface-classification/v1`
 - Engine version: `7.0.0`
-- Surface fingerprint: `8b337d27b0cfed82c0df917b931198018c1941ceb4a52af179cb6f3ed7abb1c9`
+- Surface fingerprint: `ff83519109429b2b3e5aae873ca9968b3ddb8ff1f6b1c835ef983ee6087ceee5`
 - API structural fingerprint: `0463b9d2314b4735a5da13e54b0bea3cde7351c0b18e2db12377a332333e6108`
 - Structural fingerprint schema: `moira.lightbox-structural-fingerprint/v1`
 - REST schema renderer: FastAPI `0.136.3`, Pydantic `2.14.3`
@@ -828,7 +828,7 @@ All public facade functions appear exactly once. Non-callable exports are fully 
 | `python:moira.facade:relocated_solar_return` | `relocated_solar_return` | `calculation` | yes | `canonical` | `moira/locational_forecasting.py:671` | `wiki/02_standards/API_REFERENCE.md` | `tests/unit/test_api_surface_adversarial_audit.py` +3 |
 | `python:moira.facade:resolve_aspect` | `resolve_aspect` | `calculation` | yes | `canonical` | `moira/aspect_registry.py:107` | `wiki/02_standards/API_REFERENCE.md` +3 | `tests/unit/test_aspect_catalog.py` +3 |
 | `python:moira.facade:resolve_pattern` | `resolve_pattern` | `calculation` | yes | `canonical` | `moira/patterns.py:2611` | `wiki/02_standards/API_REFERENCE.md` +1 | `tests/unit/test_mathematical_patterns.py` +2 |
-| `python:moira.facade:resonance` | `resonance` | `calculation` | yes | `canonical` | `moira/phenomena.py:869` | `CHANGELOG.md` +18 | `tests/server/test_server_small_body_list_routes.py` +3 |
+| `python:moira.facade:resonance` | `resonance` | `calculation` | yes | `canonical` | `moira/phenomena.py:869` | `CHANGELOG.md` +19 | `tests/server/test_server_small_body_list_routes.py` +3 |
 | `python:moira.facade:resonance_network` | `resonance_network` | `composition_profile` | yes | `canonical` | `moira/asteroid_families.py:357` | `wiki/01_doctrines/BEYOND_SWISS_EPHEMERIS.md` +2 | `tests/unit/test_api_surface_adversarial_audit.py` |
 | `python:moira.facade:resonance_with_truth` | `resonance_with_truth` | `calculation` | yes | `canonical` | `moira/phenomena.py:837` | `docs/architecture/P-GAP-04_GENERIC_PHENOMENA_SOLAR_CONDITIONS_TRANSPORT_DESIGN.md` +2 | `tests/unit/test_phenomena_regressions.py` |
 | `python:moira.facade:retrograde_periods` | `retrograde_periods` | `calculation` | yes | `canonical` | `moira/stations.py:617` | `wiki/01_doctrines/BEYOND_SWISS_EPHEMERIS.md` +3 | `tests/server/test_server_phenomena_routes.py` +1 |

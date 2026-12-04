@@ -438,22 +438,22 @@
     {
       "surface_id": "python:moira.facade:conjunctions_in_range",
       "contract_kind": "source_truth_vessel",
-      "evidence_classes": ["invariant", "regression"]
+      "evidence_classes": ["authority", "invariant", "regression"]
     },
     {
       "surface_id": "python:moira.facade:conjunctions_in_range_with_truth",
       "contract_kind": "source_truth_vessel",
-      "evidence_classes": ["invariant", "regression"]
+      "evidence_classes": ["authority", "invariant", "regression"]
     },
     {
       "surface_id": "python:moira.facade:heliocentric_conjunctions_in_range",
       "contract_kind": "source_truth_vessel",
-      "evidence_classes": ["invariant", "regression"]
+      "evidence_classes": ["authority", "invariant", "regression"]
     },
     {
       "surface_id": "python:moira.facade:heliocentric_conjunctions_in_range_with_truth",
       "contract_kind": "source_truth_vessel",
-      "evidence_classes": ["invariant", "regression"]
+      "evidence_classes": ["authority", "invariant", "regression"]
     },
     {
       "surface_id": "rest:POST:/v1/planetary-hours/schedule",

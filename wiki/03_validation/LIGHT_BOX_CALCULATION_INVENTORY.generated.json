@@ -69878,6 +69878,7 @@
         "wiki/03_release/COMPATIBILITY_NOTES_5.2.2.md",
         "wiki/03_release/COMPATIBILITY_NOTES_6.15.0.md",
         "wiki/03_release/RELEASE_NOTES_5.2.2.md",
+        "wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md",
         "wiki/07_audit/ASPECT_CONSUMER_AUDIT_2026-10-25.md",
         "wiki/07_audit/MOIRA_COMPETITIVE_ANALYSIS_2026-05-25.md"
       ],
@@ -96797,5 +96798,5 @@
     "rest_in_scope_without_test_mentions": 8,
     "rest_operations": 676
   },
-  "surface_fingerprint_sha256": "8b337d27b0cfed82c0df917b931198018c1941ceb4a52af179cb6f3ed7abb1c9"
+  "surface_fingerprint_sha256": "ff83519109429b2b3e5aae873ca9968b3ddb8ff1f6b1c835ef983ee6087ceee5"
 }

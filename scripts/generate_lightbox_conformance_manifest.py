@@ -3398,6 +3398,84 @@ def _finish_measured_admission(
         _verify_measured_entry(entry, receipt, reference)
 
 
+def _attach_phenomena_residual(entry: dict[str, Any], receipt_path: Path) -> None:
+    surface = entry["surface_id"].removeprefix("python:moira.facade:")
+    field = f"{surface}_residual"
+    receipt = _measured_receipt(
+        entry, receipt_path, claim_id=replay.PHENOMENA_CLAIM_ID, field=field,
+        schema_version=replay.PHENOMENA_SCHEMA, summarize=partial(replay.phenomena_residual_measurement, surface=surface),
+    )
+    if receipt is None:
+        return
+
+    data = receipt[field]
+    maxima = data["max_abs_residuals"]
+    decision_rule = "Require zero discrete mismatches."
+    nominal = replay.PHENOMENA_MODES[surface] == ("nominal",)
+    if nominal:
+        operation = "Divide the source periods, compute their beat period, and select the closest rational with denominator at most 50."
+        stage_rows = [
+            ("periods", "Read the ordered nominal sidereal periods", ["body pair"], ["two Earth-day periods"]),
+            ("ratio", operation, ["two Earth-day periods"], ["period ratio, beat interval, and approximation residual"]),
+        ]
+        comparator = "Exact rational arithmetic over the frozen nominal operands and exhaustive denominator search."
+        corpus = [f"{len(data['samples'])} ordered distinct pairs across all nine nominal periods"]
+        tolerance = "Absolute residuals under 1e-12 for ratio and approximation error and 1e-8 days for the beat interval. " + decision_rule
+        observed = (
+            f"{maxima['ratio']:.10g} ratio, {maxima['synodic_days']:.10g} days, "
+            f"{maxima['approximation_error']:.10g} approximation error, {maxima['decision_mismatches']:.0f} decision mismatches"
+        )
+        limitation = (
+            "Arithmetic is verified against the fixed nominal table. The original authority and precision of every "
+            "adopted period still require review. Current NASA Saturn data differ. The evidence does not establish "
+            "dynamical libration or measured conjunction recurrence."
+        )
+    else:
+        operation = "Resolve equal ecliptic longitude in the declared center and frame and refine each admitted crossing."
+        stage_rows = [
+            ("reduction", (
+                "Reduce each body to geometric Sun-centered true ecliptic longitude."
+                if "heliocentric" in replay.PHENOMENA_MODES[surface]
+                else "Reduce each body to apparent geocentric true ecliptic longitude."
+             ), ["body pair, UT1 search window, serving ephemeris"], ["relative longitude in the selected frame"]),
+            ("search", "Find the sampled crossings or isolate them with the bounded geocentric interval policy.",
+             ["relative longitude and search policy"], ["ordered crossing brackets and any unresolved intervals"]),
+            ("refinement", "Refine the crossing inside its admitted range and record its first-body longitude.",
+             ["crossing brackets"], ["range-owned event epochs and conjunction longitude"]),
+        ]
+        comparator = "JPL Horizons DE441 apparent geocentric ICRF directions or geometric Sun-centered vectors, independently rotated with ERFA IAU 2006/2000A."
+        reference = replay.phenomena_reference()["conjunctions"]
+        corpus = []
+        for sample in data["samples"]:
+            mode, case_id = sample["case"].split("/")
+            case = reference[case_id]
+            pair = "–".join(case["bodies"])
+            corpus.append(f"{mode} {pair}, JD {case['start_jd_nominal']}–{case['end_jd_nominal']}: {len(case['roots'])} reference events")
+        tolerance = "Absolute timing errors under 0.1 seconds and circular longitude errors under 0.002 arcsec. " + decision_rule
+        observed = (
+            f"{maxima['epoch_seconds']:.10g} seconds, {maxima['longitude_arcsec']:.10g} arcsec, "
+            f"{maxima['event_mismatches']:.0f} event mismatches, {maxima['decision_mismatches']:.0f} decision mismatches"
+        )
+        limitation = (
+            "The Horizons corpus bounds the numerical claim. The sampled scans do not prove completeness. "
+            "The geocentric verified mode has separate interval witnesses within its supported domain."
+        )
+
+    derivation = entry["stage_derivation"]
+    derivation["derivation_summary"] = operation
+    derivation["stages"] = [
+        {"stage_id": key, "label": label, "operation": label, "inputs": inputs, "outputs": outputs,
+         "corrections": [], "references": derivation["references"]}
+        for key, label, inputs, outputs in stage_rows
+    ]
+    _finish_measured_admission(
+        entry, receipt, receipt_path, comparator=comparator, corpus=corpus,
+        metric="Maximum absolute residual by field and discrete mismatches",
+        unit="ratio, days, and mismatches" if nominal else "seconds, arcseconds, and mismatches",
+        tolerance=tolerance, observed=observed, limitation=limitation, complete=not nominal,
+    )
+
+
 def _attach_obliquity_residual(entry: dict[str, Any], receipt_path: Path) -> None:
     receipt = _measured_receipt(
         entry, receipt_path, claim_id=replay.HORIZONTAL_CLAIM_ID, field="obliquity_residual",
@@ -3736,6 +3814,12 @@ MEASURED_SURFACE_LABELS = {
     "python:moira.facade:ayanamsa": "Scalar ayanamsa",
     "rest:POST:/v1/sidereal/ayanamsa": "Dated ayanamsa HTTP result",
     "rest:POST:/v1/nakshatra/position": "Single-longitude Nakshatra and pada HTTP result",
+    "python:moira.facade:conjunctions_in_range": "Sampled apparent geocentric conjunction search",
+    "python:moira.facade:conjunctions_in_range_with_truth": "Apparent geocentric conjunction search with solver truth",
+    "python:moira.facade:heliocentric_conjunctions_in_range": "Sampled geometric heliocentric conjunction search",
+    "python:moira.facade:heliocentric_conjunctions_in_range_with_truth": "Geometric heliocentric conjunction search with solver truth",
+    "python:moira.facade:resonance": "Nominal orbital resonance arithmetic",
+    "python:moira.facade:resonance_with_truth": "Nominal orbital resonance arithmetic with policy truth",
     replay.CHART_WHEEL_SURFACE_ID: "Chart-wheel drawing packet",
     "python:moira.facade:calculate_houses": "Dated Python house cusps",
     "rest:POST:/v1/houses": "Dated houses HTTP result",
@@ -3803,6 +3887,8 @@ def build_manifest(
                 _attach_time_scale_residual(entry, receipt_path)
             elif row["surface_id"] in {replay.CALENDAR_FORWARD_SURFACE_ID, replay.CALENDAR_INVERSE_SURFACE_ID}:
                 _attach_calendar_residual(entry, receipt_path)
+            elif row["surface_id"].removeprefix("python:moira.facade:") in replay.PHENOMENA_MODES:
+                _attach_phenomena_residual(entry, receipt_path)
             elif row["surface_id"] == replay.SIDEREAL_VALUE_SURFACE_ID:
                 _attach_sidereal_value_residual(entry, receipt_path)
             elif row["surface_id"] in {replay.HORIZONTAL_SURFACE_ID, replay.HORIZONTAL_VALUE_SURFACE_ID}:

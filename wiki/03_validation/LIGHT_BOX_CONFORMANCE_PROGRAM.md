@@ -563,3 +563,40 @@ and invalid-input refusals.
 
 Each of these four public surfaces has separate residual fields. A matching
 clean exact-source replay is required for each Conformant disposition.
+
+### Conjunction searches and nominal orbital resonance
+
+The conjunction contract measures each public scalar or truth entry point.
+The geocentric reference uses airless apparent ICRF right ascension and
+declination from JPL Horizons quantity 45. The heliocentric reference uses
+geometric ICRF Sun-centered vectors at the same TDB epoch, with no
+light-time correction. Independent ERFA IAU 2006/2000A rotations reduce both
+to true ecliptic longitude of date. The frozen authority fixture preserves
+the API parameters, response digests, and five near-root observations per
+body. A six-hour survey identifies each candidate window. A local cubic
+root and a central quadratic cross-check recover the dated reference events.
+The comparison is bounded to these samples and their time/frame conventions.
+[Horizons manual](https://ssd.jpl.nasa.gov/horizons/manual.html)
+
+The corpus covers the 1980–81 Jupiter–Saturn triple conjunction, their
+December 2020 crossing, the November 2019 Mercury–Sun crossing,
+Mercury–Earth and Venus–Earth heliocentric conjunctions, and empty ranges
+in each frame. Separate geocentric verified-interval cases check event
+ownership, signed crossing and derivative bounds, serving DE441 record
+identities, and absence of unresolved intervals in the reviewed windows.
+The numeric acceptance limits are 0.1 seconds in TT and 0.002 arcseconds
+in wrapped longitude. Event and policy mismatches must be zero. Sampled
+searches retain their documented resolution and do not prove unobserved
+intervals free of additional crossings.
+
+Resonance compares all 72 ordered distinct pairs of the nine existing
+nominal Earth-day periods. Exact rational arithmetic independently computes
+the period ratio and beat interval. Enumeration of denominators 1 through
+50 checks the discrete rational selection. The emitted period fields are
+also checked directly on the truth surface. The frozen operands preserve
+Moira's nominal table for this test. The current NASA Saturn fact sheet
+lists a different nominal period. Both resonance entries retain Partial
+status pending provenance and precision review of the adopted periods.
+Approximation errors in this
+contract concern the nominal model and do not establish dynamical libration
+or predict the recurrence of observed events. [NASA Saturn fact sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html)

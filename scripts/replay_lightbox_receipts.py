@@ -268,6 +268,17 @@ _POSITION_LIMITS = {
     },
 }
 SIDEREAL_CLAIM_ID = "LB-FOUNDATION-TIME-TRUTH"
+PHENOMENA_CLAIM_ID = "LB-PHENOMENA-CONJUNCTION-RESONANCE-TRUTH"
+PHENOMENA_SCHEMA = "moira.lightbox-conjunction-resonance/v1"
+PHENOMENA_REFERENCE_PATH = CONTRACTS_PATH.with_name("phenomena_reference.json")
+PHENOMENA_MODES = {
+    "conjunctions_in_range": ("geocentric",),
+    "conjunctions_in_range_with_truth": ("geocentric", "verified"),
+    "heliocentric_conjunctions_in_range": ("heliocentric",),
+    "heliocentric_conjunctions_in_range_with_truth": ("heliocentric",),
+    "resonance": ("nominal",),
+    "resonance_with_truth": ("nominal",),
+}
 TIME_SCALE_MEASUREMENT_SCHEMA = "moira.lightbox-time-scale-residual/v2"
 TIME_SCALE_REFERENCE_PATH = CONTRACTS_PATH.with_name("time_scale_reference.json")
 TIME_SCALE_EOP_CASES = {
@@ -643,6 +654,40 @@ def _named_case_residual_measurement(
         "surface_id": surface_id,
         "max_abs_residuals": maxima,
         "samples": [measured[case] for case in cases],
+    }
+
+
+@cache
+def phenomena_reference() -> dict[str, Any]:
+    """Load the frozen conjunction authority and nominal period operands."""
+    return _load(PHENOMENA_REFERENCE_PATH)
+
+
+def phenomena_case_limits(surface: str) -> dict[str, dict[str, float]]:
+    reference = phenomena_reference()
+    modes = PHENOMENA_MODES[surface]
+    if modes == ("nominal",):
+        limits = {"ratio": 1e-12, "synodic_days": 1e-8, "approximation_error": 1e-12, "decision_mismatches": 1}
+        periods = reference["periods_days"]
+        return {f"{first}/{second}": limits for first in periods for second in periods if first != second}
+
+    limits = {"epoch_seconds": 0.1, "longitude_arcsec": 0.002, "event_mismatches": 1, "decision_mismatches": 1}
+    return {
+        f"{mode}/{case}": limits
+        for mode in modes
+        for case, design in reference["conjunctions"].items()
+        if design["mode"] == ("geocentric" if mode == "verified" else mode)
+    }
+
+
+def phenomena_residual_measurement(samples: Any, *, surface: str) -> dict[str, Any]:
+    """Require the complete reviewed case matrix for each public function."""
+    return {
+        **_named_case_residual_measurement(
+            samples, surface=surface, surface_id=f"python:moira.facade:{surface}",
+            schema_version=PHENOMENA_SCHEMA, cases=phenomena_case_limits(surface),
+        ),
+        "reference_sha256": _sha(phenomena_reference()),
     }
 
 
@@ -1070,6 +1115,10 @@ def replay_contract(
             ("ecliptic_residual", ECLIPTIC_SAMPLE_PROPERTY, ecliptic_residual_measurement),
         ),
     }
+    measurement_contracts[PHENOMENA_CLAIM_ID] = tuple(
+        (f"{surface}_residual", f"lightbox_{surface}", partial(phenomena_residual_measurement, surface=surface))
+        for surface in PHENOMENA_MODES
+    )
     measurement_contracts[CHART_WHEEL_CLAIM_ID] = (
         ("chart_wheel_packet_residual", "lightbox_chart_wheel_packet", chart_wheel_measurement),
     )
