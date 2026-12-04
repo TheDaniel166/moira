@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from fractions import Fraction
+from math import asin, degrees, radians, sin, sqrt
 
 from .constants import Body
 from .coordinates import ecliptic_to_equatorial
@@ -40,16 +41,17 @@ class UranianDeclinationFactor:
     name: str
     longitude_deg: float
     latitude_deg: float
-    natal_declination_deg: float | None = None
+    natal_declination_deg: float | Fraction | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.name, str) or not self.name.strip():
             raise ValueError("Declination factor name must be nonempty")
         longitude = _degrees(self.longitude_deg, "natal ecliptic longitude")
-        latitude = _signed_latitude(self.latitude_deg, "natal ecliptic latitude")
-        if self.natal_declination_deg is not None:
-            declination = _signed_latitude(self.natal_declination_deg, "natal declination")
-            object.__setattr__(self, "natal_declination_deg", declination)
+        latitude = float(_signed_latitude(self.latitude_deg, "natal ecliptic latitude"))
+        radix = self.natal_declination_deg
+        if radix is not None:
+            declination = _signed_latitude(radix, "natal declination")
+            object.__setattr__(self, "natal_declination_deg", declination if isinstance(radix, Fraction) else float(declination))
         object.__setattr__(self, "name", self.name.strip())
         object.__setattr__(self, "longitude_deg", _display_longitude(longitude, _CIRCLE))
         object.__setattr__(self, "latitude_deg", latitude)
@@ -118,18 +120,18 @@ class UranianDeclinationArcSolutions:
     source: str = _WITTE_DIRECTIONS
 
 
-def _signed_latitude(value: float, label: str) -> float:
+def _signed_latitude(value: float | Fraction, label: str) -> Fraction:
     angle = _degrees(value, label)
     if not -90 <= angle <= 90:
         raise ValueError(f"{label} must lie in [-90°, 90°]")
-    return float(angle)
+    return angle
 
 
-def _obliquity(value: float) -> float:
+def _obliquity(value: float) -> Fraction:
     angle = _degrees(value, "obliquity")
     if not 0 <= angle <= 90:
         raise ValueError("Obliquity must lie in [0°, 90°]")
-    return float(angle)
+    return angle
 
 
 def _orb(value: float) -> Fraction:
@@ -139,35 +141,52 @@ def _orb(value: float) -> Fraction:
     return angle
 
 
-def _declination(longitude: float, latitude: float, obliquity: float) -> float:
+def _fold_declination(angle: Fraction) -> Fraction:
+    if abs(angle) <= 90:
+        return angle
+    return 180 - angle if angle > 0 else -180 - angle
+
+
+def _declination(longitude: Fraction, latitude: Fraction, obliquity: Fraction) -> Fraction:
     if obliquity == 0:
         return latitude
     if abs(latitude) == 90:
         return (90 - obliquity) if latitude > 0 else (obliquity - 90)
+    if longitude % 180 == 90:
+        # A solstice longitude lies in the rotation plane. Rotate its
+        # signed latitude in degrees before folding it about either pole.
+        tilt = obliquity if longitude % 360 == 90 else -obliquity
+        return _fold_declination(latitude + tilt)
     if longitude % 180 == 0 and (latitude == 0 or obliquity == 90):
         # Both equinoxes are on the equator; sin(pi) rounding must not
         # place the 180-degree direction in a nonzero hemisphere.
-        return 0.0
-    return ecliptic_to_equatorial(longitude, latitude, obliquity)[1]
+        return Fraction(0)
+    return Fraction(ecliptic_to_equatorial(
+        _display_longitude(longitude, _CIRCLE), float(latitude), float(obliquity),
+    )[1])
 
 
 def _declination_profile(
-    factors: tuple[UranianDeclinationFactor, ...], solar_arc: Fraction, obliquity: float, orb: Fraction,
+    factors: tuple[UranianDeclinationFactor, ...], solar_arc: Fraction, obliquity: Fraction, orb: Fraction,
 ) -> UranianSolarArcDeclinationProfile:
-    positions = []
+    positions: list[UranianDirectedDeclination] = []
+    natal_declinations: list[Fraction] = []
+    directed_declinations: list[Fraction] = []
     for factor in factors:
-        radix = factor.natal_declination_deg
-        if radix is None:
-            radix = _declination(factor.longitude_deg, factor.latitude_deg, obliquity)
-        directed_longitude = _display_longitude(Fraction(factor.longitude_deg) + solar_arc, _CIRCLE)
-        directed = _declination(directed_longitude, factor.latitude_deg, obliquity)
-        positions.append(UranianDirectedDeclination(factor, radix, directed_longitude, directed))
+        longitude, latitude = Fraction(factor.longitude_deg), Fraction(factor.latitude_deg)
+        supplied_radix = factor.natal_declination_deg
+        radix = _declination(longitude, latitude, obliquity) if supplied_radix is None else Fraction(supplied_radix)
+        directed_longitude = longitude + solar_arc
+        directed = _declination(directed_longitude, latitude, obliquity)
+        natal_declinations.append(radix)
+        directed_declinations.append(directed)
+        positions.append(UranianDirectedDeclination(
+            factor, float(radix), _display_longitude(directed_longitude, _CIRCLE), float(directed),
+        ))
 
     contacts = []
-    for mover in positions:
-        directed = Fraction(mover.directed_declination_deg)
-        for receiver in positions:
-            radix = Fraction(receiver.natal_declination_deg)
+    for mover, directed in zip(positions, directed_declinations):
+        for receiver, radix in zip(positions, natal_declinations):
             for kind in DeclinationAspectKind:
                 if not _hemisphere_eligible(kind, directed, radix):
                     continue
@@ -176,7 +195,7 @@ def _declination_profile(
                     contacts.append(UranianDeclinationContact(mover, receiver, kind, float(offset)))
     contacts.sort(key=lambda contact: contact.orb_deg)
     return UranianSolarArcDeclinationProfile(
-        _display_longitude(solar_arc, _CIRCLE), obliquity, float(orb), tuple(positions), tuple(contacts),
+        _display_longitude(solar_arc, _CIRCLE), float(obliquity), float(orb), tuple(positions), tuple(contacts),
     )
 
 
@@ -256,7 +275,7 @@ def uranian_solar_arc_declination_parallels(
 
     profile = _declination_profile(
         tuple(UranianDeclinationFactor(name, *positions[name]) for name in names),
-        Fraction(progressed_sun) - Fraction(natal_sun), true_obliquity(ut_to_tt(natal)), orb,
+        Fraction(progressed_sun) - Fraction(natal_sun), Fraction(true_obliquity(ut_to_tt(natal))), orb,
     )
     return replace(
         profile, natal_jd_ut1=natal, target_jd_ut1=target, progressed_jd_ut1=progressed,
@@ -264,50 +283,81 @@ def uranian_solar_arc_declination_parallels(
     )
 
 
+def _cos_declination(angle: Fraction) -> float:
+    return sin(radians(float(90 - abs(angle))))
+
+
+def _sinc_degrees(angle: Fraction) -> float:
+    argument = radians(float(angle))
+    return sin(argument) / argument if argument else 1.0
+
+
+def _interior_longitudes(
+    latitude: Fraction, obliquity: Fraction, target: Fraction, low: Fraction, high: Fraction,
+) -> tuple[float, float]:
+    if obliquity == 90 and target == 0:
+        return 0.0, 180.0
+    cos_latitude = _cos_declination(latitude)
+    if target == latitude:
+        # At delta = beta the inverse reduces to tan(beta) tan(epsilon/2).
+        half_tilt = obliquity / 2
+        tan_latitude = sin(radians(float(latitude))) / cos_latitude
+        scale = tan_latitude * _sinc_degrees(half_tilt) / _cos_declination(half_tilt)
+        linear_longitude = float(half_tilt * Fraction(scale))
+        sine_longitude = radians(linear_longitude)
+        # Near the equinox retain the degree scale even if radians underflow.
+        # Near a solstice the half-angle calculation below is better conditioned.
+        if abs(sine_longitude) <= 0.5:
+            arcsine_scale = asin(sine_longitude) / sine_longitude if sine_longitude else 1.0
+            longitude = linear_longitude * arcsine_scale
+            return longitude, 180 - longitude
+
+    # If theta measures longitude from a solstice, sin²(theta/2) is
+    # |sin(delta) - sin(extremum)| / (2 cos(beta) sin(epsilon)).
+    # Use the sine-difference identity and cancel the radians scale first.
+    # This avoids subtracting nearly equal sines at either tangency.
+    if target - low < high - target:
+        solstice, extremum = 270, low
+    else:
+        solstice, extremum = 90, high
+    half_gap = abs(target - extremum) / 2
+    half_chord_squared = (
+        float(half_gap / obliquity)
+        * (_sinc_degrees(half_gap) / _sinc_degrees(obliquity))
+        * (_cos_declination((target + extremum) / 2) / cos_latitude)
+    )
+    distance = 2 * degrees(asin(sqrt(min(1.0, half_chord_squared))))
+    return solstice - distance, solstice + distance
+
+
 def uranian_solve_declination_arcs(
-    factor: UranianDeclinationFactor, target_declination_deg: float, *, obliquity_deg: float,
+    factor: UranianDeclinationFactor, target_declination_deg: float | Fraction, *, obliquity_deg: float,
 ) -> UranianDeclinationArcSolutions:
     """Find Witte's forward solar arcs reaching one signed declination.
 
-    Search the rising and falling longitude branches of the same
-    spherical relation that computes the declination. Return both roots
-    in one revolution, one at a tangent, or none when out of reach. A
-    constant matching direction admits every arc.
+    Invert the spherical relation on both sides of a solstice. Return
+    both roots in one revolution, one at a tangent, or none when out of
+    reach. A constant matching direction admits every arc.
     """
     if not isinstance(factor, UranianDeclinationFactor):
         raise ValueError("Provide a typed Uranian declination factor")
     target = _signed_latitude(target_declination_deg, "target declination")
     obliquity = _obliquity(obliquity_deg)
-
-    def at(longitude: float) -> float:
-        return _declination(longitude, factor.latitude_deg, obliquity)
-
-    low, high = at(270), at(90)
-    result = UranianDeclinationArcSolutions(factor, target, obliquity, ())
+    latitude = Fraction(factor.latitude_deg)
+    low = _declination(Fraction(270), latitude, obliquity)
+    high = _declination(Fraction(90), latitude, obliquity)
+    result = UranianDeclinationArcSolutions(factor, float(target), float(obliquity), ())
+    if obliquity == 0 or abs(latitude) == 90:
+        constant = low if isinstance(target_declination_deg, Fraction) else Fraction(float(low))
+        return replace(result, all_arcs=target == constant)
     if target < low or target > high:
         return result
-    if low == high:
-        return replace(result, all_arcs=True)
-
-    def root(left: float, right: float, rises: bool) -> float:
-        while True:
-            middle = left + (right - left) / 2
-            value = at(middle)
-            if value == target:
-                return middle
-            if middle in (left, right):
-                return min((left, right), key=lambda point: abs(at(point) - target))
-            if (value < target) == rises:
-                left = middle
-            else:
-                right = middle
-
     if target == low:
         longitudes = (270.0,)
     elif target == high:
         longitudes = (90.0,)
     else:
-        longitudes = (root(-90.0, 90.0, True), root(90.0, 270.0, False))
+        longitudes = _interior_longitudes(latitude, obliquity, target, low, high)
     arcs = [
         UranianDeclinationArc(
             _display_longitude(Fraction(longitude) - Fraction(factor.longitude_deg), _CIRCLE),

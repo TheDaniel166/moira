@@ -52,6 +52,20 @@ def test_wittes_printed_neptune_and_node_declination_contact(moira_engine):
     assert contact.signed_offset_deg * 60 == pytest.approx(0.1912, abs=0.001, rel=0)
 
 
+def test_hamburg_printed_directed_south_node_matches_the_1919_radix():
+    # Sensitive Punkte, p. 26, and Leichte Berechnung der Deklinationen, p. 58,
+    # give different north Node longitudes for the same Hamburg radix.
+    node_1919 = UranianDeclinationFactor("1919 South Node", 298 + 15 / 60 - 180, 0)
+    node_1920 = UranianDeclinationFactor("1920 South Node", 295 + 35 / 60 - 180, 0)
+    profile = uranian_declination_parallels_from_geometry(
+        (node_1919, node_1920), solar_arc_deg=Fraction(31 * 60 + 51, 60), obliquity_deg=_WITTE_OBLIQUITY,
+    )
+    directed_1919, directed_1920 = (row.directed_longitude_deg for row in profile.positions)
+    assert directed_1919 == pytest.approx(150 + 6 / 60, abs=1e-12, rel=0)
+    assert directed_1920 == pytest.approx(147 + 26 / 60, abs=1e-12, rel=0)
+    assert directed_1919 - directed_1920 == pytest.approx(2 + 40 / 60, abs=1e-12, rel=0)
+
+
 def test_wittes_reverse_neptune_example_returns_both_longitude_branches(moira_engine):
     # The reverse calculation on p. 58 uses a latitude magnitude of 1°42′.
     factor = UranianDeclinationFactor("Neptune", 40 + 1 / 60, -(1 + 42 / 60))
@@ -60,6 +74,7 @@ def test_wittes_reverse_neptune_example_returns_both_longitude_branches(moira_en
     first, second = result.arcs
     assert not result.all_arcs
     assert first.solar_arc_deg == pytest.approx(31 + 42 / 60 + 5.4 / 3600, abs=0.1 / 3600, rel=0)
+    assert second.solar_arc_deg == pytest.approx(68 + 15 / 60 + 54.6 / 3600, abs=0.1 / 3600, rel=0)
     assert 5 < (first.solar_arc_deg - (31 + 37 / 60)) * 60 < 6
     assert first.directed_longitude_deg + second.directed_longitude_deg == pytest.approx(180)
     for arc in result.arcs:
@@ -110,28 +125,110 @@ def test_dated_chart_preserves_hamburg_latitude_and_ecliptic_angles(moira_engine
     assert direct_names == {"Admetos", "ASC", "MC", "Aries Point"}
 
 
-def test_inclusive_orb_admits_exact_cutoff_with_strict_hemispheres():
-    mover = UranianDeclinationFactor("Moving", 90, 0)
-    dec = uranian_declination_parallels_from_geometry(
-        (mover,), solar_arc_deg=0, obliquity_deg=30,
-    ).positions[0].directed_declination_deg
-    on = dec - 1
-    cutoff = Fraction(dec) - Fraction(on)
+@pytest.mark.parametrize(("longitude", "sign"), [(90, 1), (270, -1)])
+@pytest.mark.parametrize("radix_sign", [1, -1])
+def test_solstice_orb_cutoffs_include_both_exact_edges(longitude, sign, radix_sign):
+    mover = UranianDeclinationFactor("Moving", longitude, 0)
+    radices = (
+        ("Lower outside", nextafter(29.0, -inf)),
+        ("Lower exact", 29),
+        ("Lower inside", nextafter(29.0, inf)),
+        ("Exact", 30),
+        ("Upper inside", nextafter(31.0, -inf)),
+        ("Upper exact", 31),
+        ("Upper outside", nextafter(31.0, inf)),
+    )
+    receivers = tuple(UranianDeclinationFactor(name, 0, 0, radix_sign * mag) for name, mag in radices)
+    equator = UranianDeclinationFactor("Equator", 0, 0)
+    profile = uranian_declination_parallels_from_geometry(
+        (mover, *receivers, equator), solar_arc_deg=0, obliquity_deg=30, orb_deg=1,
+    )
+    assert profile.positions[0].directed_declination_deg == sign * 30
+    hits = {
+        hit.radix.natal.name: hit for hit in profile.contacts
+        if hit.directed.natal is mover and hit.radix.natal is not mover
+    }
+    assert set(hits) == {"Lower exact", "Lower inside", "Exact", "Upper inside", "Upper exact"}
+    expected_kind = DeclinationAspectKind.PARALLEL if sign == radix_sign else DeclinationAspectKind.CONTRA_PARALLEL
+    assert all(hit.kind is expected_kind for hit in hits.values())
+    assert hits["Lower exact"].orb_deg == hits["Upper exact"].orb_deg == 1
+    zero_orb = uranian_declination_parallels_from_geometry(
+        (mover, *receivers), solar_arc_deg=0, obliquity_deg=30, orb_deg=0,
+    )
+    assert {
+        hit.radix.natal.name for hit in zero_orb.contacts
+        if hit.directed.natal is mover and hit.radix.natal is not mover
+    } == {"Exact"}
+
+
+@pytest.mark.parametrize("sign", [1, -1])
+def test_fractional_radix_preserves_exact_arcminute_cutoff(sign):
+    cutoff = Fraction(1, 60)
+    radius = Fraction(59, 60)
+    step = Fraction(1, 2**60)
+    mover = UranianDeclinationFactor("Moving", 0, 1)
     receivers = (
-        UranianDeclinationFactor("Inside", 0, 0, nextafter(on, inf)),
-        UranianDeclinationFactor("On", 0, 0, on),
-        UranianDeclinationFactor("Outside", 0, 0, nextafter(on, -inf)),
-        UranianDeclinationFactor("Opposite", 0, 0, -on),
-        UranianDeclinationFactor("Equator", 0, 0),
+        UranianDeclinationFactor("Inside", 0, 0, sign * (radius + step)),
+        UranianDeclinationFactor("On", 0, 0, sign * radius),
+        UranianDeclinationFactor("Outside", 0, 0, sign * (radius - step)),
     )
     profile = uranian_declination_parallels_from_geometry(
-        (mover, *receivers), solar_arc_deg=0, obliquity_deg=30, orb_deg=cutoff,
+        (mover, *receivers), solar_arc_deg=0, obliquity_deg=0, orb_deg=cutoff,
     )
-    hits = {hit.radix.natal.name: hit for hit in profile.contacts if hit.directed.natal is mover}
-    assert set(hits) == {"Moving", "Inside", "On", "Opposite"}
-    assert hits["On"].kind is DeclinationAspectKind.PARALLEL
-    assert hits["Opposite"].kind is DeclinationAspectKind.CONTRA_PARALLEL
-    assert hits["On"].orb_deg == hits["Opposite"].orb_deg == cutoff
+    hits = {
+        hit.radix.natal.name: hit for hit in profile.contacts
+        if hit.directed.natal is mover and hit.radix.natal is not mover
+    }
+    assert set(hits) == {"Inside", "On"}
+    assert hits["On"].orb_deg == float(cutoff)
+    assert hits["On"].radix.natal_declination_deg == float(sign * radius)
+
+
+@pytest.mark.parametrize(("longitude", "sign"), [(90, 1), (270, -1)])
+def test_inverse_solstice_has_two_inside_one_tangent_and_zero_outside(longitude, sign):
+    factor = UranianDeclinationFactor("Point", longitude - 10, 0)
+    inside = sign * nextafter(30.0, 0.0)
+    tangent = uranian_solve_declination_arcs(factor, sign * 30, obliquity_deg=30)
+    assert tuple(arc.directed_longitude_deg for arc in tangent.arcs) == (longitude,)
+    assert tuple(arc.solar_arc_deg for arc in tangent.arcs) == (10,)
+    outside = uranian_solve_declination_arcs(factor, sign * nextafter(30.0, inf), obliquity_deg=30)
+    assert outside.arcs == () and not outside.all_arcs
+
+    result = uranian_solve_declination_arcs(factor, inside, obliquity_deg=30)
+    earlier, later = result.arcs
+    # Independent high-precision evaluation of sin(inside) / sin(30°).
+    delta = 0.00000083972432
+    assert earlier.directed_longitude_deg == pytest.approx(longitude - delta, abs=1e-11, rel=0)
+    assert later.directed_longitude_deg == pytest.approx(longitude + delta, abs=1e-11, rel=0)
+    for arc in result.arcs:
+        replay = uranian_declination_parallels_from_geometry(
+            (factor,), solar_arc_deg=arc.solar_arc_deg, obliquity_deg=30,
+        )
+        assert replay.positions[0].directed_declination_deg == pytest.approx(inside, abs=1e-14, rel=0)
+
+
+@pytest.mark.parametrize(("latitude", "obliquity", "expected"), [
+    (45, 1e-20, 5e-21),
+    (45, 1e-320, 5e-321),
+    # Half the tilt lies below the smallest float. The tangent of 60°
+    # rescales the eastern root back into the representable range.
+    (60, nextafter(0, inf), nextafter(0, inf)),
+])
+def test_very_small_positive_obliquity_has_two_roots_at_the_natal_latitude(latitude, obliquity, expected):
+    factor = UranianDeclinationFactor("Point", 0, latitude)
+    result = uranian_solve_declination_arcs(factor, latitude, obliquity_deg=obliquity)
+    assert not result.all_arcs
+    first, second = result.arcs
+    assert first.directed_longitude_deg == pytest.approx(expected, rel=1e-12, abs=0)
+    assert second.directed_longitude_deg == 180
+    for target in (nextafter(latitude, -inf), nextafter(latitude, inf)):
+        assert uranian_solve_declination_arcs(factor, target, obliquity_deg=obliquity).arcs == ()
+
+
+def test_inverse_uses_exact_equator_at_right_angle_obliquity():
+    factor = UranianDeclinationFactor("Point", 0, 30)
+    result = uranian_solve_declination_arcs(factor, 0, obliquity_deg=90)
+    assert tuple(arc.directed_longitude_deg for arc in result.arcs) == (0, 180)
 
 
 def test_inverse_wrap_tangent_and_constant_declination():

@@ -783,17 +783,23 @@ its own radix. A parallel compares equal signed declinations within the
 same hemisphere. A contra-parallel compares opposite signed declinations
 of equal magnitude. Two equatorial points can form a parallel. The
 matching orb is inclusive and defaults to Moira’s 1°. The caller may set
-a tighter orb. `uranian_declination_parallels_from_geometry` takes
+a tighter orb. The solstice longitudes use the exact signed sums or
+differences of latitude and obliquity, folded at the celestial poles.
+`uranian_declination_parallels_from_geometry` takes
 `UranianDeclinationFactor` objects, an explicit solar arc, and an explicit
 obliquity. A supplied natal declination, such as a value from a printed
-table, supplies that factor’s contact target. Directed declination always
-comes from rotating the directed ecliptic coordinates.
+table, supplies that factor’s contact target. Pass a `Fraction` for a
+tabulated declination or an orb expressed in exact arcminutes. Contact
+admission uses these values before rounding the reported angles and orbs
+to floats. Directed declination comes from rotating the directed ecliptic
+coordinates.
 
 `uranian_solve_declination_arcs` inverts Witte’s spherical relation for
 one factor and one signed target declination. It returns the distinct
 forward arcs over one revolution, including both longitude branches when
-both reach the target. A tangent returns one arc. If the declination is
-constant and matches the target, `all_arcs` is true. [Witte’s inverse relation and tables, pp. 58–60](https://astrax.de/pdf/03_Leichte%20Berechnung%20der%20Deklination.pdf#page=4) ·
+both reach the target. A tangent returns one arc. Zero obliquity or an
+ecliptic-pole latitude gives constant declination. When it matches the
+target, `all_arcs` is true. [Witte’s inverse relation and tables, pp. 58–60](https://astrax.de/pdf/03_Leichte%20Berechnung%20der%20Deklination.pdf#page=4) ·
 [Witte’s 1923 declination tables](https://astrax.de/pdf/23_Berechnung%20der%20Deklinationen%20mit%20Hilfe%20zweier%20Tab.pdf)
 
 Witte’s example uses a May 14, 1879 Hamburg chart at 23:00 local
@@ -805,8 +811,19 @@ to the printed natal Node at **−20°31′** is within one arcminute.
 With DE441 and noon UT1 on August 3, 1912, Neptune reaches
 **+20°31′13″** and the natal mean Node is **−20°31′53″**. The
 reverse example uses latitude **−1°42′** and target declination
-**+20°31′**. The earlier exact arc is **31°42′05″** against the table
-answer of **31°37′**. [Witte’s Hamburg worked example, p. 58](https://astrax.de/pdf/03_Leichte%20Berechnung%20der%20Deklination.pdf#page=4)
+**+20°31′**. The two calculated arcs are **31°42′05″** and **68°15′55″**.
+Witte’s table gives **31°37′** for the earlier arc. [Witte’s Hamburg worked example, p. 58](https://astrax.de/pdf/03_Leichte%20Berechnung%20der%20Deklination.pdf#page=4)
+
+Witte’s 1920 paper prints the natal north Node at **25°35′ Capricorn**
+and the directed south Node at **0°06′ Virgo**. The opposite point
+of that printed north Node is **25°35′ Cancer**. Adding **31°51′**
+puts it at **27°26′ Leo**, a discrepancy of **2°40′**. Witte’s 1919
+account of the same radix gives the north Node as **28°15′ Capricorn**.
+Its opposite at **28°15′ Cancer** advances to the printed **0°06′
+Virgo**. The historical Neptune replay uses the 1920 paper’s printed
+nodal declination of **−20°31′** directly. The DE441 replay computes
+the modern mean Node from the birth date. [Witte, 1920, p. 58](https://astrax.de/pdf/03_Leichte%20Berechnung%20der%20Deklination.pdf#page=4) ·
+[Witte, 1919, p. 26](https://astrax.de/pdf/02_Sensitive_Punkte%201919%20AstrRundschau%2023-29.pdf#page=5)
 
 ```python
 from moira import Moira
