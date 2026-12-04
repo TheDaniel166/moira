@@ -634,10 +634,12 @@
         "tests/server/test_server_phenomena_routes.py::test_eclipse_routes_match_engine_truth",
         "tests/server/test_server_heliacal_eclipse_phase_routes.py::test_planet_heliacal_route_serves_standard_kinds",
         "tests/server/test_server_heliacal_eclipse_phase_routes.py::test_planet_heliacal_route_returns_null_for_inapplicable_kind",
-        "tests/server/test_server_phenomena_routes.py::test_remaining_phase_six_routes_reject_invalid_kinds_and_pairings"
+        "tests/server/test_server_phenomena_routes.py::test_remaining_phase_six_routes_reject_invalid_kinds_and_pairings",
+        "tests/server/test_lightbox_horizon_events.py::test_twilight_http_against_horizons_and_usno",
+        "tests/server/test_lightbox_horizon_events.py::test_horizon_routes_refuse_invalid_inputs[twilight]"
       ],
-      "minimum_tests": 8,
-      "claim_scope": "The solar/lunar next-eclipse and local-circumstances routes, planetary heliacal event route, and twilight route preserve engine parity while exposing 17-field eclipse geometric/Saros/Metonic data, lunar local mode/source_model/canon_method, solar topocentric separation and overlap, standard Ptolemy/Schoch heliacal event kinds (with explicit null on inapplicable kinds), and solar/civil/nautical/astronomical twilight instants.",
+      "minimum_tests": 13,
+      "claim_scope": "The solar/lunar next-eclipse and local-circumstances routes, planetary heliacal event route, and twilight route retain engine parity. The twilight route additionally measures all eight boundaries directly against JPL Horizons DE441 altitude brackets and matches sampled USNO tables. It verifies the local solar day, polar null decisions, civil UTC labels and refusals.",
       "exclusions": [
         "The replay covers the six P0 eclipse, planetary heliacal, and twilight REST routes; global eclipse contour/path cartography and general visibility event routes are outside this contract."
       ]
@@ -1377,13 +1379,16 @@
       "pytest_targets": [
         "tests/server/test_server_phenomena_routes.py::test_rise_set_routes_match_engine_truth",
         "tests/server/test_server_phenomena_routes.py::test_rise_set_phenomena_route_defaults_nulls_and_refusals",
-        "tests/server/test_server_phenomena_routes.py::test_phase_six_routes_reject_invalid_windows_bodies_and_coordinates"
+        "tests/server/test_server_phenomena_routes.py::test_phase_six_routes_reject_invalid_windows_bodies_and_coordinates",
+        "tests/server/test_lightbox_horizon_events.py::test_phenomena_http_against_horizons",
+        "tests/server/test_lightbox_horizon_events.py::test_phenomena_http_distinguishes_both_sirius_products",
+        "tests/server/test_lightbox_horizon_events.py::test_horizon_routes_refuse_invalid_inputs[phenomena]",
+        "tests/server/test_lightbox_horizon_events.py::test_horizon_serializers_keep_the_ut1_instant_and_carry_the_leap_label"
       ],
-      "minimum_tests": 3,
-      "claim_scope": "The rise-set phenomena route matches find_phenomena for the Sun under the default thresholds (including anti-transit), an explicit centre-disc no-refraction policy and an altitude override, returns null rise/set at a polar midsummer without fabricating instants while keeping the transit, and refuses unknown bodies, out-of-range coordinates, invalid policy values and extra fields with 422.",
+      "minimum_tests": 17,
+      "claim_scope": "The rise-set phenomena route measures rise, set and both transits against independent Horizons, ERFA and USNO data. The corpus checks the Sun, Moon, Venus, both Sirius products, the horizon and disc policy branches, polar nulls, invalid requests, and UT1 events paired with UTC labels.",
       "exclusions": [
-        "Parity is shown for the Sun at two observers; Moon, planet and fixed-star behaviour, apparent star_product and limb/hindu policy variants are not replayed through the route.",
-        "Refraction and semidiameter are the fixed documented constants; no atmospheric or per-date accuracy claim is made, and the response itself echoes no observer, threshold or policy."
+        "The numerical evidence applies to the sampled bodies, windows and existing horizon policies. Atmospheric and mean semidiameter constants are treated as declared thresholds."
       ]
     },
     {

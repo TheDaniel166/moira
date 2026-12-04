@@ -553,6 +553,20 @@ def test_station_measurements_require_authority_catalog_and_control_cases() -> N
         replay.station_residual_measurement(samples, surface=surface)
 
 
+@pytest.mark.parametrize("surface", ("phenomena", "twilight"))
+def test_horizon_measurement_requires_the_route_corpus_and_correct_utc_labels(surface) -> None:
+    replay = _module()
+    cases = replay.horizon_event_case_limits(surface)
+    samples = [{"case": case, "residuals": dict.fromkeys(metrics, 0)} for case, metrics in cases.items()]
+    result = replay.horizon_event_measurement(samples, surface=surface)
+    assert result["reference_sha256"] == replay._sha(replay.horizon_event_reference())
+    with pytest.raises(replay.ReceiptReplayError, match="every reviewed case"):
+        replay.horizon_event_measurement(samples[:-1], surface=surface)
+    samples[0]["residuals"]["utc_label_seconds"] = 0.01
+    with pytest.raises(replay.ReceiptReplayError, match="utc_label_seconds exceeds"):
+        replay.horizon_event_measurement(samples, surface=surface)
+
+
 def test_r3d_void_of_course_surfaces_have_a_bounded_replay_contract() -> None:
     replay = _module()
     contracts, _ = replay.load_contracts()
@@ -641,7 +655,7 @@ def test_r4_phenomena_horizon_visibility_and_locational_contracts_are_bounded() 
         "LB-ASTROCARTOGRAPHY-REST-TRUTH": (6, 6),
         "LB-LOCATIONAL-PROJECTION-REST-TRUTH": (4, 5),
         "LB-PARAN-SEARCH-PACKET-REST-TRUTH": (2, 4),
-        "LB-ECLIPSE-HELIACAL-TWILIGHT-REST-TRUTH": (6, 8),
+        "LB-ECLIPSE-HELIACAL-TWILIGHT-REST-TRUTH": (6, 13),
     }
     for claim_id, (surface_count, min_tests) in expected_claims.items():
         contract = by_id[claim_id]
@@ -782,7 +796,7 @@ def test_2026_10_31_product_use_contracts_are_bounded() -> None:
         "LB-NATAL-DISCOVERY-PACKETS-TRUTH": (3, 27),
         "LB-HELLENISTIC-CIRCUMAMBULATIONS-TRUTH": (1, 5),
         "LB-PRIMARY-DIRECTIONS-TIMELINE-TRUTH": (1, 17),
-        "LB-RISE-SET-PHENOMENA-TRUTH": (1, 3),
+        "LB-RISE-SET-PHENOMENA-TRUTH": (1, 17),
         "LB-VARGA-D60-SHODASHVARGA-VIMSHOPAKA-TRUTH": (3, 107),
     }
     for claim_id, (surface_count, min_tests) in expected_claims.items():

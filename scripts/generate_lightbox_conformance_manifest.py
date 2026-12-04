@@ -3464,6 +3464,66 @@ def _attach_station_residual(entry: dict[str, Any], receipt_path: Path) -> None:
     )
 
 
+def _attach_horizon_event_residual(entry: dict[str, Any], receipt_path: Path) -> None:
+    surface = next(key for key, (route, _) in replay.HORIZON_EVENT_SURFACES.items() if route == entry["surface_id"])
+    _, claim_id = replay.HORIZON_EVENT_SURFACES[surface]
+    field = f"horizon_{surface}_residual"
+    receipt = _measured_receipt(
+        entry, receipt_path, claim_id=claim_id, field=field,
+        schema_version=replay.HORIZON_EVENT_SCHEMA,
+        summarize=partial(replay.horizon_event_measurement, surface=surface),
+    )
+    if receipt is None:
+        return
+    measurement = receipt[field]
+    maxima = measurement["max_abs_residuals"]
+    if surface == "phenomena":
+        geometry = "Find geometric altitude crossings and both topocentric meridian crossings within the 24-hour UT1 search."
+        outputs = ["rise, set, upper transit and lower transit or explicit nulls"]
+        comparator = "JPL Horizons DE441 airless topocentric altitude and hour-angle brackets, ERFA Sirius astrometry, and USNO Sirius times."
+        scope = (
+            "The corpus covers the Sun, Moon, Venus and Sirius, both stellar products, explicit horizon precedence, "
+            "refraction and mean-disc policies, the legacy Hindu selector, and polar no-event results. "
+            "Rise and set use the declared mean-disc and refraction constants. The measured cases bind those "
+            "policies to reference thresholds."
+        )
+        tolerance = "Horizons event residual below 0.25 seconds and Sirius ERFA event residual below 0.5 seconds."
+    else:
+        geometry = "Search the paired local-solar morning and evening windows at the sunrise and three twilight thresholds."
+        outputs = ["sunrise, sunset, and civil, nautical and astronomical dawn and dusk or explicit nulls"]
+        comparator = "JPL Horizons DE441 airless solar altitude brackets and USNO twilight definitions and published tables."
+        scope = (
+            "The corpus covers all eight event fields, evening twilight after UTC midnight, an all-null polar "
+            "summer day, and a polar winter day with twilight and no sunrise or sunset. It applies the "
+            "declared geometric Sun-centre twilight thresholds."
+        )
+        tolerance = "Horizons event residual below 0.25 seconds."
+    derivation = entry["stage_derivation"]
+    derivation["derivation_summary"] = geometry + " Preserve the UT1 epoch and label it in civil UTC."
+    derivation["stages"] = [
+        {"stage_id": "crossings", "label": "Find the requested crossings", "operation": geometry,
+         "inputs": ["UT1 epoch", "observer latitude and longitude", "applicable horizon policy"],
+         "outputs": outputs, "corrections": [], "references": derivation["references"]},
+        {"stage_id": "civil_label", "label": "Label each crossing in UTC",
+         "operation": "Convert each returned UT1 instant to civil UTC using the time-scale tables.",
+         "inputs": ["event JD in UT1"], "outputs": ["calendar UTC label"],
+         "corrections": ["UT1 minus UTC and leap-second labeling"], "references": derivation["references"]},
+    ]
+    _finish_measured_admission(
+        entry, receipt, receipt_path, comparator=comparator,
+        corpus=[sample["case"] for sample in measurement["samples"]],
+        metric="Maximum absolute residual by measured field",
+        tolerance=f"{tolerance} UTC labeling residual below 0.002 seconds, USNO residual below 120 seconds, and zero decision mismatches.",
+        observed=(
+            f"{maxima['epoch_seconds']:.10g} seconds event, {maxima['utc_label_seconds']:.10g} seconds UTC label, "
+            f"{maxima['published_utc_seconds']:.10g} seconds from the minute-resolution USNO table, "
+            f"{maxima['decision_mismatches']:.0f} decision mismatches"
+        ),
+        unit="seconds and mismatches",
+        limitation=scope,
+    )
+
+
 def _attach_phenomena_residual(entry: dict[str, Any], receipt_path: Path) -> None:
     surface = entry["surface_id"].removeprefix("python:moira.facade:")
     field = f"{surface}_residual"
@@ -3883,6 +3943,8 @@ MEASURED_SURFACE_LABELS = {
     "rest:POST:/v1/stations/search": "Planetary stations over a UT1 interval",
     "rest:POST:/v1/stations/next": "First planetary station in the requested horizon",
     "rest:POST:/v1/stations/is-retrograde": "Planetary retrograde state",
+    "rest:POST:/v1/rise-set/phenomena": "Rise, set, and meridian transits",
+    "rest:POST:/v1/rise-set/twilight": "Sunrise, sunset, and twilight boundaries",
     "python:moira.facade:conjunctions_in_range": "Sampled apparent geocentric conjunction search",
     "python:moira.facade:conjunctions_in_range_with_truth": "Apparent geocentric conjunction search with solver truth",
     "python:moira.facade:heliocentric_conjunctions_in_range": "Sampled geometric heliocentric conjunction search",
@@ -3958,6 +4020,8 @@ def build_manifest(
                 _attach_calendar_residual(entry, receipt_path)
             elif row["surface_id"] in replay.STATION_SURFACES.values():
                 _attach_station_residual(entry, receipt_path)
+            elif row["surface_id"] in {route for route, _ in replay.HORIZON_EVENT_SURFACES.values()}:
+                _attach_horizon_event_residual(entry, receipt_path)
             elif row["surface_id"].removeprefix("python:moira.facade:") in replay.PHENOMENA_MODES:
                 _attach_phenomena_residual(entry, receipt_path)
             elif row["surface_id"] == replay.SIDEREAL_VALUE_SURFACE_ID:

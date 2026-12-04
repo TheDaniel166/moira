@@ -641,3 +641,36 @@ requires a new numerical comparison for its data. The evidence covers
 the sampled windows under the sign-change search policy.
 
 The offline reference builder is `scripts/build_lightbox_asteroid_station_reference.py`.
+
+### Rise, set, and twilight
+
+The two REST routes replay frozen DE441 observer tables from JPL Horizons.
+The fixture records the requests, response digests, one-minute airless
+altitude and hour-angle brackets, and UT1 minus UTC at those brackets.
+The tests interpolate the crossings, then compare the route's UT1 Julian
+dates and UTC labels separately. Rise/set uses the requested geometric
+threshold. Meridian transits use upper and lower hour-angle crossings.
+The measured body cases are Sun, Moon, Venus, and Sirius. The Sirius
+test applies ERFA to Moira's published stellar operands for astrometric
+and apparent place, checks their difference, and compares both to the
+minute-resolution USNO table. [JPL Horizons manual](https://ssd.jpl.nasa.gov/horizons/manual.html)
+
+The rise/set cases check default, centre and lower limb, fixed mean
+disc, refraction off, the legacy Hindu threshold, and explicit horizon
+precedence. The fixed-disc selector currently uses the same mean-disc
+constants in either state. These are model-defined horizon crossings
+using the sampled observers.
+
+Twilight pairs dawn and dusk with the local solar date. The solver
+uses geometric Sun-centre altitudes of -6, -12, and -18 degrees for
+civil, nautical, and astronomical twilight. Its sunrise and sunset
+threshold is -0.8333 degrees. Cases cover next-UTC-day dusk, midsummer
+polar daylight with no events, and midwinter twilight without sunrise
+or sunset. The published Boston and Hartford times are the frozen USNO
+table rows exercised in the integration suite. [USNO rise, set, and twilight definitions](https://aa.usno.navy.mil/faq/RST_defs)
+
+The evidence requires timing residuals below 0.25 seconds for Horizons
+and 0.5 seconds for the ERFA stellar cases. Published minute-resolution
+comparisons use a 120-second tolerance. The returned civil labels must
+agree with the UT1 events within 0.002 seconds. The serializers use the
+shared UTC calendar conversion, including inserted leap seconds.

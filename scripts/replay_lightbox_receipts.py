@@ -277,6 +277,12 @@ STATION_SURFACES = {
     "station_next": "rest:POST:/v1/stations/next",
     "station_state": "rest:POST:/v1/stations/is-retrograde",
 }
+HORIZON_EVENT_SCHEMA = "moira.lightbox-horizon-events-http/v1"
+HORIZON_EVENT_REFERENCE_PATH = CONTRACTS_PATH.with_name("horizon_event_reference.json")
+HORIZON_EVENT_SURFACES = {
+    "phenomena": ("rest:POST:/v1/rise-set/phenomena", "LB-RISE-SET-PHENOMENA-TRUTH"),
+    "twilight": ("rest:POST:/v1/rise-set/twilight", "LB-ECLIPSE-HELIACAL-TWILIGHT-REST-TRUTH"),
+}
 PHENOMENA_CLAIM_ID = "LB-PHENOMENA-CONJUNCTION-RESONANCE-TRUTH"
 PHENOMENA_SCHEMA = "moira.lightbox-conjunction-resonance/v1"
 PHENOMENA_REFERENCE_PATH = CONTRACTS_PATH.with_name("phenomena_reference.json")
@@ -727,6 +733,44 @@ def station_residual_measurement(samples: Any, *, surface: str) -> dict[str, Any
     measurement["reference_sha256"] = _sha(station_reference())
     measurement["asteroid_reference_sha256"] = _sha(asteroid_reference)
     return measurement
+
+
+@cache
+def horizon_event_reference() -> dict[str, Any]:
+    """Read the frozen Horizons brackets, USNO labels, and stellar operands."""
+    return _load(HORIZON_EVENT_REFERENCE_PATH)
+
+
+def horizon_event_case_limits(surface: str) -> dict[str, dict[str, float]]:
+    reference = horizon_event_reference()
+    decisions = {"decision_mismatches": 1}
+    timing = {"epoch_seconds": 0.25, "utc_label_seconds": 0.002}
+    cases = {}
+    for name, case in reference[surface].items():
+        limits = dict(decisions)
+        if any("bracket" in event for event in case["events"].values()):
+            limits.update(timing)
+        if case.get("usno_utc"):
+            limits["published_utc_seconds"] = 120.0
+        cases[name] = limits
+    if surface == "phenomena":
+        for product in ("astrometric", "apparent"):
+            cases[f"sirius-{product}"] = {
+                **decisions, **timing, "epoch_seconds": 0.5, "published_utc_seconds": 120.0,
+            }
+    cases["input-refusals"] = decisions
+    return cases
+
+
+def horizon_event_measurement(samples: Any, *, surface: str) -> dict[str, Any]:
+    """Require the complete route corpus and bind it to its reference inputs."""
+    return {
+        **_named_case_residual_measurement(
+            samples, surface=surface, surface_id=HORIZON_EVENT_SURFACES[surface][0],
+            schema_version=HORIZON_EVENT_SCHEMA, cases=horizon_event_case_limits(surface),
+        ),
+        "reference_sha256": _sha(horizon_event_reference()),
+    }
 
 
 @cache
@@ -1191,6 +1235,10 @@ def replay_contract(
         (f"{surface}_residual", f"lightbox_{surface}", partial(station_residual_measurement, surface=surface))
         for surface in STATION_SURFACES
     )
+    for surface, (_, claim_id) in HORIZON_EVENT_SURFACES.items():
+        measurement_contracts[claim_id] = (
+            (f"horizon_{surface}_residual", f"lightbox_horizon_{surface}", partial(horizon_event_measurement, surface=surface)),
+        )
     measurement_contracts[PHENOMENA_CLAIM_ID] = tuple(
         (f"{surface}_residual", f"lightbox_{surface}", partial(phenomena_residual_measurement, surface=surface))
         for surface in PHENOMENA_MODES

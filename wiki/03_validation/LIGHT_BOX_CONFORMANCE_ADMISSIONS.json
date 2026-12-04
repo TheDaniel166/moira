@@ -558,7 +558,7 @@
     {
       "surface_id": "rest:POST:/v1/rise-set/twilight",
       "contract_kind": "heliacal_and_twilight_vessel",
-      "evidence_classes": ["invariant", "regression"]
+      "evidence_classes": ["authority", "invariant", "regression"]
     },
     {
       "surface_id": "python:moira.facade:last_new_moon",
@@ -1083,7 +1083,7 @@
     {
       "surface_id": "rest:POST:/v1/rise-set/phenomena",
       "contract_kind": "rise_set_phenomena_vessel",
-      "evidence_classes": ["invariant", "regression"]
+      "evidence_classes": ["authority", "invariant", "regression"]
     },
     {
       "surface_id": "rest:POST:/v1/varga/d60/sign",

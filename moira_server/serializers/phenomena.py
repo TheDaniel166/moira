@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict
 
 from moira import datetime_from_jd
-from moira.julian import _ut1_to_utc, calendar_datetime_from_jd, utc_datetime_from_ut1
+from moira.julian import _ut1_to_utc, calendar_datetime_from_jd, utc_calendar_from_ut1, utc_datetime_from_ut1
 from moira.eclipse import (
     EclipseData,
     EclipseEvent,
@@ -266,33 +266,36 @@ def serialize_void_of_course_window(
     )
 
 
+def _serialize_horizon_instant(jd_ut1: float | None) -> EventInstantResponse | None:
+    """Keep the solver's UT1 instant and label it in civil UTC."""
+    if jd_ut1 is None:
+        return None
+    return EventInstantResponse(
+        jd_ut=jd_ut1,
+        datetime_utc=utc_calendar_from_ut1(jd_ut1).isoformat(),
+    )
+
+
 def serialize_rise_set_phenomena(events: dict[str, float]) -> RiseSetPhenomenaResponse:
     return RiseSetPhenomenaResponse(
-        rise=serialize_event_instant(events["Rise"]) if "Rise" in events else None,
-        set=serialize_event_instant(events["Set"]) if "Set" in events else None,
-        transit=serialize_event_instant(events["Transit"]) if "Transit" in events else None,
-        anti_transit=(
-            serialize_event_instant(events["AntiTransit"])
-            if "AntiTransit" in events
-            else None
-        ),
+        rise=_serialize_horizon_instant(events.get("Rise")),
+        set=_serialize_horizon_instant(events.get("Set")),
+        transit=_serialize_horizon_instant(events.get("Transit")),
+        anti_transit=_serialize_horizon_instant(events.get("AntiTransit")),
     )
 
 
 def serialize_twilight_times(times: TwilightTimes) -> TwilightTimesResponse:
-    def maybe(value: float | None) -> EventInstantResponse | None:
-        return serialize_event_instant(value) if value is not None else None
-
     return TwilightTimesResponse(
         jd_day=times.jd_day,
-        astronomical_dawn=maybe(times.astronomical_dawn),
-        nautical_dawn=maybe(times.nautical_dawn),
-        civil_dawn=maybe(times.civil_dawn),
-        sunrise=maybe(times.sunrise),
-        sunset=maybe(times.sunset),
-        civil_dusk=maybe(times.civil_dusk),
-        nautical_dusk=maybe(times.nautical_dusk),
-        astronomical_dusk=maybe(times.astronomical_dusk),
+        astronomical_dawn=_serialize_horizon_instant(times.astronomical_dawn),
+        nautical_dawn=_serialize_horizon_instant(times.nautical_dawn),
+        civil_dawn=_serialize_horizon_instant(times.civil_dawn),
+        sunrise=_serialize_horizon_instant(times.sunrise),
+        sunset=_serialize_horizon_instant(times.sunset),
+        civil_dusk=_serialize_horizon_instant(times.civil_dusk),
+        nautical_dusk=_serialize_horizon_instant(times.nautical_dusk),
+        astronomical_dusk=_serialize_horizon_instant(times.astronomical_dusk),
     )
 
 

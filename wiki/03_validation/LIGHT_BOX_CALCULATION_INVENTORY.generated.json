@@ -4309,7 +4309,7 @@
       "owner_qualname": "Chart",
       "owner_resolution": "runtime-object",
       "public_name": "Chart",
-      "source_line": 3854,
+      "source_line": 3858,
       "source_path": "moira/facade.py",
       "surface_id": "python:moira.facade:Chart",
       "surface_kind": "excluded_type",
@@ -24937,7 +24937,7 @@
       "owner_qualname": "Moira",
       "owner_resolution": "runtime-object",
       "public_name": "Moira",
-      "source_line": 3959,
+      "source_line": 3963,
       "source_path": "moira/facade.py",
       "surface_id": "python:moira.facade:Moira",
       "surface_kind": "excluded_type",
@@ -44566,6 +44566,48 @@
     },
     {
       "alias_of": null,
+      "api_contract_sha256": "20e7981ac20b8ac3370da94a4f2d6856368a3c348336943c471b6a37039d3f68",
+      "canonical_id": "python:moira.facade:UranianProgressiveYearChart",
+      "classification_basis": "non-callable-export",
+      "classification_rationale": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "documentation_paths": [],
+      "exclusion_reason": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "export_kind": "dataclass",
+      "in_lightbox_calculation_scope": false,
+      "owner_module": "moira.uranian_progressive_year",
+      "owner_qualname": "UranianProgressiveYearChart",
+      "owner_resolution": "runtime-object",
+      "public_name": "UranianProgressiveYearChart",
+      "source_line": 50,
+      "source_path": "moira/uranian_progressive_year.py",
+      "surface_id": "python:moira.facade:UranianProgressiveYearChart",
+      "surface_kind": "excluded_type",
+      "test_paths": [
+        "tests/unit/test_uranian_progressive_year.py"
+      ]
+    },
+    {
+      "alias_of": null,
+      "api_contract_sha256": "15121ab578e6b1ff6cad6006b4ff02b54a20c635568645902a8f8a43257afc53",
+      "canonical_id": "python:moira.facade:UranianProgressiveYearMoment",
+      "classification_basis": "non-callable-export",
+      "classification_rationale": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "documentation_paths": [],
+      "exclusion_reason": "public type/exception/enum/dataclass declaration; not an executable calculation",
+      "export_kind": "dataclass",
+      "in_lightbox_calculation_scope": false,
+      "owner_module": "moira.uranian_progressive_year",
+      "owner_qualname": "UranianProgressiveYearMoment",
+      "owner_resolution": "runtime-object",
+      "public_name": "UranianProgressiveYearMoment",
+      "source_line": 31,
+      "source_path": "moira/uranian_progressive_year.py",
+      "surface_id": "python:moira.facade:UranianProgressiveYearMoment",
+      "surface_kind": "excluded_type",
+      "test_paths": []
+    },
+    {
+      "alias_of": null,
       "api_contract_sha256": "cd04bbed86a9f3bbb6b6ec19176f889c1ca156b9143c48f7f7a89d7316d57f76",
       "canonical_id": "python:moira.facade:UranianRectificationCandidate",
       "classification_basis": "non-callable-export",
@@ -48149,7 +48191,7 @@
       "owner_qualname": "__author__",
       "owner_resolution": "facade-local-definition",
       "public_name": "__author__",
-      "source_line": 3847,
+      "source_line": 3851,
       "source_path": "moira/facade.py",
       "surface_id": "python:moira.facade:__author__",
       "surface_kind": "excluded_value",
@@ -48181,7 +48223,7 @@
       "owner_qualname": "__version__",
       "owner_resolution": "facade-local-definition",
       "public_name": "__version__",
-      "source_line": 3846,
+      "source_line": 3850,
       "source_path": "moira/facade.py",
       "surface_id": "python:moira.facade:__version__",
       "surface_kind": "excluded_value",
@@ -52601,7 +52643,8 @@
         "tests/unit/test_eclipse_wide_calendar_bounds.py",
         "tests/unit/test_moira_bce_time_support.py",
         "tests/unit/test_preservation_property_docstring_governance.py",
-        "tests/unit/test_uranian_lunar.py"
+        "tests/unit/test_uranian_lunar.py",
+        "tests/unit/test_uranian_progressive_year.py"
       ]
     },
     {
@@ -62210,6 +62253,7 @@
         "tests/unit/test_topocentric_jitter.py",
         "tests/unit/test_transits.py",
         "tests/unit/test_uranian_lunar.py",
+        "tests/unit/test_uranian_progressive_year.py",
         "tests/unit/test_uranian_rectification.py"
       ]
     },
@@ -73638,7 +73682,7 @@
       "owner_qualname": "uranian_activation_search",
       "owner_resolution": "runtime-object",
       "public_name": "uranian_activation_search",
-      "source_line": 412,
+      "source_line": 416,
       "source_path": "moira/uranian_timing.py",
       "surface_id": "python:moira.facade:uranian_activation_search",
       "surface_kind": "calculation",
@@ -73714,7 +73758,7 @@
       "owner_qualname": "uranian_daily_lunar_chart",
       "owner_resolution": "runtime-object",
       "public_name": "uranian_daily_lunar_chart",
-      "source_line": 294,
+      "source_line": 298,
       "source_path": "moira/uranian_lunar.py",
       "surface_id": "python:moira.facade:uranian_daily_lunar_chart",
       "surface_kind": "calculation",
@@ -73762,7 +73806,7 @@
       "owner_qualname": "uranian_earth_year_chart",
       "owner_resolution": "runtime-object",
       "public_name": "uranian_earth_year_chart",
-      "source_line": 357,
+      "source_line": 369,
       "source_path": "moira/uranian_timing.py",
       "surface_id": "python:moira.facade:uranian_earth_year_chart",
       "surface_kind": "calculation",
@@ -73889,6 +73933,30 @@
       "test_paths": [
         "tests/unit/test_uranian_pictures.py",
         "tests/unit/test_uranian_workflows.py"
+      ]
+    },
+    {
+      "alias_of": null,
+      "api_contract_sha256": "ed28a09d7e5953623684c00370c8d4666bfb8ae290e27e8f5126d598bf4c42fe",
+      "canonical_id": "python:moira.facade:uranian_progressive_year_horoscope",
+      "classification_basis": "conservative-callable-default",
+      "classification_rationale": "conservative default for an admitted public callable; later conformance work may refine its stage/evidence contract",
+      "documentation_paths": [
+        "wiki/02_standards/URANIAN_BACKEND_STANDARD.md"
+      ],
+      "exclusion_reason": null,
+      "export_kind": "function",
+      "in_lightbox_calculation_scope": true,
+      "owner_module": "moira.uranian_progressive_year",
+      "owner_qualname": "uranian_progressive_year_horoscope",
+      "owner_resolution": "runtime-object",
+      "public_name": "uranian_progressive_year_horoscope",
+      "source_line": 126,
+      "source_path": "moira/uranian_progressive_year.py",
+      "surface_id": "python:moira.facade:uranian_progressive_year_horoscope",
+      "surface_kind": "calculation",
+      "test_paths": [
+        "tests/unit/test_uranian_progressive_year.py"
       ]
     },
     {
@@ -97315,31 +97383,31 @@
   "schema_version": "moira.lightbox-calculation-inventory/v2",
   "scope_rule": "All admitted facade functions and versioned non-GET REST operations are conservatively in calculation scope unless an explicit classification rule records a reference, validation-helper, or operational exclusion.",
   "source_contract": {
-    "python_surface_ids_sha256": "d0935dcd99be2f8a945e772e6ec5d47b1e5cea5660e18ca68ae42451315074be",
+    "python_surface_ids_sha256": "6d606ed65766cf92451cf9c84f0c1182d30bca7be725cc93c3b45b389603ccbd",
     "rest_surface_ids_sha256": "d03885455ad882c5772646edcdf6cf1088d0088902b198c50770b7afec0622bf"
   },
-  "structural_fingerprint_sha256": "ed09d98004cbc7e90ccd1c9cf67dc1e4a0a9204b32b3405c957c4a524c9c2e80",
+  "structural_fingerprint_sha256": "bf8947398b142d4a80df166a00aca94868cd93c0127e7a3b1d9640870552d8b1",
   "structural_fingerprint_version": "moira.lightbox-structural-fingerprint/v1",
   "summary": {
     "python_aliases": 2,
     "python_by_export_kind": {
       "class": 29,
-      "dataclass": 1327,
+      "dataclass": 1329,
       "enum": 275,
       "exception": 45,
-      "function": 944,
+      "function": 945,
       "value": 168
     },
     "python_by_surface_kind": {
-      "calculation": 812,
+      "calculation": 813,
       "composition_profile": 89,
-      "excluded_type": 1676,
+      "excluded_type": 1678,
       "excluded_value": 168,
       "reference_query": 31,
       "validation_helper": 12
     },
-    "python_exports": 2788,
-    "python_in_scope": 901,
+    "python_exports": 2791,
+    "python_in_scope": 902,
     "python_in_scope_without_documentation_mentions": 72,
     "python_in_scope_without_test_mentions": 2,
     "rest_aliases": 3,
@@ -97355,5 +97423,5 @@
     "rest_in_scope_without_test_mentions": 8,
     "rest_operations": 676
   },
-  "surface_fingerprint_sha256": "701924e6ea63d50f63939dfb28b81ab9b84d12535ffdb96b355a82083f298c22"
+  "surface_fingerprint_sha256": "ed81fcf50d9ab8f83c8fffad739ccd159477d9f8172ce3dcc474f9b93f818dfd"
 }

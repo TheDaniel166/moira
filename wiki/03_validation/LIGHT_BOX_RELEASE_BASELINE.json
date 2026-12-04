@@ -1,22 +1,22 @@
 {
   "schema_version": "moira.lightbox-release-baseline/v2",
   "baseline_date": "2026-12-04",
-  "source_parent_revision": "9ee34b272bfbe2ef52004b08550248e55a5844f1",
+  "source_parent_revision": "14a40c446a95dcd62492fe17c23e80030001cac5",
   "engine_version": "7.0.0",
-  "inventory_fingerprint_sha256": "ed09d98004cbc7e90ccd1c9cf67dc1e4a0a9204b32b3405c957c4a524c9c2e80",
-  "canonical_entries": 1511,
+  "inventory_fingerprint_sha256": "bf8947398b142d4a80df166a00aca94868cd93c0127e7a3b1d9640870552d8b1",
+  "canonical_entries": 1512,
   "minimum_partial": 219,
-  "maximum_unresolved": 1292,
+  "maximum_unresolved": 1293,
   "production_user_entries": 181,
   "maximum_production_user_unresolved": 0,
-  "reviewed_families": 191,
+  "reviewed_families": 192,
   "minimum_replayed_contracts": 69,
   "boundary": "This baseline prevents public-surface drift and silent regression of reviewed coverage. It is not an accuracy baseline and does not certify unresolved calculations. Updating it requires a deliberate regenerated inventory and review.",
   "review": {
-    "from_baseline_date": "2026-12-03",
-    "surface_change": "Current Moira main adds 25 Uranian Python exports, including seven canonical calculations and 18 supporting types. The REST inventory and existing surface contracts are unchanged.",
-    "product_use": "Reviewed rebind of the October 31 audit. The consumer revisions, callsites, audit date and 181 P0 calculations carry forward. The seven new calculations are P2.",
-    "admissions": "The canonical denominator rises from 1,504 to 1,511. The seven new calculations enter unresolved. Existing evidence requirements carry forward. New structurally reviewed families are uranian-lunar, uranian-rectification.",
+    "from_baseline_date": "2026-12-04",
+    "surface_change": "Current Moira main adds the Uranian progressive-year horoscope and two supporting types to the Python inventory.",
+    "product_use": "The binding uses the October 31 audit of 181 P0 calculations. The new calculation is P2.",
+    "admissions": "The canonical denominator rises from 1,511 to 1,512. The new calculation enters unresolved. Existing evidence requirements carry forward. New structurally reviewed families are uranian-progressive-year.",
     "unchanged": "The floor of 219 reviewed admissions, 181 production-user calculations, zero unresolved production-user calculations, and a minimum of 69 passing replay contracts carry forward."
   }
 }

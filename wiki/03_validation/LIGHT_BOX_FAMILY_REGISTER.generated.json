@@ -20993,7 +20993,7 @@
       "family_id": "uranian-timing",
       "family_label": "Uranian Timing",
       "ownership": {
-        "source_line": 412,
+        "source_line": 416,
         "source_path": "moira/uranian_timing.py"
       },
       "priority": "P2",
@@ -21070,7 +21070,7 @@
       "family_id": "uranian-lunar",
       "family_label": "Uranian Lunar",
       "ownership": {
-        "source_line": 294,
+        "source_line": 298,
         "source_path": "moira/uranian_lunar.py"
       },
       "priority": "P2",
@@ -21120,7 +21120,7 @@
       "family_id": "uranian-timing",
       "family_label": "Uranian Timing",
       "ownership": {
-        "source_line": 357,
+        "source_line": 369,
         "source_path": "moira/uranian_timing.py"
       },
       "priority": "P2",
@@ -21258,6 +21258,31 @@
       "review_state": "reviewed",
       "surface_id": "python:moira.facade:uranian_picture_profile",
       "surface_kind": "composition_profile",
+      "transport": "python"
+    },
+    {
+      "assessment_status": "partial",
+      "assignment_basis": "python owner module moira.uranian_progressive_year",
+      "canonical_surface_id": "python:moira.facade:uranian_progressive_year_horoscope",
+      "domain_group": "specialist-and-compositional",
+      "entry_role": "canonical",
+      "exposure": "source_only",
+      "family_id": "uranian-progressive-year",
+      "family_label": "Uranian Progressive Year",
+      "ownership": {
+        "source_line": 126,
+        "source_path": "moira/uranian_progressive_year.py"
+      },
+      "priority": "P2",
+      "product_usage": {
+        "matched_surface_count": 0,
+        "products": [],
+        "snapshot_path": null
+      },
+      "review_stage": "stage_5_remaining_tail",
+      "review_state": "reviewed",
+      "surface_id": "python:moira.facade:uranian_progressive_year_horoscope",
+      "surface_kind": "calculation",
       "transport": "python"
     },
     {
@@ -38258,7 +38283,7 @@
     }
   ],
   "generated_by": "scripts/generate_lightbox_family_register.py",
-  "inventory_fingerprint_sha256": "ed09d98004cbc7e90ccd1c9cf67dc1e4a0a9204b32b3405c957c4a524c9c2e80",
+  "inventory_fingerprint_sha256": "bf8947398b142d4a80df166a00aca94868cd93c0127e7a3b1d9640870552d8b1",
   "inventory_schema_version": "moira.lightbox-calculation-inventory/v2",
   "limitations": [
     "Family membership and reviewed structural disposition are not correctness or conformance evidence.",
@@ -38304,28 +38329,28 @@
       "phenomena-and-visibility": 137,
       "predictive-and-time": 170,
       "relationship": 45,
-      "specialist-and-compositional": 490,
+      "specialist-and-compositional": 491,
       "traditional-western": 136,
       "vedic-and-electional": 308
     },
     "canonical_by_exposure": {
       "production_user": 181,
       "public_api": 475,
-      "source_only": 855
+      "source_only": 856
     },
     "canonical_by_priority": {
       "P0": 181,
       "P1": 475,
-      "P2": 855
+      "P2": 856
     },
     "canonical_by_review_state": {
       "blocked": 0,
-      "reviewed": 1511,
+      "reviewed": 1512,
       "seeded": 0
     },
-    "canonical_entries": 1511,
+    "canonical_entries": 1512,
     "cross_transport_families": 60,
-    "entries_total": 1515,
-    "family_count": 191
+    "entries_total": 1516,
+    "family_count": 192
   }
 }

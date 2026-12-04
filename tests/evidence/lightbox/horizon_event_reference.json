@@ -1,0 +1,1449 @@
+{
+  "phenomena": {
+    "sun-new-york-equinox": {
+      "request": {
+        "body": "Sun",
+        "jd_start": 2460389.5,
+        "lat": 40.7128,
+        "lon": -74.006
+      },
+      "source": "ny-sun",
+      "events": {
+        "rise": {
+          "target_deg": -0.8333,
+          "direction": 1,
+          "bracket": [
+            [
+              2460389.956944444,
+              -0.09762811199999999,
+              -0.00938
+            ],
+            [
+              2460389.957638889,
+              0.09206395300000003,
+              -0.00938
+            ]
+          ]
+        },
+        "set": {
+          "target_deg": -0.8333,
+          "direction": -1,
+          "bracket": [
+            [
+              2460390.463888889,
+              0.135419807,
+              -0.00952
+            ],
+            [
+              2460390.464583333,
+              -0.05390181999999999,
+              -0.00952
+            ]
+          ]
+        },
+        "transit": {
+          "target_deg": 0.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460390.210416667,
+              -0.06765,
+              -0.00944
+            ],
+            [
+              2460390.211111111,
+              0.1824083333333333,
+              -0.00944
+            ]
+          ]
+        },
+        "anti_transit": {
+          "target_deg": 180.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460389.710416667,
+              -0.10466666666667379,
+              -0.00932
+            ],
+            [
+              2460389.711111111,
+              0.14537500000000136,
+              -0.00932
+            ]
+          ]
+        }
+      }
+    },
+    "moon-new-york-autumn": {
+      "request": {
+        "body": "Moon",
+        "jd_start": 2460583.5,
+        "lat": 40.7128,
+        "lon": -74.006
+      },
+      "source": "ny-moon",
+      "events": {
+        "rise": {
+          "target_deg": -0.8333,
+          "direction": 1,
+          "bracket": [
+            [
+              2460583.861111111,
+              -0.06571207000000001,
+              0.05893
+            ],
+            [
+              2460583.861805555,
+              0.11186106700000009,
+              0.05893
+            ]
+          ]
+        },
+        "set": {
+          "target_deg": -0.8333,
+          "direction": -1,
+          "bracket": [
+            [
+              2460584.413194444,
+              0.08462376800000004,
+              0.0589
+            ],
+            [
+              2460584.413888889,
+              -0.10041205399999997,
+              0.0589
+            ]
+          ]
+        },
+        "transit": {
+          "target_deg": 0.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460584.140972222,
+              -0.12407083333333334,
+              0.05892
+            ],
+            [
+              2460584.141666667,
+              0.1222,
+              0.05892
+            ]
+          ]
+        },
+        "anti_transit": {
+          "target_deg": 180.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460583.627083333,
+              -0.11097916666668084,
+              0.05893
+            ],
+            [
+              2460583.627777778,
+              0.12924583333335704,
+              0.05893
+            ]
+          ]
+        }
+      }
+    },
+    "venus-sydney-summer": {
+      "request": {
+        "body": "Venus",
+        "jd_start": 2460324.5,
+        "lat": -33.8688,
+        "lon": 151.2093
+      },
+      "source": "venus-sydney",
+      "events": {
+        "rise": {
+          "target_deg": -0.5667,
+          "direction": 1,
+          "bracket": [
+            [
+              2460325.1875,
+              -0.18376624100000005,
+              0.00731
+            ],
+            [
+              2460325.188194444,
+              0.0011752710000000333,
+              0.00731
+            ]
+          ]
+        },
+        "set": {
+          "target_deg": -0.5667,
+          "direction": -1,
+          "bracket": [
+            [
+              2460324.777777778,
+              0.05598581400000002,
+              0.00755
+            ],
+            [
+              2460324.778472222,
+              -0.12902504800000003,
+              0.00755
+            ]
+          ]
+        },
+        "transit": {
+          "target_deg": 0.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460325.483333333,
+              -0.09809583333333333,
+              0.00712
+            ],
+            [
+              2460325.484027778,
+              0.15168333333333336,
+              0.00712
+            ]
+          ]
+        },
+        "anti_transit": {
+          "target_deg": 180.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460324.982638889,
+              -0.18366249999999695,
+              0.00743
+            ],
+            [
+              2460324.983333333,
+              0.06610416666671881,
+              0.00743
+            ]
+          ]
+        }
+      }
+    },
+    "sun-tromso-midsummer": {
+      "request": {
+        "body": "Sun",
+        "jd_start": 2460482.5,
+        "lat": 69.6492,
+        "lon": 18.9553
+      },
+      "source": "tromso-summer",
+      "events": {
+        "rise": {
+          "target_deg": -0.8333,
+          "direction": 1,
+          "altitude_range_deg": [
+            3.081010401,
+            43.786130031
+          ]
+        },
+        "set": {
+          "target_deg": -0.8333,
+          "direction": -1,
+          "altitude_range_deg": [
+            3.081010401,
+            43.786130031
+          ]
+        },
+        "transit": {
+          "target_deg": 0.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460482.948611111,
+              -0.022079166666666667,
+              -0.01118
+            ],
+            [
+              2460482.949305556,
+              0.2278875,
+              -0.01118
+            ]
+          ]
+        },
+        "anti_transit": {
+          "target_deg": 180.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460483.448611111,
+              -0.04896250000001601,
+              -0.0105
+            ],
+            [
+              2460483.449305556,
+              0.20099583333330884,
+              -0.0105
+            ]
+          ]
+        }
+      }
+    },
+    "sun-center-airless": {
+      "request": {
+        "body": "Sun",
+        "jd_start": 2460389.5,
+        "lat": 40.7128,
+        "lon": -74.006,
+        "policy": {
+          "disc_reference": "center",
+          "refraction": false
+        }
+      },
+      "source": "ny-sun",
+      "events": {
+        "rise": {
+          "target_deg": 0.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460389.959722222,
+              -0.172120324,
+              -0.00938
+            ],
+            [
+              2460389.960416667,
+              0.017592992,
+              -0.00938
+            ]
+          ]
+        },
+        "set": {
+          "target_deg": 0.0,
+          "direction": -1,
+          "bracket": [
+            [
+              2460390.461111111,
+              0.059488751,
+              -0.00952
+            ],
+            [
+              2460390.461805556,
+              -0.129862765,
+              -0.00952
+            ]
+          ]
+        },
+        "transit": {
+          "target_deg": 0.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460390.210416667,
+              -0.06765,
+              -0.00944
+            ],
+            [
+              2460390.211111111,
+              0.1824083333333333,
+              -0.00944
+            ]
+          ]
+        },
+        "anti_transit": {
+          "target_deg": 180.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460389.710416667,
+              -0.10466666666667379,
+              -0.00932
+            ],
+            [
+              2460389.711111111,
+              0.14537500000000136,
+              -0.00932
+            ]
+          ]
+        }
+      }
+    },
+    "sun-bottom-airless": {
+      "request": {
+        "body": "Sun",
+        "jd_start": 2460389.5,
+        "lat": 40.7128,
+        "lon": -74.006,
+        "policy": {
+          "disc_reference": "bottom",
+          "refraction": false
+        }
+      },
+      "source": "ny-sun",
+      "events": {
+        "rise": {
+          "target_deg": 0.2667,
+          "direction": 1,
+          "bracket": [
+            [
+              2460389.961111111,
+              -0.059392206,
+              -0.00938
+            ],
+            [
+              2460389.961805556,
+              0.130322553,
+              -0.00938
+            ]
+          ]
+        },
+        "set": {
+          "target_deg": 0.2667,
+          "direction": -1,
+          "bracket": [
+            [
+              2460390.459722222,
+              0.171501091,
+              -0.00952
+            ],
+            [
+              2460390.460416667,
+              -0.017856116000000005,
+              -0.00952
+            ]
+          ]
+        },
+        "transit": {
+          "target_deg": 0.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460390.210416667,
+              -0.06765,
+              -0.00944
+            ],
+            [
+              2460390.211111111,
+              0.1824083333333333,
+              -0.00944
+            ]
+          ]
+        },
+        "anti_transit": {
+          "target_deg": 180.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460389.710416667,
+              -0.10466666666667379,
+              -0.00932
+            ],
+            [
+              2460389.711111111,
+              0.14537500000000136,
+              -0.00932
+            ]
+          ]
+        }
+      }
+    },
+    "sun-fixed-upper-limb": {
+      "request": {
+        "body": "Sun",
+        "jd_start": 2460389.5,
+        "lat": 40.7128,
+        "lon": -74.006,
+        "policy": {
+          "fixed_disc_size": true
+        }
+      },
+      "source": "ny-sun",
+      "events": {
+        "rise": {
+          "target_deg": -0.8334,
+          "direction": 1,
+          "bracket": [
+            [
+              2460389.956944444,
+              -0.097528112,
+              -0.00938
+            ],
+            [
+              2460389.957638889,
+              0.09216395300000002,
+              -0.00938
+            ]
+          ]
+        },
+        "set": {
+          "target_deg": -0.8334,
+          "direction": -1,
+          "bracket": [
+            [
+              2460390.463888889,
+              0.135519807,
+              -0.00952
+            ],
+            [
+              2460390.464583333,
+              -0.05380182,
+              -0.00952
+            ]
+          ]
+        },
+        "transit": {
+          "target_deg": 0.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460390.210416667,
+              -0.06765,
+              -0.00944
+            ],
+            [
+              2460390.211111111,
+              0.1824083333333333,
+              -0.00944
+            ]
+          ]
+        },
+        "anti_transit": {
+          "target_deg": 180.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460389.710416667,
+              -0.10466666666667379,
+              -0.00932
+            ],
+            [
+              2460389.711111111,
+              0.14537500000000136,
+              -0.00932
+            ]
+          ]
+        }
+      }
+    },
+    "sun-hindu-airless": {
+      "request": {
+        "body": "Sun",
+        "jd_start": 2460389.5,
+        "lat": 40.7128,
+        "lon": -74.006,
+        "policy": {
+          "disc_reference": "center",
+          "hindu_rising": true,
+          "refraction": false
+        }
+      },
+      "source": "ny-sun",
+      "events": {
+        "rise": {
+          "target_deg": -0.2667,
+          "direction": 1,
+          "bracket": [
+            [
+              2460389.959027778,
+              -0.095130622,
+              -0.00938
+            ],
+            [
+              2460389.959722222,
+              0.094579676,
+              -0.00938
+            ]
+          ]
+        },
+        "set": {
+          "target_deg": -0.2667,
+          "direction": -1,
+          "bracket": [
+            [
+              2460390.461805556,
+              0.136837235,
+              -0.00952
+            ],
+            [
+              2460390.4625,
+              -0.05250912299999999,
+              -0.00952
+            ]
+          ]
+        },
+        "transit": {
+          "target_deg": 0.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460390.210416667,
+              -0.06765,
+              -0.00944
+            ],
+            [
+              2460390.211111111,
+              0.1824083333333333,
+              -0.00944
+            ]
+          ]
+        },
+        "anti_transit": {
+          "target_deg": 180.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460389.710416667,
+              -0.10466666666667379,
+              -0.00932
+            ],
+            [
+              2460389.711111111,
+              0.14537500000000136,
+              -0.00932
+            ]
+          ]
+        }
+      }
+    },
+    "sun-policy-horizon": {
+      "request": {
+        "body": "Sun",
+        "jd_start": 2460389.5,
+        "lat": 40.7128,
+        "lon": -74.006,
+        "policy": {
+          "horizon_altitude": 5.0,
+          "disc_reference": "bottom"
+        }
+      },
+      "source": "ny-sun",
+      "events": {
+        "rise": {
+          "target_deg": 5.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460389.978472222,
+              -0.053825118999999866,
+              -0.00938
+            ],
+            [
+              2460389.979166667,
+              0.13538898799999988,
+              -0.00938
+            ]
+          ]
+        },
+        "set": {
+          "target_deg": 5.0,
+          "direction": -1,
+          "bracket": [
+            [
+              2460390.442361111,
+              0.16828453799999998,
+              -0.00951
+            ],
+            [
+              2460390.443055556,
+              -0.020621401999999733,
+              -0.00951
+            ]
+          ]
+        },
+        "transit": {
+          "target_deg": 0.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460390.210416667,
+              -0.06765,
+              -0.00944
+            ],
+            [
+              2460390.211111111,
+              0.1824083333333333,
+              -0.00944
+            ]
+          ]
+        },
+        "anti_transit": {
+          "target_deg": 180.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460389.710416667,
+              -0.10466666666667379,
+              -0.00932
+            ],
+            [
+              2460389.711111111,
+              0.14537500000000136,
+              -0.00932
+            ]
+          ]
+        }
+      }
+    },
+    "sun-explicit-horizon-override": {
+      "request": {
+        "body": "Sun",
+        "jd_start": 2460389.5,
+        "lat": 40.7128,
+        "lon": -74.006,
+        "altitude": -6.0,
+        "policy": {
+          "horizon_altitude": 5.0
+        }
+      },
+      "source": "ny-sun",
+      "events": {
+        "rise": {
+          "target_deg": -6.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460389.938194444,
+              -0.04411105800000037,
+              -0.00937
+            ],
+            [
+              2460389.938888889,
+              0.14479194300000042,
+              -0.00937
+            ]
+          ]
+        },
+        "set": {
+          "target_deg": -6.0,
+          "direction": -1,
+          "bracket": [
+            [
+              2460390.483333333,
+              0.010486912000000181,
+              -0.00952
+            ],
+            [
+              2460390.484027778,
+              -0.17792824599999957,
+              -0.00952
+            ]
+          ]
+        },
+        "transit": {
+          "target_deg": 0.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460390.210416667,
+              -0.06765,
+              -0.00944
+            ],
+            [
+              2460390.211111111,
+              0.1824083333333333,
+              -0.00944
+            ]
+          ]
+        },
+        "anti_transit": {
+          "target_deg": 180.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460389.710416667,
+              -0.10466666666667379,
+              -0.00932
+            ],
+            [
+              2460389.711111111,
+              0.14537500000000136,
+              -0.00932
+            ]
+          ]
+        }
+      }
+    },
+    "moon-fixed-upper-limb": {
+      "request": {
+        "body": "Moon",
+        "jd_start": 2460583.5,
+        "lat": 40.7128,
+        "lon": -74.006,
+        "policy": {
+          "fixed_disc_size": true
+        }
+      },
+      "source": "ny-moon",
+      "events": {
+        "rise": {
+          "target_deg": -0.8392,
+          "direction": 1,
+          "bracket": [
+            [
+              2460583.861111111,
+              -0.059812070000000106,
+              0.05893
+            ],
+            [
+              2460583.861805555,
+              0.117761067,
+              0.05893
+            ]
+          ]
+        },
+        "set": {
+          "target_deg": -0.8392,
+          "direction": -1,
+          "bracket": [
+            [
+              2460584.413194444,
+              0.09052376799999995,
+              0.0589
+            ],
+            [
+              2460584.413888889,
+              -0.09451205400000007,
+              0.0589
+            ]
+          ]
+        },
+        "transit": {
+          "target_deg": 0.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460584.140972222,
+              -0.12407083333333334,
+              0.05892
+            ],
+            [
+              2460584.141666667,
+              0.1222,
+              0.05892
+            ]
+          ]
+        },
+        "anti_transit": {
+          "target_deg": 180.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460583.627083333,
+              -0.11097916666668084,
+              0.05893
+            ],
+            [
+              2460583.627777778,
+              0.12924583333335704,
+              0.05893
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "twilight": {
+    "boston-sun": {
+      "request": {
+        "jd_day": 2460482.5,
+        "lat": 42.32,
+        "lon": -71.09
+      },
+      "source": "boston-sun",
+      "events": {
+        "astronomical_dawn": {
+          "target_deg": -18.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460482.786805556,
+              -0.028043284999998974,
+              -0.0114
+            ],
+            [
+              2460482.7875,
+              0.06594040299999904,
+              -0.0114
+            ]
+          ]
+        },
+        "astronomical_dusk": {
+          "target_deg": -18.0,
+          "direction": -1,
+          "bracket": [
+            [
+              2460483.610416667,
+              0.028579592999999903,
+              -0.01028
+            ],
+            [
+              2460483.611111111,
+              -0.06520252900000045,
+              -0.01028
+            ]
+          ]
+        },
+        "nautical_dawn": {
+          "target_deg": -12.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460482.825,
+              -0.020022366999999264,
+              -0.01135
+            ],
+            [
+              2460482.825694445,
+              0.10373965700000021,
+              -0.01135
+            ]
+          ]
+        },
+        "nautical_dusk": {
+          "target_deg": -12.0,
+          "direction": -1,
+          "bracket": [
+            [
+              2460483.572222222,
+              0.056652070000000165,
+              -0.01033
+            ],
+            [
+              2460483.572916667,
+              -0.06695645599999978,
+              -0.01033
+            ]
+          ]
+        },
+        "civil_dawn": {
+          "target_deg": -6.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460482.85625,
+              -0.017282827999999917,
+              -0.01131
+            ],
+            [
+              2460482.856944445,
+              0.1253937909999996,
+              -0.01131
+            ]
+          ]
+        },
+        "civil_dusk": {
+          "target_deg": -6.0,
+          "direction": -1,
+          "bracket": [
+            [
+              2460483.540972222,
+              0.07222504399999963,
+              -0.01038
+            ],
+            [
+              2460483.541666667,
+              -0.07033313600000035,
+              -0.01038
+            ]
+          ]
+        },
+        "sunrise": {
+          "target_deg": -0.8333,
+          "direction": 1,
+          "bracket": [
+            [
+              2460482.879861111,
+              -0.13818163699999997,
+              -0.01128
+            ],
+            [
+              2460482.880555556,
+              0.015906768999999987,
+              -0.01128
+            ]
+          ]
+        },
+        "sunset": {
+          "target_deg": -0.8333,
+          "direction": -1,
+          "bracket": [
+            [
+              2460483.516666667,
+              0.11341419500000005,
+              -0.01041
+            ],
+            [
+              2460483.517361111,
+              -0.040880868999999986,
+              -0.01041
+            ]
+          ]
+        }
+      },
+      "usno_utc": {
+        "civil_dawn": "2024-06-21T08:33:00+00:00",
+        "civil_dusk": "2024-06-22T00:59:00+00:00"
+      }
+    },
+    "hartford-sun": {
+      "request": {
+        "jd_day": 2460482.5,
+        "lat": 41.76,
+        "lon": -72.69
+      },
+      "source": "hartford-sun",
+      "events": {
+        "astronomical_dawn": {
+          "target_deg": -18.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460482.794444445,
+              -0.06821153599999974,
+              -0.01139
+            ],
+            [
+              2460482.795138889,
+              0.029672382000001107,
+              -0.01139
+            ]
+          ]
+        },
+        "astronomical_dusk": {
+          "target_deg": -18.0,
+          "direction": -1,
+          "bracket": [
+            [
+              2460483.611111111,
+              0.06976510200000163,
+              -0.01028
+            ],
+            [
+              2460483.611805555,
+              -0.028404154000000403,
+              -0.01028
+            ]
+          ]
+        },
+        "nautical_dawn": {
+          "target_deg": -12.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460482.83125,
+              -0.11031304800000008,
+              -0.01134
+            ],
+            [
+              2460482.831944444,
+              0.015966305999999264,
+              -0.01134
+            ]
+          ]
+        },
+        "nautical_dusk": {
+          "target_deg": -12.0,
+          "direction": -1,
+          "bracket": [
+            [
+              2460483.574305556,
+              0.06951041199999963,
+              -0.01033
+            ],
+            [
+              2460483.575,
+              -0.05699274500000051,
+              -0.01033
+            ]
+          ]
+        },
+        "civil_dawn": {
+          "target_deg": -6.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460482.861805555,
+              -0.14326374300000033,
+              -0.0113
+            ],
+            [
+              2460482.8625,
+              0.0013623149999997253,
+              -0.0113
+            ]
+          ]
+        },
+        "civil_dusk": {
+          "target_deg": -6.0,
+          "direction": -1,
+          "bracket": [
+            [
+              2460483.54375,
+              0.0636837830000001,
+              -0.01037
+            ],
+            [
+              2460483.544444445,
+              -0.08111952099999975,
+              -0.01037
+            ]
+          ]
+        },
+        "sunrise": {
+          "target_deg": -0.8333,
+          "direction": 1,
+          "bracket": [
+            [
+              2460482.886111111,
+              -0.04337675699999999,
+              -0.01127
+            ],
+            [
+              2460482.886805556,
+              0.11287212200000007,
+              -0.01127
+            ]
+          ]
+        },
+        "sunset": {
+          "target_deg": -0.8333,
+          "direction": -1,
+          "bracket": [
+            [
+              2460483.520138889,
+              0.024409221000000092,
+              -0.01041
+            ],
+            [
+              2460483.520833333,
+              -0.1316863789999999,
+              -0.01041
+            ]
+          ]
+        }
+      },
+      "usno_utc": {
+        "nautical_dawn": "2024-06-21T07:58:00+00:00",
+        "nautical_dusk": "2024-06-22T01:48:00+00:00",
+        "astronomical_dawn": "2024-06-21T07:05:00+00:00",
+        "astronomical_dusk": "2024-06-22T02:41:00+00:00"
+      }
+    },
+    "tromso-summer": {
+      "request": {
+        "jd_day": 2460482.5,
+        "lat": 69.6492,
+        "lon": 18.9553
+      },
+      "source": "tromso-summer",
+      "events": {
+        "astronomical_dawn": {
+          "target_deg": -18.0,
+          "direction": 1,
+          "altitude_range_deg": [
+            3.085009075,
+            43.78508633
+          ]
+        },
+        "astronomical_dusk": {
+          "target_deg": -18.0,
+          "direction": -1,
+          "altitude_range_deg": [
+            3.081854282,
+            43.786130031
+          ]
+        },
+        "nautical_dawn": {
+          "target_deg": -12.0,
+          "direction": 1,
+          "altitude_range_deg": [
+            3.085009075,
+            43.78508633
+          ]
+        },
+        "nautical_dusk": {
+          "target_deg": -12.0,
+          "direction": -1,
+          "altitude_range_deg": [
+            3.081854282,
+            43.786130031
+          ]
+        },
+        "civil_dawn": {
+          "target_deg": -6.0,
+          "direction": 1,
+          "altitude_range_deg": [
+            3.085009075,
+            43.78508633
+          ]
+        },
+        "civil_dusk": {
+          "target_deg": -6.0,
+          "direction": -1,
+          "altitude_range_deg": [
+            3.081854282,
+            43.786130031
+          ]
+        },
+        "sunrise": {
+          "target_deg": -0.8333,
+          "direction": 1,
+          "altitude_range_deg": [
+            3.085009075,
+            43.78508633
+          ]
+        },
+        "sunset": {
+          "target_deg": -0.8333,
+          "direction": -1,
+          "altitude_range_deg": [
+            3.081854282,
+            43.786130031
+          ]
+        }
+      },
+      "usno_utc": {}
+    },
+    "tromso-winter": {
+      "request": {
+        "jd_day": 2460665.5,
+        "lat": 69.6492,
+        "lon": 18.9553
+      },
+      "source": "tromso-winter",
+      "events": {
+        "astronomical_dawn": {
+          "target_deg": -18.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460665.727777778,
+              -0.047978154999999134,
+              0.04779
+            ],
+            [
+              2460665.728472222,
+              0.03417074400000075,
+              0.04779
+            ]
+          ]
+        },
+        "astronomical_dusk": {
+          "target_deg": -18.0,
+          "direction": -1,
+          "bracket": [
+            [
+              2460666.163888889,
+              0.024656916000001416,
+              0.04754
+            ],
+            [
+              2460666.164583333,
+              -0.05750467800000081,
+              0.04754
+            ]
+          ]
+        },
+        "nautical_dawn": {
+          "target_deg": -12.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460665.781944444,
+              -0.06787420100000041,
+              0.04776
+            ],
+            [
+              2460665.782638889,
+              0.001984725999999881,
+              0.04776
+            ]
+          ]
+        },
+        "nautical_dusk": {
+          "target_deg": -12.0,
+          "direction": -1,
+          "bracket": [
+            [
+              2460666.109027778,
+              0.06356999399999985,
+              0.04757
+            ],
+            [
+              2460666.109722222,
+              -0.00611031500000081,
+              0.04757
+            ]
+          ]
+        },
+        "civil_dawn": {
+          "target_deg": -6.0,
+          "direction": 1,
+          "bracket": [
+            [
+              2460665.854861111,
+              -0.02277595500000018,
+              0.04772
+            ],
+            [
+              2460665.855555556,
+              0.02056808000000032,
+              0.04772
+            ]
+          ]
+        },
+        "civil_dusk": {
+          "target_deg": -6.0,
+          "direction": -1,
+          "bracket": [
+            [
+              2460666.036805556,
+              0.015550786999999566,
+              0.04762
+            ],
+            [
+              2460666.0375,
+              -0.0278277840000003,
+              0.04762
+            ]
+          ]
+        },
+        "sunrise": {
+          "target_deg": -0.8333,
+          "direction": 1,
+          "altitude_range_deg": [
+            -43.788298752,
+            -3.090092431
+          ]
+        },
+        "sunset": {
+          "target_deg": -0.8333,
+          "direction": -1,
+          "altitude_range_deg": [
+            -43.789760814,
+            -3.09119804
+          ]
+        }
+      },
+      "usno_utc": {}
+    }
+  },
+  "sirius": {
+    "request": {
+      "body": "Sirius",
+      "jd_start": 2460983.708333333,
+      "lat": 40.73,
+      "lon": -73.92
+    },
+    "source": "sirius-clock",
+    "astrometry_source": "Moira star_registry.csv Sirius, ICRS J2000, HIP 32349",
+    "ra_deg": 101.28715533333335,
+    "dec_deg": -16.71611586111111,
+    "pm_ra_cosdec_mas": -546.01,
+    "pm_dec_mas": -1223.07,
+    "parallax_mas": 379.21,
+    "radial_velocity_km_per_s": -5.5,
+    "dut1_samples": [
+      [
+        2460983.708333333,
+        0.08962
+      ],
+      [
+        2460983.808333333,
+        0.08952
+      ],
+      [
+        2460983.908333333,
+        0.08943
+      ],
+      [
+        2460984.008333333,
+        0.08934
+      ],
+      [
+        2460984.108333333,
+        0.08925
+      ],
+      [
+        2460984.208333333,
+        0.08916
+      ],
+      [
+        2460984.308333333,
+        0.08907
+      ],
+      [
+        2460984.408333333,
+        0.08899
+      ],
+      [
+        2460984.508333333,
+        0.08891
+      ],
+      [
+        2460984.608333333,
+        0.08884
+      ],
+      [
+        2460984.708333333,
+        0.08876
+      ],
+      [
+        2460984.708333333,
+        0.08876
+      ]
+    ],
+    "usno_url": "https://aa.usno.navy.mil/calculated/mrst?body=-20&date=2025-11-04&height=0&label=New+York%2C+NY&lat=40.73&lon=-73.92&reps=5&submit=Get+Data&tz=5&tz_sign=-1",
+    "usno_utc_jd": {
+      "rise": 2460984.652777778,
+      "transit": 2460983.8659722223,
+      "set": 2460984.0756944446
+    }
+  },
+  "sources": {
+    "ny-sun": {
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&APPARENT=%27AIRLESS%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&CAL_FORMAT=%27JD%27&QUANTITIES=%274%2C42%2C49%27&TIME_TYPE=%27UT%27&TIME_DIGITS=%27SECONDS%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&STEP_SIZE=%271+m%27&COMMAND=%2710%27&SITE_COORD=%27-74.006%2C40.7128%2C0%27&START_TIME=%272024-03-20+00%3A00%27&STOP_TIME=%272024-03-21+00%3A00%27",
+      "response_sha256": "76f03ad5a2ca4b4fa2a1b044721780dfcfa450859ecd94325ddaf90f711ac925",
+      "time_scale": "UTC",
+      "solar_system_ephemeris": "DE441"
+    },
+    "ny-moon": {
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&APPARENT=%27AIRLESS%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&CAL_FORMAT=%27JD%27&QUANTITIES=%274%2C42%2C49%27&TIME_TYPE=%27UT%27&TIME_DIGITS=%27SECONDS%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&STEP_SIZE=%271+m%27&COMMAND=%27301%27&SITE_COORD=%27-74.006%2C40.7128%2C0%27&START_TIME=%272024-09-30+00%3A00%27&STOP_TIME=%272024-10-01+00%3A00%27",
+      "response_sha256": "e43affca1bcafbf7e348629f28a5bf0d0e7503c39666e92c142871ef37365bc4",
+      "time_scale": "UTC",
+      "solar_system_ephemeris": "DE441"
+    },
+    "venus-sydney": {
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&APPARENT=%27AIRLESS%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&CAL_FORMAT=%27JD%27&QUANTITIES=%274%2C42%2C49%27&TIME_TYPE=%27UT%27&TIME_DIGITS=%27SECONDS%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&STEP_SIZE=%271+m%27&COMMAND=%27299%27&SITE_COORD=%27151.2093%2C-33.8688%2C0%27&START_TIME=%272024-01-15+00%3A00%27&STOP_TIME=%272024-01-16+00%3A00%27",
+      "response_sha256": "5e665a6c71054ced04971dbf665aa41464492bebbe716645a2e3a558a8636087",
+      "time_scale": "UTC",
+      "solar_system_ephemeris": "DE441"
+    },
+    "tromso-summer": {
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&APPARENT=%27AIRLESS%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&CAL_FORMAT=%27JD%27&QUANTITIES=%274%2C42%2C49%27&TIME_TYPE=%27UT%27&TIME_DIGITS=%27SECONDS%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&STEP_SIZE=%271+m%27&COMMAND=%2710%27&SITE_COORD=%2718.9553%2C69.6492%2C0%27&START_TIME=%272024-06-20+20%3A00%27&STOP_TIME=%272024-06-22+02%3A00%27",
+      "response_sha256": "d21fd829de41b3791a6f321e8302cb787b65ad8e4fb65dfbf21ab71ac2082668",
+      "time_scale": "UTC",
+      "solar_system_ephemeris": "DE441"
+    },
+    "boston-sun": {
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&APPARENT=%27AIRLESS%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&CAL_FORMAT=%27JD%27&QUANTITIES=%274%2C42%2C49%27&TIME_TYPE=%27UT%27&TIME_DIGITS=%27SECONDS%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&STEP_SIZE=%271+m%27&COMMAND=%2710%27&SITE_COORD=%27-71.09%2C42.32%2C0%27&START_TIME=%272024-06-21+00%3A00%27&STOP_TIME=%272024-06-22+06%3A00%27",
+      "response_sha256": "dea728187e42fe7cc41390acb073ae5af9599e39554c035ad04f71fef744162b",
+      "time_scale": "UTC",
+      "solar_system_ephemeris": "DE441"
+    },
+    "hartford-sun": {
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&APPARENT=%27AIRLESS%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&CAL_FORMAT=%27JD%27&QUANTITIES=%274%2C42%2C49%27&TIME_TYPE=%27UT%27&TIME_DIGITS=%27SECONDS%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&STEP_SIZE=%271+m%27&COMMAND=%2710%27&SITE_COORD=%27-72.69%2C41.76%2C0%27&START_TIME=%272024-06-21+00%3A00%27&STOP_TIME=%272024-06-22+06%3A00%27",
+      "response_sha256": "4d9996df30f1bb19c1304887a2a004566d6ad6f8b7ea5b79ee543aa175a47c72",
+      "time_scale": "UTC",
+      "solar_system_ephemeris": "DE441"
+    },
+    "tromso-winter": {
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&APPARENT=%27AIRLESS%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&CAL_FORMAT=%27JD%27&QUANTITIES=%274%2C42%2C49%27&TIME_TYPE=%27UT%27&TIME_DIGITS=%27SECONDS%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&STEP_SIZE=%271+m%27&COMMAND=%2710%27&SITE_COORD=%2718.9553%2C69.6492%2C0%27&START_TIME=%272024-12-20+20%3A00%27&STOP_TIME=%272024-12-22+02%3A00%27",
+      "response_sha256": "6f0ad2b2bcac52f02f526dfb683a804ab4d47c83dcf7c865e0ef7052e13a53be",
+      "time_scale": "UTC",
+      "solar_system_ephemeris": "DE441"
+    },
+    "sirius-clock": {
+      "url": "https://ssd.jpl.nasa.gov/api/horizons.api?format=json&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27coord%40399%27&COORD_TYPE=%27GEODETIC%27&APPARENT=%27AIRLESS%27&EXTRA_PREC=%27YES%27&CSV_FORMAT=%27YES%27&CAL_FORMAT=%27JD%27&QUANTITIES=%274%2C42%2C49%27&TIME_TYPE=%27UT%27&TIME_DIGITS=%27SECONDS%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&STEP_SIZE=%271+m%27&COMMAND=%2710%27&SITE_COORD=%27-73.92%2C40.73%2C0%27&START_TIME=%272025-11-04+05%3A00%27&STOP_TIME=%272025-11-05+05%3A00%27",
+      "response_sha256": "4ec94126399eddf49cbb7123057df6bcc878939594251841fc04b57c27ba3587",
+      "time_scale": "UTC",
+      "solar_system_ephemeris": "DE441",
+      "role": "DUT1 only, from a supporting solar ephemeris"
+    }
+  }
+}
