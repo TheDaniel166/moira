@@ -766,3 +766,55 @@ chart = Moira().uranian_progressive_year_horoscope(
     target_jd_ut1=julian_day(1912, 5, 14, 12),
 )
 ```
+
+## 17. Witte’s Solar-Arc Declination Parallels
+
+`uranian_solar_arc_declination_parallels(natal_jd_ut1, target_jd_ut1)`
+advances each natal ecliptic longitude by the progressed Sun’s travel
+from the natal Sun. Each factor keeps its signed natal ecliptic latitude.
+Its directed declination is then calculated with natal true obliquity.
+The dates use UT1. The day-for-year key uses one ephemeris day per
+birthday year with interpolation across the actual year. Supply
+`natal_location=(latitude, longitude)` to include MC and ASC in the
+default selection. [Witte, *Leichte Berechnung der Deklinationen von vorgeschobenen Planeten*, pp. 57–58](https://astrax.de/pdf/03_Leichte%20Berechnung%20der%20Deklination.pdf#page=3)
+
+Each directed position is compared with the natal declinations, including
+its own radix. A parallel compares equal signed declinations within the
+same hemisphere. A contra-parallel compares opposite signed declinations
+of equal magnitude. Two equatorial points can form a parallel. The
+matching orb is inclusive and defaults to Moira’s 1°. The caller may set
+a tighter orb. `uranian_declination_parallels_from_geometry` takes
+`UranianDeclinationFactor` objects, an explicit solar arc, and an explicit
+obliquity. A supplied natal declination, such as a value from a printed
+table, supplies that factor’s contact target. Directed declination always
+comes from rotating the directed ecliptic coordinates.
+
+`uranian_solve_declination_arcs` inverts Witte’s spherical relation for
+one factor and one signed target declination. It returns the distinct
+forward arcs over one revolution, including both longitude branches when
+both reach the target. A tangent returns one arc. If the declination is
+constant and matches the target, `all_arcs` is true. [Witte’s inverse relation and tables, pp. 58–60](https://astrax.de/pdf/03_Leichte%20Berechnung%20der%20Deklination.pdf#page=4) ·
+[Witte’s 1923 declination tables](https://astrax.de/pdf/23_Berechnung%20der%20Deklinationen%20mit%20Hilfe%20zweier%20Tab.pdf)
+
+Witte’s example uses a May 14, 1879 Hamburg chart at 23:00 local
+mean time, or 22:20 UT1. His printed solar arc of **31°51′** puts
+Neptune at **11°52′ Gemini**. With the printed latitude of **−1°43′**
+and table obliquity of **23°27′**, exact rotation gives declination
+**+20°31′11″** against his printed **+20°32′**. Its contra-parallel
+to the printed natal Node at **−20°31′** is within one arcminute.
+With DE441 and noon UT1 on August 3, 1912, Neptune reaches
+**+20°31′13″** and the natal mean Node is **−20°31′53″**. The
+reverse example uses latitude **−1°42′** and target declination
+**+20°31′**. The earlier exact arc is **31°42′05″** against the table
+answer of **31°37′**. [Witte’s Hamburg worked example, p. 58](https://astrax.de/pdf/03_Leichte%20Berechnung%20der%20Deklination.pdf#page=4)
+
+```python
+from moira import Moira
+from moira.julian import julian_day
+
+birth = julian_day(1879, 5, 14, 22 + 20 / 60)
+event = julian_day(1912, 8, 3, 12)
+profile = Moira().uranian_solar_arc_declination_parallels(
+    birth, event, factors=("Neptune", "Mean Node"), orb_deg=1 / 60,
+)
+```

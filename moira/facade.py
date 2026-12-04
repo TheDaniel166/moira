@@ -1415,6 +1415,12 @@ from .uranian_houses import (
     UranianHouseAxis, UranianHouseAxisMatch, UranianHouseFrame, UranianHousePicture,
     UranianHousePlacement, UranianHouseProfile, UranianHouseReflection, uranian_house_profile,
 )
+from .uranian_declination import (
+    UranianDeclinationFactor, UranianDirectedDeclination, UranianDeclinationContact,
+    UranianSolarArcDeclinationProfile, UranianDeclinationArc, UranianDeclinationArcSolutions,
+    uranian_solar_arc_declination_parallels, uranian_declination_parallels_from_geometry,
+    uranian_solve_declination_arcs,
+)
 from .uranian_lunar import (
     UranianDailyLunarChart, UranianLunationPhase, UranianLunationProfection,
     UranianLunarProjection, UranianLunarProjectionPoint, UranianSynodicLunation,
@@ -3325,6 +3331,10 @@ __all__ = [
     "UranianPersonalDailyHoroscope", "uranian_activation_search", "uranian_forecast_profile",
     "uranian_personal_daily_horoscope",
     "UranianEarthYearChart", "uranian_earth_year_chart",
+    "UranianDeclinationFactor", "UranianDirectedDeclination", "UranianDeclinationContact",
+    "UranianSolarArcDeclinationProfile", "UranianDeclinationArc", "UranianDeclinationArcSolutions",
+    "uranian_solar_arc_declination_parallels", "uranian_declination_parallels_from_geometry",
+    "uranian_solve_declination_arcs",
     "UranianDailyLunarChart", "UranianLunationPhase", "UranianLunationProfection",
     "UranianLunarProjection", "UranianLunarProjectionPoint", "UranianSynodicLunation",
     "uranian_daily_lunar_chart", "uranian_lunation_profection", "uranian_synodic_lunation",
