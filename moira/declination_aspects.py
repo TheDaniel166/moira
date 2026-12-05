@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
+from fractions import Fraction
 import math
 from typing import Mapping
 
@@ -251,8 +252,8 @@ def _kind(value: DeclinationAspectKind | str) -> DeclinationAspectKind:
 
 def _hemisphere_eligible(
     kind: DeclinationAspectKind,
-    declination1: float,
-    declination2: float,
+    declination1: float | Fraction,
+    declination2: float | Fraction,
 ) -> bool:
     both_equatorial = declination1 == 0.0 and declination2 == 0.0
     if kind is DeclinationAspectKind.PARALLEL:
@@ -270,14 +271,21 @@ def find_declination_aspects(
     resolved_policy = policy or DeclinationAspectPolicy(orb=orb)
     if not isinstance(resolved_policy, DeclinationAspectPolicy):
         raise ValueError("policy must be a DeclinationAspectPolicy")
-    normalized = _normalized_declinations(declinations)
-    bodies = list(normalized)
+    return _find_declination_aspects(_normalized_declinations(declinations), resolved_policy.orb)
+
+
+def _find_declination_aspects(
+    declinations: Mapping[str, float | Fraction], orb: float | Fraction,
+) -> list[DeclinationAspect]:
+    """Apply the hemisphere rules to validated coordinates before rounding results."""
+    bodies = list(declinations)
+    allowed_orb = float(orb)
     results: list[DeclinationAspect] = []
 
     for index, body1 in enumerate(bodies):
         for body2 in bodies[index + 1 :]:
-            declination1 = normalized[body1]
-            declination2 = normalized[body2]
+            declination1 = declinations[body1]
+            declination2 = declinations[body2]
             parallel_orb = abs(declination1 - declination2)
             if (
                 _hemisphere_eligible(
@@ -285,17 +293,17 @@ def find_declination_aspects(
                     declination1,
                     declination2,
                 )
-                and parallel_orb <= resolved_policy.orb
+                and parallel_orb <= orb
             ):
                 results.append(
                     DeclinationAspect(
                         body1=body1,
                         body2=body2,
                         aspect=DeclinationAspectKind.PARALLEL.value,
-                        dec1=declination1,
-                        dec2=declination2,
-                        orb=parallel_orb,
-                        allowed_orb=resolved_policy.orb,
+                        dec1=float(declination1),
+                        dec2=float(declination2),
+                        orb=float(parallel_orb),
+                        allowed_orb=allowed_orb,
                         classification=_PARALLEL_CLASSIFICATION,
                     )
                 )
@@ -307,17 +315,17 @@ def find_declination_aspects(
                     declination1,
                     declination2,
                 )
-                and contra_orb <= resolved_policy.orb
+                and contra_orb <= orb
             ):
                 results.append(
                     DeclinationAspect(
                         body1=body1,
                         body2=body2,
                         aspect=DeclinationAspectKind.CONTRA_PARALLEL.value,
-                        dec1=declination1,
-                        dec2=declination2,
-                        orb=contra_orb,
-                        allowed_orb=resolved_policy.orb,
+                        dec1=float(declination1),
+                        dec2=float(declination2),
+                        orb=float(contra_orb),
+                        allowed_orb=allowed_orb,
                         classification=_CONTRA_PARALLEL_CLASSIFICATION,
                     )
                 )
