@@ -69,6 +69,62 @@ def test_stationary_seam_touch_stays_on_one_edge(monkeypatch):
     assert (hit.jd_ut1, hit.angle_deg, hit.motion) == (0.5, 0, "stationary")
 
 
+@pytest.mark.parametrize(("rate", "offset", "edges"), [
+    (0.1, 1e-8, (45, 0)),
+    (-2, -1e-8, (0, 45)),
+])
+def test_plot_sample_inside_seam_uncertainty_stays_on_its_segment(monkeypatch, rate, offset, edges):
+    start = 2450000.0
+    root = start + 1 / 3 + offset
+    _mock_motion(monkeypatch, {"Mercury": lambda jd: (rate * (jd - root)) % 360})
+    graph = ebertin_graphic_ephemeris(
+        start, start + 1, plot_step_days=0.34, bodies=("Mercury",),
+        include_lunations=False, reader=object(),
+    )
+    left, right = graph.tracks[0].segments
+    assert left[-1].jd_ut1 == right[0].jd_ut1
+    assert (left[-1].dial_45_deg, right[0].dial_45_deg) == edges
+    for segment in (left, right):
+        assert max(point.dial_45_deg for point in segment) - min(point.dial_45_deg for point in segment) < 2
+
+
+@pytest.mark.parametrize(("curve", "expected"), [
+    (lambda t: 45 - 4e-6 * (t - 0.5) ** 4, (45,)),
+    (lambda t: 45 + 1e-6 * (t - 0.5) ** 3, (45, 0)),
+])
+def test_flat_seam_uses_the_resolved_band_on_each_side(monkeypatch, curve, expected):
+    _mock_motion(monkeypatch, {"Mercury": curve}, stations=(0.5,))
+    graph = ebertin_graphic_ephemeris(0, 1, bodies=("Mercury",), include_lunations=False, reader=object())
+    segments = graph.tracks[0].segments
+    assert len(segments) == len(expected)
+    for segment, edge in zip(segments, expected, strict=True):
+        assert [p.dial_45_deg for p in segment if p.jd_ut1 == 0.5] == [edge]
+        assert all(abs(p.dial_45_deg - edge) < 1e-6 for p in segment)
+
+
+@pytest.mark.parametrize(("curve", "station"), [
+    (lambda t: 45 - 5e-8 - (t - 0.5) ** 2, (0.5,)),
+    (lambda t: 45 + 5e-8 + t ** 2, ()),
+])
+def test_nonzero_residual_at_a_station_or_study_endpoint_is_not_exact(monkeypatch, curve, station):
+    _mock_motion(monkeypatch, {"Mercury": curve, "Saturn": lambda _: 45}, stations=station)
+    fixed = ebertin_graphic_ephemeris(
+        0, 1, cosmogram=ebertin_cosmogram({"Mars": 45}), bodies=("Mercury",),
+        include_lunations=False, reader=object(),
+    )
+    assert fixed.crossings == ()
+    segment, = fixed.tracks[0].segments
+    assert all(0 < p.dial_45_deg < 45 for p in segment)
+
+    # Move the same near miss off the absolute seam so the relative-phase path
+    # exercises the contact finder without a permanently coincident seam.
+    _mock_motion(monkeypatch, {"Mercury": lambda t: curve(t) + 10, "Saturn": lambda _: 55}, stations=station)
+    moving = ebertin_graphic_ephemeris(
+        0, 1, bodies=("Mercury", "Saturn"), include_lunations=False, reader=object(),
+    )
+    assert moving.crossings == ()
+
+
 @pytest.mark.parametrize(("start", "expected"), [(44, (44, 45)), (45, (0, 1)), (46, (1, 2))])
 def test_range_endpoints_do_not_create_single_point_seam_segments(monkeypatch, start, expected):
     _mock_motion(monkeypatch, {"Sun": lambda jd: start + jd})

@@ -7,7 +7,7 @@ tracks. His Argentina example also reads meetings of two moving tracks.
 
 from __future__ import annotations
 
-from bisect import bisect_left
+from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -37,6 +37,7 @@ _TIME_TOLERANCE = 0.05 / 86400
 _ANGLE_TOLERANCE = 1e-7
 _APPROACH_DEG = 1.0
 _MAX_PLOT_INTERVALS = 20_000
+_MAX_SCAN_EVALUATIONS = 2_000_000
 _SOURCES = (
     "https://www.imagomundi.biz/wp-content/uploads/2019/10/PPY9-Kosmopathie.pdf#page=142",
     "https://www.astro.com/astrologie/hue150302_g.htm?lang=s&nho2=2&nhor=1",
@@ -154,15 +155,45 @@ def _scan(
     end: float,
     bodies: tuple[str, ...],
 ) -> _FixedScanResult:
-    step = 0.5 if Body.MOON in bodies else 2.0
+    lunar = Body.MOON in bodies
+    step = 0.5 if lunar else 2.0
+    span = end - start
+    # Allow for the reusable phase grid and for refining a root and both orb
+    # edges per directed target on each possible sweep. The fast-motion
+    # estimates allow 20°/day with the Moon, 5°/day for other phases.
+    steps = ceil(min(span / step, _MAX_SCAN_EVALUATIONS))
+    sweeps = ceil(span / (18 if lunar else 72)) + 1
+    evaluations = min(_MAX_SCAN_EVALUATIONS, max(120_000, 8 * steps + 128 * len(targets) * sweeps))
     policy = _FixedScanPolicy(
         step, _TIME_TOLERANCE, _ANGLE_TOLERANCE, 0.1,
-        120_000, 120_000, 16, 0.01, 2e-6,
+        evaluations, 120_000, 16, 0.01, 2e-6,
     )
-    result = _scan_fixed_aspects(longitude, targets, ((start, end, "study_start", "study_end"),), policy)
+    result = _scan_fixed_aspects(
+        longitude, targets, ((start, end, "study_start", "study_end"),), policy, exact_phase=True,
+    )
     if not result.complete:
         raise RuntimeError(f"Ebertin ephemeris scan incomplete for {' / '.join(bodies)}: {', '.join(result.reasons)}")
     return result
+
+
+def _track_band(
+    longitude: Callable[[float], float], start: float, end: float, cuts: dict[float, _FixedPass],
+) -> float:
+    """Find the unfolded 45° band between consecutive solved seams."""
+    for fraction in (0.5, 0.25, 0.75):
+        jd = start + (end - start) * fraction
+        if start < jd < end:
+            value = longitude(jd)
+            if _fold(value) != 0:
+                return (value // 45) * 45
+    # An extremely short segment may have no representable interior witness.
+    # A regular endpoint can still establish its band.
+    for jd in (start, end):
+        if jd not in cuts:
+            value = longitude(jd)
+            if _fold(value) != 0:
+                return (value // 45) * 45
+    raise RuntimeError("Ebertin ephemeris could not resolve the band between seam endpoints")
 
 
 def _track(
@@ -173,36 +204,28 @@ def _track(
     seams: tuple[_FixedPass, ...],
 ) -> EbertinGraphicTrack:
     cuts = {hit.jd_ut1: hit for hit in seams}
+    boundaries = sorted(set(cuts).union((times[0], times[-1])))
     knots = sorted(set(times).union(stations, cuts))
-    segments = []
-    segment = []
-
-    def edge(hit: _FixedPass, neighbor: float) -> float:
-        before = neighbor < hit.jd_ut1
-        if hit.motion != "stationary":
-            return 45.0 if before == (hit.motion == "direct") else 0.0
-        probe = hit.jd_ut1 + max(-0.001, min(0.001, (neighbor - hit.jd_ut1) / 2))
-        value = longitude(neighbor if probe == hit.jd_ut1 else probe)
-        return 45.0 if _delta(value, hit.directed_angle_deg) < 0 else 0.0
-
-    last_index = len(knots) - 1
-    for i, jd in enumerate(knots):
-        hit = cuts.get(jd)
-        lon = longitude(jd)
-        if hit is None:
-            segment.append(EbertinGraphicPoint(jd, lon, _fold(lon)))
-            continue
-        left = edge(hit, knots[i - 1]) if i else None
-        right = edge(hit, knots[i + 1]) if i != last_index else None
-        if left is not None:
-            segment.append(EbertinGraphicPoint(jd, lon, left))
-        if right is not None and right != left:
-            if segment:
-                segments.append(tuple(segment))
-            segment = [EbertinGraphicPoint(jd, lon, right)]
-    if segment:
-        segments.append(tuple(segment))
-    return EbertinGraphicTrack(body, tuple(segments), stations)
+    segments: list[list[EbertinGraphicPoint]] = []
+    previous_band = None
+    for start, end in zip(boundaries, boundaries[1:]):
+        band = _track_band(longitude, start, end, cuts)
+        segment = []
+        for jd in knots[bisect_left(knots, start):bisect_right(knots, end)]:
+            lon = longitude(jd)
+            hit = cuts.get(jd)
+            dial = _delta(hit.directed_angle_deg if hit is not None else lon, band)
+            if not -_ANGLE_TOLERANCE <= dial <= 45 + _ANGLE_TOLERANCE:
+                raise RuntimeError(f"Ebertin ephemeris seam disagrees with the plotted band for {body}")
+            # A regular sample can fall between the physical root and its
+            # returned epoch. Keep it on this segment's edge.
+            segment.append(EbertinGraphicPoint(jd, lon, min(45.0, max(0.0, dial))))
+        if band == previous_band:
+            segments[-1].extend(segment[1:])
+        else:
+            segments.append(segment)
+        previous_band = band
+    return EbertinGraphicTrack(body, tuple(tuple(segment) for segment in segments), stations)
 
 
 def _crossing(

@@ -73,6 +73,35 @@ def test_fehling_1980_saturn_neptune_squares_appear_as_two_crossings(planetary_r
         _assert_crossing(planetary_reader, hit, jd, 90)
 
 
+def test_fehling_full_year_moon_track_with_all_midpoint_lines(planetary_reader):
+    # Full Fig. 3 radix. Render the optional Moon track for Fig. 4's entire 1980 panel.
+    printed = {
+        "Sun": (32, 30), "Moon": (258, 47), "Mercury": (50, 31), "Venus": (78, 6),
+        "Mars": (298, 59), "Jupiter": (259, 28), "Saturn": (208, 45), "Uranus": (349, 56),
+        "Neptune": (137, 36), "Pluto": (100, 25), "North Node": (149, 2), "Asc": (263, 0), "MC": (203, 0),
+    }
+    chart = ebertin_cosmogram({name: degree + Fraction(minute, 60) for name, (degree, minute) in printed.items()})
+    start, end = julian_day(1980, 1, 1), julian_day(1981, 1, 1)
+    graph = ebertin_graphic_ephemeris(
+        start, end, cosmogram=chart, bodies=("Moon",), include_midpoints=True,
+        include_lunations=False, reader=planetary_reader,
+    )
+    track, = graph.tracks
+    assert len(graph.natal_lines) == 91
+    assert track.segments[0][0].jd_ut1 == start
+    assert track.segments[-1][-1].jd_ut1 == end
+    for left, right in zip(track.segments, track.segments[1:]):
+        assert (left[-1].dial_45_deg, right[0].dial_45_deg) == (45, 0)
+        assert left[-1].jd_ut1 == right[0].jd_ut1
+    for line in graph.natal_lines:
+        hits = _hits(graph, "Moon", line.name, line.kind)
+        assert len(hits) in (107, 108)
+        assert hits[0].jd_ut1 < start + 4
+        assert hits[-1].jd_ut1 > end - 4
+        assert all(hit.residual_deg <= 1e-7 and hit.motion == "direct" for hit in hits)
+        assert all(a.jd_ut1 < b.applying_from_jd_ut1 <= b.jd_ut1 for a, b in zip(hits, hits[1:]))
+
+
 def test_argentina_1982_moving_crossings_and_conventional_natal_overlay(planetary_reader):
     # Die Arbeitsmethode names an early-April moving crossing, the Moon
     # overlay and mid-June Jupiter contact. It does not specify the radix
