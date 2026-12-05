@@ -44,6 +44,10 @@ from .ebertin_ephemeris import (
     EbertinGraphicCrossing, EbertinGraphicEphemeris, EbertinGraphicLine, EbertinGraphicLunation,
     EbertinGraphicPoint, EbertinGraphicTrack, ebertin_graphic_ephemeris,
 )
+from .ebertin_life import (
+    EbertinLifeCrossing, EbertinLifeDiagram, EbertinLifeLine, EbertinLifePoint,
+    EbertinLifeTrack, ebertin_life_diagram,
+)
 from .lifeclock import (
     LifeClockEvent, LifeClockResult, huber_lifeclock, huber_nodal_age_point, huber_temperament_age_point,
 )
@@ -1858,6 +1862,8 @@ __all__ = [
     "EbertinMidpointContact", "EbertinOrbPolicy", "EbertinPosition", "ebertin_cosmogram",
     "EbertinGraphicCrossing", "EbertinGraphicEphemeris", "EbertinGraphicLine", "EbertinGraphicLunation",
     "EbertinGraphicPoint", "EbertinGraphicTrack", "ebertin_graphic_ephemeris",
+    "EbertinLifeCrossing", "EbertinLifeDiagram", "EbertinLifeLine", "EbertinLifePoint",
+    "EbertinLifeTrack", "ebertin_life_diagram",
     "LifeClockEvent", "LifeClockResult", "huber_lifeclock", "huber_nodal_age_point", "huber_temperament_age_point",
     "pattern_default_orbs", "evaluate_pattern_coherence", "FROZEN_REFERENCE_ORBS", "PATTERN_COHERENCE_POLICY_ID",
     "PatternCoherenceBand", "PatternCoherenceResult", "PatternMotionQualifier", "PatternRequiredAspectLedger",
