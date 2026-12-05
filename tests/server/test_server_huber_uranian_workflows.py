@@ -91,6 +91,18 @@ def test_huber_direct_routes_match_engine(geometry_client, geometry_engine):
     }) == _json(engine.huber_temperament_age_point(6, _CUSPS))
 
 
+@pytest.mark.parametrize(("frame", "points"), [
+    (_FRAME, {"Moon": 10, "Saturn": "254", "True Node": 0}),
+    ({"direct": _FRAME["direct"] | {"asc": False}}, {"Moon": 10, "True Node": 0}),
+    ({"direct": _FRAME["direct"] | {"cusps": [False, *_CUSPS.cusps[1:]]}}, {"Moon": 10, "True Node": 0}),
+    ({"direct": _FRAME["direct"] | {"armc": True}}, {"Moon": 10, "True Node": 0}),
+])
+def test_huber_geometry_rejects_coerced_numbers(geometry_client, frame, points):
+    response = geometry_client.post("/v1/huber/integration-chart", json={"house_frame": frame, "points": points})
+    assert response.status_code == 422
+    assert response.json()["error_code"] == "validation_error"
+
+
 @pytest.mark.requires_ephemeris(content_identity="DE441")
 def test_local_huber_routes_share_the_same_natal_and_destination_frames(dated_client, moira_engine):
     from moira.julian import julian_day
@@ -118,6 +130,18 @@ def test_local_huber_routes_share_the_same_natal_and_destination_frames(dated_cl
     }) == _json(moira_engine.huber_local_age_point(expected, 28, start_age=28, end_age=29))
 
 
+@pytest.mark.requires_ephemeris(content_identity="DE441")
+def test_local_age_point_rejects_coerced_civil_date(dated_client):
+    payload = {
+        "natal_jd_ut1": 2423915.59375, "natal_latitude_deg": 49.8988, "natal_longitude_deg": 10.9028,
+        "latitude_deg": 47.3769, "longitude_deg": 8.5417, "start_age": 0, "end_age": 1,
+    }
+    for birth_date in (0, "1970-01-01T00:00:00"):
+        response = dated_client.post("/v1/huber/local-age-point", json=payload | {"birth_date": birth_date})
+        assert response.status_code == 422
+    assert _post(dated_client, "huber", "local-age-point", payload | {"birth_date": "1924-05-10"})["birth_date"] == "1924-05-10"
+
+
 def test_uranian_factor_routes_preserve_rationals_and_repeated_operands(geometry_client):
     factors = [{"name": "Sun", "longitude_deg": "1/10"}, {"name": "Moon", "longitude_deg": "1/10"}]
     natal = (UranianFactor("Sun", Fraction(1, 10)), UranianFactor("Moon", Fraction(1, 10)))
@@ -139,6 +163,65 @@ def test_uranian_factor_routes_preserve_rationals_and_repeated_operands(geometry
         "axis": {"first": factors[0], "second": factors[1], "kind": "sum"}, "factors": factors, "orb_deg": 0,
     })
     assert response == _json(uranian_sum_difference_profile(UranianSumDifferencePoint(*natal, "sum"), natal, orb_deg=0))
+
+
+def test_integral_fraction_round_trip(geometry_client):
+    first = {"name": "Sun", "longitude_deg": "1/1"}
+    second = {"name": "Moon", "longitude_deg": "1/3"}
+    point = _post(geometry_client, "uranian", "sensitive-point", {
+        "first": first, "second": second, "subtract": second,
+    })
+    result = _post(geometry_client, "uranian", "picture-profile", {
+        "axis": 1, "orb_deg": 0, "factors": [first], "sensitive_points": [point["point"]],
+    })
+    assert result["sensitive_hits"][0]["geometry"]["dial_offset_deg"] == 0
+
+
+def test_derived_fraction_round_trip(geometry_client):
+    differentiated = _post(geometry_client, "uranian", "differentiated-chart", {
+        "natal": [
+            {"name": "Sun", "longitude_deg": "1/100000000000000000000000000013"},
+            {"name": "Mars", "longitude_deg": "1/100000000000000000000000000039"},
+        ],
+        "progressed_sun_deg": "1/100000000000000000000000000061",
+        "progressed_ic_deg": 0,
+    })
+    mars = differentiated["forward"]["positions"][1]
+    longitude = mars["longitude_deg"]
+    assert len(longitude) > 64
+    result = _post(geometry_client, "uranian", "picture-profile", {
+        "axis": longitude, "orb_deg": 0, "factors": [mars],
+    })
+    assert result["terms"][0]["factors"] == [mars]
+    assert result["terms"][0]["geometry"]["dial_offset_deg"] == 0
+
+
+@pytest.mark.parametrize("longitude", [2**53 + 1, -(2**53 + 1)])
+def test_exact_fields_preserve_large_integers(geometry_client, longitude):
+    second = {"name": "Moon", "longitude_deg": 0}
+    result = _post(geometry_client, "uranian", "sensitive-point", {
+        "first": {"name": "Sun", "longitude_deg": longitude}, "second": second, "subtract": second,
+    })
+    assert Fraction(result["point"]["first"]["longitude_deg"]) == longitude
+    assert result["longitude_deg"] == longitude % 360
+
+
+def test_fractional_sum_reference_keeps_zero_orb_hits(geometry_client):
+    sun = {"name": "Sun", "longitude_deg": 0}
+    moon = {"name": "Moon", "longitude_deg": "1/3"}
+    venus = {"name": "Venus", "longitude_deg": 0}
+    factors = (UranianFactor("Sun", 0.0), UranianFactor("Moon", Fraction(1, 3)), UranianFactor("Venus", 0.0))
+    expected = uranian_sum_difference_profile(
+        UranianSumDifferencePoint(*factors[:2], "sum", Fraction(1, 3)), factors, dial_deg=360, orb_deg=0,
+    )
+    result = _post(geometry_client, "uranian", "sum-difference-profile", {
+        "axis": {"first": sun, "second": moon, "kind": "sum", "reference_deg": "1/3"},
+        "factors": [sun, moon, venus], "dial_deg": 360, "orb_deg": 0,
+    })
+    assert result["axis_longitude_deg"] == expected.axis_longitude_deg == 0
+    assert result["axis"]["reference_deg"] == "1/3"
+    assert result["hits"] == _rows(expected.hits)
+    assert len(result["hits"]) == 8
 
 
 def test_uranian_house_routes_preserve_the_node_and_placement_provenance(geometry_client, geometry_engine):
@@ -167,6 +250,30 @@ def test_uranian_house_routes_preserve_the_node_and_placement_provenance(geometr
     })
     assert matches == _rows(profile.search_cross_house_axes(4, seed_pairs=[("A", "A")], pairs=[("B", "A")], orb_deg=0))
     assert matches[0]["matches"][0]["relative_placement"]["frame"] == "planet:B"
+
+
+def test_cross_house_budget_counts_normalized_ordered_pairs(geometry_client, geometry_engine, monkeypatch):
+    from moira_server.models import uranian_workflows
+
+    values = {"MC": 100, "ASC": 10, "Sun": 0, "Moon": 90, "True Node": 45, "A": "1/10", "B": "1/10"}
+    profile = geometry_engine.uranian_house_profile(
+        {name: Fraction(value) for name, value in values.items()},
+        obliquity_deg=23.45, node_name="True Node", meridian_method="equal_ecliptic",
+    )
+    seeds = [("A", "A"), (" a ", "a")] * 112 + [("A", "A")]
+    pairs = [("B", "A"), (" a ", "b")] * 112 + [("B", "A")]
+    payload = {
+        "longitudes": values, "obliquity_deg": 23.45, "node_name": "True Node",
+        "meridian_method": "equal_ecliptic", "house": 4, "orb_deg": 0, "seed_pairs": seeds, "pairs": pairs,
+    }
+    expected = profile.search_cross_house_axes(4, seed_pairs=seeds, pairs=pairs, orb_deg=0)
+    result = _post(geometry_client, "uranian", "cross-house-axes", payload)
+    assert result == _rows(expected)
+    assert [row["relative_placement"]["frame"] for row in result[0]["matches"]] == ["planet:B", "planet:A"]
+    monkeypatch.setattr(uranian_workflows, "MAX_CROSS_HOUSE_COMPARISONS", 1)
+    response = geometry_client.post("/v1/uranian/cross-house-axes", json=payload)
+    assert response.status_code == 422
+    assert "seed/pair comparisons" in response.json()["message"]
 
 
 def test_exact_declination_witnesses_survive_both_routes(geometry_client):
@@ -263,6 +370,28 @@ def test_earth_year_rest_routes_share_certified_boundaries(dated_client, moira_e
 
 
 @pytest.mark.requires_ephemeris(content_identity="DE441")
+def test_fractional_earth_year_activation_matches_engine(dated_client, moira_engine):
+    inputs = {"year": 1922, "longitude_deg": 13.4, "factors": []}
+    chart = moira_engine.uranian_earth_year_chart(**inputs)
+    event = chart.start_jd_ut1 + 1.0
+    sun = Fraction(814, 3)
+    positions = (UranianFactor("Sun", sun, "transiting"),)
+    payload = {"chart": inputs, "target_jd_ut1": event, "transit_sun_deg": str(sun), "transiting": _rows(positions)}
+    result = _post(dated_client, "uranian", "earth-year-activation", payload)
+    assert result == _json(moira_engine.uranian_earth_year_activation_from_geometry(chart, event, sun, transiting=positions))
+    assert result["solar_displacement_deg"] == float(Fraction(4, 3))
+    payload["transiting"][0]["longitude_deg"] = float(sun)
+    displayed = _post(dated_client, "uranian", "earth-year-activation", payload)
+    assert displayed["solar_displacement_deg"] == result["solar_displacement_deg"]
+    near = sun + Fraction(1, 10**20)
+    assert float(near) == float(sun)
+    payload["transiting"][0]["longitude_deg"] = str(near)
+    response = dated_client.post("/v1/uranian/earth-year-activation", json=payload)
+    assert response.status_code == 422
+    assert "event Sun must agree" in response.json()["message"]
+
+
+@pytest.mark.requires_ephemeris(content_identity="DE441")
 def test_rest_preserves_uranian_search_evidence(dated_client, moira_engine):
     from moira.uranian_equations import UranianLongitudeEquation, UranianLongitudeExpression
     from moira.uranian_rectification import UranianRectificationEquation, UranianRectificationOperand
@@ -341,3 +470,9 @@ def test_openapi_lists_typed_workflow_routes(geometry_client):
             assert operation["requestBody"]["content"]["application/json"]["schema"]
             assert operation["responses"]["200"]["content"]["application/json"]["schema"]
     assert "huber_catalogue" in schema["components"]["schemas"]["SuppliedPatternRequest"]["properties"]
+    responses = schema["components"]["schemas"]
+    for name in (
+        "AgePointPosition", "HuberAspectLink", "HuberChart", "HuberChartPosition",
+        "HuberQuadrant", "HuberQuadrantPosition", "LifeClockEvent",
+    ):
+        assert responses[name]["additionalProperties"] is False, name

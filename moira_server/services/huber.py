@@ -64,6 +64,7 @@ from ..models.huber import (
     HuberLocalAgePointRequest,
     HuberLocalHoroscopeRequest,
     HuberMoonNodeChartRequest,
+    HuberNatalGeometryRequest,
     HuberNodalAgePointRequest,
     HuberPartnerDynamicQuadrantsRequest,
     HuberPlanetIntensityScoreResponse,
@@ -94,11 +95,11 @@ def _direct_frame(request: HuberHouseFrameRequest) -> HuberDirectHouseFrameReque
     return request.direct
 
 
-def compute_huber_integration_chart(request: HuberDynamicsRequest) -> HuberIntegrationChart:
+def compute_huber_integration_chart(request: HuberNatalGeometryRequest) -> HuberIntegrationChart:
     return huber_integration_chart(_house_cusps_from_direct_frame(_direct_frame(request.house_frame)), request.points)
 
 
-def compute_huber_family_model(request: HuberDynamicsRequest) -> HuberFamilyModel:
+def compute_huber_family_model(request: HuberNatalGeometryRequest) -> HuberFamilyModel:
     return huber_family_model(_house_cusps_from_direct_frame(_direct_frame(request.house_frame)), request.points)
 
 

@@ -18,7 +18,9 @@ from moira.uranian_earth_year import UranianEarthYearActivation, UranianEarthYea
 from moira.uranian_equations import (
     UranianEquationSearch, UranianLongitudeEquation, UranianLongitudeEquationResult, UranianLongitudeExpression,
 )
-from moira.uranian_houses import UranianHouseAxis, UranianHousePicture, UranianHouseProfile, uranian_house_profile
+from moira.uranian_houses import (
+    UranianHouseAxis, UranianHousePicture, UranianHouseProfile, _house_factor_key, _named_pairs, uranian_house_profile,
+)
 from moira.uranian_pictures import (
     UranianAxisTerm, UranianDiscoveredAxis, UranianFactor, UranianLongitudeEvidence, UranianPictureProfile,
     UranianSensitivePoint, UranianSumDifferencePoint, UranianSumDifferenceProfile,
@@ -89,14 +91,18 @@ def discover_house_pictures(request: models.UranianDiscoverHousePicturesRequest)
 
 def cross_house_axes(request: models.UranianCrossHouseAxesRequest) -> tuple[UranianHouseAxis, ...]:
     profile = house_profile(request)
-    occupants = {placement.factor for placement in profile.placements_in_house(request.house)}
-    count = len(profile.frames[0].placements)
-    seeds = len(request.seed_pairs) if request.seed_pairs is not None else len(occupants) * (len(occupants) + 1) // 2
-    pairs = len(request.pairs) if request.pairs is not None else count * (count + 1) // 2
-    if seeds * pairs > models.MAX_CROSS_HOUSE_COMPARISONS:
+    occupants = {_house_factor_key(row.factor): row for row in profile.placements_in_house(request.house)}
+    chart = {_house_factor_key(row.factor): row for row in profile.frames[0].placements}
+    seeds = None if request.seed_pairs is None else tuple(dict.fromkeys(
+        _named_pairs(request.seed_pairs, occupants, f"in house {request.house}")
+    ))
+    pairs = None if request.pairs is None else tuple(dict.fromkeys(_named_pairs(request.pairs, chart, "in the chart")))
+    seed_count = len(seeds) if seeds is not None else len(occupants) * (len(occupants) + 1) // 2
+    pair_count = len(pairs) if pairs is not None else len(chart) * (len(chart) + 1) // 2
+    if seed_count * pair_count > models.MAX_CROSS_HOUSE_COMPARISONS:
         raise ValueError(f"cross-house search exceeds {models.MAX_CROSS_HOUSE_COMPARISONS} seed/pair comparisons")
     return profile.search_cross_house_axes(
-        request.house, seed_pairs=request.seed_pairs, pairs=request.pairs, dial_deg=request.dial_deg, orb_deg=request.orb_deg,
+        request.house, seed_pairs=seeds, pairs=pairs, dial_deg=request.dial_deg, orb_deg=request.orb_deg,
     )
 
 

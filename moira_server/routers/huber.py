@@ -5,17 +5,13 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 
 from moira import Moira
-from moira.huber import AgePointPosition
-from moira.huber_dynamics import HuberPartnerDynamicQuadrants
-from moira.huber_family import HuberFamilyModel
-from moira.huber_integration import HuberIntegrationChart
-from moira.huber_local import HuberLocalAgePoint
 from moira.huber_rays import HuberSevenRays
 
 from ..dependencies import get_engine
 from ..models.huber import (
     HuberAgePointContactsRequest,
     HuberAgePointContactsResponse,
+    HuberAgePointPositionResponse,
     HuberAgePointRequest,
     HuberAgePointResponse,
     HuberChartIntensityProfileRequest,
@@ -28,19 +24,24 @@ from ..models.huber import (
     HuberDynamicIntensityResponse,
     HuberDynamicQuadrantsResponse,
     HuberDynamicsRequest,
+    HuberFamilyModelResponse,
     HuberHouseChartRequest,
     HuberHouseZonesRequest,
     HuberHouseZonesResponse,
     HuberIntensityAtRequest,
     HuberIntensityAtResponse,
+    HuberIntegrationChartResponse,
     HuberLifeClockRequest,
     HuberLifeClockResponse,
     HuberLocalAgePointRequest,
+    HuberLocalAgePointResponse,
     HuberLocalHoroscopeRequest,
     HuberLocalHoroscopeResponse,
     HuberMoonNodeChartRequest,
+    HuberNatalGeometryRequest,
     HuberNodalAgePointRequest,
     HuberPartnerDynamicQuadrantsRequest,
+    HuberPartnerDynamicQuadrantsResponse,
     HuberSevenRaysRequest,
     HuberTemperamentAgePointRequest,
 )
@@ -71,22 +72,24 @@ from ..services.huber import (
 router = APIRouter(prefix="/v1/huber", tags=["huber"])
 
 
-@router.post("/integration-chart", response_model=HuberIntegrationChart)
-def huber_integration_chart_route(request: HuberDynamicsRequest) -> HuberIntegrationChart:
+@router.post("/integration-chart", response_model=HuberIntegrationChartResponse)
+def huber_integration_chart_route(request: HuberNatalGeometryRequest) -> HuberIntegrationChartResponse:
     """Overlay the House and Moon Node charts and calculate the Integration aspects."""
-    return compute_huber_integration_chart(request)
+    return HuberIntegrationChartResponse.model_validate(compute_huber_integration_chart(request))
 
 
-@router.post("/family-model", response_model=HuberFamilyModel)
-def huber_family_model_route(request: HuberDynamicsRequest) -> HuberFamilyModel:
+@router.post("/family-model", response_model=HuberFamilyModelResponse)
+def huber_family_model_route(request: HuberNatalGeometryRequest) -> HuberFamilyModelResponse:
     """Calculate the Huber Family Model from caller-supplied natal geometry."""
-    return compute_huber_family_model(request)
+    return HuberFamilyModelResponse.model_validate(compute_huber_family_model(request))
 
 
-@router.post("/partner-dynamic-quadrants", response_model=HuberPartnerDynamicQuadrants)
-def huber_partner_dynamic_quadrants_route(request: HuberPartnerDynamicQuadrantsRequest) -> HuberPartnerDynamicQuadrants:
+@router.post("/partner-dynamic-quadrants", response_model=HuberPartnerDynamicQuadrantsResponse)
+def huber_partner_dynamic_quadrants_route(
+    request: HuberPartnerDynamicQuadrantsRequest,
+) -> HuberPartnerDynamicQuadrantsResponse:
     """Compare two Koch charts on the same nine-phase scale."""
-    return compute_huber_partner_dynamic_quadrants(request)
+    return HuberPartnerDynamicQuadrantsResponse.model_validate(compute_huber_partner_dynamic_quadrants(request))
 
 
 @router.post("/local-horoscope", response_model=HuberLocalHoroscopeResponse)
@@ -97,12 +100,12 @@ def huber_local_horoscope_route(
     return HuberLocalHoroscopeResponse.model_validate(compute_huber_local_horoscope(engine, request))
 
 
-@router.post("/local-age-point", response_model=HuberLocalAgePoint)
+@router.post("/local-age-point", response_model=HuberLocalAgePointResponse)
 def huber_local_age_point_route(
     request: HuberLocalAgePointRequest, engine: Moira = Depends(get_engine),
-) -> HuberLocalAgePoint:
+) -> HuberLocalAgePointResponse:
     """Compare Age Point positions and events in the natal and destination frames."""
-    return compute_huber_local_age_point(engine, request)
+    return HuberLocalAgePointResponse.model_validate(compute_huber_local_age_point(engine, request))
 
 
 @router.post("/seven-rays", response_model=HuberSevenRays)
@@ -111,16 +114,16 @@ def huber_seven_rays_route(request: HuberSevenRaysRequest) -> HuberSevenRays:
     return compute_huber_seven_rays(request)
 
 
-@router.post("/nodal-age-point", response_model=AgePointPosition)
-def huber_nodal_age_point_route(request: HuberNodalAgePointRequest) -> AgePointPosition:
+@router.post("/nodal-age-point", response_model=HuberAgePointPositionResponse)
+def huber_nodal_age_point_route(request: HuberNodalAgePointRequest) -> HuberAgePointPositionResponse:
     """Calculate one Age Point position in the lunar-node house frame."""
-    return compute_huber_nodal_age_point(request)
+    return HuberAgePointPositionResponse.model_validate(compute_huber_nodal_age_point(request))
 
 
-@router.post("/temperament-age-point", response_model=AgePointPosition)
-def huber_temperament_age_point_route(request: HuberTemperamentAgePointRequest) -> AgePointPosition:
+@router.post("/temperament-age-point", response_model=HuberAgePointPositionResponse)
+def huber_temperament_age_point_route(request: HuberTemperamentAgePointRequest) -> HuberAgePointPositionResponse:
     """Calculate one Age Point position on the Huber temperament spiral."""
-    return compute_huber_temperament_age_point(request)
+    return HuberAgePointPositionResponse.model_validate(compute_huber_temperament_age_point(request))
 
 
 @router.post("/lifeclock", response_model=HuberLifeClockResponse)

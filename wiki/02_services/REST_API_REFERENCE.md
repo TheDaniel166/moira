@@ -3958,10 +3958,12 @@ longitudes or signed declinations as indicated by the request schema.
 | Differentiated charts and reciprocal radix comparison | `/differentiated-chart`, `/comparison-profile` |
 | Mixed-layer longitude equation and event search | `/longitude-equation`, `/equation-search` |
 
-For fields supporting exact angles, send a JSON number or a fraction string
-such as `"1/60"`. Exact rational results are represented by fraction strings
-when needed. For a sensitive point, use the returned `point` in a subsequent
-picture request and `longitude_deg` for display. A declination-picture request
+For fields supporting exact angles, send a JSON number or an exact integer
+or fraction string such as `"1"` or `"1/60"`. JSON integers retain their
+exact value. Fraction results use the same string format, with denominator
+one omitted. For a sensitive point, use the returned `point` in a subsequent
+picture request and `longitude_deg` for display. A supplied sum-and-difference
+axis accepts an exact `reference_deg`. A declination-picture request
 can take explicit operands or the input needed to recompute the solar-arc
 profile with its exact witnesses. The standalone solar-arc route also returns
 those witnesses alongside the display floats.
@@ -3969,7 +3971,9 @@ those witnesses alongside the display floats.
 For Earth Year activation and local returns, pass the chart's original input
 in `chart`, including its year, geographic longitude, and any explicit factor
 selection. The service rebuilds the certified ingress interval. An activation
-can also take a supplied `transit_sun_deg` and optional transiting factors.
+can also take an exact `transit_sun_deg` and optional transiting factors.
+If supplied separately, the transiting Sun must match either the exact
+event Sun or its displayed value.
 House subqueries take the original longitude map. The searches retain
 the engine's node identity, placement provenance, and exact coordinates
 used for discovery.
@@ -3977,7 +3981,9 @@ used for discovery.
 Workflow requests cap factor lists at 24, rectification at 16 equations
 and 5,000 evaluations per equation, and other timing searches at 20,000
 evaluations. The synodic ordinal is 0–200, and the cross-house query is
-bounded to 50,000 seed/pair comparisons. Search results retain the engine's
+bounded to 50,000 seed/pair comparisons after name resolution and removal
+of duplicate ordered pairs. Reversed pairs retain their own anchor.
+Search results retain the engine's
 completion and coverage evidence.
 
 [Hamburg School methods and worked examples](../02_standards/URANIAN_BACKEND_STANDARD.md)
@@ -4330,6 +4336,11 @@ All paths in this table use POST under `/v1/huber`.
 | `/local-horoscope`, `/local-age-point` | Natal UT1 Julian day and birth coordinates plus destination coordinates. The server builds the natal Koch chart and the destination houses using strict Koch policy. Local Age Point accepts the LifeClock age bounds, position age, and optional civil birth date. |
 | `/seven-rays` | Natal Ascendant, MC, and the required point longitudes. Returns the eight calculated rays. |
 | `/nodal-age-point`, `/temperament-age-point` | One age and either the True North Node or a direct Koch frame. Returns a single position for the selected track. |
+
+Integration Chart, Family Model, Partner Dynamic Quadrants, and Temperament
+Age Point take JSON numbers for direct cusps, angle anchors, and supplied
+planet longitudes. Local Age Point accepts its optional civil birth date
+as a `YYYY-MM-DD` string.
 
 Use `POST /v1/patterns/from-longitudes` or `POST /v1/patterns/find` with
 `huber_catalogue: true` for Huber aspect figures. The response includes the

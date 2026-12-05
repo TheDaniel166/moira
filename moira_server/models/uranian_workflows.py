@@ -39,14 +39,20 @@ NamePairs = Annotated[tuple[tuple[Name, Name], ...], Field(max_length=MAX_PAIRS)
 
 
 def _exact_number(value: object) -> float | Fraction:
-    if type(value) in (float, int) or isinstance(value, Fraction):
+    if type(value) is int:
+        try:
+            rounded = float(value)
+        except OverflowError as exc:
+            raise ValueError("the exact angle must be finite") from exc
+        return rounded if rounded == value else Fraction(value)
+    if type(value) is float or isinstance(value, Fraction):
         return value
-    if isinstance(value, str) and len(value) <= 64 and "/" in value:
+    if isinstance(value, str) and ("/" in value or value.strip().lstrip("+-").isdecimal()):
         try:
             return Fraction(value)
         except (ValueError, ZeroDivisionError) as exc:
-            raise ValueError("use a JSON number or a fraction such as '1/60'") from exc
-    raise ValueError("use a JSON number or a fraction such as '1/60'")
+            raise ValueError("use a JSON number or an exact integer or fraction string") from exc
+    raise ValueError("use a JSON number or an exact integer or fraction string")
 
 
 Exact = Annotated[Number | Fraction, BeforeValidator(_exact_number)]
@@ -101,7 +107,7 @@ class UranianSumDifferencePointInput(_Request):
     first: UranianFactorInput
     second: UranianFactorInput
     kind: Literal["sum", "difference"]
-    reference_deg: Number = 0.0
+    reference_deg: Exact = 0.0
 
 
 class UranianSumDifferenceProfileRequest(_Request):
@@ -261,7 +267,7 @@ class UranianEarthYearGeometryActivationRequest(_Request):
 
     chart: UranianEarthYearChartRequest
     target_jd_ut1: JulianDate
-    transit_sun_deg: Number
+    transit_sun_deg: Exact
     transiting: Factors = ()
 
 

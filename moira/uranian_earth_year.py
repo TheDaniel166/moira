@@ -71,12 +71,13 @@ def _event_epoch(chart: UranianEarthYearChart, jd_ut1: float) -> float:
 
 
 def uranian_earth_year_activation_from_geometry(
-    chart: UranianEarthYearChart, target_jd_ut1: float, transit_sun_deg: float, *,
+    chart: UranianEarthYearChart, target_jd_ut1: float, transit_sun_deg: float | Fraction, *,
     transiting: Iterable[UranianFactor] = (),
 ) -> UranianEarthYearActivation:
     """Shift the Earth Year factors by 270° minus the event Sun."""
     event = _event_epoch(chart, target_jd_ut1)
     sample = _degrees(transit_sun_deg, "event Sun") % _CIRCLE
+    display_sun = _display_longitude(sample, _CIRCLE)
     solar_displacement = (sample - _CAPRICORN) % _CIRCLE if event != chart.start_jd_ut1 else Fraction()
     actual = tuple(transiting)
     if any(not isinstance(factor, UranianFactor) or factor.layer != "transiting" for factor in actual):
@@ -85,10 +86,10 @@ def uranian_earth_year_activation_from_geometry(
     if len(names) != len(actual):
         raise ValueError("event positions require unique factor names")
     for factor in actual:
-        if factor.name.casefold() == "sun" and factor.longitude_deg != _display_longitude(sample, _CIRCLE):
+        if factor.name.casefold() == "sun" and factor.longitude_deg not in (sample, display_sun):
             raise ValueError("event Sun must agree with the transiting Sun factor")
     return UranianEarthYearActivation(
-        chart, event, _display_longitude(sample, _CIRCLE), _display_longitude(solar_displacement, _CIRCLE),
+        chart, event, display_sun, _display_longitude(solar_displacement, _CIRCLE),
         _rotate_factors(chart.factors, -solar_displacement), actual,
     )
 

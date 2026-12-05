@@ -210,7 +210,7 @@ class UranianSumDifferencePoint:
     first: UranianFactor
     second: UranianFactor
     kind: _SumDifferenceKind
-    reference_deg: float = 0.0
+    reference_deg: float | int | Fraction = 0.0
 
     def __post_init__(self) -> None:
         if not isinstance(self.first, UranianFactor) or not isinstance(self.second, UranianFactor):

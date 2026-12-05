@@ -11,10 +11,14 @@ from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Fie
 from moira.constants import HouseSystem
 from moira.geodetic_analysis import GeodeticHouseChart
 from moira.houses import HouseCusps
-from moira.huber import CYCLE_YEARS, AgePointPosition
+from moira.huber import CYCLE_YEARS, AgePointPosition, HouseZone
 from moira.huber_charts import HuberChart
 from moira.huber_clicks import HuberClickContact, HuberClickMode
-from moira.huber_dynamics import HuberCountingContribution, HuberCountingTotals, HuberQuadrant, HuberQuadrantPosition
+from moira.huber_dynamics import (
+    HuberCountingContribution, HuberCountingTotals, HuberDynamicQuadrants, HuberPartnerQuadrantPhase,
+    HuberQuadrant, HuberQuadrantPosition,
+)
+from moira.huber_family import HuberFamilyPlacement, HuberFamilyRelationship
 from moira.huber_local import HuberLocalPlacement
 from moira.huber_patterns import HuberAspectLink
 from moira.lifeclock import LifeClockEvent
@@ -220,11 +224,46 @@ _FiniteNumber = Annotated[float, Field(strict=True, allow_inf_nan=False)]
 _Age = Annotated[_FiniteNumber, Field(ge=0)]
 
 
+def _civil_date(value: object) -> date:
+    if type(value) is date:
+        return value
+    if isinstance(value, str):
+        try:
+            parsed = date.fromisoformat(value)
+        except ValueError as exc:
+            raise ValueError("birth_date must be a calendar date in YYYY-MM-DD format") from exc
+        if parsed.isoformat() == value:
+            return parsed
+    raise ValueError("birth_date must be a calendar date in YYYY-MM-DD format")
+
+
+class HuberNumericDirectHouseFrameRequest(HuberDirectHouseFrameRequest):
+    """A direct house frame expressed in JSON numbers."""
+
+    cusps: list[_FiniteNumber] = Field(min_length=12, max_length=12)
+    asc: _FiniteNumber
+    mc: _FiniteNumber
+    armc: _FiniteNumber
+
+
+class HuberNumericHouseFrameRequest(HuberHouseFrameRequest):
+    """Caller-supplied geometry with numeric cusps and angle anchors."""
+
+    direct: HuberNumericDirectHouseFrameRequest
+
+
+class HuberNatalGeometryRequest(_StrictModel):
+    """One natal Koch frame and a map of numeric tropical longitudes."""
+
+    house_frame: HuberNumericHouseFrameRequest
+    points: Annotated[dict[str, _FiniteNumber], AfterValidator(_clean_points)]
+
+
 class HuberPartnerDynamicQuadrantsRequest(_StrictModel):
     """Two direct Koch subjects on a shared nine-phase comparison scale."""
 
-    first: HuberDynamicsRequest
-    second: HuberDynamicsRequest
+    first: HuberNatalGeometryRequest
+    second: HuberNatalGeometryRequest
 
 
 class HuberLocalHoroscopeRequest(_StrictModel):
@@ -243,7 +282,7 @@ class HuberLocalAgePointRequest(HuberLocalHoroscopeRequest):
     age_years: _Age | None = None
     start_age: _Age = 0.0
     end_age: _Age = CYCLE_YEARS
-    birth_date: date | None = None
+    birth_date: Annotated[date, BeforeValidator(_civil_date)] | None = None
 
 
 class HuberLocalNatalResponse(_StrictModel):
@@ -292,6 +331,70 @@ class HuberTemperamentAgePointRequest(HuberHouseZonesRequest):
     """One age and the Koch frame for the temperament spiral."""
 
     age_years: _Age
+    house_frame: HuberNumericHouseFrameRequest
+
+
+class _StrictResponse(_StrictModel):
+    """Read the engine vessel into a closed REST response model."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class HuberIntegrationChartResponse(_StrictResponse):
+    """The two aligned chart layers and their Integration aspects."""
+
+    house_chart: HuberChart
+    moon_node_chart: HuberChart
+    aspects: tuple[HuberAspectLink, ...]
+    source: str
+    orb_source: str
+
+
+class HuberFamilyModelResponse(_StrictResponse):
+    """The three family roles and their original natal aspect paths."""
+
+    father: HuberFamilyPlacement
+    mother: HuberFamilyPlacement
+    child: HuberFamilyPlacement
+    relationships: tuple[HuberFamilyRelationship, ...]
+    source: str
+    orb_source: str
+
+
+class HuberPartnerDynamicQuadrantsResponse(_StrictResponse):
+    """Both Huber quadrant sequences and their aligned phases."""
+
+    first: HuberDynamicQuadrants
+    second: HuberDynamicQuadrants
+    phases: tuple[HuberPartnerQuadrantPhase, ...]
+    source: str
+
+
+class HuberLocalAgePointResponse(_StrictResponse):
+    """The two age samples and their natal and destination events."""
+
+    natal: AgePointPosition | None
+    local: AgePointPosition | None
+    natal_events: tuple[LifeClockEvent, ...]
+    local_events: tuple[LifeClockEvent, ...]
+    start_age: float
+    end_age: float
+    birth_date: date | None
+    date_basis: Literal["civil_birth_anniversaries"] | None
+    source: str
+
+
+class HuberAgePointPositionResponse(_StrictResponse):
+    """One position on the requested Age Point track."""
+
+    age_years: float
+    cycle: int
+    house: int
+    fraction_through_house: float
+    longitude: float
+    zone: HouseZone
+    years_into_house: float
+    intensity: float | None = None
 
 
 class HuberLifeClockRequest(HuberHouseZonesRequest):
