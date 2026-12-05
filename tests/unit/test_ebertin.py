@@ -6,7 +6,7 @@ from math import inf, nextafter
 
 import pytest
 
-from moira import EbertinCosmogram, EbertinOrbPolicy, ebertin_cosmogram
+from moira import DeclinationEquatorPolicy, EbertinCosmogram, EbertinOrbPolicy, ebertin_cosmogram
 from moira.constants import Body
 from moira.facade import ebertin_cosmogram as facade_cosmogram
 
@@ -108,6 +108,14 @@ def test_fehling_midpoint_picture_retains_both_endpoints(fehling_longitudes):
     assert contact.orb_deg == 61.5 / 60
 
 
+def test_fehling_venus_uranus_square_enters_at_exactly_110_arcminutes(fehling_longitudes):
+    limit = Fraction(110, 60)
+    for orb, admitted in ((limit - Fraction(1, 10**24), False), (limit, True)):
+        chart = ebertin_cosmogram(fehling_longitudes, orb_policy=EbertinOrbPolicy(aspect_orb_deg=orb))
+        hits = [(a.angle_deg, a.orb_deg) for a in chart.aspects if (a.body1, a.body2) == ("Venus", "Uranus")]
+        assert hits == ([(90, float(limit))] if admitted else [])
+
+
 @pytest.mark.parametrize("angle", [0, 45, 90, 135, 180])
 def test_longitude_aspect_cutoffs_use_exact_input_before_rounding(angle):
     limit = Fraction(1)
@@ -168,6 +176,74 @@ def test_declination_contacts_keep_hemisphere_and_use_exact_closed_cutoffs():
         (a.body1, a.body2) == ("Sun", "Mercury") for a in narrower.declination_aspects
     )
     assert hit not in narrower.declination_midpoint_contacts
+
+
+@pytest.mark.parametrize("moon_longitude", [1, 359])
+def test_unsigned_coordinates_preserve_closed_longitude_and_declination_contacts(moon_longitude):
+    np = pytest.importorskip("numpy")
+    policy = EbertinOrbPolicy(aspect_orb_deg=np.uint64(1), declination_orb_deg=np.uint64(1))
+    chart = ebertin_cosmogram(
+        {"Sun": np.uint64(0), "Moon": np.uint64(moon_longitude)},
+        orb_policy=policy,
+        declinations={"Sun": np.uint64(8), "Moon": np.uint64(9)},
+    )
+    assert [(a.angle_deg, a.orb_deg) for a in chart.aspects] == [(0, 1.0)]
+    assert [(a.aspect, a.orb) for a in chart.declination_aspects] == [("Parallel", 1.0)]
+
+
+def test_signed_numpy_coordinates_and_orbs_match_python_integer_geometry():
+    np = pytest.importorskip("numpy")
+    epsilon = Fraction(1, 10**24)
+    reference_policy = EbertinOrbPolicy(aspect_orb_deg=1, midpoint_orb_deg=1, declination_orb_deg=1)
+    numpy_policy = EbertinOrbPolicy(
+        aspect_orb_deg=np.int64(1), midpoint_orb_deg=np.int64(1), declination_orb_deg=np.int64(1),
+    )
+    longitudes = {"Sun": 270, "Moon": 269 + epsilon, "Mercury": 270 + epsilon}
+    declinations = {"Sun": 8, "Moon": 9 - epsilon, "Mercury": -9 - epsilon}
+    expected = ebertin_cosmogram(longitudes, orb_policy=reference_policy, declinations=declinations)
+    actual = ebertin_cosmogram(
+        {**longitudes, "Sun": np.int64(270)},
+        orb_policy=numpy_policy,
+        declinations={**declinations, "Sun": np.int64(8)},
+    )
+    assert actual == expected
+    assert actual.orb_policy is numpy_policy
+
+
+@pytest.mark.parametrize("field", ["aspect_orb_deg", "midpoint_orb_deg"])
+def test_longitude_policy_excludes_the_first_overlap_between_adjacent_angles(field):
+    first_overlap = Fraction(45, 2)
+    epsilon = Fraction(1, 10**24)
+    limit = first_overlap - epsilon
+    assert float(limit) == float(first_overlap)
+    policy = EbertinOrbPolicy(**{field: limit})
+    assert getattr(policy, field) == limit
+    with pytest.raises(ValueError, match=field):
+        EbertinOrbPolicy(**{field: first_overlap})
+    with pytest.raises(ValueError, match=field):
+        EbertinOrbPolicy(**{field: first_overlap + epsilon})
+
+    # This cap is derived from the spacing of longitude angles.
+    declination_policy = EbertinOrbPolicy(declination_orb_deg=23)
+    chart = ebertin_cosmogram({"Sun": 0, "Moon": 10}, orb_policy=declination_policy,
+                             declinations={"Sun": 1, "Moon": 24})
+    assert [(a.aspect, a.orb) for a in chart.declination_aspects] == [("Parallel", 23.0)]
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "expected"),
+    [
+        (0, 0, ("Parallel",)),
+        (-0.0, Fraction(1, 2), ()),
+        (Fraction(-1, 2), 0, ()),
+        (Fraction(1, 10**24), Fraction(1, 2), ("Parallel",)),
+        (Fraction(-1, 10**24), Fraction(1, 2), ("Contra-Parallel",)),
+    ],
+)
+def test_cosmogram_exposes_its_equator_policy(first, second, expected):
+    chart = ebertin_cosmogram({"Sun": 0, "Moon": 10}, declinations={"Sun": first, "Moon": second})
+    assert chart.declination_equator_policy is DeclinationEquatorPolicy.PAIRED_EQUATORIAL_PARALLEL
+    assert tuple(a.aspect for a in chart.declination_aspects) == expected
 
 
 def test_uses_only_selected_factors_and_retains_node_provenance():

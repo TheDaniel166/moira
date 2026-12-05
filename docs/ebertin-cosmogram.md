@@ -8,6 +8,8 @@ The principal contacts are 0°, 45°, 90°, 135° and 180°. Contacts retain the
 
 An optional `declinations` mapping accepts signed equatorial degrees for the same factors. The result preserves the signs and reports parallels and contraparallels. The companion midpoint contacts use the disc’s shared north/south scale, where each factor is placed at its absolute declination and half-sums are taken on that scale. Supply declinations in one common frame. [Ebertin’s declination form in *Die Arbeitsmethode*](https://www.astro.com/astrologie/hue150302_g.htm?lang=r&nhor=12) · [Ebertin’s *Astrological Healing*, Fig. 134](https://www.scribd.com/document/810008263/Astrological-Healing-the-History-and-Practice-of-Ebertin-Reinhold-1989-York-Beach-Me-S-Weiser-9780877287117-A7b8d276081af64ea1a51)
 
+The result’s `declination_equator_policy` records Moira’s convention for exact zero. Two equatorial factors form a parallel. A pair with exactly one equatorial factor is unclassified even when it falls within the declination orb.
+
 ## Orb policy
 
 | Field | Default | Basis |
@@ -17,6 +19,8 @@ An optional `declinations` mapping accepts signed equatorial degrees for the sam
 | `declination_orb_deg` | 1° | Moira’s general parallel default, also used for the declination disc’s midpoint contacts. |
 
 The three limits are included in the result. Boundaries are inclusive and evaluated on the supplied numerical values before output rounding. Use `Fraction` to preserve an exact transcription in degrees and minutes. [Ebertin’s later orb discussion](https://www.astro.com/astrologie/hue150302_g.htm?lang=r&nhor=12) · [Ebertin’s precise midpoint limit](https://www.scribd.com/document/929959083/The-Combination-of-Stellar-Influences-Ebertin-Reinhold-Z-Library)
+
+The aspect and midpoint orbs must each be less than 22°30′. At that limit two adjacent longitude aspect ranges would share a boundary.
 
 ```python
 from fractions import Fraction

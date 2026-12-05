@@ -8,14 +8,14 @@ English *Combination of Stellar Influences*, Supplement (pp. 229–231).
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 from itertools import combinations
 from math import nextafter
 from numbers import Real
 
 from .constants import Body
-from .declination_aspects import DeclinationAspect, _find_declination_aspects
+from .declination_aspects import DeclinationAspect, DeclinationEquatorPolicy, _find_declination_aspects
 from .midpoints import _midpoint
 
 __all__ = [
@@ -28,13 +28,16 @@ _METHOD = "https://www.astro.com/astrologie/hue150302_g.htm?lang=r&nhor=12"
 _FEHLING = "https://www.imagomundi.biz/wp-content/uploads/2019/10/PPY9-Kosmopathie.pdf#page=138"
 _NODES = (Body.TRUE_NODE, Body.MEAN_NODE, "North Node")
 _ANGLES = (0, 45, 90, 135, 180)
+_LONGITUDE_ORB_CEILING = Fraction(45, 2)
 
 
 def _degrees(value: Real, label: str) -> Fraction:
     if isinstance(value, bool) or not isinstance(value, Real):
         raise ValueError(f"{label} must be a finite number in degrees")
     try:
-        exact = Fraction(value)
+        numerator, denominator = Fraction(value).as_integer_ratio()
+        # Fraction can retain fixed-width integral components from NumPy.
+        exact = Fraction(int(numerator), int(denominator))
         float(exact)
     except (OverflowError, TypeError, ValueError) as exc:
         raise ValueError(f"{label} must be a finite number in degrees") from exc
@@ -53,6 +56,8 @@ class EbertinOrbPolicy:
     the 1°30′ limit for precise midpoint work in the *Combination* supplement
     (p. 231). The declination default is Moira's general parallel orb and is
     also used for contacts on the companion declination scale.
+    Each longitude limit must be less than half the 45° spacing between
+    adjacent aspect angles, so their closed ranges cannot overlap.
     """
 
     aspect_orb_deg: float | Fraction = 1.0
@@ -60,9 +65,12 @@ class EbertinOrbPolicy:
     declination_orb_deg: float | Fraction = 1.0
 
     def __post_init__(self) -> None:
-        for field in ("aspect_orb_deg", "midpoint_orb_deg", "declination_orb_deg"):
-            if _degrees(getattr(self, field), field) < 0:
-                raise ValueError(f"{field} must be nonnegative")
+        for name in ("aspect_orb_deg", "midpoint_orb_deg", "declination_orb_deg"):
+            limit = _degrees(getattr(self, name), name)
+            if limit < 0:
+                raise ValueError(f"{name} must be nonnegative")
+            if name != "declination_orb_deg" and limit >= _LONGITUDE_ORB_CEILING:
+                raise ValueError(f"{name} must be less than 22.5 degrees to avoid overlapping aspect ranges")
 
 
 @dataclass(frozen=True, slots=True)
@@ -137,6 +145,8 @@ class EbertinCosmogram:
     longitude counterclockwise. The outer ring has 0° at the same anchor and
     advances in the same direction. All positions are retained for plotting,
     including factors outside one another's orbs.
+    The declination equator policy classifies two equatorial factors as
+    parallel and pairs with only one equatorial factor as unclassified.
     """
 
     positions: tuple[EbertinPosition, ...]
@@ -152,6 +162,9 @@ class EbertinCosmogram:
     dial_top_deg: int = 0
     dial_size_deg: int = 90
     sources: tuple[str, str] = (_METHOD, _FEHLING)
+    declination_equator_policy: DeclinationEquatorPolicy = field(
+        init=False, default=DeclinationEquatorPolicy.PAIRED_EQUATORIAL_PARALLEL,
+    )
 
 
 def _hard_contact(first: Fraction, second: Fraction) -> tuple[int, Fraction, Fraction]:
@@ -178,8 +191,8 @@ def _longitude_contacts(longitudes: Mapping[str, Fraction], policy: EbertinOrbPo
     aspects = []
     midpoints = []
     contacts = []
-    aspect_limit = Fraction(policy.aspect_orb_deg)
-    midpoint_limit = Fraction(policy.midpoint_orb_deg)
+    aspect_limit = _degrees(policy.aspect_orb_deg, "aspect_orb_deg")
+    midpoint_limit = _degrees(policy.midpoint_orb_deg, "midpoint_orb_deg")
     for (body1, first), (body2, second) in combinations(longitudes.items(), 2):
         angle, separation, orb = _hard_contact(first, second)
         if orb <= aspect_limit:
@@ -272,7 +285,7 @@ def ebertin_cosmogram(
         for name, longitude in longitudes.items()
     )
     aspects, midpoints, contacts = _longitude_contacts(longitudes, orb_policy)
-    declination_limit = Fraction(orb_policy.declination_orb_deg)
+    declination_limit = _degrees(orb_policy.declination_orb_deg, "declination_orb_deg")
     return EbertinCosmogram(
         positions, aspects, midpoints, contacts, tuple(_find_declination_aspects(signed, declination_limit)),
         _declination_midpoint_contacts(signed, declination_limit),
