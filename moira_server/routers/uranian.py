@@ -1,4 +1,4 @@
-"""Uranian / Hamburg School hypothetical-body routes."""
+"""Uranian / Hamburg School body and workflow routes."""
 
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ from ..services.uranian import (
     compute_uranian_position,
     list_uranian_catalog,
 )
+from .uranian_workflows import router as workflow_router
 
 
 router = APIRouter(prefix="/v1/uranian", tags=["uranian"])
@@ -46,3 +47,6 @@ def uranian_bulk_route(
 ) -> UranianBulkResponse:
     """Compute bounded apparent geocentric hypothetical-body positions."""
     return compute_uranian_bulk(engine, request)
+
+
+router.include_router(workflow_router)

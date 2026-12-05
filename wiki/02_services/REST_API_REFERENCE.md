@@ -3922,8 +3922,8 @@ mutation.
 
 ### Uranian REST Admission Boundary
 
-The admitted Uranian / Hamburg School REST surface is the bounded synchronous
-P12-01 `/v1/uranian/*` family:
+The Uranian / Hamburg School body and workflow routes share
+`/v1/uranian`. The body endpoints are:
 
 - `GET /v1/uranian/catalog`
 - `POST /v1/uranian/position`
@@ -3938,10 +3938,49 @@ source-orbit model, per-body source epoch, and DE-kernel use for Earth/Sun
 observer geometry only. Catalog metadata does not open a kernel; computed
 positions use the startup-bound engine reader.
 
-This admission does not expose Uranian midpoint trees, dial products,
-cosmobiology networks, chart interpretation, physical body substitution,
-physical TNO computation, or any claim that these hypothetical orbits are
-JPL/NAIF physical-body states.
+The following workflow endpoints use POST under the same prefix. Each
+response carries the source evidence, geometry, and timing evidence
+available for that computation. Dated workflows accept Julian days in
+UT1 and use the startup-bound engine reader. Latitude is north-positive
+and longitude is east-positive. Supplied-geometry workflows take tropical
+longitudes or signed declinations as indicated by the request schema.
+
+| Workflow | Paths after `/v1/uranian` |
+| --- | --- |
+| Sensitive point, fixed-axis pictures, sums and differences, and axis discovery | `/sensitive-point`, `/picture-profile`, `/sum-difference-profile`, `/discover-axes` |
+| Six Hamburg wheels, their placements, and Lefeldt reflections | `/house-profile`, `/house-placements`, `/house-reflections` |
+| House pictures, automatic discovery, planet-centered frames, and cross-house axes | `/house-picture-profile`, `/discover-house-pictures`, `/planet-house-frame`, `/cross-house-axes` |
+| Witte's Earth Year, event shift, and local returns | `/earth-year-chart`, `/earth-year-activation`, `/earth-year-local-returns` |
+| Four-layer forecast, personal daily meridian, and fixed-axis search | `/forecast-profile`, `/personal-daily-horoscope`, `/activation-search` |
+| Synodic lunation, lunation profection, and the daily lunar chart | `/synodic-lunation`, `/lunation-profection`, `/daily-lunar-chart` |
+| Birth-time rectification, solar estimate, and the progressive year | `/birth-time-rectification`, `/rectification-solar-estimate`, `/progressive-year-horoscope` |
+| Solar-arc declinations, inverse arc branches, and signed pictures | `/solar-arc-declination-parallels`, `/solve-declination-arcs`, `/declination-pictures` |
+| Differentiated charts and reciprocal radix comparison | `/differentiated-chart`, `/comparison-profile` |
+| Mixed-layer longitude equation and event search | `/longitude-equation`, `/equation-search` |
+
+For fields supporting exact angles, send a JSON number or a fraction string
+such as `"1/60"`. Exact rational results are represented by fraction strings
+when needed. For a sensitive point, use the returned `point` in a subsequent
+picture request and `longitude_deg` for display. A declination-picture request
+can take explicit operands or the input needed to recompute the solar-arc
+profile with its exact witnesses. The standalone solar-arc route also returns
+those witnesses alongside the display floats.
+
+For Earth Year activation and local returns, pass the chart's original input
+in `chart`, including its year, geographic longitude, and any explicit factor
+selection. The service rebuilds the certified ingress interval. An activation
+can also take a supplied `transit_sun_deg` and optional transiting factors.
+House subqueries take the original longitude map. The searches retain
+the engine's node identity, placement provenance, and exact coordinates
+used for discovery.
+
+Workflow requests cap factor lists at 24, rectification at 16 equations
+and 5,000 evaluations per equation, and other timing searches at 20,000
+evaluations. The synodic ordinal is 0–200, and the cross-house query is
+bounded to 50,000 seed/pair comparisons. Search results retain the engine's
+completion and coverage evidence.
+
+[Hamburg School methods and worked examples](../02_standards/URANIAN_BACKEND_STANDARD.md)
 
 ### Harmonics REST Admission Boundary
 
@@ -4225,8 +4264,8 @@ lordship systems.
 
 ### Huber REST Admission Boundary
 
-The admitted Huber REST surface is the direct-cusp P12-07 `/v1/huber/*`
-family:
+The Huber route family is available under `/v1/huber`. The direct
+house-frame utilities are:
 
 - `POST /v1/huber/dynamic-intensity`
 - `POST /v1/huber/house-zones`
@@ -4279,11 +4318,24 @@ adds a position sample. `birth_date` adds Gregorian dates, with the
 civil-anniversary basis recorded in the response.
 [Rules and verification](../02_standards/HUBER_BACKEND_STANDARD.md#lifeclock)
 
-This admission does not expose chart-backed Huber house derivation,
-independent house calculation inside Huber transport, psychological
-interpretation text, counseling, health or clinical claims, chart rendering,
-unbounded Age Point searches, transit/progression timing outside Age Point
-mechanics, or generic `/v1/special/*` computation.
+### Huber additional workflows
+
+All paths in this table use POST under `/v1/huber`.
+
+| Path | Inputs and result |
+| --- | --- |
+| `/dynamic-counting`, `/dynamic-quadrants` | One direct Koch frame and tropical points. Returns scoring contributions or the superimposed quadrant sequences. |
+| `/click-horoscope`, `/partner-dynamic-quadrants` | Direct Koch subjects. Click Horoscopes use the selected chart-layer pairing. Partner Dynamic Quadrants compares the two sequences on the same nine-phase axis. |
+| `/integration-chart`, `/family-model` | One direct Koch frame and tropical points. Integration returns both chart layers and aspect evidence. Family Model returns the role placements and original aspect paths. |
+| `/local-horoscope`, `/local-age-point` | Natal UT1 Julian day and birth coordinates plus destination coordinates. The server builds the natal Koch chart and the destination houses using strict Koch policy. Local Age Point accepts the LifeClock age bounds, position age, and optional civil birth date. |
+| `/seven-rays` | Natal Ascendant, MC, and the required point longitudes. Returns the eight calculated rays. |
+| `/nodal-age-point`, `/temperament-age-point` | One age and either the True North Node or a direct Koch frame. Returns a single position for the selected track. |
+
+Use `POST /v1/patterns/from-longitudes` or `POST /v1/patterns/find` with
+`huber_catalogue: true` for Huber aspect figures. The response includes the
+planet-specific endpoint orbs, directional links, and completeness evidence.
+
+[Huber methods and worked examples](../02_standards/HUBER_BACKEND_STANDARD.md)
 
 ### Sothic REST Admission Boundary
 

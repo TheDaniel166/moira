@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from dataclasses import asdict
 
+from moira import Moira
+from moira.chart import create_chart
 from moira.constants import HouseSystem
-from moira.houses import HouseCusps, classify_house_system
+from moira.houses import HouseCusps, HousePolicy, classify_house_system
 from moira.huber import (
     AgePointPosition,
     ChartIntensityProfile,
@@ -22,8 +24,14 @@ from moira.huber import (
     intensity_at,
 )
 from moira.huber_clicks import huber_click_horoscope
-from moira.huber_dynamics import huber_dynamic_counting, huber_dynamic_quadrants
-from moira.lifeclock import huber_lifeclock
+from moira.huber_dynamics import (
+    HuberPartnerDynamicQuadrants, huber_dynamic_counting, huber_dynamic_quadrants, huber_partner_dynamic_quadrants,
+)
+from moira.huber_family import HuberFamilyModel, huber_family_model
+from moira.huber_integration import HuberIntegrationChart, huber_integration_chart
+from moira.huber_local import HuberLocalAgePoint, HuberLocalHoroscope, huber_local_age_point, huber_local_horoscope
+from moira.huber_rays import HuberSevenRays, huber_seven_rays
+from moira.lifeclock import huber_lifeclock, huber_nodal_age_point, huber_temperament_age_point
 
 from ..models.huber import (
     HuberAgePointContactResponse,
@@ -53,10 +61,16 @@ from ..models.huber import (
     HuberIntensityAtResponse,
     HuberLifeClockRequest,
     HuberLifeClockResponse,
+    HuberLocalAgePointRequest,
+    HuberLocalHoroscopeRequest,
     HuberMoonNodeChartRequest,
+    HuberNodalAgePointRequest,
+    HuberPartnerDynamicQuadrantsRequest,
     HuberPlanetIntensityScoreResponse,
     HuberProvenanceResponse,
     HuberScanBoundsResponse,
+    HuberSevenRaysRequest,
+    HuberTemperamentAgePointRequest,
 )
 
 
@@ -78,6 +92,51 @@ def _house_cusps_from_direct_frame(frame: HuberDirectHouseFrameRequest) -> House
 
 def _direct_frame(request: HuberHouseFrameRequest) -> HuberDirectHouseFrameRequest:
     return request.direct
+
+
+def compute_huber_integration_chart(request: HuberDynamicsRequest) -> HuberIntegrationChart:
+    return huber_integration_chart(_house_cusps_from_direct_frame(_direct_frame(request.house_frame)), request.points)
+
+
+def compute_huber_family_model(request: HuberDynamicsRequest) -> HuberFamilyModel:
+    return huber_family_model(_house_cusps_from_direct_frame(_direct_frame(request.house_frame)), request.points)
+
+
+def compute_huber_partner_dynamic_quadrants(
+    request: HuberPartnerDynamicQuadrantsRequest,
+) -> HuberPartnerDynamicQuadrants:
+    first, second = request.first, request.second
+    return huber_partner_dynamic_quadrants(
+        _house_cusps_from_direct_frame(_direct_frame(first.house_frame)), first.points,
+        _house_cusps_from_direct_frame(_direct_frame(second.house_frame)), second.points,
+    )
+
+
+def compute_huber_local_horoscope(engine: Moira, request: HuberLocalHoroscopeRequest) -> HuberLocalHoroscope:
+    natal = create_chart(
+        request.natal_jd_ut1, request.natal_latitude_deg, request.natal_longitude_deg,
+        house_system=HouseSystem.KOCH, policy=HousePolicy.strict(), reader=engine._reader,
+    )
+    return huber_local_horoscope(natal, request.latitude_deg, request.longitude_deg)
+
+
+def compute_huber_local_age_point(engine: Moira, request: HuberLocalAgePointRequest) -> HuberLocalAgePoint:
+    return huber_local_age_point(
+        compute_huber_local_horoscope(engine, request), request.age_years,
+        start_age=request.start_age, end_age=request.end_age, birth_date=request.birth_date,
+    )
+
+
+def compute_huber_seven_rays(request: HuberSevenRaysRequest) -> HuberSevenRays:
+    return huber_seven_rays(request.natal_ascendant_deg, request.natal_midheaven_deg, request.points)
+
+
+def compute_huber_nodal_age_point(request: HuberNodalAgePointRequest) -> AgePointPosition:
+    return huber_nodal_age_point(request.age_years, request.true_north_node_deg)
+
+
+def compute_huber_temperament_age_point(request: HuberTemperamentAgePointRequest) -> AgePointPosition:
+    return huber_temperament_age_point(request.age_years, _house_cusps_from_direct_frame(_direct_frame(request.house_frame)))
 
 
 def _house_frame_response(frame: HuberDirectHouseFrameRequest) -> HuberHouseFrameResponse:

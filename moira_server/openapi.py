@@ -216,7 +216,7 @@ _TAG_DEFINITIONS: tuple[dict[str, str], ...] = (
     {
         "name": "huber",
         "x-displayName": "Huber",
-        "description": "Huber house-frame direct and chart-backed profile surfaces.",
+        "description": "Huber charts, LifeClock and Age Points, relationship methods, and Seven Rays.",
         "x-family": "relationship",
     },
     {
@@ -531,7 +531,7 @@ _TAG_DEFINITIONS: tuple[dict[str, str], ...] = (
     {
         "name": "uranian",
         "x-displayName": "Uranian",
-        "description": "Uranian/Hamburg School hypothetical-body catalog and position surfaces.",
+        "description": "Hamburg School hypothetical bodies, charts, house wheels, planetary pictures, and timing.",
         "x-family": "catalogs",
     },
     {

@@ -507,4 +507,12 @@ def test_huber_routes_are_registered(client: TestClient) -> None:
         "/v1/huber/intensity-at",
         "/v1/huber/chart-intensity-profile",
         "/v1/huber/age-point-contacts",
+        "/v1/huber/integration-chart",
+        "/v1/huber/family-model",
+        "/v1/huber/partner-dynamic-quadrants",
+        "/v1/huber/local-horoscope",
+        "/v1/huber/local-age-point",
+        "/v1/huber/seven-rays",
+        "/v1/huber/nodal-age-point",
+        "/v1/huber/temperament-age-point",
     }

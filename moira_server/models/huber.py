@@ -6,14 +6,20 @@ import math
 from datetime import date
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator, model_validator
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, field_validator, model_validator
 
 from moira.constants import HouseSystem
+from moira.geodetic_analysis import GeodeticHouseChart
+from moira.houses import HouseCusps
 from moira.huber import CYCLE_YEARS, AgePointPosition
 from moira.huber_charts import HuberChart
 from moira.huber_clicks import HuberClickContact, HuberClickMode
 from moira.huber_dynamics import HuberCountingContribution, HuberCountingTotals, HuberQuadrant, HuberQuadrantPosition
+from moira.huber_local import HuberLocalPlacement
+from moira.huber_patterns import HuberAspectLink
 from moira.lifeclock import LifeClockEvent
+from moira.nodes import NodeData
+from moira.planets import PlanetData
 
 from .relationship import HuberAspectLinkResponse
 
@@ -208,6 +214,84 @@ class HuberClickHoroscopeRequest(_StrictModel):
     first: HuberClickSubjectRequest
     second: HuberClickSubjectRequest | None = None
     mode: HuberClickMode = "house_house"
+
+
+_FiniteNumber = Annotated[float, Field(strict=True, allow_inf_nan=False)]
+_Age = Annotated[_FiniteNumber, Field(ge=0)]
+
+
+class HuberPartnerDynamicQuadrantsRequest(_StrictModel):
+    """Two direct Koch subjects on a shared nine-phase comparison scale."""
+
+    first: HuberDynamicsRequest
+    second: HuberDynamicsRequest
+
+
+class HuberLocalHoroscopeRequest(_StrictModel):
+    """Natal UT1 epoch and geographic coordinates for birth and destination."""
+
+    natal_jd_ut1: _FiniteNumber
+    natal_latitude_deg: Annotated[_FiniteNumber, Field(ge=-90, le=90)]
+    natal_longitude_deg: Annotated[_FiniteNumber, Field(ge=-180, le=180)]
+    latitude_deg: Annotated[_FiniteNumber, Field(ge=-90, le=90)]
+    longitude_deg: Annotated[_FiniteNumber, Field(ge=-180, le=180)]
+
+
+class HuberLocalAgePointRequest(HuberLocalHoroscopeRequest):
+    """A local horoscope input with the optional age sample and civil date basis."""
+
+    age_years: _Age | None = None
+    start_age: _Age = 0.0
+    end_age: _Age = CYCLE_YEARS
+    birth_date: date | None = None
+
+
+class HuberLocalNatalResponse(_StrictModel):
+    """The geocentric natal data and Koch frame used for the Local Horoscope."""
+
+    model_config = ConfigDict(from_attributes=True, extra="forbid")
+
+    jd_ut1: float = Field(validation_alias="jd_ut")
+    jd_tt: float
+    latitude: float
+    longitude: float
+    houses: HouseCusps
+    planets: dict[str, PlanetData]
+    nodes: dict[str, NodeData]
+    is_day: bool
+
+
+class HuberLocalHoroscopeResponse(_StrictModel):
+    """Both Koch frames, paired placements, and shared natal aspect evidence."""
+
+    model_config = ConfigDict(from_attributes=True, extra="forbid")
+
+    natal: HuberLocalNatalResponse
+    local: GeodeticHouseChart
+    placements: tuple[HuberLocalPlacement, ...]
+    aspects: tuple[HuberAspectLink, ...]
+    source: str
+
+
+class HuberSevenRaysRequest(_StrictModel):
+    """The natal angles and points used to calculate the eight rays."""
+
+    natal_ascendant_deg: _FiniteNumber
+    natal_midheaven_deg: _FiniteNumber
+    points: Annotated[dict[str, _FiniteNumber], AfterValidator(_clean_points)]
+
+
+class HuberNodalAgePointRequest(_StrictModel):
+    """One age and the natal True North Node longitude."""
+
+    age_years: _Age
+    true_north_node_deg: _FiniteNumber
+
+
+class HuberTemperamentAgePointRequest(HuberHouseZonesRequest):
+    """One age and the Koch frame for the temperament spiral."""
+
+    age_years: _Age
 
 
 class HuberLifeClockRequest(HuberHouseZonesRequest):
