@@ -12,19 +12,21 @@ The longitude modes preserve all eight directed 45° branches on the full zodiac
 
 For declination, the result retains the hemisphere in `coordinate_deg` and places both hemispheres on the same `plot_deg` scale. An exact crossing is a parallel for equal signed values and a contraparallel for opposite signs. At the equator two zero values produce one parallel. A supplied declination chart uses the signed values present in its cosmogram. [Ebertin, *Astrological Healing*, Figs. 61, 67, and 78](https://www.scribd.com/document/810008263/Astrological-Healing-the-History-and-Practice-of-Ebertin-Reinhold-1989-York-Beach-Me-S-Weiser-9780877287117-A7b8d276081af64ea1a51)
 
-Each plotted sample and crossing carries age, a modeled life date in UT1 Julian days, and the ephemeris epoch used for the moving coordinate. Life dates use Moira's mean tropical year of 365.24219 days. The symbolic one-degree key has no moving ephemeris epoch. A crossing records the exact location on the fixed line and the residual from the numerical solve. `plot_step_years` controls plot density while the contact search runs independently. The results give exact contact geometry. Ebertin discusses broader applying orbs when interpreting the diagrams.
+Each plotted sample and crossing carries age, a modeled life date in UT1 Julian days, and the ephemeris epoch used for the moving coordinate. Life dates use Moira's mean tropical year of 365.24219 days. The symbolic one-degree key solves on the closed age interval using the round-trip decimal values of the supplied ages and stored radix longitudes. Its moving ephemeris epoch is absent.
+
+A crossing records its position on the fixed line and the residual from the solve. The declination tracks insert solved contacts, equator vertices, and extrema between the regular plot samples. This keeps a pair of crossings visible even when both lie between two samples. `plot_step_years` controls regular sample density while the contact search runs independently. Ebertin discusses broader applying orbs when interpreting the diagrams.
 
 ## Fehling replay
 
 Ebertin's Fig. 6 labels ages 10–60 for calendar years 1934–1984, draws Venus turning retrograde near age 48, and shows progressed Jupiter reaching the two close Mars and Saturn lines. The text dates the contacts approximately to 1980. The plate gives 22 April 1924 and Fig. 3 prints the natal positions to minute resolution, with no birth clock printed. For the DE441 replay, matching the printed Moon at 18°47′ Sagittarius gives an inferred epoch near 21:12 UT1. The test uses the printed Mars and Saturn longitudes as the fixed lines. [Ebertin, *Kosmopathie*, Figs. 3 and 6](https://www.imagomundi.biz/wp-content/uploads/2019/10/PPY9-Kosmopathie.pdf#page=141)
 
-| Feature | Moira replay |
-| --- | --- |
-| Venus stations retrograde | Age 48.151, at 17.583° on the folded scale |
-| Progressed Jupiter semisquare natal Mars | Age 52.435, 28 September 1976 |
-| Progressed Jupiter semisquare natal Saturn | Age 54.320, 17 August 1978 |
+| Feature | Moira replay | Date range under printed rounding |
+| --- | --- | --- |
+| Venus stations retrograde | Age 48.151, at 17.583° on the folded scale | |
+| Progressed Jupiter semisquare natal Mars | Age 52.435, 28 September 1976 | 3 September–23 October 1976 |
+| Progressed Jupiter semisquare natal Saturn | Age 54.320, 17 August 1978 | 23 July–11 September 1978 |
 
-The dates depend on the inferred epoch, the printed radix precision and the tropical-year projection. The replay reproduces the contact geometry and the Venus turn and quantifies the difference from the printed timing.
+Independent DE441 root solves reproduced both crossings within 0.02 ephemeris seconds. The date ranges vary the printed Moon and each printed target independently by ±0.5′, treating the printed minutes as rounded to the nearest minute. This puts the inferred clock between about 21:11 and 21:13 UT1 and leaves both crossings earlier than Ebertin's approximate 1980 date. The printed chart gives no clock, and at the Moon-matched epoch the DE441 Sun and Venus differ from the printed longitudes by about 3.25′ and 4.98′ respectively. The source of the remaining timing difference is undetermined. [Ebertin, *Kosmopathie*, p. 119](https://www.imagomundi.biz/wp-content/uploads/2019/10/PPY9-Kosmopathie.pdf#page=145)
 
 ```python
 from fractions import Fraction

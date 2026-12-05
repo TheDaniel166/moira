@@ -149,11 +149,13 @@ def _lines(cosmogram: EbertinCosmogram | None, include_midpoints: bool) -> tuple
 
 
 def _scan(
-    longitude: Callable[[float], float],
+    coordinate: Callable[[float], Real],
     targets: tuple[tuple[float, int, float], ...],
     start: float,
     end: float,
     bodies: tuple[str, ...],
+    *,
+    linear: bool = False,
 ) -> _FixedScanResult:
     lunar = Body.MOON in bodies
     step = 0.5 if lunar else 2.0
@@ -169,7 +171,7 @@ def _scan(
         evaluations, 120_000, 16, 0.01, 2e-6,
     )
     result = _scan_fixed_aspects(
-        longitude, targets, ((start, end, "study_start", "study_end"),), policy, exact_phase=True,
+        coordinate, targets, ((start, end, "study_start", "study_end"),), policy, exact_phase=True, linear=linear,
     )
     if not result.complete:
         raise RuntimeError(f"Ebertin ephemeris scan incomplete for {' / '.join(bodies)}: {', '.join(result.reasons)}")
@@ -177,7 +179,7 @@ def _scan(
 
 
 def _track_band(
-    longitude: Callable[[float], float], start: float, end: float, cuts: dict[float, _FixedPass],
+    longitude: Callable[[float], Real], start: float, end: float, cuts: dict[float, _FixedPass],
 ) -> float:
     """Find the unfolded 45° band between consecutive solved seams."""
     for fraction in (0.5, 0.25, 0.75):
@@ -198,7 +200,7 @@ def _track_band(
 
 def _track(
     body: str,
-    longitude: Callable[[float], float],
+    longitude: Callable[[float], Real],
     times: tuple[float, ...],
     stations: tuple[float, ...],
     seams: tuple[_FixedPass, ...],

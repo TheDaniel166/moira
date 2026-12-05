@@ -1,4 +1,4 @@
-"""Private bounded search of one admitted mover against fixed longitudes.
+"""Private bounded search of one admitted mover against fixed coordinates.
 
 The caller owns body admission, time/frame provenance, and coverage. One
 canonical longitude memo and stationary-point scan serve every target.
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from operator import sub
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,6 +61,7 @@ class _FixedScanResult:
     complete: bool
     reasons: tuple[str, ...]
     scanned_intervals: tuple[tuple[float, float], ...]
+    extrema: tuple[float, ...] = ()
 
 
 class _ScanBudgetExhausted(RuntimeError):
@@ -110,6 +112,46 @@ def _bisect_scalar(function, low, high, time_tolerance, value_tolerance, *, in_o
             if abs(value) <= value_tolerance:
                 return time
     raise ValueError("root refinement did not converge")
+
+
+def _linear_contact(coordinate, target, low, high, tolerance):
+    """Return the closest signed witness of a bracketed scalar contact."""
+    below = coordinate(low) < target
+    while low < (middle := low + (high - low) / 2) < high:
+        value = coordinate(middle)
+        if value == target:
+            return middle
+        if (value < target) == below:
+            low = middle
+        else:
+            high = middle
+    candidates = [
+        (abs(value - target), jd) for jd in (low, high)
+        if ((value := coordinate(jd)) == target or target == 0
+            or (value != 0 and (value < 0) == (target < 0)))
+    ]
+    if candidates and (best := min(candidates))[0] <= tolerance:
+        return best[1]
+    raise ValueError("signed contact below time representation or angular tolerance")
+
+
+def _linear_extremum(coordinate, left, center, right, *, maximum):
+    """Refine the actual coordinate value within an isolated turning bracket."""
+    sense = 1 if maximum else -1
+    best, best_value = center, sense * coordinate(center)
+    for _ in range(90):
+        third = (right - left) / 3
+        a, b = left + third, right - third
+        if not left < a < b < right:
+            break
+        fa, fb = sense * coordinate(a), sense * coordinate(b)
+        if max(fa, fb) > best_value:
+            best, best_value = (a, fa) if fa >= fb else (b, fb)
+        if fa <= fb:
+            left = a
+        if fb <= fa:
+            right = b
+    return best
 
 
 def _orb_windows(residual, times, orb, target_index, start_clip, end_clip, policy, reasons, *, exact_phase):
@@ -172,7 +214,7 @@ def _orb_windows(residual, times, orb, target_index, start_clip, end_clip, polic
         yield _FixedWindow(target_index, start, high, entry_status, "found" if previous_value == 0 else end_clip)
 
 
-def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=False, phase_motion=None):
+def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=False, phase_motion=None, linear=False):
     """Search directed ``(longitude, angle, orb)`` targets on covered intervals.
 
     Each interval is ``(start, end, start_clip_status, end_clip_status)``.
@@ -182,11 +224,17 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=Fa
     Exact phase preserves the caller's arithmetic through orb comparisons.
     A composite mover may supply signed and total component travel between
     adjacent evaluations to detect motion that aliases on the full circle.
+    Linear mode searches signed scalar levels (zero angle and orb), with no
+    wrap or offset, and returns the resolved extrema used to isolate contacts.
     """
+    if linear and any(angle != 0 or orb != 0 for _, angle, orb in targets):
+        raise ValueError("linear contacts require zero angle and orb")
+    exact_phase = exact_phase or linear
     cache = {}
     subdivisions = 0
     reasons = set()
-    passes, windows, scanned = [], [], []
+    passes, windows, scanned, extrema = [], [], [], []
+    difference = sub if linear else _delta
 
     def longitude(jd):
         if jd not in cache:
@@ -197,14 +245,14 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=Fa
                 value = float(value)
             if not math.isfinite(value):
                 raise ValueError("canonical mover returned nonfinite longitude")
-            cache[jd] = value % 360
+            cache[jd] = value if linear else value % 360
         return cache[jd]
 
     def movement(a, b):
         va, vb = longitude(a), longitude(b)
         if phase_motion is not None:
             return phase_motion(a, b)
-        increment = _delta(vb, va)
+        increment = difference(vb, va)
         return increment, abs(increment)
 
     for low, high, start_clip, end_clip in intervals:
@@ -292,22 +340,33 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=Fa
                 except ValueError:
                     reasons.add("unresolved_extremum")
                     continue
+                if linear:
+                    root = _linear_extremum(longitude, a, root, b, maximum=rates[a] > rates[b])
                 if not any(abs(root - t) <= 4 * policy.time_tolerance_days for t in stationary):
                     stationary.append(root)
                     knots.add(root)
+            if linear:
+                extrema.extend(stationary)
             times = sorted(knots)
 
             for target_index, (target, angle, orb) in enumerate(targets):
-                anchor = (target + angle) % 360
+                anchor = target if linear else (target + angle) % 360
                 root_tolerance = min(policy.angular_tolerance_deg, orb) if orb > 0 else policy.angular_tolerance_deg
 
                 def residual(t):
-                    return _delta(longitude(t), anchor)
+                    return difference(longitude(t), anchor)
 
                 roots = []
                 near_continuous = set()
                 for a, b in zip(times, times[1:]):
-                    if abs(residual(a)) <= root_tolerance and abs(residual(b)) <= root_tolerance:
+                    if linear:
+                        # Two small residuals are expected beside a shallow
+                        # turn. Require a sustained sampled zero for a plateau.
+                        if (residual(a) == residual(b) == 0 and residual(a + (b - a) / 2) == 0
+                                and (b - a > 4 * policy.time_tolerance_days
+                                     or resolved_velocity(a) == resolved_velocity(b) == 0)):
+                            near_continuous.update((a, b))
+                    elif abs(residual(a)) <= root_tolerance and abs(residual(b)) <= root_tolerance:
                         near_continuous.update((a, b))
                 if near_continuous:
                     reasons.add("unresolved_near_continuous_contact")
@@ -316,7 +375,13 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=Fa
                     if t in near_continuous or abs(value) > root_tolerance:
                         continue
                     if value == 0:
-                        roots.append(t)
+                        # Adjacent zero samples around a resolved extremum
+                        # can be equal after coordinate rounding.
+                        if linear and roots and index > 0 and residual(times[index - 1]) == 0:
+                            if t in stationary:
+                                roots[-1] = t
+                        else:
+                            roots.append(t)
                         continue
                     if exact_phase:
                         # A small residual cannot certify a stationary touch
@@ -338,22 +403,31 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=Fa
                             roots.append(t)
                 for a, b in zip(times, times[1:]):
                     fa, fb = residual(a), residual(b)
-                    if fa * fb < 0 and abs(fb - fa) < 180:
+                    bracketed = (fa < 0 < fb or fb < 0 < fa) if linear else fa * fb < 0 and abs(fb - fa) < 180
+                    if bracketed:
                         try:
-                            roots.append(_bisect_scalar(residual, a, b, policy.time_tolerance_days, root_tolerance))
+                            if linear:
+                                roots.append(_linear_contact(longitude, target, a, b, root_tolerance))
+                            else:
+                                roots.append(_bisect_scalar(residual, a, b, policy.time_tolerance_days, root_tolerance))
                         except ValueError:
                             reasons.add("unresolved_exact_root")
                 roots.sort()
                 unique = []
+                dedupe = 0 if linear else 4 * policy.time_tolerance_days
                 for root in roots:
-                    if not unique or root - unique[-1] > 4 * policy.time_tolerance_days:
+                    if not unique or root - unique[-1] > dedupe:
                         unique.append(root)
                 resolved_roots = []
                 for root in unique:
                     rate = resolved_velocity(root)
                     if rate is None:
                         continue
-                    motion = "stationary" if abs(rate) <= policy.stationary_rate_tolerance else "direct" if rate > 0 else "retrograde"
+                    is_stationary = root in stationary if linear else abs(rate) <= policy.stationary_rate_tolerance
+                    if is_stationary:
+                        motion = "stationary"
+                    else:
+                        motion = "direct" if rate > 0 else "retrograde"
                     interval_passes.append(_FixedPass(target_index, root, angle, motion, float(abs(residual(root)))))
                     resolved_roots.append(root)
 
@@ -379,4 +453,4 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=Fa
     passes.sort(key=lambda p: (p.jd_ut1, p.target_index))
     windows.sort(key=lambda w: (w.start, w.target_index))
     return _FixedScanResult(tuple(passes), tuple(windows), len(cache), subdivisions,
-                            not reasons, tuple(sorted(reasons)), tuple(scanned))
+                            not reasons, tuple(sorted(reasons)), tuple(scanned), tuple(sorted(set(extrema))))

@@ -104,3 +104,36 @@ def test_life_diagram_modes_match_the_progression_engine(mode, engine, planetary
             displayed = abs(expected)
         assert point.coordinate_deg == pytest.approx(expected, abs=1e-8)
         assert point.plot_deg == pytest.approx(displayed, abs=1e-8)
+
+
+@pytest.mark.parametrize(("offset", "count"), [(-1e-8, 2), (1e-8, 0), (-1e-6, 2)])
+def test_de441_solstice_grazes_are_stable_when_the_study_and_plot_grids_change(offset, count, planetary_reader):
+    # Independently maximized apparent geocentric Sun declination near the
+    # June 2000 solstice in DE441. Place its peak between default plot samples.
+    peak_jd = 2451716.5718400558
+    peak_declination = 23.437844164904284
+    natal = peak_jd - 1.125
+    target = peak_declination + offset
+    radix = ebertin_cosmogram({"Asc": 0}, declinations={"Asc": target})
+    parameters = {"mode": "progressed_declination", "cosmogram": radix, "bodies": ("Sun",),
+                  "reader": planetary_reader}
+    default = ebertin_life_diagram(natal, age_start_years=1, age_end_years=1.25, **parameters)
+    dense = ebertin_life_diagram(natal, age_start_years=1, age_end_years=1.25, plot_step_years=0.01, **parameters)
+    wide = ebertin_life_diagram(natal, age_start_years=0.98, age_end_years=1.3, **parameters)
+    assert default.crossings == dense.crossings
+    assert len(default.crossings) == len(wide.crossings) == count
+    assert [hit.point.age_years for hit in default.crossings] == pytest.approx(
+        [hit.point.age_years for hit in wide.crossings], rel=0, abs=1e-6,
+    )
+    segment, = default.tracks[0].segments
+    peak = max(segment, key=lambda point: point.plot_deg)
+    assert peak.age_years == pytest.approx(1.125, rel=0, abs=1e-4)
+    assert max(segment[0].plot_deg, segment[-1].plot_deg) < target
+    if count:
+        before, after = default.crossings
+        assert (before.motion, after.motion) == ("northward", "southward")
+        assert before.point in segment and after.point in segment
+        assert before.point.plot_deg == after.point.plot_deg == target < peak.plot_deg
+        assert before.point.age_years < peak.age_years < after.point.age_years
+    else:
+        assert peak.plot_deg < target

@@ -4,13 +4,17 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from fractions import Fraction
 from functools import lru_cache
-from math import ceil, isfinite
+from math import ceil, floor, isfinite
 from typing import Literal
 
+from ._fixed_aspect_search import _FixedPass
 from .constants import TROPICAL_YEAR, Body
-from .ebertin import EbertinCosmogram, ebertin_cosmogram
-from .ebertin_ephemeris import _BRANCHES, _DEFAULT_MOVERS, _MAX_PLOT_INTERVALS, _finite, _fold, _scan, _track
+from .ebertin import EbertinCosmogram, _display_longitude, ebertin_cosmogram
+from .ebertin_ephemeris import (
+    _BRANCHES, _DEFAULT_MOVERS, _MAX_PLOT_INTERVALS, _MAX_SCAN_EVALUATIONS, _finite, _fold, _scan, _track,
+)
 from .progressions import ProgressionDirectionPolicy
 from .spk_reader import KernelReader, get_reader
 from .stations import find_stations
@@ -122,23 +126,50 @@ def _radix_lines(chart: EbertinCosmogram, declinations: bool, include_midpoints:
     return tuple(lines)
 
 
-_PointBuilder = Callable[[float, float, float], EbertinLifePoint]
+_PointBuilder = Callable[[float, float | Fraction, float | Fraction], EbertinLifePoint]
+_ONE_DEGREE_RATE = Fraction(str(ProgressionDirectionPolicy().one_degree_rate_deg_per_year))
+
+
+def _symbolic_passes(
+    seed: Fraction,
+    targets: tuple[tuple[float, int, float], ...],
+    first: float,
+    last: float,
+) -> tuple[_FixedPass, ...]:
+    """Solve the linear arc on the closed age interval before rounding ages for output."""
+    lower, upper = Fraction(str(first)), Fraction(str(last))
+    cycle = 360 / _ONE_DEGREE_RATE
+    if ((upper - lower) // cycle + 1) * len(targets) > _MAX_SCAN_EVALUATIONS:
+        raise RuntimeError("Ebertin symbolic arc exceeds the crossing budget")
+    hits = []
+    for index, (target, branch, _) in enumerate(targets):
+        first_pass = ((Fraction(str(target)) + branch - seed) % 360) / _ONE_DEGREE_RATE
+        earliest = ceil((lower - first_pass) / cycle)
+        latest = floor((upper - first_pass) / cycle)
+        hits.extend(_FixedPass(index, float(first_pass + i * cycle), branch, "direct", 0.0)
+                    for i in range(earliest, latest + 1))
+    return tuple(hits)
 
 
 def _longitude_track(
     body: str,
-    position: Callable[[float], float],
+    position: Callable[[float], float | Fraction],
     times: tuple[float, ...],
     lines: tuple[EbertinLifeLine, ...],
     stations: tuple[float, ...],
     point: _PointBuilder,
     age_at: Callable[[float], float],
+    *,
+    symbolic_seed: Fraction | None = None,
 ) -> tuple[EbertinLifeTrack, list[EbertinLifeCrossing]]:
     """Search full-wheel contacts and split the plotted track at dial seams."""
     targets = tuple((0.0, branch, 0.0) for branch in _BRANCHES) + tuple(
         (line.coordinate_deg, branch, 0.0) for line in lines for branch in _BRANCHES
     )
-    hits = _scan(position, targets, times[0], times[-1], (body,)).passes
+    if symbolic_seed is None:
+        hits = _scan(position, targets, times[0], times[-1], (body,)).passes
+    else:
+        hits = _symbolic_passes(symbolic_seed, targets, times[0], times[-1])
     seams = tuple(hit for hit in hits if hit.target_index < len(_BRANCHES))
     drawable = _track(body, position, times, stations, seams)
     segments = tuple(tuple(point(p.jd_ut1, p.longitude_deg, p.dial_45_deg) for p in segment)
@@ -149,8 +180,10 @@ def _longitude_track(
             continue
         line = lines[hit.target_index // len(_BRANCHES) - 1]
         branch = int(hit.directed_angle_deg)
+        coordinate = (position(hit.jd_ut1) if symbolic_seed is None
+                      else (Fraction(str(line.coordinate_deg)) + branch) % 360)
         crossings.append(EbertinLifeCrossing(
-            body, line, point(hit.jd_ut1, position(hit.jd_ut1), line.plot_deg),
+            body, line, point(hit.jd_ut1, coordinate, line.plot_deg),
             "longitude", min(branch, 360 - branch), branch, hit.residual_deg, hit.motion,
         ))
     return EbertinLifeTrack(body, segments, tuple(map(age_at, stations))), crossings
@@ -164,31 +197,31 @@ def _declination_track(
     point: _PointBuilder,
 ) -> tuple[EbertinLifeTrack, list[EbertinLifeCrossing]]:
     """Search signed declinations and add equator vertices to the magnitude plot."""
-    # Shift signed declination to a continuous 0–180° coordinate for the
-    # fixed-coordinate solver. The first target inserts equator vertices.
+    # The first signed level inserts equator vertices even without a radix
+    # line there. A zero natal declination contributes only a parallel.
     references: list[tuple[float, _Aspect, EbertinLifeLine | None]] = [(0.0, "parallel", None)]
     for line in lines:
         references.append((line.coordinate_deg, "parallel", line))
         if line.coordinate_deg != 0:
             references.append((-line.coordinate_deg, "contraparallel", line))
-    targets = tuple((90.0 + coordinate, 0, 0.0) for coordinate, _, _ in references)
-
-    def phase(jd: float) -> float:
-        return 90.0 + position(jd)
-
-    hits = _scan(phase, targets, times[0], times[-1], (body,)).passes
-    equator = {hit.jd_ut1 for hit in hits if hit.target_index == 0}
-    segment = tuple(point(jd, position(jd), 0.0 if jd in equator else abs(position(jd)))
-                    for jd in sorted(set(times) | equator))
+    targets = tuple((coordinate, 0, 0.0) for coordinate, _, _ in references)
+    result = _scan(position, targets, times[0], times[-1], (body,), linear=True)
+    vertices: dict[float, set[float]] = {}
     crossings = []
-    for hit in hits:
+    for hit in result.passes:
         _, aspect, line = references[hit.target_index]
+        plot = line.plot_deg if line is not None else 0.0
+        vertices.setdefault(hit.jd_ut1, set()).add(plot)
         if line is not None:
             motion = {"direct": "northward", "retrograde": "southward"}.get(hit.motion, hit.motion)
             crossings.append(EbertinLifeCrossing(
                 body, line, point(hit.jd_ut1, position(hit.jd_ut1), line.plot_deg),
                 aspect, None, None, hit.residual_deg, motion,
             ))
+    for jd in (*times, *result.extrema):
+        if jd not in vertices:
+            vertices[jd] = {abs(position(jd))}
+    segment = tuple(point(jd, position(jd), plot) for jd, values in sorted(vertices.items()) for plot in sorted(values))
     return EbertinLifeTrack(body, (segment,)), crossings
 
 
@@ -229,8 +262,10 @@ def ebertin_life_diagram(
     if solar_arc_key not in (None, "true_sun", "one_degree") or (solar_arc_key is not None and mode != "solar_arc"):
         raise ValueError("solar_arc_key must be true_sun or one_degree and is only available in solar_arc mode")
     key = (solar_arc_key or "true_sun") if mode == "solar_arc" else None
-    start, end = natal + first, natal + last
-    if first < 0 or not isfinite(natal + last * TROPICAL_YEAR) or start + (end - start) / 4 <= start:
+    symbolic = key == "one_degree"
+    start, end = (first, last) if symbolic else (natal + first, natal + last)
+    if (first < 0 or first >= last or not isfinite(natal + last * TROPICAL_YEAR)
+            or (not symbolic and start + (end - start) / 4 <= start)):
         raise ValueError("ages must give an increasing, representable postnatal interval")
     if step <= 0 or (last - first) / step > _MAX_PLOT_INTERVALS:
         raise ValueError(f"plot_step_years must be positive and give at most {_MAX_PLOT_INTERVALS} plot intervals")
@@ -277,25 +312,29 @@ def ebertin_life_diagram(
     times = tuple(sorted({start + (end - start) * (i / count) for i in range(count)} | {end}))
 
     def age_at(jd: float) -> float:
+        if symbolic:
+            return jd
         return first if jd == start else last if jd == end else jd - natal
 
-    def point(jd: float, coord: float, plot: float) -> EbertinLifePoint:
+    def point(jd: float, coord: float | Fraction, plot: float | Fraction) -> EbertinLifePoint:
         age = age_at(jd)
-        return EbertinLifePoint(age, natal + age * TROPICAL_YEAR, None if key == "one_degree" else jd, coord, plot)
+        coordinate = _display_longitude(coord, 360) if isinstance(coord, Fraction) else coord
+        return EbertinLifePoint(age, natal + age * TROPICAL_YEAR, None if symbolic else jd, coordinate, float(plot))
 
     sun_at_birth = planet_coordinate(Body.SUN, natal) if key == "true_sun" else 0.0
-    degree_rate = ProgressionDirectionPolicy().one_degree_rate_deg_per_year
 
     @lru_cache(maxsize=32_000)
     def solar_arc(jd: float) -> float:
-        if key == "one_degree":
-            return age_at(jd) * degree_rate
         return (planet_coordinate(Body.SUN, jd) - sun_at_birth) % 360.0
 
     tracks, crossings = [], []
     for body in movers:
+        seed = Fraction(str(natal_coordinates[body])) if symbolic else None
+
         @lru_cache(maxsize=32_000)
-        def position(jd: float) -> float:
+        def position(jd: float) -> float | Fraction:
+            if seed is not None:
+                return (seed + Fraction(str(jd)) * _ONE_DEGREE_RATE) % 360
             if key is not None:
                 return (natal_coordinates[body] + solar_arc(jd)) % 360.0
             return planet_coordinate(body, jd)
@@ -305,7 +344,7 @@ def ebertin_life_diagram(
         else:
             stations = (tuple(event.jd_ut for event in find_stations(body, start, end, reader=resolve_reader()))
                         if key is None else ())
-            track, hits = _longitude_track(body, position, times, lines, stations, point, age_at)
+            track, hits = _longitude_track(body, position, times, lines, stations, point, age_at, symbolic_seed=seed)
         tracks.append(track)
         crossings.extend(hits)
         position.cache_clear()
