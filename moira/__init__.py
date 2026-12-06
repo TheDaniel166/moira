@@ -40,6 +40,10 @@ from .ebertin import (
     EbertinAspect, EbertinCosmogram, EbertinDeclinationMidpointContact, EbertinMidpoint,
     EbertinMidpointContact, EbertinOrbPolicy, EbertinPosition, ebertin_cosmogram,
 )
+from .ebertin_declination import (
+    EbertinDeclinationCrossing, EbertinDeclinationEphemeris, EbertinDeclinationLine,
+    EbertinDeclinationPoint, EbertinDeclinationTrack, ebertin_declination_ephemeris,
+)
 from .ebertin_ephemeris import (
     EbertinGraphicCrossing, EbertinGraphicEphemeris, EbertinGraphicLine, EbertinGraphicLunation,
     EbertinGraphicPoint, EbertinGraphicTrack, ebertin_graphic_ephemeris,
@@ -1860,6 +1864,8 @@ __all__ = [
     "HuberPersonalityRay", "HuberPointRay", "HuberRayAngle", "HuberSevenRays", "huber_seven_rays",
     "EbertinAspect", "EbertinCosmogram", "EbertinDeclinationMidpointContact", "EbertinMidpoint",
     "EbertinMidpointContact", "EbertinOrbPolicy", "EbertinPosition", "ebertin_cosmogram",
+    "EbertinDeclinationCrossing", "EbertinDeclinationEphemeris", "EbertinDeclinationLine",
+    "EbertinDeclinationPoint", "EbertinDeclinationTrack", "ebertin_declination_ephemeris",
     "EbertinGraphicCrossing", "EbertinGraphicEphemeris", "EbertinGraphicLine", "EbertinGraphicLunation",
     "EbertinGraphicPoint", "EbertinGraphicTrack", "ebertin_graphic_ephemeris",
     "EbertinLifeCrossing", "EbertinLifeDiagram", "EbertinLifeLine", "EbertinLifePoint",

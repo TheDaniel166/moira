@@ -345,8 +345,7 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=Fa
                 if not any(abs(root - t) <= 4 * policy.time_tolerance_days for t in stationary):
                     stationary.append(root)
                     knots.add(root)
-            if linear:
-                extrema.extend(stationary)
+            extrema.extend(stationary)
             times = sorted(knots)
 
             for target_index, (target, angle, orb) in enumerate(targets):
