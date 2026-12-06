@@ -1,5 +1,9 @@
 # Ebertin’s natal cosmogram
 
+Use the [Contact Cosmogram](ebertin-contact-cosmogram.md) to compare natal charts and overlay supplied transit or directed positions on concentric 90° rings.
+
+Use the [Structural Picture](ebertin-structural-picture.md) to see each factor’s natal aspects and the midpoint axes it contacts.
+
 `moira.ebertin_cosmogram` builds a frozen `EbertinCosmogram` from natal tropical longitudes in degrees. The canonical factors are the ten planets from Sun through Pluto, `Asc`, `MC` and one ascending lunar node. Use the available positions and omit unavailable ones. Supply `True Node` or `Mean Node` when the convention is known, or `North Node` for a printed position whose convention is unspecified. If the input includes more than one node, select its key with `node=`. The result records that key.
 
 The inner ring is the full zodiac with 0° Cancer at the top. The outer ring is longitude modulo 90°, with its zero at the top. Both scales increase counterclockwise. The chart form omits intermediate house cusps and inner aspect lines. The result retains every selected position independently of the contact lists. [Ebertin’s *Die Arbeitsmethode*](https://www.astro.com/astrologie/hue150302_g.htm?lang=r&nhor=12) · [Ebertin in *Kosmopathie*, pp. 112–115](https://www.imagomundi.biz/wp-content/uploads/2019/10/PPY9-Kosmopathie.pdf#page=138)

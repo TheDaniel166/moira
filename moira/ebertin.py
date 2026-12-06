@@ -167,10 +167,12 @@ class EbertinCosmogram:
     )
 
 
-def _hard_contact(first: Fraction, second: Fraction) -> tuple[int, Fraction, Fraction]:
+def _hard_contact(
+    first: Fraction, second: Fraction, angles: tuple[int, ...] = _ANGLES,
+) -> tuple[int, Fraction, Fraction]:
     distance = abs(first - second)
     separation = min(distance, 360 - distance)
-    angle = min(_ANGLES, key=lambda target: abs(separation - target))
+    angle = min(angles, key=lambda target: abs(separation - target))
     return angle, separation, abs(separation - angle)
 
 
@@ -183,6 +185,36 @@ def _select_node(longitudes: Mapping[str, Real], node: str | None) -> str | None
     if len(supplied) > 1:
         raise ValueError("choose the node explicitly when multiple node positions are supplied")
     return supplied[0] if supplied else None
+
+
+def _cosmogram_longitudes(
+    planet_longitudes: Mapping[str, Real], node: str | None,
+) -> tuple[dict[str, Fraction], str | None]:
+    if not isinstance(planet_longitudes, Mapping):
+        raise ValueError("planet_longitudes must be a mapping")
+    selected_node = _select_node(planet_longitudes, node)
+    names = (*Body.ALL_PLANETS, "Asc", "MC", selected_node)
+    longitudes = {
+        name: _degrees(planet_longitudes[name], f"{name} longitude") % 360
+        for name in names if name is not None and name in planet_longitudes
+    }
+    if not longitudes:
+        raise ValueError("provide at least one cosmogram factor")
+    return longitudes, selected_node
+
+
+def _cosmogram_midpoint(
+    body1: str, body2: str, first: Fraction, second: Fraction,
+) -> tuple[Fraction, EbertinMidpoint]:
+    middle = _midpoint(first, second)
+    opposite = (middle + 180) % 360
+    antipodal = abs(first - second) == 180
+    if antipodal and opposite < middle:
+        middle, opposite = opposite, middle
+    return middle, EbertinMidpoint(
+        body1, body2, _display_longitude(middle, 360), _display_longitude(opposite, 360),
+        _display_longitude(middle, 90), antipodal,
+    )
 
 
 def _longitude_contacts(longitudes: Mapping[str, Fraction], policy: EbertinOrbPolicy) -> tuple[
@@ -198,15 +230,7 @@ def _longitude_contacts(longitudes: Mapping[str, Fraction], policy: EbertinOrbPo
         if orb <= aspect_limit:
             aspects.append(EbertinAspect(body1, body2, angle, float(separation), float(orb)))
 
-        middle = _midpoint(first, second)
-        opposite = (middle + 180) % 360
-        antipodal = separation == 180
-        if antipodal and opposite < middle:
-            middle, opposite = opposite, middle
-        midpoint = EbertinMidpoint(
-            body1, body2, _display_longitude(middle, 360), _display_longitude(opposite, 360),
-            _display_longitude(middle, 90), antipodal,
-        )
+        middle, midpoint = _cosmogram_midpoint(body1, body2, first, second)
         midpoints.append(midpoint)
         for focus, longitude in longitudes.items():
             if focus in (body1, body2):
@@ -261,14 +285,7 @@ def ebertin_cosmogram(
         raise ValueError("planet_longitudes must be a mapping")
     if declinations is not None and not isinstance(declinations, Mapping):
         raise ValueError("declinations must be a mapping")
-    selected_node = _select_node(planet_longitudes, node)
-    names = (*Body.ALL_PLANETS, "Asc", "MC", selected_node)
-    longitudes = {
-        name: _degrees(planet_longitudes[name], f"{name} longitude") % 360
-        for name in names if name is not None and name in planet_longitudes
-    }
-    if not longitudes:
-        raise ValueError("provide at least one cosmogram factor")
+    longitudes, selected_node = _cosmogram_longitudes(planet_longitudes, node)
 
     supplied_declinations = {} if declinations is None else declinations
     signed = {
