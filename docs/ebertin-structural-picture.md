@@ -7,6 +7,8 @@
 - **Orbs** use the supplied `EbertinOrbPolicy`. The defaults are 1° for aspects and 1°30′ for half-sums. These inclusive cutoffs are evaluated before rounding, and rows list the tightest contacts first. If two aspects are equally near under a wider orb policy, the hard aspect takes precedence over a sextile or trine. [Ebertin’s later working method](https://www.astro.com/astrologie/hue150302_g.htm?lang=r&nhor=12) · [Precise half-sum limits in Appendix I](https://www.scribd.com/document/929959083/The-Combination-of-Stellar-Influences-Ebertin-Reinhold-Z-Library)
 - **Interpretation notes** can be supplied by the caller. An aspect key names a pair. A midpoint key names the focus followed by the two factors of the half-sum. Reversing the pair leaves its key unchanged. `Node` works for any selected ascending lunar node, and the calculated element retains the actual node name. The result exposes `reference_key` for subsequent lookup as well. [Ebertin’s explanation of notes beside the structural elements](https://www.astro.com/astrologie/hue150302_g.htm?lang=r&nhor=12)
 
+Moira reads each selected longitude once. The embedded natal cosmogram, aspect rows and midpoint ordering use that same set of exact values.
+
 ```python
 from fractions import Fraction
 

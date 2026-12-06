@@ -17,9 +17,9 @@ def test_fabiola_baudouin_contact_cosmogram_against_de441(planetary_reader):
     # identifies groups, without numerical orbs. Replay the planet geometry
     # with the printed Fabiola clock and the Astro-Databank Baudouin clock.
     fabiola = _positions(planetary_reader, julian_day(1928, 6, 11, 12 + 13 / 60),
-                         ("Venus", "Jupiter", "Uranus", "Pluto"))
+                         ("Venus", "Mars", "Jupiter", "Uranus", "Neptune", "Pluto"))
     baudouin = _positions(planetary_reader, julian_day(1930, 9, 7, 15 + 25 / 60),
-                           ("Sun", "Mercury", "Venus", "Mars", "Jupiter", "Uranus"))
+                           ("Sun", "Mercury", "Venus", "Mars", "Jupiter", "Uranus", "Neptune", "Pluto"))
     charts = {"Fabiola": fabiola, "Baudouin": baudouin}
     result = ebertin_contact_cosmogram(charts)
     hits = {(hit.first_factors[0], hit.second_factors[0]): hit for hit in result.direct_contacts}
@@ -41,6 +41,16 @@ def test_fabiola_baudouin_contact_cosmogram_against_de441(planetary_reader):
     for body, expected in (("Jupiter", 1.00996), ("Uranus", 1.46573)):
         assert ("Pluto", body) not in hits
         assert wide_hits["Pluto", body].orb_deg == pytest.approx(expected, abs=1e-5)
+
+    # Figure 127's prose groups Neptune with Mars and Pluto but the extract
+    # leaves the ring labels unclear. Check both cross-ring assignments.
+    for a, b, expected in (
+        ("Mars", "Neptune", 44.580435), ("Neptune", "Mars", 39.579081),
+        ("Pluto", "Neptune", 42.244115), ("Neptune", "Pluto", 36.228411),
+    ):
+        assert (a, b) not in wide_hits
+        distance = abs(remainder(fabiola[a] - baudouin[b], 90))
+        assert distance == pytest.approx(expected, abs=1e-5)
 
 
 def test_soraya_shah_sun_venus_picture_is_a_wider_orb_replay(planetary_reader):

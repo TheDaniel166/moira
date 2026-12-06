@@ -176,8 +176,13 @@ def _hard_contact(
     return angle, separation, abs(separation - angle)
 
 
-def _select_node(longitudes: Mapping[str, Real], node: str | None) -> str | None:
-    supplied = tuple(name for name in _NODES if name in longitudes)
+def _factor_identity(name: str) -> str:
+    """Identify the ascending lunar node independently of its selected convention."""
+    return "Node" if name in _NODES else name
+
+
+def _select_node(names: set[str], node: str | None) -> str | None:
+    supplied = tuple(name for name in _NODES if name in names)
     if node is not None:
         if node not in supplied:
             raise ValueError("node must name a supplied True Node, Mean Node or North Node")
@@ -192,11 +197,12 @@ def _cosmogram_longitudes(
 ) -> tuple[dict[str, Fraction], str | None]:
     if not isinstance(planet_longitudes, Mapping):
         raise ValueError("planet_longitudes must be a mapping")
-    selected_node = _select_node(planet_longitudes, node)
+    supplied = set(planet_longitudes)
+    selected_node = _select_node(supplied, node)
     names = (*Body.ALL_PLANETS, "Asc", "MC", selected_node)
     longitudes = {
         name: _degrees(planet_longitudes[name], f"{name} longitude") % 360
-        for name in names if name is not None and name in planet_longitudes
+        for name in names if name is not None and name in supplied
     }
     if not longitudes:
         raise ValueError("provide at least one cosmogram factor")
@@ -286,7 +292,16 @@ def ebertin_cosmogram(
     if declinations is not None and not isinstance(declinations, Mapping):
         raise ValueError("declinations must be a mapping")
     longitudes, selected_node = _cosmogram_longitudes(planet_longitudes, node)
+    return _cosmogram_from_longitudes(longitudes, orb_policy, selected_node, declinations)
 
+
+def _cosmogram_from_longitudes(
+    longitudes: Mapping[str, Fraction],
+    orb_policy: EbertinOrbPolicy,
+    selected_node: str | None,
+    declinations: Mapping[str, Real] | None = None,
+) -> EbertinCosmogram:
+    """Build the natal result from one admitted set of exact longitudes."""
     supplied_declinations = {} if declinations is None else declinations
     signed = {
         name: _degrees(supplied_declinations[name], f"{name} declination")

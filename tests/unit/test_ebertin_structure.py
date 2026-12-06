@@ -1,5 +1,6 @@
 """Structural element layout, interpretation keys and exact cutoff checks."""
 
+from collections.abc import Mapping
 from fractions import Fraction
 
 import pytest
@@ -68,6 +69,36 @@ def test_wide_aspect_policy_chooses_one_nearest_angle_with_hard_angle_on_tie():
                                          orb_policy=EbertinOrbPolicy(aspect_orb_deg=8))
     sun = picture.elements[0]
     assert [(a.aspect.body2, a.aspect.angle_deg) for a in sun.aspects] == [("Venus", 135), ("Mercury", 45)]
+
+
+def test_structural_picture_reads_each_selected_position_once_from_a_changing_mapping():
+    initial = {"Sun": 10, "Moon": 350, "Mars": 0, "True Node": 90, "Mean Node": 91}
+    later = {"Sun": 0, "Moon": 90, "Mars": 50, "True Node": 180, "Mean Node": 190}
+
+    class ChangingPositions(Mapping):
+        def __init__(self):
+            self.reads = {}
+
+        def __iter__(self):
+            return iter(initial)
+
+        def __len__(self):
+            return len(initial)
+
+        def __getitem__(self, name):
+            if name not in initial:
+                raise KeyError(name)
+            count = self.reads.get(name, 0)
+            self.reads[name] = count + 1
+            return (later if count else initial)[name]
+
+    provided = ChangingPositions()
+    result = ebertin_structural_picture(provided, node="True Node")
+    assert provided.reads == {"Sun": 1, "Moon": 1, "Mars": 1, "True Node": 1}
+    assert result == ebertin_structural_picture(initial, node="True Node")
+    mars = next(row for row in result.elements if row.focus.name == "Mars")
+    assert ("Mars", "Sun", "Moon") in {entry.reference_key for entry in mars.midpoint_contacts}
+    assert any(entry.aspect.body2 == "True Node" and entry.aspect.separation_deg == 90 for entry in mars.aspects)
 
 
 @pytest.mark.parametrize("notes", [

@@ -11,7 +11,8 @@ from numbers import Real
 from .constants import Body
 from .ebertin import (
     EbertinAspect, EbertinCosmogram, EbertinMidpointContact, EbertinOrbPolicy,
-    EbertinPosition, _degrees, _hard_contact, ebertin_cosmogram,
+    EbertinPosition, _cosmogram_from_longitudes, _cosmogram_longitudes,
+    _degrees, _factor_identity, _hard_contact,
 )
 from .midpoints import _midpoint
 
@@ -24,7 +25,6 @@ _SOURCES = (
     "https://www.scribd.com/document/929959083/The-Combination-of-Stellar-Influences-Ebertin-Reinhold-Z-Library",
     "https://www.astro.com/astrologie/hue150302_g.htm?lang=r&nhor=12",
 )
-_NODE_NAMES = (Body.TRUE_NODE, Body.MEAN_NODE, "North Node")
 _FACTOR_ORDER = {name: i for i, name in enumerate((*Body.ALL_PLANETS, "Node", "MC", "Asc"))}
 
 
@@ -65,7 +65,7 @@ class EbertinStructuralPicture:
 
 
 def _reference_key(factors: tuple[str, ...]) -> tuple[str, ...]:
-    canonical = tuple("Node" if name in _NODE_NAMES else name for name in factors)
+    canonical = tuple(_factor_identity(name) for name in factors)
     focus, pair = (canonical[:1], canonical[1:]) if len(canonical) == 3 else ((), canonical)
     return (*focus, *sorted(pair, key=_FACTOR_ORDER.__getitem__))
 
@@ -78,7 +78,7 @@ def _reference_notes(notes: Mapping[tuple[str, ...], str] | None) -> dict[tuple[
     result = {}
     for factors, note in notes.items():
         if (not isinstance(factors, tuple) or len(factors) not in (2, 3)
-                or any(not isinstance(name, str) or (name not in _FACTOR_ORDER and name not in _NODE_NAMES)
+                or any(not isinstance(name, str) or _factor_identity(name) not in _FACTOR_ORDER
                        for name in factors) or not isinstance(note, str)):
             raise ValueError("notes require two or three cosmogram factor names and text")
         key = _reference_key(factors)
@@ -137,9 +137,10 @@ def ebertin_structural_picture(
     order. ``Node`` references the selected ascending lunar node convention.
     """
     annotations = _reference_notes(notes)
-    radix = ebertin_cosmogram(planet_longitudes, orb_policy=orb_policy, node=node)
-    exact = {position.name: _degrees(planet_longitudes[position.name], f"{position.name} longitude") % 360
-             for position in radix.positions}
+    if not isinstance(orb_policy, EbertinOrbPolicy):
+        raise ValueError("orb_policy must be an EbertinOrbPolicy")
+    exact, selected_node = _cosmogram_longitudes(planet_longitudes, node)
+    radix = _cosmogram_from_longitudes(exact, orb_policy, selected_node)
     aspects = _aspect_rows(exact, _degrees(orb_policy.aspect_orb_deg, "aspect_orb_deg"), annotations)
 
     midpoints: dict[str, list[EbertinStructuralMidpoint]] = {name: [] for name in exact}

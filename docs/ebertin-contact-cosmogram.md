@@ -4,10 +4,10 @@
 
 - `direct_contacts` compares individual factors in different natal rings. It records the conjunction, square or opposition in the full zodiac.
 - `midpoint_contacts` compares a factor from one natal ring with a half-sum formed within another natal ring. Both chart directions are evaluated. The short-arc midpoint is calculated before folding. If the operands are exactly opposite, the lower endpoint is displayed and `angle_options_deg` retains both interpretations where they differ.
-- `same_pair_contacts` compares corresponding half-sums, such as Venus/Mars in one chart with Venus/Mars in the other.
-- `overlay_contacts` compares the selected overlay’s factors with each natal ring’s factors and midpoint axes. Use `overlay_ring=` to mark that ring. Its contacts are listed separately. Dates and directions are supplied as positions computed for the time of interest.
+- `same_pair_contacts` compares corresponding half-sums, such as Venus/Mars in one chart with Venus/Mars in the other. The selected ascending Node can match under different conventions. Each contact retains the Node name used by its own ring.
+- `overlay_contacts` compares the selected overlay’s factors with each natal ring’s factors and midpoint axes. Use `overlay_ring=` to mark that ring and `overlay_kind="direction"` for directed positions. An overlay defaults to `"transit"`. Supply positions computed for the time of interest. The result records `overlay_kind` and `overlay_orb_deg`.
 
-Contacts within each list are ordered by increasing orb. The default contact orb is **1° inclusive** and can be changed with `orb_deg=`. This makes Ebertin’s close-contact criterion explicit. The overlay stays within the smaller of the selected orb and Ebertin’s one-degree transit ceiling. Seams, half-sums and boundaries are evaluated on the supplied coordinates before rounding the output. Pass a `Fraction` when transcribing exact degrees and minutes.
+Contacts within each list are ordered by increasing orb. The default contact orb is **1° inclusive** and can be changed with `orb_deg=`. For overlays, the engine takes the smaller of the selected orb and Ebertin’s inclusive ceiling of **1° for transits** or **0°30′ for directions**. Seams, half-sums and boundaries are evaluated on the supplied coordinates before rounding the output. Pass a `Fraction` when transcribing exact degrees and minutes. [Ebertin, *The Combination of Stellar Influences*, pp. 26–27](https://www.scribd.com/document/929959083/The-Combination-of-Stellar-Influences-Ebertin-Reinhold-Z-Library)
 
 Use the same factors as in the [natal cosmogram](ebertin-cosmogram.md), with one ascending lunar node per ring. If a ring supplies several node conventions, use `nodes={"Chart label": "True Node"}` or the corresponding node name. Omit unavailable positions, including Ascendant and Midheaven when the time is unknown.
 
@@ -39,6 +39,17 @@ Ebertin names several groups in the Fabiola–Baudouin Contact Cosmogram. The re
 | Jupiter | Venus | Opposition | 0.99539° |
 
 The prose also groups Fabiola’s Pluto with Baudouin’s Jupiter and Uranus. Those cross-ring distances are 1.00996° and 1.46573° in the replay. An explicitly widened 1.5° comparison includes both.
+
+### Figure 127’s Neptune group
+
+For labels 3 and 4, the text groups Pluto, Neptune and Mars. The ring labels could not be reliably recovered from the available extract, so the replay checks both cross-ring assignments for each Neptune pairing. The nearest separation is **36.22841°** on the 90° dial. The same DE441 inputs therefore leave the Neptune group unresolved, even at the widened 1.5° orb. [Ebertin, *Astrological Healing*, pp. 315–317 and Fig. 127](https://www.scribd.com/document/810008263/Astrological-Healing-the-History-and-Practice-of-Ebertin-Reinhold-1989-York-Beach-Me-S-Weiser-9780877287117-A7b8d276081af64ea1a51)
+
+| Fabiola | Baudouin | Folded separation |
+| --- | --- | --- |
+| Mars | Neptune | 44.58043° |
+| Neptune | Mars | 39.57908° |
+| Pluto | Neptune | 42.24412° |
+| Neptune | Pluto | 36.22841° |
 
 ## Soraya and Mohammad Reza Shah replay
 

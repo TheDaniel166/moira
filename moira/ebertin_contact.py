@@ -7,10 +7,11 @@ from dataclasses import dataclass
 from fractions import Fraction
 from itertools import combinations, product
 from numbers import Real
+from typing import Literal
 
 from .ebertin import (
     EbertinMidpoint, EbertinPosition, _cosmogram_longitudes, _cosmogram_midpoint,
-    _degrees, _display_longitude, _hard_contact,
+    _degrees, _display_longitude, _factor_identity, _hard_contact,
 )
 
 __all__ = [
@@ -18,10 +19,13 @@ __all__ = [
 ]
 
 _ANGLES = (0, 90, 180)
+_OverlayKind = Literal["transit", "direction"]
+_OVERLAY_CEILINGS = {"transit": Fraction(1), "direction": Fraction(1, 2)}
 _SOURCES = (
     "https://books.google.com/books/about/Applied_Cosmobiology.html?id=StXHygAACAAJ",
     "https://www.scribd.com/document/810008263/Astrological-Healing-the-History-and-Practice-"
     "of-Ebertin-Reinhold-1989-York-Beach-Me-S-Weiser-9780877287117-A7b8d276081af64ea1a51",
+    "https://www.scribd.com/document/929959083/The-Combination-of-Stellar-Influences-Ebertin-Reinhold-Z-Library",
 )
 
 
@@ -70,6 +74,7 @@ class EbertinContactCosmogram:
     dial_size_deg: int = 90
     dial_top_deg: int = 0
     sources: tuple[str, ...] = _SOURCES
+    overlay_kind: _OverlayKind | None = None
 
 
 # The working coordinate keeps exact longitude through contact admission.
@@ -104,6 +109,7 @@ def ebertin_contact_cosmogram(
     orb_deg: Real = 1,
     nodes: Mapping[str, str] | None = None,
     overlay_ring: str | None = None,
+    overlay_kind: _OverlayKind | None = None,
 ) -> EbertinContactCosmogram:
     """Compare labelled tropical charts using Ebertin's contact cosmogram.
 
@@ -116,8 +122,12 @@ def ebertin_contact_cosmogram(
     full longitude. Midpoints are calculated within their own chart, and
     positions can contact the other chart's axes in either direction. The
     same named pair, such as Venus/Mars, can also match across natal rings.
+    Different ascending Node conventions can match while keeping their names.
     The optional overlay compares its factors with each natal ring's factors
-    and midpoint axes. Admission uses a closed orb and unrounded coordinates.
+    and midpoint axes. It defaults to a transit overlay. Set ``overlay_kind``
+    to ``"direction"`` for directed positions. The overlay uses the smaller
+    of ``orb_deg`` and its ceiling of 1° for transits or 0.5° for directions.
+    Admission uses a closed orb and unrounded coordinates.
     """
     if not isinstance(charts, Mapping) or not 2 <= len(charts) <= 8:
         raise ValueError("charts must contain two to eight labelled rings")
@@ -127,6 +137,13 @@ def ebertin_contact_cosmogram(
         not isinstance(overlay_ring, str) or overlay_ring not in charts or len(charts) < 3
     ):
         raise ValueError("overlay_ring must name a supplied ring alongside at least two natal rings")
+    if overlay_kind is not None:
+        if not isinstance(overlay_kind, str) or overlay_kind not in _OVERLAY_CEILINGS:
+            raise ValueError("overlay_kind must be 'transit' or 'direction'")
+        if overlay_ring is None:
+            raise ValueError("overlay_kind requires overlay_ring")
+    elif overlay_ring is not None:
+        overlay_kind = "transit"
     if nodes is not None and (
         not isinstance(nodes, Mapping) or any(label not in charts or not isinstance(node, str)
                                               for label, node in nodes.items())
@@ -135,7 +152,7 @@ def ebertin_contact_cosmogram(
     limit = _degrees(orb_deg, "orb_deg")
     if not 0 <= limit < 45:
         raise ValueError("orb_deg must be nonnegative and less than 45 degrees")
-    overlay_limit = min(limit, Fraction(1)) if overlay_ring is not None else None
+    overlay_limit = min(limit, _OVERLAY_CEILINGS[overlay_kind]) if overlay_kind is not None else None
 
     rings = []
     positions: dict[str, tuple[_Coordinate, ...]] = {}
@@ -153,7 +170,7 @@ def ebertin_contact_cosmogram(
         if label != overlay_ring:
             for (a, first), (b, second) in combinations(longitudes.items(), 2):
                 middle, midpoint = _cosmogram_midpoint(a, b, first, second)
-                axes[label][a, b] = ((a, b), middle, midpoint.antipodal)
+                axes[label][_factor_identity(a), _factor_identity(b)] = ((a, b), middle, midpoint.antipodal)
                 midpoints.append(midpoint)
         rings.append(EbertinContactRing(label, points, tuple(midpoints), node))
 
@@ -172,5 +189,5 @@ def ebertin_contact_cosmogram(
 
     return EbertinContactCosmogram(
         tuple(rings), _closest_first(direct), _closest_first(midpoints), _closest_first(same_pair),
-        overlay_ring, _closest_first(overlay), limit, overlay_limit,
+        overlay_ring, _closest_first(overlay), limit, overlay_limit, overlay_kind=overlay_kind,
     )
