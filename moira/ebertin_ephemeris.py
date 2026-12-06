@@ -11,15 +11,16 @@ from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from fractions import Fraction
 from functools import lru_cache
 from itertools import combinations
 from math import ceil, isfinite
 from numbers import Real
 from typing import Literal
 
-from ._fixed_aspect_search import _delta, _FixedPass, _FixedScanPolicy, _FixedScanResult, _scan_fixed_aspects
+from ._fixed_aspect_search import _ContactBracket, _delta, _FixedPass, _FixedScanPolicy, _FixedScanResult, _scan_fixed_aspects
 from .constants import Body
-from .ebertin import EbertinCosmogram
+from .ebertin import EbertinCosmogram, _display_longitude
 from .midpoints import _midpoint
 from .spk_reader import KernelReader, get_reader
 from .stations import find_stations
@@ -131,6 +132,7 @@ class EbertinGraphicCrossing:
     The directed branch measures mover minus target on the full zodiac.
     Motion is relative to the target. For a fixed line the approach begins
     at the one-degree ingress, an intervening station, or the study start.
+    Moving half-sum contacts also carry the valid full-wheel branches.
     """
 
     jd_ut1: float
@@ -148,6 +150,7 @@ class EbertinGraphicCrossing:
     applying_start_kind: Literal["one_degree", "station", "study_start"] | None = None
     body_factors: tuple[str, ...] = ()
     target_factors: tuple[str, ...] = ()
+    directed_angle_branches_deg: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -188,12 +191,13 @@ def _lines(cosmogram: EbertinCosmogram | None, include_midpoints: bool) -> tuple
 
 def _scan(
     coordinate: Callable[[float], Real],
-    targets: tuple[tuple[float, int, float], ...],
+    targets: tuple[tuple[Real, int, float], ...],
     start: float,
     end: float,
     bodies: tuple[str, ...],
     *,
     linear: bool = False,
+    refine_contacts: bool = False,
 ) -> _FixedScanResult:
     lunar = Body.MOON in bodies
     step = 0.5 if lunar else 2.0
@@ -210,6 +214,7 @@ def _scan(
     )
     result = _scan_fixed_aspects(
         coordinate, targets, ((start, end, "study_start", "study_end"),), policy, exact_phase=True, linear=linear,
+        refine_contacts=refine_contacts,
     )
     if not result.complete:
         raise RuntimeError(f"Ebertin ephemeris scan incomplete for {' / '.join(bodies)}: {', '.join(result.reasons)}")
@@ -265,7 +270,10 @@ def _track(
             # A regular sample can fall between the physical root and its
             # returned epoch. Keep it on this segment's edge.
             full = lon if display_longitude is None else display_longitude(jd)
-            plotted = min(float(band_size), max(0.0, dial)) * (45 / band_size)
+            if isinstance(dial, Fraction) and 0 < dial < band_size:
+                plotted = _display_longitude(dial * 45 / band_size, 45)
+            else:
+                plotted = min(float(band_size), max(0.0, dial)) * (45 / band_size)
             segment.append(EbertinGraphicPoint(jd, full, plotted))
         if band == previous_band:
             segments[-1].extend(segment[1:])
@@ -280,27 +288,44 @@ def _crossing(
     body: str,
     name: str,
     kind: _TargetKind,
-    longitude: float,
-    target_longitude: float,
+    longitude: float | Fraction,
+    target_longitude: float | Fraction,
     applying_from: float | None = None,
     applying_kind: Literal["one_degree", "station", "study_start"] | None = None,
     *,
     body_factors: tuple[str, ...] = (),
     target_factors: tuple[str, ...] = (),
+    at_opposition: bool = False,
 ) -> EbertinGraphicCrossing:
     branch = int(hit.directed_angle_deg)
     axis = len(body_factors) == 2 or kind == "moving_midpoint"
+    branches = ()
     if axis:
         # The axis solve identifies two equivalent branches 180° apart.
         # Report the one for the full-wheel endpoints returned to the caller.
         branch //= 2
         actual = (longitude - target_longitude) % 360
         branch = min((branch, branch + 180), key=lambda angle: abs(_delta(actual, angle)))
+        branches = (branch % 180, branch % 180 + 180) if at_opposition else (branch,)
+    dial = _display_longitude(target_longitude, 45) if isinstance(target_longitude, Fraction) else _fold(target_longitude)
+    if isinstance(longitude, Fraction):
+        longitude = _display_longitude(longitude, 360)
+    if isinstance(target_longitude, Fraction):
+        target_longitude = _display_longitude(target_longitude, 360)
     return EbertinGraphicCrossing(
         hit.jd_ut1, body, name, kind, min(branch, 360 - branch), branch, longitude,
-        target_longitude, _fold(target_longitude), hit.residual_deg / 2 if axis else hit.residual_deg, hit.motion,
-        applying_from, applying_kind, body_factors, target_factors,
+        target_longitude, dial, hit.residual_deg / 2 if axis else hit.residual_deg, hit.motion,
+        applying_from, applying_kind, body_factors, target_factors, branches,
     )
+
+
+def _longitude_at_contact(position: Callable[[float], float], jd: float, bracket: _ContactBracket | None) -> Fraction:
+    """Interpolate on the local zodiac arc without rounding across a seam."""
+    if bracket is None:
+        return Fraction(position(jd)) % 360
+    first = Fraction(position(bracket.low)) % 360
+    last = Fraction(position(bracket.high)) % 360
+    return (first + bracket.fraction * _delta(last, first)) % 360
 
 
 @dataclass(frozen=True, slots=True)
@@ -314,15 +339,21 @@ class _MidpointMover:
     def name(self) -> str:
         return "/".join(self.factors)
 
-    def phase(self, jd: float) -> float:
+    def phase(self, jd: float) -> Fraction:
         first, second = self.factors
-        return (self.longitude(first, jd) + self.longitude(second, jd)) % 360
+        return (Fraction(self.longitude(first, jd)) + Fraction(self.longitude(second, jd))) % 360
 
-    def short_arc(self, jd: float) -> float:
-        first, second = (self.longitude(body, jd) for body in self.factors)
+    def endpoint(self, jd: float, bracket: _ContactBracket | None = None) -> tuple[Fraction, bool]:
+        a, b = self.factors
+        first = _longitude_at_contact(lambda t: self.longitude(a, t), jd, bracket)
+        second = _longitude_at_contact(lambda t: self.longitude(b, t), jd, bracket)
         middle = _midpoint(first, second)
         # Both endpoints are equally valid when the operands are opposite.
-        return min(middle, (middle + 180) % 360) if abs(first - second) == 180 else middle
+        opposing = abs(first - second) == 180
+        return (min(middle, (middle + 180) % 360) if opposing else middle), opposing
+
+    def short_arc(self, jd: float) -> float:
+        return _display_longitude(self.endpoint(jd)[0], 360)
 
 
 def _midpoint_pairs(moving_midpoints: Iterable[tuple[str, str]]) -> tuple[tuple[str, str], ...]:
@@ -355,7 +386,7 @@ def _fixed_crossings(
     stations: tuple[float, ...],
     branches: tuple[int, ...],
     *,
-    midpoint_factors: tuple[str, ...] = (),
+    axis: _MidpointMover | None = None,
 ) -> list[EbertinGraphicCrossing]:
     """Read the solved crossings and contiguous approach to each fixed line."""
     windows = defaultdict(list)
@@ -375,10 +406,16 @@ def _fixed_crossings(
         index = bisect_left(stations, time - _TIME_TOLERANCE) - 1
         if index >= 0 and stations[index] > applying_from:
             applying_from, applying_kind = stations[index], "station"
-        crossings.append(_crossing(
-            hit, name, line.name, line.kind, position(time), line.longitude_deg, applying_from, applying_kind,
-            body_factors=midpoint_factors, target_factors=line.factors if midpoint_factors else (),
-        ))
+        if axis is None:
+            crossings.append(_crossing(
+                hit, name, line.name, line.kind, position(time), line.longitude_deg, applying_from, applying_kind,
+            ))
+        else:
+            endpoint, opposing = axis.endpoint(time, hit.bracket)
+            crossings.append(_crossing(
+                hit, name, line.name, line.kind, endpoint, Fraction(line.longitude_deg), applying_from, applying_kind,
+                body_factors=axis.factors, target_factors=line.factors, at_opposition=opposing,
+            ))
     return crossings
 
 
@@ -392,13 +429,13 @@ def _moving_midpoint_graph(
     """Solve half-sum tracks and their meetings in doubled longitude."""
     start, end = times[0], times[-1]
     axes = tuple(_MidpointMover(pair, longitude) for pair in pairs)
-    seams = tuple((0.0, branch, 0.0) for branch in _AXIS_BRANCHES)
+    seams = tuple((0, branch, 0.0) for branch in _AXIS_BRANCHES)
     targets = seams + tuple(
-        (2 * line.longitude_deg, branch, 2 * _APPROACH_DEG) for line in lines for branch in _AXIS_BRANCHES
+        (2 * Fraction(line.longitude_deg), branch, 2 * _APPROACH_DEG) for line in lines for branch in _AXIS_BRANCHES
     )
     tracks, crossings = [], []
     for axis in axes:
-        result = _scan(axis.phase, targets, start, end, axis.factors)
+        result = _scan(axis.phase, targets, start, end, axis.factors, refine_contacts=True)
         stations = result.extrema
         cuts = tuple(hit for hit in result.passes if hit.target_index < len(seams))
         tracks.append(_track(
@@ -406,22 +443,28 @@ def _moving_midpoint_graph(
             band_size=90, display_longitude=axis.short_arc, factors=axis.factors,
         ))
         crossings.extend(_fixed_crossings(
-            result, axis.name, axis.short_arc, lines, stations, _AXIS_BRANCHES, midpoint_factors=axis.factors,
+            result, axis.name, axis.short_arc, lines, stations, _AXIS_BRANCHES, axis=axis,
         ))
         for body in movers:
-            result = _scan(lambda jd: 2 * longitude(body, jd) - axis.phase(jd),
-                           seams, start, end, (body, *axis.factors))
-            crossings.extend(_crossing(
-                hit, body, axis.name, "moving_midpoint", longitude(body, hit.jd_ut1), axis.short_arc(hit.jd_ut1),
-                body_factors=(body,), target_factors=axis.factors,
-            ) for hit in result.passes)
+            result = _scan(lambda jd: 2 * Fraction(longitude(body, jd)) - axis.phase(jd),
+                           seams, start, end, (body, *axis.factors), refine_contacts=True)
+            for hit in result.passes:
+                endpoint, opposing = axis.endpoint(hit.jd_ut1, hit.bracket)
+                planet = _longitude_at_contact(lambda t: longitude(body, t), hit.jd_ut1, hit.bracket)
+                crossings.append(_crossing(
+                    hit, body, axis.name, "moving_midpoint", planet, endpoint,
+                    body_factors=(body,), target_factors=axis.factors, at_opposition=opposing,
+                ))
     for first, second in combinations(axes, 2):
         result = _scan(lambda jd: first.phase(jd) - second.phase(jd), seams, start, end,
-                       (*first.factors, *second.factors))
-        crossings.extend(_crossing(
-            hit, first.name, second.name, "moving_midpoint", first.short_arc(hit.jd_ut1), second.short_arc(hit.jd_ut1),
-            body_factors=first.factors, target_factors=second.factors,
-        ) for hit in result.passes)
+                       (*first.factors, *second.factors), refine_contacts=True)
+        for hit in result.passes:
+            left, left_opposing = first.endpoint(hit.jd_ut1, hit.bracket)
+            right, right_opposing = second.endpoint(hit.jd_ut1, hit.bracket)
+            crossings.append(_crossing(
+                hit, first.name, second.name, "moving_midpoint", left, right,
+                body_factors=first.factors, target_factors=second.factors, at_opposition=left_opposing or right_opposing,
+            ))
     return tuple(tracks), crossings
 
 

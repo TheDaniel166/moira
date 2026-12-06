@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
+from fractions import Fraction
 from functools import lru_cache
 from itertools import combinations
 from typing import Literal
@@ -62,7 +63,9 @@ class EbertinDeclinationCrossing:
 
     Motion gives the direction of the signed residual at the contact.
     ``plot_deg`` is the common plotted magnitude, with the individual
-    signed position witnesses retained for both factors.
+    signed position witnesses retained for both factors. Moving contacts
+    use the final root bracket for these coordinates. ``residual_deg`` is
+    measured at the returned representable UT1 Julian day.
     """
 
     jd_ut1: float
@@ -123,7 +126,7 @@ def ebertin_declination_ephemeris(
     fixed = [(line.declination_deg, "parallel", line) for line in lines]
     fixed.extend((-line.declination_deg, "contraparallel", line) for line in lines if line.declination_deg != 0)
     levels = _ZERO + tuple((coordinate, 0, 0.0) for coordinate, _, _ in fixed)
-    vertices: dict[str, dict[float, set[float]]] = {body: defaultdict(set) for body in movers}
+    vertices: dict[str, dict[float, set[tuple[float, float]]]] = {body: defaultdict(set) for body in movers}
     equators: dict[str, set[float]] = {}
     extrema: dict[str, tuple[float, ...]] = {}
     crossings = []
@@ -132,36 +135,35 @@ def ebertin_declination_ephemeris(
         extrema[body] = result.extrema
         equators[body] = {hit.jd_ut1 for hit in result.passes if hit.target_index == 0}
         for jd in equators[body]:
-            vertices[body][jd].add(0.0)
+            vertices[body][jd].add((0.0, 0.0))
         for hit in result.passes:
             if hit.target_index == 0:
                 continue
             _, aspect, line = fixed[hit.target_index - 1]
             jd = hit.jd_ut1
-            vertices[body][jd].add(line.plot_deg)
+            vertices[body][jd].add((line.plot_deg, declination(body, jd)))
             crossings.append(EbertinDeclinationCrossing(
                 jd, body, line.name, "natal", aspect, declination(body, jd), line.declination_deg,
                 line.plot_deg, hit.residual_deg, hit.motion,
             ))
 
     for body, target in combinations(movers, 2):
-        common_equator = equators[body] & equators[target]
         for sense, aspect in ((1, "parallel"), (-1, "contraparallel")):
-            result = _scan(lambda jd: declination(body, jd) - sense * declination(target, jd),
+            result = _scan(lambda jd: Fraction(declination(body, jd)) - sense * Fraction(declination(target, jd)),
                            _ZERO, start, end, (body, target), linear=True)
             for hit in result.passes:
                 jd = hit.jd_ut1
-                first, second = declination(body, jd), declination(target, jd)
-                if jd in common_equator or first == second == 0:
-                    if sense == -1:
-                        continue
-                    plot = 0.0
-                elif first == 0 or second == 0 or ((first < 0) == (second < 0)) != (sense == 1):
+                bracket = hit.bracket
+                assert bracket is not None  # The linear solver always returns its root bracket.
+                first, second = (
+                    bracket.interpolate(declination(name, bracket.low), declination(name, bracket.high))
+                    for name in (body, target)
+                )
+                if sense == -1 and first == second == 0:
                     continue
-                else:
-                    plot = (abs(first) + abs(second)) / 2
-                vertices[body][jd].add(plot)
-                vertices[target][jd].add(plot)
+                plot, first, second = float(abs(first)), float(first), float(second)
+                vertices[body][jd].add((plot, first))
+                vertices[target][jd].add((plot, second))
                 crossings.append(EbertinDeclinationCrossing(
                     jd, body, target, "moving", aspect, first, second, plot, hit.residual_deg, hit.motion,
                 ))
@@ -171,9 +173,10 @@ def ebertin_declination_ephemeris(
         knots = vertices[body]
         for jd in (*times, *extrema[body]):
             if jd not in knots:
-                knots[jd].add(abs(declination(body, jd)))
-        points = tuple(EbertinDeclinationPoint(jd, declination(body, jd), plot)
-                       for jd, values in sorted(knots.items()) for plot in sorted(values))
+                value = declination(body, jd)
+                knots[jd].add((abs(value), value))
+        points = tuple(EbertinDeclinationPoint(jd, value, plot)
+                       for jd, values in sorted(knots.items()) for plot, value in sorted(values))
         tracks.append(EbertinDeclinationTrack(body, points, extrema[body], tuple(sorted(equators[body]))))
     crossings.sort(key=lambda event: (event.jd_ut1, event.body, event.target_kind, event.target, event.aspect))
     return EbertinDeclinationEphemeris(start, end, step, tuple(tracks), lines, tuple(crossings))

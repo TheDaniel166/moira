@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from fractions import Fraction
 from operator import sub
 
 
@@ -29,6 +30,18 @@ class _FixedScanPolicy:
 
 
 @dataclass(frozen=True, slots=True)
+class _ContactBracket:
+    """Adjacent representable epochs and the interpolated root within them."""
+
+    low: float
+    high: float
+    fraction: Fraction = Fraction(0)
+
+    def interpolate(self, low_value, high_value):
+        return Fraction(low_value) + self.fraction * (Fraction(high_value) - Fraction(low_value))
+
+
+@dataclass(frozen=True, slots=True)
 class _FixedPass:
     """One isolated exact root and its directed branch and motion witness."""
 
@@ -37,6 +50,7 @@ class _FixedPass:
     directed_angle_deg: float
     motion: str
     residual_deg: float
+    bracket: _ContactBracket | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,12 +129,12 @@ def _bisect_scalar(function, low, high, time_tolerance, value_tolerance, *, in_o
 
 
 def _linear_contact(coordinate, target, low, high, tolerance):
-    """Return the closest signed witness of a bracketed scalar contact."""
+    """Return the closest signed witness and the final root bracket."""
     below = coordinate(low) < target
     while low < (middle := low + (high - low) / 2) < high:
         value = coordinate(middle)
         if value == target:
-            return middle
+            return middle, _ContactBracket(middle, middle)
         if (value < target) == below:
             low = middle
         else:
@@ -131,7 +145,9 @@ def _linear_contact(coordinate, target, low, high, tolerance):
             or (value != 0 and (value < 0) == (target < 0)))
     ]
     if candidates and (best := min(candidates))[0] <= tolerance:
-        return best[1]
+        left = Fraction(coordinate(low)) - Fraction(target)
+        right = Fraction(coordinate(high)) - Fraction(target)
+        return best[1], _ContactBracket(low, high, -left / (right - left))
     raise ValueError("signed contact below time representation or angular tolerance")
 
 
@@ -214,7 +230,10 @@ def _orb_windows(residual, times, orb, target_index, start_clip, end_clip, polic
         yield _FixedWindow(target_index, start, high, entry_status, "found" if previous_value == 0 else end_clip)
 
 
-def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=False, phase_motion=None, linear=False):
+def _scan_fixed_aspects(
+    evaluator, targets, intervals, policy, *, exact_phase=False, phase_motion=None, linear=False,
+    refine_contacts=False,
+):
     """Search directed ``(longitude, angle, orb)`` targets on covered intervals.
 
     Each interval is ``(start, end, start_clip_status, end_clip_status)``.
@@ -226,10 +245,12 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=Fa
     adjacent evaluations to detect motion that aliases on the full circle.
     Linear mode searches signed scalar levels (zero angle and orb), with no
     wrap or offset, and returns the resolved extrema used to isolate contacts.
+    Refined contacts resolve circular extrema and return final root brackets.
     """
     if linear and any(angle != 0 or orb != 0 for _, angle, orb in targets):
         raise ValueError("linear contacts require zero angle and orb")
     exact_phase = exact_phase or linear
+    refine_contacts = refine_contacts or linear
     cache = {}
     subdivisions = 0
     reasons = set()
@@ -342,6 +363,13 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=Fa
                     continue
                 if linear:
                     root = _linear_extremum(longitude, a, root, b, maximum=rates[a] > rates[b])
+                elif refine_contacts:
+                    center = longitude(root)
+
+                    def local_coordinate(jd):
+                        return difference(longitude(jd), center)
+
+                    root = _linear_extremum(local_coordinate, a, root, b, maximum=rates[a] > rates[b])
                 if not any(abs(root - t) <= 4 * policy.time_tolerance_days for t in stationary):
                     stationary.append(root)
                     knots.add(root)
@@ -358,7 +386,7 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=Fa
                 roots = []
                 near_continuous = set()
                 for a, b in zip(times, times[1:]):
-                    if linear:
+                    if refine_contacts:
                         # Two small residuals are expected beside a shallow
                         # turn. Require a sustained sampled zero for a plateau.
                         if (residual(a) == residual(b) == 0 and residual(a + (b - a) / 2) == 0
@@ -374,13 +402,14 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=Fa
                     if t in near_continuous or abs(value) > root_tolerance:
                         continue
                     if value == 0:
+                        bracket = _ContactBracket(t, t) if refine_contacts else None
                         # Adjacent zero samples around a resolved extremum
                         # can be equal after coordinate rounding.
-                        if linear and roots and index > 0 and residual(times[index - 1]) == 0:
+                        if refine_contacts and roots and index > 0 and residual(times[index - 1]) == 0:
                             if t in stationary:
-                                roots[-1] = t
+                                roots[-1] = (t, bracket)
                         else:
-                            roots.append(t)
+                            roots.append((t, bracket))
                         continue
                     if exact_phase:
                         # A small residual cannot certify a stationary touch
@@ -390,7 +419,7 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=Fa
                     adjacent_crossing = ((index > 0 and residual(times[index - 1]) * value < 0)
                                          or (index + 1 < len(times) and residual(times[index + 1]) * value < 0))
                     if is_extremum and not adjacent_crossing:
-                        roots.append(t)
+                        roots.append((t, None))
                     elif t in (low, high):
                         # An endpoint is accepted only within both declared
                         # angular and local timing tolerances. Ordinary near-
@@ -399,7 +428,7 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=Fa
                         rate = rates[t]
                         if rate is not None and (abs(value) <= abs(rate) * policy.time_tolerance_days
                                                  or abs(rate) <= policy.stationary_rate_tolerance):
-                            roots.append(t)
+                            roots.append((t, None))
                 for a, b in zip(times, times[1:]):
                     fa, fb = residual(a), residual(b)
                     bracketed = (fa < 0 < fb or fb < 0 < fa) if linear else fa * fb < 0 and abs(fb - fa) < 180
@@ -407,27 +436,37 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=Fa
                         try:
                             if linear:
                                 roots.append(_linear_contact(longitude, target, a, b, root_tolerance))
+                            elif refine_contacts:
+                                roots.append(_linear_contact(residual, 0, a, b, root_tolerance))
                             else:
-                                roots.append(_bisect_scalar(residual, a, b, policy.time_tolerance_days, root_tolerance))
+                                root = _bisect_scalar(residual, a, b, policy.time_tolerance_days, root_tolerance)
+                                roots.append((root, None))
                         except ValueError:
                             reasons.add("unresolved_exact_root")
-                roots.sort()
+                roots.sort(key=lambda entry: entry[0])
                 unique = []
-                dedupe = 0 if linear else 4 * policy.time_tolerance_days
-                for root in roots:
-                    if not unique or root - unique[-1] > dedupe:
-                        unique.append(root)
+                if refine_contacts:
+                    unique = list(dict.fromkeys(roots))
+                else:
+                    for root, bracket in roots:
+                        if not unique or root - unique[-1][0] > 4 * policy.time_tolerance_days:
+                            unique.append((root, bracket))
                 resolved_roots = []
-                for root in unique:
+                for root, bracket in unique:
                     rate = resolved_velocity(root)
                     if rate is None:
                         continue
-                    is_stationary = root in stationary if linear else abs(rate) <= policy.stationary_rate_tolerance
+                    if refine_contacts:
+                        is_stationary = root in stationary and bracket.low == bracket.high
+                    else:
+                        is_stationary = abs(rate) <= policy.stationary_rate_tolerance
                     if is_stationary:
                         motion = "stationary"
                     else:
                         motion = "direct" if rate > 0 else "retrograde"
-                    interval_passes.append(_FixedPass(target_index, root, angle, motion, float(abs(residual(root)))))
+                    interval_passes.append(_FixedPass(
+                        target_index, root, angle, motion, float(abs(residual(root))), bracket,
+                    ))
                     resolved_roots.append(root)
 
                 if orb == 0:
@@ -439,7 +478,7 @@ def _scan_fixed_aspects(evaluator, targets, intervals, policy, *, exact_phase=Fa
 
                 # Exact passes within this orb supply additional interior
                 # samples even when both original scan knots are outside.
-                orb_times = sorted(set(times).union(unique))
+                orb_times = sorted(set(times).union(root for root, _ in unique))
                 interval_windows.extend(_orb_windows(
                     residual, orb_times, orb, target_index, start_clip, end_clip, policy, reasons, exact_phase=exact_phase,
                 ))

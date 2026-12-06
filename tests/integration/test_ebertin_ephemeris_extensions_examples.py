@@ -42,9 +42,9 @@ def test_february_1960_supplement_cases_and_moving_half_sums(planetary_reader):
                          - sum(longitude(body, jd) for body in pairs[1]), 360)
 
     midpoint_root = _bracket_root(half_sum_phase, julian_day(1960, 2, 18), julian_day(1960, 2, 19))
-    for year, day, printed_day, expected in (
-        (1932, 8, 17, 2436984.8082377855),
-        (1922, 9, 29, 2436989.2894692654),
+    for year, day, printed_day, expected, clocks in (
+        (1932, 8, 17, 2436984.8082377855, ((4, 19, 12), (6, 40, 0))),
+        (1922, 9, 29, 2436989.2894692654, ((20, 56, 16), (22, 59, 29))),
     ):
         inferred = julian_day(year, 10, day)
         reference = longitude("Sun", inferred + 0.5)
@@ -65,6 +65,14 @@ def test_february_1960_supplement_cases_and_moving_half_sums(planetary_reader):
                 lambda jd: remainder(longitude("Saturn", jd) - natal_sun - 90, 360), start, end,
             ))
         assert bounds[0] < julian_day(1960, 2, printed_day) < bounds[1]
+        printed_start = julian_day(1960, 2, printed_day)
+        for event_jd, (h, m, s) in zip((printed_start, printed_start + 1), clocks, strict=True):
+            saturn_lon = longitude("Saturn", event_jd)
+            inferred_clock = _bracket_root(
+                lambda jd: remainder(longitude("Sun", jd) + 90 - saturn_lon, 360), inferred, inferred + 1,
+            )
+            assert inferred_clock == pytest.approx(inferred + (3600 * h + 60 * m + s) / 86400,
+                                                   rel=0, abs=_TWO_SECONDS)
 
         # An independent DE441 check of a pair of example tracks in the
         # reconstructed panel. The pair is selected for this replay.
@@ -78,6 +86,23 @@ def test_february_1960_supplement_cases_and_moving_half_sums(planetary_reader):
                 for p in segment:
                     phase = remainder(2 * p.longitude_deg - sum(longitude(body, p.jd_ut1) for body in track.factors), 360)
                     assert abs(phase) < 1e-10
+
+
+def test_de441_mercury_venus_grazing_miss_does_not_abort_the_chart(planetary_reader):
+    turn = 2442799.262962745
+    radix = ebertin_cosmogram({"Asc": 104.34943391425326})
+    for radius in (0.125, 2.0):
+        graph = ebertin_graphic_ephemeris(
+            turn - radius, turn + radius, bodies=(), moving_midpoints=(("Mercury", "Venus"),),
+            cosmogram=radix, include_lunations=False, reader=planetary_reader,
+        )
+        assert graph.crossings == ()
+        track, = graph.midpoint_tracks
+        station, = track.stations_jd_ut1
+        assert station == pytest.approx(turn, abs=_TWO_SECONDS, rel=0)
+        first, second = (planet_at(name, station, reader=planetary_reader).longitude for name in track.factors)
+        miss = abs(remainder(first + second - 2 * radix.positions[0].longitude_deg, 360)) / 2
+        assert miss == pytest.approx(1e-8, abs=1e-10)
 
 
 def test_july_1976_declination_plate_crossings(planetary_reader):
@@ -100,6 +125,8 @@ def test_july_1976_declination_plate_crossings(planetary_reader):
     assert [(hit.body, calendar_from_jd(hit.jd_ut1)[2]) for hit in neptune] == [
         ("Venus", 17), ("Sun", 20), ("Mercury", 21),
     ]
+    event_start, event_end = julian_day(1976, 7, 21), julian_day(1976, 7, 25)
+    assert [hit.body for hit in neptune if event_start <= hit.jd_ut1 < event_end] == ["Mercury"]
     for hit, jd in zip(neptune, (2442977.057211129, 2442979.795914285, 2442981.005541565), strict=True):
         assert hit.target_kind == "moving"
         assert hit.aspect == "contraparallel"
