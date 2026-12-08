@@ -1,6 +1,7 @@
 """Rudhyar source examples checked with the serving DE441 kernel."""
 
 from dataclasses import replace
+from fractions import Fraction
 from math import inf, nextafter, remainder
 
 import pytest
@@ -10,10 +11,13 @@ from moira import (
     HouseSystem,
     RudhyarLunationPhase,
     julian_day,
+    rudhyar_converse_lunation_cycle,
     rudhyar_lunation_type,
     rudhyar_prenatal_new_moon_chart,
     rudhyar_progressed_lunation_cycle,
     rudhyar_progressed_new_moon_chart,
+    rudhyar_progressed_new_moon_directions,
+    rudhyar_progressed_new_moon_directions_at,
 )
 from moira.houses import assign_house
 from moira.planets import all_planets_at
@@ -124,6 +128,67 @@ def test_progressed_and_prenatal_share_roosevelt_conjunction_cutoff(planetary_re
         truth = prenatal.conjunction.search_truth
         assert prenatal.conjunction.jd_ut == expected.ephemeris_jd_ut1 < reference
         assert (truth.bracket_start_jd_ut, truth.bracket_end_jd_ut) == expected.bracket_ut1
+
+
+def test_roosevelt_monthly_directions_at_published_arcs(planetary_reader):
+    natal = julian_day(1882, 1, 31, 1.75)
+    cycle = rudhyar_progressed_lunation_cycle(natal, 0, 85, reader=planetary_reader)
+    first, second, third = [event for event in cycle.events if event.target_elongation_deg == 0]
+    chart_first, chart_second = [
+        rudhyar_progressed_new_moon_chart(
+            event, 41.781, -73.933, house_system=HouseSystem.CAMPANUS, reader=planetary_reader,
+        )
+        for event in (first, second)
+    ]
+    # Independent arithmetic from the printed minute longitudes. A 1959 life
+    # date is approximate and differs from the DE441 anchor used by Moira.
+    for chart, arc, printed_radix, printed_result, next_event in (
+        (chart_first, 259, (329, 24), (228, 24), second),
+        (chart_second, 40, (358, 48), (38, 48), third),
+        (chart_second, 44, (358, 48), (42, 48), third),
+    ):
+        published_minutes = 60 * printed_radix[0] + printed_radix[1]
+        assert (published_minutes + 60 * arc) % (360 * 60) == 60 * printed_result[0] + printed_result[1]
+        directed = rudhyar_progressed_new_moon_directions(chart, arc)
+        assert directed.lunation_longitude_deg == pytest.approx(_dms(*printed_result), abs=1 / 60)
+        target = Fraction(chart.event.life_jd_ut1) + Fraction(arc, 12) * Fraction(cycle.time_key.tropical_year_days)
+        dated = rudhyar_progressed_new_moon_directions_at(chart, cycle, target)
+        assert dated.arc_deg == arc and dated.positions == directed.positions
+        assert dated.next_new_moon == next_event
+        assert dated.radix.chart.houses is chart.chart.houses
+
+    longitudes = {
+        point.body: point.longitude_deg for point in rudhyar_progressed_new_moon_directions(chart_first, 259).positions
+    }
+    assert longitudes[Body.URANUS] == pytest.approx(_dms(66, 15), abs=1 / 60)
+    assert longitudes[Body.SATURN] == pytest.approx(_dms(296, 10), abs=1 / 60)
+    mars = next(
+        point for point in rudhyar_progressed_new_moon_directions(chart_second, 44).positions
+        if point.body == Body.MARS
+    )
+    assert mars.longitude_deg == pytest.approx(_dms(140, 46), abs=1 / 60)
+    assert assign_house(mars.longitude_deg, chart_second.chart.houses).house == 5
+
+
+def test_rudhyars_two_published_converse_new_moons(planetary_reader):
+    # Replay the 00:42 Paris LMT chart convention. The two phase roots are
+    # stable against the alternative birth times and yield different life ages.
+    natal = julian_day(1895, 3, 23, 42 / 60 - _dms(2, 22, 47) / 15)
+    result = rudhyar_converse_lunation_cycle(natal, 0, 70, reader=planetary_reader)
+    first, second = result.events
+    for event, date, published_lon, approximate_age in (
+        (first, (1895, 2, 24), _dms(335, 51), 26),
+        (second, (1895, 1, 25), _dms(305, 43), 56),
+    ):
+        assert julian_day(*date) <= event.ephemeris_jd_ut1 < julian_day(*date) + 1
+        assert event.sun_longitude_deg == pytest.approx(published_lon, abs=1 / 60)
+        assert event.age_years == pytest.approx(approximate_age, abs=0.5)
+        assert event.life_jd_ut1 == natal + event.age_years * result.time_key.tropical_year_days
+        assert abs(event.residual_deg) < 1e-7
+    assert second.ephemeris_jd_ut1 < first.ephemeris_jd_ut1 < natal
+    assert first.life_jd_ut1 < second.life_jd_ut1
+    prenatal = rudhyar_prenatal_new_moon_chart(natal, reader=planetary_reader)
+    assert prenatal.conjunction.jd_ut == first.ephemeris_jd_ut1
 
 
 def test_progressed_chart_checks_actual_conjunction_and_event_receipt(planetary_reader):

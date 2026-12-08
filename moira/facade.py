@@ -381,11 +381,14 @@ from .huber_rays import (
     HuberPersonalityRay, HuberPointRay, HuberRayAngle, HuberSevenRays, huber_seven_rays,
 )
 from .rudhyar import (
+    RudhyarConverseLunationCycle, RudhyarDirectedPosition,
     RudhyarLunationEvent, RudhyarLunationPhase, RudhyarLunationType,
     RudhyarPrenatalNewMoonChart, RudhyarPrenatalPosition,
-    RudhyarProgressedLunationCycle, RudhyarProgressedNewMoonChart,
+    RudhyarProgressedLunationCycle, RudhyarProgressedNewMoonChart, RudhyarProgressedNewMoonDirections,
+    rudhyar_converse_lunation_cycle,
     rudhyar_lunation_type, rudhyar_prenatal_new_moon_chart,
     rudhyar_progressed_lunation_cycle, rudhyar_progressed_new_moon_chart,
+    rudhyar_progressed_new_moon_directions, rudhyar_progressed_new_moon_directions_at,
 )
 from .ebertin import (
     EbertinAspect, EbertinCosmogram, EbertinDeclinationMidpointContact, EbertinMidpoint,
@@ -2717,11 +2720,14 @@ __all__ = [
     "huber_local_age_point", "huber_local_horoscope",
     "HuberPersonalityRay", "HuberPointRay", "HuberRayAngle", "HuberSevenRays", "huber_seven_rays",
     "EbertinAspect", "EbertinCosmogram", "EbertinDeclinationMidpointContact", "EbertinMidpoint",
+    "RudhyarConverseLunationCycle", "RudhyarDirectedPosition",
     "RudhyarLunationEvent", "RudhyarLunationPhase", "RudhyarLunationType",
     "RudhyarPrenatalNewMoonChart", "RudhyarPrenatalPosition",
-    "RudhyarProgressedLunationCycle", "RudhyarProgressedNewMoonChart",
+    "RudhyarProgressedLunationCycle", "RudhyarProgressedNewMoonChart", "RudhyarProgressedNewMoonDirections",
+    "rudhyar_converse_lunation_cycle",
     "rudhyar_lunation_type", "rudhyar_prenatal_new_moon_chart",
     "rudhyar_progressed_lunation_cycle", "rudhyar_progressed_new_moon_chart",
+    "rudhyar_progressed_new_moon_directions", "rudhyar_progressed_new_moon_directions_at",
     "EbertinMidpointContact", "EbertinOrbPolicy", "EbertinPosition", "ebertin_cosmogram",
     "EbertinContact", "EbertinContactCosmogram", "EbertinContactRing", "ebertin_contact_cosmogram",
     "EbertinDeclinationCrossing", "EbertinDeclinationEphemeris", "EbertinDeclinationLine",

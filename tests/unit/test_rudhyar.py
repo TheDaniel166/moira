@@ -14,10 +14,14 @@ from moira.cycles import SynodicPhase
 from moira.progressions import ProgressionTimeKeyPolicy
 from moira.rudhyar import (
     RudhyarLunationPhase,
+    RudhyarProgressedNewMoonChart,
+    rudhyar_converse_lunation_cycle,
     rudhyar_lunation_type,
     rudhyar_prenatal_new_moon_chart,
     rudhyar_progressed_lunation_cycle,
     rudhyar_progressed_new_moon_chart,
+    rudhyar_progressed_new_moon_directions,
+    rudhyar_progressed_new_moon_directions_at,
 )
 
 _NATAL = 2451545.0
@@ -91,6 +95,137 @@ def test_adjacent_progressed_ranges_own_exact_events_once(synthetic_luminaries):
         assert event.ephemeris_jd_ut1 == _NATAL + event.age_years
         assert event.bracket_ut1 == (event.ephemeris_jd_ut1,) * 2
         assert event.residual_deg == 0
+
+
+def test_converse_phases_use_forward_geometry_in_reverse_ephemeris_order(synthetic_luminaries):
+    reader = synthetic_luminaries
+    key = ProgressionTimeKeyPolicy(tropical_year_days=365.25)
+    whole = rudhyar_converse_lunation_cycle(_NATAL, 0, 31, phases=_TYPES, time_key=key, reader=reader)
+    assert whole.direction == "converse"
+    assert tuple(event.phase for event in whole.events) == tuple(reversed(_TYPES))
+    for index, event in enumerate(whole.events, 1):
+        assert event.age_years == index * 3.75
+        assert event.ephemeris_jd_ut1 == _NATAL - event.age_years
+        assert event.life_jd_ut1 == _NATAL + event.age_years * 365.25
+        assert event.bracket_ut1 == (event.ephemeris_jd_ut1,) * 2
+        assert event.residual_deg == 0
+        assert event.direction == "converse"
+    first = rudhyar_converse_lunation_cycle(_NATAL, 0, 30, phases=_TYPES, time_key=key, reader=reader)
+    second = rudhyar_converse_lunation_cycle(_NATAL, 30, 31, phases=_TYPES, time_key=key, reader=reader)
+    assert first.events + second.events == whole.events
+    with pytest.raises(ValueError, match="direct New Moon"):
+        rudhyar_progressed_new_moon_chart(whole.events[-1], 41.8, -74.0)
+
+
+def test_converse_birth_boundary_and_exact_fractional_age(synthetic_luminaries):
+    reader = synthetic_luminaries
+    at = rudhyar_converse_lunation_cycle(_NATAL, 0, 31, reader=reader)
+    before = rudhyar_converse_lunation_cycle(nextafter(_NATAL, -inf), 0, 31, reader=reader)
+    after = rudhyar_converse_lunation_cycle(nextafter(_NATAL, inf), 0, 31, reader=reader)
+    assert [e.ephemeris_jd_ut1 for e in at.events] == [_NATAL - 30]
+    assert [e.ephemeris_jd_ut1 for e in before.events] == [_NATAL - 30]
+    assert [e.ephemeris_jd_ut1 for e in after.events] == [_NATAL, _NATAL - 30]
+
+    epsilon = Fraction(1, 2**70)
+    cut = Fraction(30)
+    near = rudhyar_converse_lunation_cycle(_NATAL, cut - epsilon, cut + epsilon, reader=reader)
+    assert near.start_age_years == cut - epsilon and near.end_age_years == cut + epsilon
+    assert near.events == at.events
+    assert rudhyar_converse_lunation_cycle(_NATAL, cut - epsilon, cut, reader=reader).events == ()
+    assert rudhyar_converse_lunation_cycle(_NATAL, cut + epsilon, 31, reader=reader).events == ()
+
+
+def test_converse_uses_only_bounded_coverage_and_skips_empty_windows(monkeypatch, synthetic_luminaries):
+    planet_at = rudhyar.all_planets_at
+    lower, upper = _NATAL - 30, nextafter(_NATAL, -inf)
+    calls = []
+
+    def bounded(jd, *, bodies, reader):
+        assert lower <= jd <= upper
+        calls.append(jd)
+        return planet_at(jd, bodies=bodies, reader=reader)
+
+    monkeypatch.setattr(rudhyar, "all_planets_at", bounded)
+    assert rudhyar_converse_lunation_cycle(_NATAL, 0, 30, reader=synthetic_luminaries).events == ()
+    assert min(calls) == lower and max(calls) == upper
+    calls.clear()
+    assert rudhyar_converse_lunation_cycle(_NATAL, 30, 30).events == ()
+    assert not calls
+
+
+@pytest.mark.parametrize("phases", [(), None, True, ("new_moon",), (_TYPES[0], _TYPES[0])])
+def test_converse_rejects_invalid_phases(phases):
+    with pytest.raises(ValueError, match="phases"):
+        rudhyar_converse_lunation_cycle(_NATAL, 0, 60, phases=phases)
+
+
+@pytest.fixture
+def synthetic_radix(synthetic_luminaries):
+    key = ProgressionTimeKeyPolicy(tropical_year_days=365.25)
+    cycle = rudhyar_progressed_lunation_cycle(_NATAL, 0, 65, reader=synthetic_luminaries, time_key=key)
+    opening = cycle.events[0]
+    radix = SimpleNamespace(planets={
+        Body.SUN: SimpleNamespace(longitude=350.0),
+        Body.MOON: SimpleNamespace(longitude=350.0),
+        Body.MARS: SimpleNamespace(longitude=20.0),
+    })
+    return RudhyarProgressedNewMoonChart(opening, radix), cycle
+
+
+def test_uniform_monthly_directions_keep_the_radix_and_accumulated_arc(synthetic_radix):
+    chart, _ = synthetic_radix
+    months = Fraction(1441, 4)
+    result = rudhyar_progressed_new_moon_directions(chart, months)
+    assert result.radix is chart
+    assert result.elapsed_months == result.arc_deg == months
+    assert result.wrapped_arc_deg == 0.25
+    assert result.lunation_longitude_deg == 350.25
+    assert [(p.body, p.radix_longitude_deg, p.longitude_deg) for p in result.positions] == [
+        (Body.SUN, 350, 350.25), (Body.MOON, 350, 350.25), (Body.MARS, 20, 20.25),
+    ]
+    assert result.life_jd_ut1 is None and result.next_new_moon is None
+    epsilon = Fraction(1, 2**70)
+    just_before = rudhyar_progressed_new_moon_directions(chart, 10 - epsilon)
+    assert just_before.elapsed_months == 10 - epsilon
+    assert just_before.lunation_longitude_deg == nextafter(360.0, 0.0)
+    assert rudhyar_progressed_new_moon_directions(chart, 10).lunation_longitude_deg == 0.0
+
+
+@pytest.mark.parametrize("value", [True, -1, -Fraction(1, 2**1075), inf, float("nan"), "10"])
+def test_directions_reject_invalid_elapsed_months(synthetic_radix, value):
+    chart, _ = synthetic_radix
+    with pytest.raises(ValueError, match="elapsed symbolic months"):
+        rudhyar_progressed_new_moon_directions(chart, value)
+
+
+def test_date_based_directions_use_the_immediate_closing_event_and_key(synthetic_radix):
+    chart, cycle = synthetic_radix
+    start = Fraction(chart.event.life_jd_ut1)
+    closing = cycle.events[8]
+    end = Fraction(closing.life_jd_ut1)
+    at_start = rudhyar_progressed_new_moon_directions_at(chart, cycle, start)
+    assert at_start.arc_deg == 0
+    at_month = rudhyar_progressed_new_moon_directions_at(chart, cycle, start + Fraction(1461, 48))
+    assert at_month.arc_deg == 1
+    assert at_month.time_key == cycle.time_key and at_month.next_new_moon is closing
+
+    epsilon = Fraction(1, 2**70)
+    at_end_minus = rudhyar_progressed_new_moon_directions_at(chart, cycle, end - epsilon)
+    assert at_end_minus.life_jd_ut1 == end - epsilon
+    assert at_end_minus.arc_deg < 360
+    for value in (start - epsilon, end, end + epsilon):
+        with pytest.raises(ValueError, match="half-open"):
+            rudhyar_progressed_new_moon_directions_at(chart, cycle, value)
+
+    context = replace(cycle, preceding_new_moon=chart.event, events=cycle.events[1:])
+    assert rudhyar_progressed_new_moon_directions_at(chart, context, start) == at_start
+    for events in (cycle.events[:8], (cycle.events[0], cycle.events[16])):
+        with pytest.raises(ValueError, match="immediate next"):
+            rudhyar_progressed_new_moon_directions_at(chart, replace(cycle, events=events), start)
+    with pytest.raises(ValueError, match="natal epoch and time key"):
+        rudhyar_progressed_new_moon_directions_at(
+            chart, replace(cycle, time_key=ProgressionTimeKeyPolicy()), start,
+        )
 
 
 @pytest.mark.parametrize(
