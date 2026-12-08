@@ -1,5 +1,6 @@
 """Exercise Rudhyar's sector, epoch, and symbolic-wheel boundaries."""
 
+from dataclasses import replace
 from fractions import Fraction
 from math import inf, nextafter
 from types import SimpleNamespace
@@ -92,6 +93,100 @@ def test_adjacent_progressed_ranges_own_exact_events_once(synthetic_luminaries):
         assert event.residual_deg == 0
 
 
+@pytest.mark.parametrize(
+    ("rate", "sun", "age", "target"),
+    [
+        (10.792652260882107, 282.007353472235, 25, 315),
+        (10.846692546366672, 281.01413959916505, 15, 315),
+    ],
+)
+def test_phase_near_daily_sample_has_one_signed_bracket(monkeypatch, rate, sun, age, target):
+    def moon_at(jd):
+        return (sun + target + rate * (jd - _NATAL - age)) % 360
+
+    def planets(jd, *, bodies, reader):
+        return {
+            Body.SUN: SimpleNamespace(longitude=sun),
+            Body.MOON: SimpleNamespace(longitude=moon_at(jd)),
+        }
+
+    monkeypatch.setattr(rudhyar, "all_planets_at", planets)
+    reader = object()
+    cycle = rudhyar_progressed_lunation_cycle(_NATAL, age - 1, age + 1, reader=reader)
+    (event,) = cycle.events
+    assert event.target_elongation_deg == target
+    lower, upper = event.bracket_ut1
+
+    def exact_residual(jd):
+        return (Fraction(moon_at(jd)) - Fraction(sun) - target + 180) % 360 - 180
+
+    assert exact_residual(lower) < 0 < exact_residual(upper)
+    assert nextafter(lower, inf) == upper == event.ephemeris_jd_ut1
+    cutoff = event.age_years
+    assert rudhyar_progressed_lunation_cycle(_NATAL, age - 1, cutoff, reader=reader).events == ()
+    assert rudhyar_progressed_lunation_cycle(_NATAL, cutoff, age + 1, reader=reader).events == (event,)
+
+
+def test_phase_refinement_reaches_adjacent_jds_close_to_zero(monkeypatch):
+    cut = 2.0**-40
+    slope = 12.0
+    sun = 1e-30
+
+    def planets(jd, *, bodies, reader):
+        delta = slope * (jd - cut)
+        return {
+            Body.SUN: SimpleNamespace(longitude=sun),
+            Body.MOON: SimpleNamespace(longitude=delta % 360),
+        }
+
+    monkeypatch.setattr(rudhyar, "all_planets_at", planets)
+    cycle = rudhyar_progressed_lunation_cycle(0, 0, 0.1, reader=object())
+    (event,) = cycle.events
+    lower, upper = event.bracket_ut1
+    assert lower == cut
+    assert nextafter(lower, inf) == upper == event.ephemeris_jd_ut1
+
+
+def test_progressed_search_stops_at_covered_end(monkeypatch, synthetic_luminaries):
+    planets_at = rudhyar.all_planets_at
+    calls = []
+
+    def bounded(jd, *, bodies, reader):
+        assert _NATAL - 40 <= jd <= _NATAL + 60
+        calls.append(jd)
+        return planets_at(jd, bodies=bodies, reader=reader)
+
+    monkeypatch.setattr(rudhyar, "all_planets_at", bounded)
+    reader = synthetic_luminaries
+    cycle = rudhyar_progressed_lunation_cycle(_NATAL, 0, 60, reader=reader)
+    assert len(cycle.events) == 16
+    assert max(calls) == _NATAL + 60
+    empty = rudhyar_progressed_lunation_cycle(_NATAL, 60, 60, reader=reader)
+    assert empty.events == ()
+    assert empty.preceding_new_moon is None
+    calls.clear()
+    end_age = Fraction(60) - Fraction(1, 2**70)
+    assert rudhyar_progressed_lunation_cycle(_NATAL, 0, end_age, reader=reader).events == cycle.events
+    assert max(calls) == nextafter(_NATAL + 60, -inf)
+
+
+def test_progressed_fractional_bounds_preserve_sub_float_ownership(synthetic_luminaries):
+    epsilon = Fraction(1, 2**70)
+    age = Fraction(15)
+    reader = synthetic_luminaries
+    window = rudhyar_progressed_lunation_cycle(_NATAL, age - epsilon, age + epsilon, reader=reader)
+    assert window.start_age_years == age - epsilon
+    assert window.end_age_years == age + epsilon
+    (event,) = window.events
+    assert event.phase is RudhyarLunationPhase.FULL_MOON
+    assert event.age_years == 15
+    before = rudhyar_progressed_lunation_cycle(_NATAL, age - epsilon, age, reader=reader)
+    after = rudhyar_progressed_lunation_cycle(_NATAL, age + epsilon, 16, reader=reader)
+    assert before.events == after.events == ()
+    with pytest.raises(ValueError, match="ages must satisfy"):
+        rudhyar_progressed_lunation_cycle(_NATAL, age + epsilon, age, reader=reader)
+
+
 def test_empty_interval_on_a_new_moon_has_no_preceding_cycle(synthetic_luminaries):
     cycle = rudhyar_progressed_lunation_cycle(_NATAL, 30, 30, reader=synthetic_luminaries)
     assert cycle.events == ()
@@ -135,21 +230,41 @@ def test_progressed_chart_rejects_non_conjunction_and_prenatal_context(synthetic
         rudhyar_progressed_new_moon_chart(prenatal_context, 41.8, -74.0)
 
 
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"target_elongation_deg": False},
+        {"target_elongation_deg": Fraction(1, 2**1075)},
+        {"age_years": False},
+        {"age_years": -Fraction(1, 2**1075)},
+        {"ephemeris_jd_ut1": _NATAL + 14},
+        {"bracket_ut1": (_NATAL + 1, _NATAL)},
+        {"bracket_ut1": (_NATAL, _NATAL + 1)},
+        {"bracket_ut1": (_NATAL,)},
+        {"bracket_ut1": (_NATAL, float("nan"))},
+    ],
+)
+def test_progressed_chart_rejects_invalid_event_before_reading_chart(synthetic_luminaries, changes):
+    cycle = rudhyar_progressed_lunation_cycle(_NATAL, 0, 1, reader=synthetic_luminaries)
+    with pytest.raises(ValueError):
+        rudhyar_progressed_new_moon_chart(replace(cycle.events[0], **changes), 41.8, -74.0)
+
+
 def test_prenatal_exact_birth_uses_the_previous_conjunction_and_owns_cusps(monkeypatch):
-    # Use the actual strict-before solver with synthetic elongation. At birth the
-    # elongation is exactly zero, as it was precisely 30 days earlier.
-    monkeypatch.setattr("moira.transits._sun_moon_elongation", lambda jd, reader: (12 * (jd - _NATAL)) % 360)
     longitudes = {
         Body.SUN: 350.0,
-        Body.MOON: nextafter(350.0, -inf),
+        Body.MOON: 350.0,
         Body.MERCURY: 20.0,
         Body.VENUS: nextafter(20.0, -inf),
         Body.MARS: nextafter(350.0, -inf),
     }
 
     def planets(jd, *, bodies, reader):
-        assert jd == _NATAL - 30
-        return {body: SimpleNamespace(longitude=longitudes.get(body, 0.0)) for body in bodies}
+        if tuple(bodies) != (Body.SUN, Body.MOON):
+            assert jd == _NATAL - 30
+        positions = {body: SimpleNamespace(longitude=longitudes.get(body, 0.0)) for body in bodies}
+        positions[Body.MOON].longitude = (350.0 + 12 * (jd - _NATAL)) % 360.0
+        return positions
 
     monkeypatch.setattr(rudhyar, "all_planets_at", planets)
     result = rudhyar_prenatal_new_moon_chart(_NATAL, reader=object())

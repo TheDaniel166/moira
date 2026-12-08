@@ -8,17 +8,21 @@ Moira implements three Sun–Moon workflows from Dane Rudhyar’s articles. The 
 
 ## Progressed lunation timeline
 
-`rudhyar_progressed_lunation_cycle(natal_jd_ut1, start_age_years, end_age_years)` finds all eight phase events of the **progressed Moon relative to the progressed Sun**. The interval includes its start and excludes its end. A preceding New Moon provides context when the interval begins during a cycle. It can precede birth when it anchors the initial cycle.
+`rudhyar_progressed_lunation_cycle(natal_jd_ut1, start_age_years, end_age_years)` finds all eight phase events of the **progressed Moon relative to the progressed Sun**. The interval includes its start and excludes its end. Rational age cutoffs are compared exactly and returned as fractions when a float would lose precision. A preceding New Moon provides context when the interval begins during a cycle. It can precede birth when it anchors the initial cycle. The search reads up to the requested end and uses the prior lunation for context.
 
-The event carries the UT1 bracket, directed angular residual, and two distinct epochs. The ephemeris epoch is the actual Sun–Moon event. Its number of days since birth is the symbolic age in years. The life epoch is the natal JD UT1 plus that age times the year length in Moira’s `ProgressionTimeKeyPolicy`. The default tropical year is 365.24219 days. [Rudhyar’s progression method](https://www.khaldea.com/rudhyar/astroarticles/progressedlunationcharts.php)
+The event carries the UT1 bracket, directed angular residual, and two distinct epochs. The ephemeris epoch is the first representable JD UT1 at or after the Sun–Moon crossing. When the crossing falls between adjacent floats, the event uses the upper one and preserves both bracket ends. Its number of days since birth is the symbolic age in years. The life epoch is the natal JD UT1 plus that age times the year length in Moira’s `ProgressionTimeKeyPolicy`. The default tropical year is 365.24219 days. [Rudhyar’s progression method](https://www.khaldea.com/rudhyar/astroarticles/progressedlunationcharts.php)
 
-`rudhyar_progressed_new_moon_chart(event, latitude, longitude, house_system=...)` casts a located chart at the event’s **ephemeris** epoch, including a New Moon at age zero. Supply the person’s location on that childhood day. Use the chosen source’s house system for a reproduction. The engine default for ordinary charts is Placidus.
+`rudhyar_progressed_new_moon_chart(event, latitude, longitude, house_system=...)` casts a located chart at the event’s **ephemeris** epoch, including a New Moon at age zero. Use the reader that produced the event so the chart and event positions agree. Supply the person’s location on that childhood day. Use the chosen source’s house system for a reproduction. The engine default for ordinary charts is Placidus.
 
 ## New Moon Before Birth
 
-`rudhyar_prenatal_new_moon_chart(natal_jd_ut1)` finds the strictly preceding conjunction and calculates the planets at that event. The conjunction longitude sets symbolic cusp I and each succeeding cusp advances 30°. Both luminaries occupy cusp I, with their raw calculated positions preserved alongside the event search evidence. Other planets exactly on a cusp enter the house that begins there. [Rudhyar’s prenatal chart instructions](https://www.khaldea.com/rudhyar/astroarticles/newmoonbeforebirth.php)
+`rudhyar_prenatal_new_moon_chart(natal_jd_ut1)` finds the strictly preceding conjunction using the same UT1 event rule as the progressed timeline. At the reported conjunction epoch, birth belongs to the new cycle and the prenatal chart uses the previous New Moon. The conjunction longitude sets symbolic cusp I and each succeeding cusp advances 30°. Both luminaries occupy cusp I, with their raw calculated positions preserved alongside the event search evidence. Other planets exactly on a cusp enter the house that begins there. [Rudhyar’s prenatal chart instructions](https://www.khaldea.com/rudhyar/astroarticles/newmoonbeforebirth.php)
+
+Set `MOIRA_KERNEL_PATH` to the path of your installed DE441 kernel to run this example.
 
 ```python
+from os import environ
+
 from moira import (
     HouseSystem,
     RudhyarLunationPhase,
@@ -28,15 +32,17 @@ from moira import (
     rudhyar_progressed_lunation_cycle,
     rudhyar_progressed_new_moon_chart,
 )
+from moira.spk_reader import SpkReader
 
 natal_jd = julian_day(1882, 1, 31, 1.75)
 natal_type = rudhyar_lunation_type(310.0, 340.0)
-timeline = rudhyar_progressed_lunation_cycle(natal_jd, 0, 60)
-new_moon = next(event for event in timeline.events if event.phase is RudhyarLunationPhase.NEW_MOON)
-located = rudhyar_progressed_new_moon_chart(
-    new_moon, 41.781, -73.933, house_system=HouseSystem.CAMPANUS,
-)
-prenatal = rudhyar_prenatal_new_moon_chart(natal_jd)
+with SpkReader(environ["MOIRA_KERNEL_PATH"]) as reader:
+    timeline = rudhyar_progressed_lunation_cycle(natal_jd, 0, 60, reader=reader)
+    new_moon = next(event for event in timeline.events if event.phase is RudhyarLunationPhase.NEW_MOON)
+    located = rudhyar_progressed_new_moon_chart(
+        new_moon, 41.781, -73.933, house_system=HouseSystem.CAMPANUS, reader=reader,
+    )
+    prenatal = rudhyar_prenatal_new_moon_chart(natal_jd, reader=reader)
 ```
 
 ## Historical verification
@@ -45,3 +51,4 @@ prenatal = rudhyar_prenatal_new_moon_chart(natal_jd)
 - **Roosevelt’s progressed New Moons.** The article gives February 17 at 9:50 p.m. and March 19 at 7:17 a.m. in 1882. Interpreting these as EST, DE441 gives February 18 at 02:49:58 and March 19 at 12:17:35 UT1. These are within one minute of the article and three seconds of the archive redraws. The 1959 text names Hyde Park. The 2002 redraws specify New Hyde Park, EST, and Campanus. The Hyde Park replay reproduces the tested sign and house placements from the article. Approximate New Hyde Park coordinates reproduce the two redraws’ Ascendants and Midheavens within 1′. [1959 article](https://www.khaldea.com/rudhyar/astroarticles/progressedlunationcharts.php) · [First redraw](https://khaldea.com/charts/fdr1stprognewmoon.shtml) · [Second redraw](https://khaldea.com/charts/fdr2ndprognewmoon.shtml)
 - **Roosevelt’s symbolic dates.** Using the published approximate birth time of 8:45 p.m. as EST, Moira’s day-for-year key maps the events to February 16, 1900 and July 10, 1929 UT1. Rudhyar gives mid-January 1900 and early July 1929. The ephemeris and life epochs remain separately inspectable.
 - **Prenatal charts.** The DE441 events agree within 1′ with Rudhyar’s published conjunction degrees for Sri Aurobindo (August 4, 1872, about 12°15′ Leo) and Alexander Graham Bell (February 15, 1847, about 26°13′ Aquarius). Bell’s birth followed a later Full Moon. The calculation selects the preceding New Moon and places its longitude at cusp I. [Rudhyar’s examples](https://www.khaldea.com/rudhyar/astroarticles/newmoonbeforebirth.php)
+- **Alice Bailey’s prenatal New Moon.** The archived article gives 1860. Bailey gives 1880 in her autobiography. Using June 16, 1880, DE441 places the June 7 conjunction at 17°26′38″ Gemini, about 4′22″ earlier in longitude than the article’s 17°31′. [Rudhyar’s example](https://www.khaldea.com/rudhyar/astroarticles/newmoonbeforebirth.php) · [Bailey’s autobiography](https://www.lucistrust.org/it/online_books/the_unfinished_autobiography_obooks/chapter_i_part1)

@@ -1,6 +1,7 @@
 """Rudhyar source examples checked with the serving DE441 kernel."""
 
-from math import remainder
+from dataclasses import replace
+from math import inf, nextafter, remainder
 
 import pytest
 
@@ -81,7 +82,10 @@ def test_roosevelt_progressed_lunations_and_located_charts(planetary_reader):
     assert assign_house(first_hyde.planets[Body.SUN].longitude, first_hyde.houses).house == 5
     assert assign_house(first_hyde.planets[Body.MARS].longitude, first_hyde.houses).house == 9
     assert assign_house(first_hyde.planets[Body.PLUTO].longitude, first_hyde.houses).house == 8
+    assert assign_house(first_hyde.planets[Body.URANUS].longitude, first_hyde.houses).house == 11
     assert 29 <= second_hyde.houses.asc < 30  # Last degree of Aries
+    assert assign_house(second_hyde.planets[Body.SUN].longitude, second_hyde.houses).house == 12
+    assert assign_house(second_hyde.planets[Body.URANUS].longitude, second_hyde.houses).house == 6
     for body in (Body.JUPITER, Body.SATURN, Body.NEPTUNE, Body.PLUTO):
         assert 30 <= second_hyde.planets[body].longitude < 60
         assert assign_house(second_hyde.planets[body].longitude, second_hyde.houses).house == 1
@@ -99,6 +103,57 @@ def test_roosevelt_progressed_lunations_and_located_charts(planetary_reader):
         assert relocated.planets[Body.SUN].longitude == event.sun_longitude_deg
         assert relocated.houses.asc == pytest.approx(asc, abs=1 / 60)
         assert relocated.houses.mc == pytest.approx(mc, abs=1 / 60)
+
+
+def test_progressed_and_prenatal_share_roosevelt_conjunction_cutoff(planetary_reader):
+    natal = julian_day(1882, 1, 31, 1.75)
+    timeline = rudhyar_progressed_lunation_cycle(natal, 0, 60, reader=planetary_reader)
+    first, second = [event for event in timeline.events if event.target_elongation_deg == 0]
+    lower, crossing = second.bracket_ut1
+    assert nextafter(lower, inf) == crossing == second.ephemeris_jd_ut1
+    at_crossing = rudhyar_progressed_lunation_cycle(crossing, 0, 0.01, reader=planetary_reader)
+    (age_zero,) = at_crossing.events
+    assert age_zero.age_years == 0.0
+    assert age_zero.bracket_ut1 == second.bracket_ut1
+    for reference, expected in (
+        (lower, first),
+        (crossing, first),
+        (nextafter(crossing, inf), second),
+    ):
+        prenatal = rudhyar_prenatal_new_moon_chart(reference, reader=planetary_reader)
+        truth = prenatal.conjunction.search_truth
+        assert prenatal.conjunction.jd_ut == expected.ephemeris_jd_ut1 < reference
+        assert (truth.bracket_start_jd_ut, truth.bracket_end_jd_ut) == expected.bracket_ut1
+
+
+def test_progressed_chart_checks_actual_conjunction_and_event_receipt(planetary_reader):
+    natal = julian_day(1882, 1, 31, 1.75)
+    timeline = rudhyar_progressed_lunation_cycle(natal, 0, 20, reader=planetary_reader)
+    event = next(event for event in timeline.events if event.target_elongation_deg == 0)
+    wrong_epoch = event.ephemeris_jd_ut1 + 14
+    with pytest.raises(ValueError, match="chart epoch does not contain a New Moon"):
+        rudhyar_progressed_new_moon_chart(
+            replace(event, ephemeris_jd_ut1=wrong_epoch, bracket_ut1=(wrong_epoch, wrong_epoch)),
+            41.781, -73.933, reader=planetary_reader,
+        )
+    with pytest.raises(ValueError, match="luminary positions or residual"):
+        rudhyar_progressed_new_moon_chart(
+            replace(event, residual_deg=1.0), 41.781, -73.933, reader=planetary_reader,
+        )
+
+    # A receipt from the original closest-endpoint policy may use the lower JD.
+    lower, upper = event.bracket_ut1
+    assert lower < upper
+    planets = all_planets_at(lower, bodies=(Body.SUN, Body.MOON), reader=planetary_reader)
+    sun, moon = planets[Body.SUN].longitude, planets[Body.MOON].longitude
+    legacy_event = replace(
+        event, ephemeris_jd_ut1=lower, age_years=lower - natal,
+        life_jd_ut1=natal + (lower - natal) * timeline.time_key.tropical_year_days,
+        sun_longitude_deg=sun, moon_longitude_deg=moon, residual_deg=remainder(moon - sun, 360),
+    )
+    assert rudhyar_progressed_new_moon_chart(
+        legacy_event, 41.781, -73.933, reader=planetary_reader,
+    ).chart.jd_ut == lower
 
 
 @pytest.mark.parametrize(
@@ -126,3 +181,12 @@ def test_published_prenatal_new_moons(birth_date, new_moon_date, longitude, plan
     placements = {position.body: position for position in result.positions}
     assert placements[Body.SUN].house == placements[Body.MOON].house == 1
     assert abs(remainder(placements[Body.MOON].longitude_deg - result.conjunction_longitude_deg, 360)) < 1e-5
+
+
+def test_bailey_prenatal_example_with_autobiographical_birth_year(planetary_reader):
+    result = rudhyar_prenatal_new_moon_chart(julian_day(1880, 6, 16, 12), reader=planetary_reader)
+    assert julian_day(1880, 6, 7) <= result.conjunction.jd_ut < julian_day(1880, 6, 8)
+    published_longitude = _dms(77, 31)
+    assert published_longitude - result.conjunction_longitude_deg == pytest.approx(
+        _dms(0, 4, 22), abs=1 / 3600,
+    )
