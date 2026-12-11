@@ -74,8 +74,10 @@ mean_node(jd_ut, *, nutation=True)
 true_node(jd_ut)    NodeData for the true (osculating) ascending node;
                     speed is dλ/dt of that longitude and can change sign.
 mean_lilith(jd_ut, *, nutation=True)
-    NodeData for IERS 2003 mean lunar apogee (F+Ω−l+180°) in an
-    explicit mean- or true-equinox-of-date frame.
+    NodeData for the IERS 2003 mean lunar apogee projected onto the
+    ecliptic with Simon et al. (1994) mean inclination. The selected
+    equinox is true by default or mean with nutation=False. The speed
+    differentiates the projection and excludes the nutation derivative.
 true_lilith(jd_ut)  NodeData for true Lilith (osculating apogee);
                     speed is dλ/dt of that longitude and can change sign.
 

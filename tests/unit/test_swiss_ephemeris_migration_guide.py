@@ -73,9 +73,9 @@ def test_guide_states_swiss_digits_are_not_a_target() -> None:
 
     assert "Why a Swiss number is not a Moira number" in text
     assert "does not treat Swiss digits as a target" in text
-    assert "4–7′" in text
-    assert "IERS 2003 **secular** mean apogee" in text
-    assert "ELP **hybrid**" in text
+    assert "IERS 2003 mean lunar apogee projected onto the ecliptic" in text
+    assert "5.15668983° − (0.00008″ × T)" in text
+    assert "The missing ecliptic projection accounted for most of the 4–7′" in text
     assert "SE_MEAN_APOG` → `Body.LILITH` is a **policy translation**" in text
 
 

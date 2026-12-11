@@ -1,4 +1,4 @@
-"""Authority checks for mean lunar node clocks, frame and longitude."""
+"""Authority checks for mean lunar node and apogee longitudes and rates."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import math
 
 import pytest
 
-from moira.julian import centuries_from_j2000, jd_from_datetime, tt_to_ut, ut_to_tt
+from moira.julian import centuries_from_j2000, jd_from_datetime, tt_to_ut, ut_to_tt, utc_to_ut1
 from moira.nodes import mean_lilith, mean_node
 from moira.obliquity import nutation
 
@@ -157,48 +157,77 @@ def test_mean_lilith_uses_the_same_explicit_equinox_policy(jd_ut: float) -> None
     assert mean_lilith(jd_ut).longitude == true_longitude
 
 
-@pytest.mark.parametrize(
-    "jd_tt",
-    [
-        pytest.param(2314654.0, id="1625"),
-        pytest.param(2450333.25, id="1996"),
-        pytest.param(2451545.0, id="j2000"),
-        pytest.param(2461199.9375, id="2026"),
-    ],
-)
-def test_mean_lilith_mean_equinox_matches_iers_erfa(jd_tt: float) -> None:
-    """Authority validation against ERFA IERS 2003 F + Ω − l + 180°."""
-    jd_ut = tt_to_ut(jd_tt)
-    T = centuries_from_j2000(jd_tt)
-    expected = (
-        math.degrees(erfa.faf03(T) + erfa.faom03(T) - erfa.fal03(T)) + 180.0
-    ) % 360.0
-
-    actual = mean_lilith(jd_ut, nutation=False).longitude
-
-    assert abs(_angular_difference_arcsec(actual, expected)) < 1.0e-5
-
-
-@pytest.mark.parametrize(
-    "jd_ut",
-    [
-        pytest.param(2439528.1944444445, id="1967"),
-        pytest.param(2451545.0, id="j2000"),
-        pytest.param(2461199.9375, id="2026"),
-    ],
-)
-def test_mean_lilith_speed_matches_mean_equinox_polynomial_rate(jd_ut: float) -> None:
-    """The reported speed is the derivative of the governing mean argument."""
-    step_days = 0.01
-    before = mean_lilith(jd_ut - step_days, nutation=False).longitude
-    after = mean_lilith(jd_ut + step_days, nutation=False).longitude
-    finite_difference = (
-        ((after - before + 180.0) % 360.0 - 180.0) / (2.0 * step_days)
+def _simon_apogee_ecliptic_longitude(jd_tt: float) -> float:
+    """Construct the apsidal vector in an orthonormal basis of the mean orbit."""
+    t = (jd_tt - 2451545.0) / 36525.0
+    # Simon et al. (1994), p. 670, section 3.4(b.3), mean ecliptic of date.
+    inclination = math.radians(5.15668983 - 0.00008 * t / 3600.0)
+    node = erfa.faom03(t)
+    argument_of_apogee = erfa.faf03(t) - erfa.fal03(t) + math.pi
+    ascending = (math.cos(node), math.sin(node), 0.0)
+    pole = (
+        math.sin(inclination) * math.sin(node),
+        -math.sin(inclination) * math.cos(node),
+        math.cos(inclination),
     )
+    transverse = erfa.pxp(pole, ascending)
+    along_ascending = math.cos(argument_of_apogee)
+    along_transverse = math.sin(argument_of_apogee)
+    x, y, _z = (
+        along_ascending * a + along_transverse * b for a, b in zip(ascending, transverse)
+    )
+    return math.degrees(math.atan2(y, x)) % 360.0
 
-    actual = mean_lilith(jd_ut, nutation=False)
 
-    assert actual.speed == pytest.approx(finite_difference, abs=2.0e-9)
+_MEAN_LILITH_TT_EPOCHS = [
+    pytest.param(1538803.5, id="500-bce"),
+    pytest.param(2314654.0, id="1625"),
+    pytest.param(2450333.25, id="1996"),
+    pytest.param(2451545.0, id="j2000"),
+    pytest.param(2452412.17, id="longitude-wrap"),
+    pytest.param(2461199.9375, id="2026"),
+]
+
+
+@pytest.mark.parametrize("jd_tt", _MEAN_LILITH_TT_EPOCHS)
+@pytest.mark.parametrize("apply_nutation", [False, True], ids=["mean-equinox", "true-equinox"])
+def test_mean_lilith_matches_vector_projection(jd_tt: float, apply_nutation: bool) -> None:
+    """The ecliptic azimuth follows the Simon inclination and IERS orbital arguments."""
+    jd_ut = tt_to_ut(jd_tt)
+    expected = _simon_apogee_ecliptic_longitude(jd_tt)
+    tolerance_arcsec = 1.0e-5
+    if apply_nutation:
+        delta_psi, _ = erfa.nut06a(2451545.0, jd_tt - 2451545.0)
+        expected = (expected + math.degrees(delta_psi)) % 360.0
+        # The installed IAU 2000A series uses the tolerance of the ERFA frame tests.
+        tolerance_arcsec = 1.0e-3
+
+    actual = mean_lilith(jd_ut, nutation=apply_nutation).longitude
+
+    assert 0.0 <= actual < 360.0
+    assert abs(_angular_difference_arcsec(actual, expected)) < tolerance_arcsec
+
+
+@pytest.mark.parametrize("jd_tt", _MEAN_LILITH_TT_EPOCHS)
+@pytest.mark.parametrize("apply_nutation", [False, True], ids=["mean-equinox", "true-equinox"])
+def test_mean_lilith_speed_matches_vector_projection_rate(jd_tt: float, apply_nutation: bool) -> None:
+    """Both speed modes report the mean projected rate in degrees per TT day."""
+    # The fourth-order stencil allows wider steps to limit roundoff in the
+    # far-past ERFA arguments. Each arc is unwrapped across the 0-degree seam.
+    step_days = 2.0
+    inner_arc = _angular_difference_arcsec(
+        _simon_apogee_ecliptic_longitude(jd_tt + step_days),
+        _simon_apogee_ecliptic_longitude(jd_tt - step_days),
+    )
+    outer_arc = _angular_difference_arcsec(
+        _simon_apogee_ecliptic_longitude(jd_tt + 2.0 * step_days),
+        _simon_apogee_ecliptic_longitude(jd_tt - 2.0 * step_days),
+    )
+    expected = (8.0 * inner_arc - outer_arc) / (3600.0 * 12.0 * step_days)
+
+    actual = mean_lilith(tt_to_ut(jd_tt), nutation=apply_nutation).speed
+
+    assert actual == pytest.approx(expected, rel=0.0, abs=2.0e-9)
 
 
 @pytest.mark.parametrize(
@@ -216,7 +245,7 @@ def test_mean_lilith_speed_matches_mean_equinox_polynomial_rate(jd_ut: float) ->
         ),
     ],
 )
-def test_mean_lilith_swiss_mean_apog_residual_is_a_series_difference(
+def test_projected_mean_lilith_is_corroborated_by_issue_18_swiss_fixture(
     when: datetime,
     swiss_mean_apog: float,
 ) -> None:
@@ -224,12 +253,9 @@ def test_mean_lilith_swiss_mean_apog_residual_is_a_series_difference(
 
     Provenance: GitHub TheDaniel166/moira#18, pyswisseph 2.10.3.2
     ``swe.calc_ut(..., swe.MEAN_APOG)`` on the reporter's UTC instants.
-    Swiss ``SE_MEAN_APOG`` keeps ELP periodic terms inside a quantity
-    still labelled mean. Moira's ``Body.LILITH`` is the IERS secular
-    mean. The ±10′ band admits that known series difference. Shrinking
-    the band toward Swiss digits is out of scope.
+    The fixture is rounded and the two implementations use different mean
+    elements. The vector projection tests above validate Moira's model.
     """
-    actual = mean_lilith(jd_from_datetime(when)).longitude
-    residual_arcmin = abs(_angular_difference_arcsec(actual, swiss_mean_apog)) / 60.0
-
-    assert residual_arcmin < 10.0
+    jd_ut = utc_to_ut1(jd_from_datetime(when))
+    actual = mean_lilith(jd_ut).longitude
+    assert abs(_angular_difference_arcsec(actual, swiss_mean_apog)) < 5.0

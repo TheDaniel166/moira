@@ -205,18 +205,14 @@ def test_chart_reduction_route_exposes_pipeline_truth(
         "iers_2003_mean_node_solution"
         in body["reduction"]["node_reductions"]["Mean Node"]["stage_sequence"]
     )
-    assert (
-        "iau_2000a_nutation_in_longitude"
-        in body["reduction"]["node_reductions"]["Lilith"]["stage_sequence"]
-    )
-    assert (
-        "iers_2003_mean_apogee_solution"
-        in body["reduction"]["node_reductions"]["Lilith"]["stage_sequence"]
-    )
-    assert (
-        "analytical_apogee_solution"
-        not in body["reduction"]["node_reductions"]["Lilith"]["stage_sequence"]
-    )
+    lilith_stages = body["reduction"]["node_reductions"]["Lilith"]["stage_sequence"]
+    projection_index = lilith_stages.index("ecliptic_projection")
+    assert lilith_stages[projection_index - 1:projection_index + 2] == [
+        "iers_2003_mean_apogee_solution",
+        "ecliptic_projection",
+        "iau_2000a_nutation_in_longitude",
+    ]
+    assert "analytical_apogee_solution" not in lilith_stages
     assert body["reduction"]["node_reductions"]["Lilith"]["source_surface"] == (
         "moira.mean_lilith"
     )

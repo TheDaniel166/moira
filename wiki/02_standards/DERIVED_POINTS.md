@@ -49,9 +49,10 @@ The result is a symbolic longitude derived from those positions.
 
 `mean_priapus(jd_ut, nutation=True)` is the exact antipode of
 `moira.nodes.mean_lilith()` in the same selected frame. The default frame is
-true ecliptic/equinox of date; `nutation=False` selects mean ecliptic/equinox of
-date. The inherited IERS polynomial speed **excludes the nutation derivative**
-even in the true frame. The result makes that limitation explicit.
+true ecliptic and equinox of date. `nutation=False` selects the mean equinox
+of date. The inherited speed is the derivative of the projected mean
+longitude using Simon's inclination. It **excludes the nutation derivative**
+in both equinox modes.
 
 `osculating_priapus(jd_ut, reader=...)` is the exact antipode of
 `moira.nodes.true_lilith_with_truth()`. It retains the signed speed and the

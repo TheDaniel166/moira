@@ -55,7 +55,7 @@ def derived_point_catalog() -> tuple[DerivedPointDefinition, ...]:
         DerivedPointDefinition(
             "mean_priapus", "Mean Priapus", "mean_lunar_perigee",
             "Antipode of Moira mean lunar apogee in the same selected frame.",
-            False, "moira.nodes.mean_lilith; IERS Conventions 2003 section 5.7.2",
+            False, "moira.nodes.mean_lilith, IERS Conventions 2003 §5.8.2 and Simon et al. (1994) §3.4(b.3)",
         ),
         DerivedPointDefinition(
             "osculating_priapus", "Osculating Priapus", "osculating_lunar_perigee",
@@ -197,8 +197,8 @@ def baker_vulcan_at(
 def mean_priapus(jd_ut: float, *, nutation: bool = True) -> PriapusPoint:
     """Return the mean lunar perigee, exactly opposite the selected mean apogee.
 
-    The inherited IERS polynomial speed excludes the derivative of nutation,
-    even when nutation=True. This is not Selena or interpolated/natural Priapus.
+    The inherited projected longitude speed excludes the derivative of
+    nutation, even when nutation=True.
     """
     epoch = _finite_real(jd_ut, "jd_ut")
     if not isinstance(nutation, bool):
@@ -210,7 +210,7 @@ def mean_priapus(jd_ut: float, *, nutation: bool = True) -> PriapusPoint:
         jd_ut=epoch, epoch_tt=ut_to_tt(epoch),
         frame=("true_ecliptic_and_equinox_of_date" if nutation
                else "mean_ecliptic_and_equinox_of_date"),
-        speed_method="IERS_mean_apogee_polynomial_excluding_nutation_derivative",
+        speed_method="IERS_Simon_projected_mean_apogee_excluding_nutation_derivative",
         source_apogee_longitude=apogee.longitude, source_apogee_truth=None,
     )
 

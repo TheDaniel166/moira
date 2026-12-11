@@ -64,7 +64,7 @@ def test_mean_perigee_remains_antipodal_in_selected_frame(jd, nutation):
     apogee = mean_lilith(jd, nutation=nutation)
     assert (result.longitude - apogee.longitude) % 360 == pytest.approx(180)
     assert result.speed == apogee.speed
-    assert "excluding_nutation_derivative" in result.speed_method
+    assert result.speed_method == "IERS_Simon_projected_mean_apogee_excluding_nutation_derivative"
     assert result.source_apogee_truth is None
     assert result.frame.startswith("true_" if nutation else "mean_")
 

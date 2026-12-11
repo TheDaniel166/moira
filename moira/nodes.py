@@ -373,32 +373,31 @@ def _true_node_longitude(reader: KernelReader, jd_tt: float) -> float:
 
 def mean_lilith(jd_ut: float, *, nutation: bool = True) -> NodeData:
     """
-    Compute Mean Black Moon Lilith from the IERS 2003 mean lunar
-    apogee ``F + Ω − l + 180°``.
+    Compute the ecliptic longitude of the secular mean lunar apogee.
+
+    The IERS Conventions (2003), §5.8.2 Eq. (40), give the arguments for
+    the node-relative orbital angle ``F − l + 180°``. Project that direction
+    using the mean inclination of date from Simon et al. (1994), §3.4(b.3),
+    p. 670, and add the ecliptic longitude of the ascending node. Use TT
+    Julian centuries for the mean elements.
 
     ``mean`` describes the averaged apogee solution, independently of
     the output frame. By default, nutation in longitude is applied so
     the result is expressed in the true ecliptic and equinox of date,
     matching Moira's default planetary and chart longitudes. Set
-    ``nutation=False`` to obtain the raw IERS mean-ecliptic and
-    mean-equinox-of-date longitude.
-
-    The expression reuses Moira's admitted IAU 2000A fundamental
-    arguments rather than a second Meeus polynomial. TT is used in
-    place of TDB as permitted by IERS Conventions (2003), section
-    5.7.2.
+    ``nutation=False`` to obtain the projected mean-equinox-of-date longitude.
 
     Args:
         jd_ut: Julian Day in Universal Time (UT1).
         nutation: If ``True`` (default), add IAU 2000A nutation in
             longitude to express the mean apogee in the true equinox
-            of date. If ``False``, return the raw mean-equinox-of-date
+            of date. If ``False``, return the projected mean-equinox-of-date
             longitude.
 
     Returns:
         NodeData vessel with name="Lilith", tropical longitude in
-        degrees [0, 360), and the mean IERS polynomial rate in
-        degrees/day (direct). The speed excludes the short-period
+        degrees [0, 360), and the derivative of the projected mean longitude
+        in degrees per TT day. The speed excludes the short-period
         derivative of nutation even when ``nutation=True``.
 
     Raises:
@@ -412,11 +411,18 @@ def mean_lilith(jd_ut: float, *, nutation: bool = True) -> NodeData:
     jd_tt = ut_to_tt(jd_ut)
     T = centuries_from_j2000(jd_tt)
 
-    l, _lp, F, _D, Om = _fundamental_args(T)[:5]
-    lon = normalize_degrees((F + Om - l) * RAD2DEG + 180.0)
+    lunar_anomaly, _, lunar_argument_of_latitude, _, ascending_node = _fundamental_args(T)[:5]
+    # Simon et al. (1994), §3.4(b.3), mean ecliptic and equinox of date.
+    inclination_rate_arcsec_per_century = -0.00008
+    inclination = (5.15668983 + inclination_rate_arcsec_per_century * T / 3600.0) * DEG2RAD
+    sin_i, cos_i = math.sin(inclination), math.cos(inclination)
+    u = lunar_argument_of_latitude - lunar_anomaly + math.pi
+    sin_u, cos_u = math.sin(u), math.cos(u)
+    x, y = cos_u, cos_i * sin_u  # Ecliptic components in the node-aligned basis.
+    lon = (ascending_node + math.atan2(y, x)) * RAD2DEG
     if nutation:
         dpsi_deg, _ = _nutation(jd_tt)
-        lon = normalize_degrees(lon + dpsi_deg)
+        lon += dpsi_deg
 
     l_rate_arcsec_per_century = (
         1717915923.2178
@@ -436,13 +442,14 @@ def mean_lilith(jd_ut: float, *, nutation: bool = True) -> NodeData:
         + 3.0 * 0.007702 * T**2
         - 4.0 * 0.00005939 * T**3
     )
-    speed = (
-        f_rate_arcsec_per_century
-        + omega_rate_arcsec_per_century
-        - l_rate_arcsec_per_century
-    ) / (3600.0 * 36525.0)
+    u_rate_arcsec_per_century = f_rate_arcsec_per_century - l_rate_arcsec_per_century
+    # Differentiate atan2(y, x), including the secular change in inclination.
+    projected_rate_arcsec_per_century = (
+        cos_i * u_rate_arcsec_per_century - sin_i * sin_u * cos_u * inclination_rate_arcsec_per_century
+    ) / (x * x + y * y)
+    speed = (omega_rate_arcsec_per_century + projected_rate_arcsec_per_century) / (3600.0 * 36525.0)
 
-    return NodeData(name="Lilith", longitude=lon, speed=speed)
+    return NodeData(name="Lilith", longitude=normalize_degrees(lon), speed=speed)
 
 
 # ---------------------------------------------------------------------------

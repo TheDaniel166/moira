@@ -77,6 +77,7 @@ _MEAN_LILITH_STAGE_SEQUENCE = [
     "datetime_to_jd",
     "ut_to_tt",
     "iers_2003_mean_apogee_solution",
+    "ecliptic_projection",
     "iau_2000a_nutation_in_longitude",
     "true_equinox_of_date_longitude",
     "lilith_vessel_materialization",

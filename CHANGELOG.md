@@ -17,6 +17,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   placements, sign boundaries, and planet-specific aspect evidence.
   [Rules and worked examples](wiki/02_standards/HUBER_BACKEND_STANDARD.md#derived-charts)
 
+### Fixed
+
+- Mean Lilith now projects the IERS mean lunar apogee onto the ecliptic
+  using Simon et al. (1994) mean inclination. Its speed is the derivative
+  of the projected longitude, excluding the nutation derivative in both
+  equinox modes. Recalculate saved Mean Lilith positions and speeds when
+  you need results from the corrected model.
+  [Issue #31](https://github.com/TheDaniel166/moira/issues/31)
+
 ## [7.0.0] - 2026-12-01
 
 ### Added

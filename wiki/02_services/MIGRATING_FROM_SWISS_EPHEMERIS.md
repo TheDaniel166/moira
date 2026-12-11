@@ -49,23 +49,24 @@ Worked example — Black Moon Lilith, the comparison that shows up first:
 | Label | Engine | What the number actually is | Typical residual vs the other engine |
 | --- | --- | --- | --- |
 | Mean Node | Moira `Body.MEAN_NODE` and Swiss `SE_MEAN_NODE` | Same IERS/ELP secular node | ~0.0000° on modern dates |
-| Mean Lilith | Moira `Body.LILITH` | IERS 2003 **secular** mean apogee `F + Ω − l + 180°` | — |
-| Mean Lilith | Swiss `SE_MEAN_APOG` | ELP **hybrid**: a mean plus selected periodic terms still labelled “mean” | **4–7′**, sign flips with date |
+| Mean Lilith | Moira `Body.LILITH` | IERS 2003 mean lunar apogee projected onto the ecliptic using Simon et al. (1994) mean inclination | Depends on epoch and model |
+| Mean Lilith | Swiss `SE_MEAN_APOG` | Swiss mean lunar apogee projected onto the ecliptic using its own lunar model | Depends on epoch and model |
 | True Lilith | Moira `Body.TRUE_LILITH` and Swiss `SE_OSCU_APOG` | Osculating DE apogee | ~1′ |
 
-The 4–7′ Mean Lilith gap is therefore **expected**. It is not a frame
-bug, not a nutation miss, and not a 6.2.x regression. 5.2.2 upgraded
-the Mean Lilith *frame* (true equinox of date). 6.2.2 binds the
-*series* to IERS. IERS versus the previous Meeus polynomial is
-sub-arcsecond on 1955–2010 dates. Neither step can cancel Swiss’s
-periodic terms, because those terms are not in Moira’s mean.
+The missing ecliptic projection accounted for most of the 4–7′
+discrepancy reported for earlier Moira versions. The corrected
+calculation uses the IERS 2003 lunar arguments with the inclination
+`i = 5.15668983° − (0.00008″ × T)` from Simon et al. (1994), with `T`
+in TT Julian centuries from J2000. Moira applies IAU 2000A nutation
+in longitude by default. The reported speed differentiates the
+projected longitude and excludes the nutation derivative in both modes.
+[Issue #31](https://github.com/TheDaniel166/moira/issues/31) · [IERS 2003, Eq. 40](https://iers-conventions.obspm.fr/archive/2003/tn32.pdf#page=48) · [Simon et al. 1994, §3.4(b.3)](https://articles.adsabs.harvard.edu/pdf/1994A%26A...282..663S#page=8)
 
-`SE_MEAN_APOG` → `Body.LILITH` is a **policy translation**: same
-intent (mean apogee), different object. Adapters that assert
-arcsecond or arcminute parity against `swe.MEAN_APOG` are testing
-the wrong contract. Interpolated Swiss apogees (`INTP_APOG`,
-`INTP_PERG`) have no public Moira equivalent; do not invent one to
-close a Swiss table.
+`SE_MEAN_APOG` → `Body.LILITH` is a **policy translation** for the
+mean-apogee calculation. Each engine uses its own lunar model. Use
+the stated model and equinox when interpreting numerical comparisons.
+Interpolated Swiss apogees (`INTP_APOG`, `INTP_PERG`) have no public
+Moira equivalent. [Swiss Ephemeris 3, §8.8.1](https://www.astro.com/swisseph/swisseph3.pdf?v=261204.htm#page=87)
 
 ## 1. The shortest safe path
 
@@ -346,15 +347,12 @@ Use `Body` constants at application boundaries:
 | `SE_MERCURY` … `SE_PLUTO` | matching `Body` constant |
 | `SE_MEAN_NODE` | `Body.MEAN_NODE` |
 | `SE_TRUE_NODE` | `Body.TRUE_NODE` |
-| `SE_MEAN_APOG` | `Body.LILITH` (intent only — IERS secular mean, not Swiss ELP hybrid; expect 4–7′) |
+| `SE_MEAN_APOG` | `Body.LILITH` (policy translation using Moira's projected IERS mean apogee) |
 | `SE_OSCU_APOG` | `Body.TRUE_LILITH` (osculating DE; the close numerical match) |
 | `SE_CHIRON` | `Body.CHIRON` (included in the wheel catalog) |
 
-`SE_MEAN_APOG` → `Body.LILITH` is the mean-apogee **intent**, not a
-digit-for-digit identity. The 4–7′ residual is the documented series
-difference in
+For the Mean Lilith calculation and comparison, see
 [Why a Swiss number is not a Moira number](#why-a-swiss-number-is-not-a-moira-number).
-Do not close it in an adapter.
 
 `Body.ALL_PLANETS` is the ten-planet set and excludes Earth and the node
 points. `Body.ALL_POINTS` includes the node/Lilith point set. Make the desired
