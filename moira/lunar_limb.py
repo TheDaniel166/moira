@@ -158,7 +158,7 @@ class LunarLimbProfileError(RuntimeError):
 
 
 class LunarLimbProfileCoverageError(LunarLimbProfileError):
-    """The immutable profile does not cover a requested epoch or limb angle."""
+    """The available terrain or profile does not cover a requested epoch or limb angle."""
 
 
 class LunarLimbResourceError(LunarLimbProfileError):
@@ -3035,6 +3035,26 @@ def build_lola_rdr_lunar_limb_event_profile(
 
 
 
+def _scalar_limb_intersection_km(
+    points: Sequence["moira_native.Point2D"], position_angle_deg: float,
+) -> float:
+    """Require a measured point on the ray or a chord crossing it."""
+    hull = moira_native.convex_hull_2d(points)
+    # A miss must never masquerade as the radius of the reference sphere.
+    radius = moira_native.ray_hull_intersection(hull, position_angle_deg, -1.0)
+    # Parallel edges and singleton hulls have no transverse intersection.
+    # Allow only floating-point roundoff in testing a measured ray direction.
+    for point in hull:
+        angle = math.degrees(math.atan2(point.x, point.y))
+        if abs(math.remainder(angle - position_angle_deg, 360.0)) <= 1.0e-12:
+            radius = max(radius, math.hypot(point.x, point.y))
+    if not math.isfinite(radius) or radius <= 0.0:
+        raise LunarLimbProfileCoverageError(
+            f"LOLA terrain does not cover position angle {position_angle_deg} degrees"
+        )
+    return radius
+
+
 def _sample_lola_limb_elevation_m(
     lon_deg: float,
     lat_deg: float,
@@ -3058,9 +3078,6 @@ def _sample_lola_limb_elevation_m(
         query_half_width_km,
     )
         
-    if not all_east:
-        return 0.0
-        
     # 3. Global Binning
     bins = moira_native.bin_by_position_angle(all_pa, position_angle_deg, _LIMB_BIN_WIDTH_DEG)
     
@@ -3078,12 +3095,8 @@ def _sample_lola_limb_elevation_m(
         
     hull_pts = [moira_native.Point2D(all_east[i], all_north[i]) for i in best_indices]
     
-    # 5. Native Convex Hull
-    hull = moira_native.convex_hull_2d(hull_pts)
-    
-    # 6. Native Ray-Hull Intersection
-    silhouette_radius_km = moira_native.ray_hull_intersection(hull, position_angle_deg, MOON_RADIUS_KM)
-    
+    silhouette_radius_km = _scalar_limb_intersection_km(hull_pts, position_angle_deg)
+
     return silhouette_radius_km * 1000.0 - _LOLA_MEAN_RADIUS_M
 
 
@@ -3131,6 +3144,7 @@ def official_lunar_limb_profile_adjustment(
             f"lola_query_half_width_km must be at least {_MIN_LOLA_QUERY_HALF_WIDTH_KM} km."
         )
 
+    position_angle_deg = _finite_float("position_angle_deg", position_angle_deg) % 360.0
     cache_root = _default_cache_root()
     if reader is None:
         from .spk_reader import get_reader
