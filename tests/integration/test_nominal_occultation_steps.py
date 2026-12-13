@@ -41,7 +41,7 @@ def mars_margin(jd, height):
 @pytest.mark.parametrize("height", [0, 2000])
 @pytest.mark.parametrize("step,shift_s,hours", [
     (0.25, 0, 12), (0.025, 0, 12), (0.02, 0, 12), (0.01, 0, 12),
-    (0.02, 60, 12),
+    (0.02, 60, 12), (0.25, 0, 5), (0.25, 0, 6),
 ])
 def test_mars_contacts_match_frozen_pair_and_cross_the_limb(height, step, shift_s, hours):
     event, = lunar_occultation(

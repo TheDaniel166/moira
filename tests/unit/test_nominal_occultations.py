@@ -42,6 +42,26 @@ def test_contacts_do_not_depend_on_scan_phase(monkeypatch, step, offset):
 
 
 @pytest.mark.parametrize("left,right", [
+    (-0.0625, 0.5),      # first cell
+    (-0.5, 0.0625),      # shortened final cell, sampled minimum on the grid
+    (-0.375, 0.0625),    # last sample still descending
+    (-0.1875, 0.0625),   # single cell, closer to the right endpoint
+    (-0.03125, 0.0625),  # entire window shorter than one step
+])
+def test_first_and_last_cells_are_searched_within_the_request(monkeypatch, left, right):
+    start, end = T + left, T + right
+    sampled = []
+
+    def curve(jd):
+        sampled.append(jd)
+        return separation(jd)
+
+    event, = search(monkeypatch, start, end, 0.25, curve)
+    assert_pair(event)
+    assert start <= min(sampled) <= max(sampled) <= end
+
+
+@pytest.mark.parametrize("left,right", [
     (-HALF / 2, 0.25), (-0.25, HALF / 2), (-HALF / 2, HALF / 2), (HALF / 2, 0.25),
 ])
 def test_clipped_window_does_not_manufacture_a_contact(monkeypatch, left, right):
@@ -80,6 +100,19 @@ def test_separate_events_survive_a_clipped_first_event_and_sample_ties(monkeypat
     assert_pair(second, T + 1)
 
 
+@pytest.mark.parametrize("offsets", [(0.1875, 0.3125), (0.15625, 0.328125)])
+def test_two_boundary_cells_can_each_hide_an_event(monkeypatch, offsets):
+    centers = [T + offset for offset in offsets]
+
+    def curve(jd):
+        return min(separation(jd, center) for center in centers)
+
+    events = search(monkeypatch, T, T + 0.5, 0.25, curve)
+    assert len(events) == 2
+    for event, center in zip(events, centers, strict=True):
+        assert_pair(event, center)
+
+
 def test_totality_uses_target_radius_only_after_contact_search(monkeypatch):
     def grazing(jd):
         return RADIUS - 0.001 + 0.001 * ((jd - T) / HALF) ** 2
@@ -100,6 +133,15 @@ def test_geocentric_star_uses_supplied_coordinates_and_zero_target_radius(monkey
     )
     assert_pair(event)
     assert event.target == "Fixed point" and event.is_total
+
+
+@pytest.mark.parametrize("step", [0, -0.1, math.nan, math.inf, math.ulp(T) / 4])
+def test_scan_rejects_invalid_or_nonadvancing_steps(monkeypatch, step):
+    def guarded(jd):
+        pytest.fail("invalid step reached the separation evaluator")
+
+    with pytest.raises(ValueError, match="step_days"):
+        search(monkeypatch, T, T + 1, step, guarded)
 
 
 def test_nonfinite_separation_cannot_bracket_a_contact(monkeypatch):

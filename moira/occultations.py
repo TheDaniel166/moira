@@ -44,7 +44,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from datetime import datetime
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from enum import Enum
 from numbers import Real
 
@@ -3928,6 +3928,48 @@ def close_approaches(
     return sorted(results, key=lambda e: e.jd_ut)
 
 
+def _nominal_minimum_brackets(
+    separation: Callable[[float], float],
+    jd_start: float,
+    jd_end: float,
+    step_days: float,
+) -> Iterator[tuple[float, float, float | None]]:
+    """Yield in-window bounds and an optional sampled minimum for refinement."""
+    if not math.isfinite(step_days) or step_days <= 0:
+        raise ValueError("step_days must be finite and positive")
+    if not math.isfinite(jd_start) or not math.isfinite(jd_end):
+        raise ValueError("nominal occultation bounds must be finite")
+    if jd_start >= jd_end:
+        return
+
+    def advance(jd: float) -> float:
+        next_jd = min(jd_end, jd + step_days)
+        if next_jd <= jd:
+            raise ValueError("step_days cannot advance the occultation scan")
+        return next_jd
+
+    left = jd_start
+    center = first_end = advance(left)
+    left_sep = separation(left)
+    center_sep = separation(center)
+    if center == jd_end:
+        yield left, center, None
+        return
+
+    while center < jd_end:
+        right = advance(center)
+        right_sep = separation(right)
+        if left_sep >= center_sep <= right_sep:
+            yield left, right, center
+        left, center = center, right
+        left_sep, center_sep = center_sep, right_sep
+
+    # Each boundary cell can hide its own minimum, even when a sampled
+    # minimum spans both cells. Give the historical interior search priority.
+    yield jd_start, first_end, None
+    yield left, jd_end, None
+
+
 def _nominal_contact(
     separation: Callable[[float], float],
     inside: float,
@@ -3978,37 +4020,49 @@ def _nominal_lunar_occultations(
 
     results: list[LunarOccultation] = []
     threshold = _MOON_MEAN_RADIUS_DEG
-    jd = jd_start
-    sep_prev2 = separation(jd - step_days)
-    sep_prev1 = separation(jd)
+    for left, right, sample in _nominal_minimum_brackets(separation, jd_start, jd_end, step_days):
+        if sample is None and any(left < event.jd_mid < right for event in results):
+            continue
+        jd_mid, sep_min = _bisect_minimum(separation, left, right, tol=1e-6)
+        if sample is not None:
+            sampled_sep = separation(sample)
+            if sampled_sep < sep_min:
+                jd_mid, sep_min = sample, sampled_sep
+            elif sampled_sep >= threshold:
+                # This sample separates the two cells. Do not bisect
+                # across it into another possible event.
+                if sample < jd_mid:
+                    left = sample
+                else:
+                    right = sample
 
-    while jd < jd_end:
-        jd_next = min(jd + step_days, jd_end)
-        sep_cur = separation(jd_next)
+        # Reject tangencies and constrained extrema on a window boundary.
+        if sep_min >= threshold or not left < jd_mid < right:
+            continue
+        if sep_min >= min(separation(left), separation(right)):
+            continue
+        if results and abs(results[-1].jd_mid - jd_mid) <= 1e-4:
+            continue
 
-        if sep_prev1 <= sep_prev2 and sep_prev1 <= sep_cur:
-            left = max(jd_start, jd - step_days)
-            right = jd_next
-            jd_mid, sep_min = _bisect_minimum(separation, left, right, tol=1e-6)
-            if sep_min < threshold:
-                ingress = _nominal_contact(separation, jd_mid, left, jd_start, step_days)
-                egress = _nominal_contact(separation, jd_mid, right, jd_end, step_days)
-                if (ingress is not None and egress is not None and ingress < jd_mid < egress
-                        and (not results or abs(results[-1].jd_mid - jd_mid) > 1e-4)):
-                    results.append(LunarOccultation(
-                        target=target,
-                        jd_ingress=ingress,
-                        jd_egress=egress,
-                        jd_mid=jd_mid,
-                        min_separation=sep_min,
-                        is_total=sep_min < threshold - target_radius_deg,
-                    ))
+        # The public record has two required contacts. Never substitute a
+        # scan sample or request cutoff for a missing crossing.
+        ingress = _nominal_contact(separation, jd_mid, left, jd_start, step_days)
+        if ingress is None or ingress >= jd_mid:
+            continue
+        egress = _nominal_contact(separation, jd_mid, right, jd_end, step_days)
+        if egress is None or egress <= jd_mid:
+            continue
 
-        sep_prev2 = sep_prev1
-        sep_prev1 = sep_cur
-        jd = jd_next
+        results.append(LunarOccultation(
+            target=target,
+            jd_ingress=ingress,
+            jd_egress=egress,
+            jd_mid=jd_mid,
+            min_separation=sep_min,
+            is_total=sep_min < threshold - target_radius_deg,
+        ))
 
-    return results
+    return sorted(results, key=lambda event: event.jd_mid)
 
 
 def lunar_occultation(
@@ -4022,10 +4076,13 @@ def lunar_occultation(
     reader: SpkReader | None = None,
 ) -> list[LunarOccultation]:
     """
-    Find all occultations of a planet by the Moon in a date range.
+    Find complete nominal lunar occultations of a planet in a UT1 interval.
 
-    The Moon's angular radius (~0.26°) is used as the occultation threshold.
-    Ingress/egress are bracketed to ~1 minute precision.
+    Contacts occur at a centre separation of 0.2605 degrees. The target's
+    mean radius affects only the totality flag. Both contacts must lie in
+    the closed interval. An exact endpoint root counts. The search omits
+    clipped events and tangencies without entry. The scan step controls discovery,
+    so choose it fine enough to distinguish successive approaches.
 
     Parameters
     ----------
@@ -4236,16 +4293,19 @@ def lunar_star_occultation(
     reader: SpkReader | None = None,
 ) -> list[LunarOccultation]:
     """
-    Find all occultations of a fixed star by the Moon.
+    Find complete nominal lunar occultations of a star in a UT1 interval.
 
-    Since fixed stars move very slowly (proper motion negligible over years),
-    their position is treated as fixed at the given ecliptic coordinates.
+    The geocentric search uses the supplied ecliptic coordinates. With an
+    observer, the search evaluates the named star's apparent place at each
+    epoch. As in lunar_occultation(), both crossings of the 0.2605-degree
+    threshold must fall within the closed interval. The star is a point
+    target and step_days controls discovery of successive approaches.
 
     Parameters
     ----------
     star_lon   : star ecliptic longitude (degrees, tropical)
     star_lat   : star ecliptic latitude (degrees)
-    star_name  : name label for the returned events
+    star_name  : event label and catalogue name for the observer search
     jd_start   : search start JD
     jd_end     : search end JD
     step_days  : coarse scan step
@@ -4491,7 +4551,10 @@ def all_lunar_occultations(
     reader: SpkReader | None = None,
 ) -> list[LunarOccultation]:
     """
-    Find all Moon occultations of the visible planets in a date range.
+    Find complete nominal lunar occultations of the selected planets.
+
+    Each planet uses lunar_occultation() with its default scan step and
+    the same requirement for two contacts inside the requested interval.
 
     Parameters
     ----------

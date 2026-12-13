@@ -140,15 +140,15 @@ def test_lunar_star_graze_product_track_defaults_to_nominal_limit(
 def test_lunar_star_occultation_topocentric_branch_uses_tt_for_star_and_obliquity(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    moon_jd_ut1: list[float] = []
     sampled_jd_tt: list[float] = []
     obliquity_jd_tt: list[float] = []
-    separations = iter((1.0, 2.0, 3.0))
 
-    monkeypatch.setattr(
-        occultations,
-        "sky_position_at",
-        lambda *args, **kwargs: SimpleNamespace(right_ascension=0.0, declination=0.0),
-    )
+    def _fake_moon(body, jd, *args, **kwargs):
+        moon_jd_ut1.append(jd)
+        return SimpleNamespace(right_ascension=0.0, declination=0.0)
+
+    monkeypatch.setattr(occultations, "sky_position_at", _fake_moon)
     monkeypatch.setattr(
         occultations,
         "_ut1_to_ephemeris_tt",
@@ -167,11 +167,6 @@ def test_lunar_star_occultation_topocentric_branch_uses_tt_for_star_and_obliquit
 
     monkeypatch.setattr(occultations, "true_obliquity", _fake_true_obliquity)
     monkeypatch.setattr(occultations, "ecliptic_to_equatorial", lambda lon, lat, eps: (lon, lat))
-    monkeypatch.setattr(
-        occultations,
-        "_angular_separation_equatorial",
-        lambda *args: next(separations),
-    )
 
     jd_start = 2451545.0
     step_days = 0.1
@@ -187,13 +182,12 @@ def test_lunar_star_occultation_topocentric_branch_uses_tt_for_star_and_obliquit
         reader=object(),
     )
 
-    expected_jd_tt = [
-        jd_start - step_days + 0.25,
-        jd_start + 0.25,
-        jd_start + step_days + 0.25,
-    ]
-    assert sampled_jd_tt == pytest.approx(expected_jd_tt, abs=1e-12)
-    assert obliquity_jd_tt == pytest.approx(expected_jd_tt, abs=1e-12)
+    assert min(moon_jd_ut1) == jd_start
+    assert max(moon_jd_ut1) == jd_start + step_days
+    assert any(jd_start < t < jd_start + step_days for t in moon_jd_ut1)
+    expected_jd_tt = [jd + 0.25 for jd in moon_jd_ut1]
+    assert sampled_jd_tt == expected_jd_tt
+    assert obliquity_jd_tt == expected_jd_tt
 
 
 def test_occultation_longitude_wrapping_preserves_positive_180_boundary() -> None:
