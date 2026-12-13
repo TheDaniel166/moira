@@ -107,7 +107,9 @@ planet uses its published Huber allowance independently. A contact is full
 when both admit it and one-way when just one does. A Node receives the other
 endpoint's planetary allowance. The result preserves both component charts,
 each contact's measured orb and endpoint limits, and the admitting side of
-one-way contacts.
+one-way contacts. Inclusive orb limits are applied to the unrounded
+house-degree projections. The engine classifies each contact before
+converting its orb to a floating-point value for the result.
 
 The DE441 replay uses the printed civil times for Louise Huber in Bamberg
 and Bruno Huber in Zurich. It reproduces the documented double Moon–Saturn
@@ -124,8 +126,8 @@ and the published orb table.
 The methods are available on the `Moira` facade and through
 `POST /v1/huber/click-horoscope`. The request uses `mode`, `first`, and
 `second` for partner comparisons. Individual mode uses `first` only. Each
-subject supplies `house_frame` and `points`; a Moon Node layer requires that
-subject's `True Node`.
+subject supplies `house_frame` and `points`. A Moon Node layer requires that
+subject's `True Node`. Point longitudes reject JSON booleans.
 
 ### Integration Chart
 
@@ -265,6 +267,7 @@ zones. The adjacent-sign amount uses the cusp-adjusted base score before the
 Ascendant bonus. The house zone boundaries use exact golden-section thirds,
 with the fourth zone opening two house degrees after the Low Point. The
 final house degree before a cusp belongs only to the next scoring house.
+Its inclusive cutoff uses the original house arc, including across 0° Aries.
 Zones 4–6 add their score to both the current and next house. A strong zone
 next to an angular cusp adds five points for any admitted point. The
 worksheet's Neptune example gives 11 points from a base of six, following
@@ -282,8 +285,9 @@ The four ranges share a 90-house-degree axis starting at the opening Low
 Point. Each point retains its actual row, phase, and left-to-right coordinate.
 The nine phases are delimited by cusps, Balance Points, and Low Points.
 `closed_circuit` marks a point less than one house degree on either side of
-a fixed-house Low Point. It participates at both ends of the sequence and
-can be drawn once at the shared boundary.
+a fixed-house Low Point. The strict distance test uses the unrounded
+golden-section geometry. The point participates at both ends of the
+sequence and can be drawn once at the shared boundary.
 
 DE441 replays using the printed civil times and city-center coordinates
 reproduce the sequences in examples 2 and 3. In example 1, the same procedure
@@ -298,7 +302,8 @@ one-degree criterion.
 Both methods are also available on the `Moira` facade and through
 `POST /v1/huber/dynamic-counting` and `POST /v1/huber/dynamic-quadrants`.
 Each route accepts `house_frame` with a caller-supplied Koch frame and
-`points` with tropical ecliptic longitudes in degrees.
+`points` with tropical ecliptic longitudes in degrees. Point longitudes
+reject JSON booleans.
 
 ### Local Horoscope and Local Age Point
 
