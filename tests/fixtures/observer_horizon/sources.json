@@ -1,0 +1,220 @@
+{
+  "acquired": "2026-12-13",
+  "documents": {
+    "spa": {
+      "url": "https://docs.nlr.gov/docs/fy08osti/34302.pdf",
+      "sha256": "1b9e2b6131d89ebc17fe4c047e64a0168143c949bfe6fafe06d856d651555cc2"
+    },
+    "hmnao": {
+      "url": "https://assets.admiralty.co.uk/public/documents/2025-08/naotn63.pdf?VersionId=yR9m_ZlDi5p7I9mQjnBLr5NWfotPx064",
+      "sha256": "895b9b2b2c7140ddb47874d06ba32a3935b089a897c8191e1e735ca4028b69ae"
+    },
+    "yallop": {
+      "url": "https://webspace.science.uu.nl/~gent0113/islam/downloads/naotn_69.pdf",
+      "sha256": "b554e59b0fbc4406db2e8d883c4e3bcced80ef704d1bceb61d291d184ed4ee6b"
+    },
+    "dip": {
+      "url": "https://journals.lib.unb.ca/index.php/ihr/article/download/28093/1882520848",
+      "sha256": "2a71f418e56ec8d71ed94f06b0e631f55dca227260792f8ebfcbf68228ae9c64"
+    },
+    "sofa": {
+      "url": "https://www.iausofa.org/s/sofa_ast_c.pdf",
+      "sha256": "e28c39ab6dc9bbb7e3291524ff109cd37670343fad1a45d49c12be6b09306726"
+    },
+    "iers": {
+      "url": "https://iers-conventions.obspm.fr/content/chapter5/icc5.pdf",
+      "sha256": "9ec6fac43f7037ff43896539d759333fc7e6007176cd72043b38d71cfd3e69c0"
+    },
+    "usno": {
+      "url": "https://aa.usno.navy.mil/faq/RST_defs",
+      "sha256": "178f7024fdbce65bf3c3ee80f758ec3429e0115dff4d538cf54c59a978f58281"
+    },
+    "service": {
+      "url": "https://aa.usno.navy.mil/data/mrst",
+      "sha256": "ce6d74b18a8e2a51c171b4658bf3214e9f6d396ec71fb56d7ca10214c708ccbb"
+    },
+    "sirius": {
+      "url": "https://aa.usno.navy.mil/calculated/mrst?body=-20&date=2025-11-04&height=0&label=New+York%2C+NY&lat=40.73&lon=-73.92&reps=5&submit=Get+Data&tz=5&tz_sign=-1",
+      "sha256": "8cb5aeedfb59ae16fcf5168e17eed4f9cf542a73454e0fa66e51ca09a47015c7"
+    },
+    "jpl": {
+      "url": "https://ssd.jpl.nasa.gov/horizons/manual.html",
+      "sha256": "be45b0137b37068c48760bbaf306f52a72c10239c175ba91119a30eb30612a81"
+    },
+    "ngs": {
+      "url": "https://geodesy.noaa.gov/PUBS_LIB/gislis96.html",
+      "sha256": "4e99dfe5eb69ea64b7a3a24db7d0b9a75a17959f1af8c2c48f4cba135d1fe8af"
+    },
+    "pac": {
+      "url": "https://packolkata.imd.gov.in/panchang/en/explanation",
+      "sha256": "14eaabbb6d2e6b36915ef41f7b987e11bf66c72b653fbd55538bae9423d65d0e"
+    },
+    "rp": {
+      "url": "https://packolkata.imd.gov.in/download/EnglishRP2627.zip",
+      "sha256": "a8816abe4fae7fc0f0e4349a3d91eef00cfc0044a5f050b1b3bfe826847f9eaa",
+      "member": "RP 1948 SE Final.pdf"
+    }
+  },
+  "nrel_spa": {
+    "table": "A5.1",
+    "local_time": "2003-10-17T12:30:30-07:00",
+    "latitude_deg": 39.742476,
+    "longitude_deg": -105.1786,
+    "elevation_m": 1830.14,
+    "pressure_mbar": 820,
+    "temperature_c": 11,
+    "delta_t_s": 67,
+    "jd_ut": 2452930.312847,
+    "zenith_deg": 50.11162,
+    "azimuth_deg": 194.34024,
+    "tolerance_arcsec": 10
+  },
+  "optical_control": {
+    "authority": "HMNAO 63, sections 2-4",
+    "generator": "tests/support/generate_sky_refraction_reference.py",
+    "scipy": "1.17.1",
+    "apparent_altitude_deg": 2.0,
+    "pressure_mbar": 1005,
+    "temperature_c": 7,
+    "relative_humidity": 0.8,
+    "bend_deg": 0.303894196150614,
+    "tolerance_arcsec": 0.01
+  },
+  "horizons": {
+    "api": "https://ssd.jpl.nasa.gov/api/horizons.api",
+    "version": "1.2",
+    "kernel": "DE441",
+    "eop": "eop.261211.p270309",
+    "utc_date": "2026-03-20",
+    "latitude_deg": 40,
+    "longitude_deg": 0,
+    "direction_tolerance_arcsec": 2.0,
+    "height_difference_tolerance_arcsec": 0.0001,
+    "crossing_tolerance_s": 2.0,
+    "fixed_times": {
+      "params": {
+        "format": "json",
+        "EPHEM_TYPE": "OBSERVER",
+        "CENTER": "'coord@399'",
+        "COORD_TYPE": "GEODETIC",
+        "QUANTITIES": "'4,42'",
+        "TLIST": "'2026-03-20 06:03:39' '2026-03-20 06:31:30'",
+        "TLIST_TYPE": "CAL",
+        "TIME_TYPE": "UT",
+        "APPARENT": "AIRLESS",
+        "CSV_FORMAT": "YES",
+        "EXTRA_PREC": "YES",
+        "TIME_DIGITS": "SECONDS",
+        "OBJ_DATA": "NO",
+        "ANG_FORMAT": "DEG"
+      },
+      "utc_times": [
+        "06:03:39",
+        "06:31:30"
+      ],
+      "site_coord_order": "longitude_deg,latitude_deg,height_km",
+      "cases": [
+        {
+          "body": "Sun",
+          "command": 10,
+          "height_km": 0,
+          "response_sha256": "91e1f18f6f2b1a72cb0463b8f5033b43589c16069af46489a57c7586596e3341",
+          "azimuth_altitude_deg": [
+            [89.489824763, -0.833411173],
+            [93.968680836, 4.502404213]
+          ]
+        },
+        {
+          "body": "Sun",
+          "command": 10,
+          "height_km": 2,
+          "response_sha256": "5aa182ac8343edb7a0b3ff2295d876921e8cb27a6203757865bf7d40071972bf",
+          "azimuth_altitude_deg": [
+            [89.489824763, -0.833411941],
+            [93.968680835, 4.502403445]
+          ]
+        },
+        {
+          "body": "Moon",
+          "command": 301,
+          "height_km": 0,
+          "response_sha256": "47129ddf30cdc72858c1255bf7b6de1d0e77df5e35b477b00ca8f63e655dc055",
+          "azimuth_altitude_deg": [
+            [74.013967811, -5.91835475],
+            [78.301134426, -0.834388241]
+          ]
+        },
+        {
+          "body": "Moon",
+          "command": 301,
+          "height_km": 2,
+          "response_sha256": "09901d0be1d14d27a66631252d9465a9898ec024ab5339e7d577e5e530e8370f",
+          "azimuth_altitude_deg": [
+            [74.013967818, -5.918662646],
+            [78.301134431, -0.834698269]
+          ]
+        }
+      ]
+    },
+    "solar_track": {
+      "params": {
+        "format": "json",
+        "COMMAND": "'10'",
+        "EPHEM_TYPE": "OBSERVER",
+        "CENTER": "'coord@399'",
+        "COORD_TYPE": "GEODETIC",
+        "SITE_COORD": "'0,40,0'",
+        "QUANTITIES": "'4,42'",
+        "START_TIME": "'2026-03-20 06:00:00'",
+        "STOP_TIME": "'2026-03-20 06:21:00'",
+        "STEP_SIZE": "'1 m'",
+        "TIME_TYPE": "UT",
+        "APPARENT": "AIRLESS",
+        "CSV_FORMAT": "YES",
+        "EXTRA_PREC": "YES",
+        "TIME_DIGITS": "SECONDS",
+        "OBJ_DATA": "NO",
+        "ANG_FORMAT": "DEG"
+      },
+      "response_sha256": "514c7b71539df82b708d81a0c52adc8970b0e728b430016dc0198d3141182bac",
+      "cases": [
+        {
+          "target_deg": -0.8333,
+          "bracket_start_minute": 3,
+          "bracket_deg": [-0.9580273, -0.766309315],
+          "interpolated_s_after_0600_utc": 219.034616
+        },
+        {
+          "target_deg": 1.1667,
+          "bracket_start_minute": 14,
+          "bracket_deg": [1.150857854, 1.342540259],
+          "interpolated_s_after_0600_utc": 844.958873
+        },
+        {
+          "target_deg": 0,
+          "bracket_start_minute": 7,
+          "bracket_deg": [-0.19113572, 0.000590353],
+          "interpolated_s_after_0600_utc": 479.815251
+        },
+        {
+          "target_deg": 2,
+          "bracket_start_minute": 18,
+          "bracket_deg": [1.917507939, 2.109132299],
+          "interpolated_s_after_0600_utc": 1105.829303
+        },
+        {
+          "target_deg": -0.3210191846919687,
+          "bracket_start_minute": 6,
+          "bracket_deg": [-0.382862023, -0.19113572],
+          "interpolated_s_after_0600_utc": 379.353475
+        },
+        {
+          "target_deg": 1.696105803849386,
+          "bracket_start_minute": 16,
+          "bracket_deg": [1.534210412, 1.725866808],
+          "interpolated_s_after_0600_utc": 1010.683012
+        }
+      ]
+    }
+  }
+}

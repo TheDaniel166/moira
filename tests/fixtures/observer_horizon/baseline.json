@@ -1,0 +1,312 @@
+{
+  "engine": "7.0.0",
+  "revision": "3cb5c54601c33f3a2d98eee2fc5543d38ccf03d6",
+  "ephemeris": {
+    "file": "de441.bsp",
+    "bytes": 3307878400,
+    "sha256": "9a824e6a8ce3d39f8a513b17278ff7b7ad226f964c76d2019b0a51d8808d6ff5"
+  },
+  "file_sha256": {
+    "iers_eop.txt": "57ec57629b818bd0ec26c602f5f0833554e86b3d2cd97b8490658bbd42b89581",
+    "iers_polar_motion.txt": "6db2436741bf1d9a36d64c1b4e8e1824f45b4cce9cbfaf8609f913965dddddd0",
+    "leap_seconds.py": "13909d41f2ea33f30fb10dd4281d1d794318e7a7e3df3589923df60109d7f679"
+  },
+  "site": {
+    "utc": "2026-03-20T00:00:00+00:00",
+    "latitude_deg": 40.0,
+    "longitude_deg": 0.0
+  },
+  "clock": {
+    "jd_utc": 2461119.5,
+    "jd_ut1": 2461119.5000006654,
+    "dut1_seconds": 0.05750929999999954,
+    "source_mode": "iers_eop_admitted_dut1",
+    "admitted_eop_applied": true,
+    "historical_proxy_applied": false,
+    "delta_t_source_product": "iers_eop_direct",
+    "source_scale": "UTC",
+    "target_scale": "UT1"
+  },
+  "polar_motion_arcsec": [0.10614500022824248, 0.40085000047844416],
+  "tt": {
+    "jd_utc": 2461119.5,
+    "jd_ut1": 2461119.5000006654,
+    "jd_tt": 2461119.500800741,
+    "delta_t_seconds": 69.1264907,
+    "delta_t_source_product": "iers_eop_direct",
+    "conversion_mode": "atomic_UTC_to_TAI_to_TT",
+    "tai_minus_utc_seconds": 37.0,
+    "delta_t_applied_to_tt_conversion": false,
+    "source_scale": "UTC",
+    "target_scale": "TT"
+  },
+  "event_tolerance_s": 0.001,
+  "angle_tolerance_deg": 1e-08,
+  "events_ut1": {
+    "Sun": {
+      "Rise": 2461119.75253604,
+      "Set": 2461120.2582562035,
+      "Transit": 2461120.0051633203,
+      "AntiTransit": 2461119.5052649365
+    },
+    "Sun_explicit": {
+      "Rise": 2461119.7525356766,
+      "Set": 2461120.258256566,
+      "Transit": 2461120.0051633203,
+      "AntiTransit": 2461119.5052649365
+    },
+    "Moon": {
+      "Rise": 2461119.771879915,
+      "Set": 2461120.341314375,
+      "Transit": 2461120.051935084,
+      "AntiTransit": 2461119.534810669
+    },
+    "Moon_explicit": {
+      "Rise": 2461119.7718576733,
+      "Set": 2461120.3413378573,
+      "Transit": 2461120.051935084,
+      "AntiTransit": 2461119.534810669
+    },
+    "Venus": {
+      "Rise": 2461119.785007534,
+      "Set": 2461120.317788577,
+      "Transit": 2461120.051079797,
+      "AntiTransit": 2461119.5508684735
+    },
+    "Sirius": {
+      "Rise": 2461120.075829532,
+      "Set": 2461120.4978246572,
+      "Transit": 2461120.2868271037,
+      "AntiTransit": 2461119.788192272
+    },
+    "Sirius_explicit": {
+      "Rise": 2461120.0758420555,
+      "Set": 2461120.4978180337,
+      "Transit": 2461120.286830056,
+      "AntiTransit": 2461119.788195365
+    },
+    "civil": {
+      "Rise": 2461119.7337969635,
+      "Set": 2461120.2770343367,
+      "Transit": 2461120.0051633203,
+      "AntiTransit": 2461119.5052649365
+    },
+    "ridge": {
+      "Rise": 2461119.759780529,
+      "Set": 2461120.2509984807,
+      "Transit": 2461120.0051633203,
+      "AntiTransit": 2461119.5052649365
+    },
+    "horizontal": {
+      "Rise": 2461119.7555543315,
+      "Set": 2461120.255232282,
+      "Transit": 2461120.0051633203,
+      "AntiTransit": 2461119.5052649365
+    },
+    "ridge_center": {
+      "Rise": 2461119.7627998567,
+      "Set": 2461120.2479739124,
+      "Transit": 2461120.0051633203,
+      "AntiTransit": 2461119.5052649365
+    },
+    "optical_center": {
+      "Rise": 2461119.7616986306,
+      "Set": 2461120.249077032,
+      "Transit": 2461120.0051633203,
+      "AntiTransit": 2461119.5052649365
+    },
+    "dip": {
+      "Rise": 2461119.75439158,
+      "Set": 2461120.2563971817,
+      "Transit": 2461120.0051633203,
+      "AntiTransit": 2461119.5052649365
+    }
+  },
+  "polar": {
+    "jd_ut1": 2461212.500000135,
+    "latitude_deg": 80,
+    "longitude_deg": 0,
+    "events_ut1": {
+      "Transit": 2461213.001262226,
+      "AntiTransit": 2461212.50118624
+    },
+    "availability": {
+      "state": "always_above_horizon",
+      "target_altitude": -0.8333,
+      "minimum_altitude": 13.434457717154459,
+      "maximum_altitude": 33.43550927278866,
+      "sample_count": 145,
+      "method": "sampled_exact_altitude"
+    }
+  },
+  "twilight_ut1": {
+    "jd_day": 2461119.5000006654,
+    "astronomical_dawn": 2461119.689579649,
+    "nautical_dawn": 2461119.7118727136,
+    "civil_dawn": 2461119.7337969625,
+    "sunrise": 2461119.75253604,
+    "sunset": 2461120.2582562026,
+    "civil_dusk": 2461120.2770343367,
+    "nautical_dusk": 2461120.299015208,
+    "astronomical_dusk": 2461120.3213821305
+  },
+  "parans_ut1": {
+    "Sun": {
+      "Rising": 2461119.753501704,
+      "Setting": 2461120.257288718,
+      "Culminating": 2461120.0051633203,
+      "AntiCulminating": 2461119.5052649365
+    },
+    "Moon": {
+      "Rising": 2461119.772884516,
+      "Setting": 2461120.340254016,
+      "Culminating": 2461120.051935084,
+      "AntiCulminating": 2461119.534810669
+    }
+  },
+  "hours": {
+    "sunrise": 2461119.752536917,
+    "sunset": 2461120.258254854,
+    "next_sunrise": 2461120.751411819,
+    "first_ruler": "Venus"
+  },
+  "crescent": {
+    "best_time_jd_ut": 2461120.2951709456,
+    "sunset_jd_ut": 2461120.2582562026,
+    "moonset_jd_ut": 2461120.341314374,
+    "lag_minutes": 119.60376687347889,
+    "arcl_deg": 23.193400031427483,
+    "arcv_deg": 22.963965152180002,
+    "daz_deg": 3.276453291591338,
+    "moon_altitude_deg": 12.009929818711647,
+    "sun_altitude_deg": -10.954035333468354,
+    "lunar_parallax_arcmin": 59.518479530751584,
+    "topocentric_crescent_width_arcmin": 1.3152712969220501,
+    "q": 1.840828687008083,
+    "visibility_class": "A",
+    "observation_window": "evening"
+  },
+  "panchanga": {
+    "rashtriya_upper_limb": [
+      2461305.513082641,
+      2461306.0183609445,
+      2461306.513300025
+    ],
+    "usno_upper_limb": [
+      2461305.512931506,
+      2461306.0185119333,
+      2461306.5131488987
+    ],
+    "geometric_center": [
+      2461305.515450352,
+      2461306.0159955015,
+      2461306.515667624
+    ]
+  },
+  "airless_deg": {
+    "Sun_0m": [
+      [89.48976667070875, -0.8334806334664079],
+      [93.96862231174762, 4.502334826437853]
+    ],
+    "Sun_2000m": [
+      [89.4897666708993, -0.833481402287747],
+      [93.9686223102657, 4.502334057927237]
+    ],
+    "Moon_0m": [
+      [74.01390754541579, -5.918393821314819],
+      [78.30107616059654, -0.8344279131638032]
+    ],
+    "Moon_2000m": [
+      [74.01390755138519, -5.9187017079903095],
+      [78.3010761650054, -0.8347379328548636]
+    ]
+  },
+  "chart_longitude_deg": {
+    "geocentric": {
+      "Sun": 359.6586545886925,
+      "Moon": 15.602612689308408
+    },
+    "surface": {
+      "Sun": 359.65975420327516,
+      "Moon": 16.047936140850865
+    },
+    "elevated": {
+      "Sun": 359.6597545462896,
+      "Moon": 16.048074959365568
+    }
+  },
+  "sky_altitude_deg": {
+    "0": 15.799228467120194,
+    "2000": 15.798929464947562
+  },
+  "spa_deg": {
+    "azimuth": 194.34014526649648,
+    "zenith": 50.112361837421915
+  },
+  "spa_fixed_dt_deg": {
+    "azimuth": 194.34010916357454,
+    "zenith": 50.112366959239296
+  },
+  "atmosphere_and_eclipses": {
+    "0": {
+      "solar_max_jd_ut": 2451401.960478957,
+      "solar_moon_altitude_deg": 52.96438348668842,
+      "solar_topocentric_separation_deg": 0.28766693976626656,
+      "lunar_max_jd_ut": 2451564.697276665,
+      "lunar_u1_jd_ut": 2451564.6266682656,
+      "lunar_u1_altitude_deg": 42.796135899763854,
+      "extinction_mag": 2.12353624041527,
+      "legacy_dip_deg": 0.0,
+      "optical_correction_deg": 0.2820508857213815
+    },
+    "2000": {
+      "solar_max_jd_ut": 2451401.960478957,
+      "solar_moon_altitude_deg": 52.96419597916763,
+      "solar_topocentric_separation_deg": 0.28776690880544054,
+      "lunar_max_jd_ut": 2451564.697276665,
+      "lunar_u1_jd_ut": 2451564.6266682656,
+      "lunar_u1_altitude_deg": 42.795899847307396,
+      "extinction_mag": 1.0211962282668023,
+      "legacy_dip_deg": 1.3103358348148768,
+      "optical_correction_deg": 0.28224204853111257
+    }
+  },
+  "mars_occultation": {
+    "jd_start_ut1": 2459921.499999763,
+    "duration_days": 0.5,
+    "latitude_deg": 40,
+    "longitude_deg": -105,
+    "contacts_ut1": {
+      "0": [2459921.6136702094, 2459921.659737614],
+      "2000": [2459921.613651625, 2459921.6597321797]
+    }
+  },
+  "rest_utc": {
+    "default": {
+      "rise": "2026-03-20T06:03:39.056587+00:00",
+      "set": "2026-03-20T18:11:53.279253+00:00",
+      "transit": "2026-03-20T12:07:26.053907+00:00",
+      "anti_transit": "2026-03-20T00:07:34.833019+00:00"
+    },
+    "explicit": {
+      "rise": "2026-03-20T06:03:39.025205+00:00",
+      "set": "2026-03-20T18:11:53.310555+00:00",
+      "transit": "2026-03-20T12:07:26.053907+00:00",
+      "anti_transit": "2026-03-20T00:07:34.833019+00:00"
+    },
+    "polar": {
+      "rise": null,
+      "set": null,
+      "transit": "2026-06-21T12:01:49.044832+00:00",
+      "anti_transit": "2026-06-21T00:01:42.479468+00:00"
+    }
+  },
+  "rest_invalid": {
+    "error_code": "validation_error",
+    "message": "Extra inputs are not permitted",
+    "category": "input_validation",
+    "details": {
+      "body.elevation_m": "Extra inputs are not permitted"
+    }
+  }
+}
