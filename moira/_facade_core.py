@@ -12,7 +12,22 @@ import sys
 from datetime import datetime
 from typing import Any
 
+from ._sky_refraction import SkyRefraction
+from .daily_panchanga import DailyPanchangaResult
+from .eclipse import LunarEclipseLocalCircumstances, SolarEclipseLocalCircumstances
+from .geodetic import GeodeticLocation
+from .heliacal import (
+    GeneralVisibilityEvent, LunarCrescentDetails, PhasisSearchResult, PhysicalHorizonProfile,
+    PhysicalVisibilityEventResult, PlanetHeliacalEvent,
+)
 from .local_crossings import LocalClearance, LocalCrossingRequest, LocalCrossingResult
+from .local_horizon import RegisteredSkyline
+from .local_observation import (
+    ContactReport, LocalRiseSet, ObservedLocalSpace, ObservedParans, ObservedSolarDay, ObservingWindow,
+)
+from .observer import Atmosphere, ObserverSite
+from .occultations import LunarOccultation
+from .planets import SkyPosition
 
 
 def _facade_module() -> Any:
@@ -42,6 +57,8 @@ LAW OF OPERATION:
         - Assemble Chart vessels from ``all_planets_at``, node
           functions, obliquity, and delta-T.
         - Delegate house calculation to ``calculate_houses``.
+        - Bind the engine reader to local observations while retaining
+          the source product's epochs and the requested skyline.
         - Delegate sky-position, aspect, Hellenistic superiority, and Julian-day helpers to
           their owning modules via the facade module reference.
     Non-responsibilities:
@@ -60,7 +77,12 @@ Canon: Moira Sovereign Facade Architecture; moira.facade core method policy.
     "scope": "class",
     "id": "moira._facade_core.CoreFacadeMixin",
     "risk": "high",
-    "api": {"frozen": ["chart", "houses", "sky_position", "aspects", "hellenistic_superiority_truth", "aspect_motion_witness", "declination_aspect_motion_witness", "aspects_from_longitudes", "jd_from_datetime", "sidereal_time"], "internal": []},
+    "api": {"frozen": ["chart", "houses", "sky_position", "aspects", "hellenistic_superiority_truth",
+        "aspect_motion_witness", "declination_aspect_motion_witness", "aspects_from_longitudes",
+        "jd_from_datetime", "sidereal_time", "observer_from_geodetic", "register_apparent_skyline",
+        "station_direction_at", "station_refraction", "find_local_crossings", "local_clearance_at",
+        "local_rise_set", "observed_local_space", "local_contact_report", "local_observing_window",
+        "observed_parans", "observed_solar_day"], "internal": []},
     "state": {"mutable": false, "owners": []},
     "effects": {"signals_emitted": [], "io": [], "mutation": "none"},
     "concurrency": {"thread": "pure_computation", "cross_thread_calls": "safe_read_only"},
@@ -219,6 +241,36 @@ Canon: Moira Sovereign Facade Architecture; moira.facade core method policy.
             reader=self._reader,
         )
 
+    def observer_from_geodetic(
+        self, location: GeodeticLocation, *, instrument_offset_m: float = 0,
+        orthometric_height_m: float | None = None, geoid_undulation_m: float | None = None,
+        geoid_source: str | None = None,
+    ) -> ObserverSite:
+        """Adapt a WGS 84 mark with optional geoid and instrument inputs."""
+        return _facade_module().observer_from_geodetic(
+            location, instrument_offset_m=instrument_offset_m, orthometric_height_m=orthometric_height_m,
+            geoid_undulation_m=geoid_undulation_m, geoid_source=geoid_source,
+        )
+
+    def register_apparent_skyline(
+        self, profile: PhysicalHorizonProfile, site: ObserverSite, *,
+        resolution_deg: float, uncertainty_deg: float,
+    ) -> RegisteredSkyline:
+        """Bind a physical altitude survey to its station and survey precision."""
+        return _facade_module().register_apparent_skyline(
+            profile, site, resolution_deg=resolution_deg, uncertainty_deg=uncertainty_deg,
+        )
+
+    def station_direction_at(self, body: str, jd_ut1: float, site: ObserverSite) -> SkyPosition:
+        """Return the airless topocentric direction at the optical center."""
+        return _facade_module().station_direction_at(body, jd_ut1, site, reader=self._reader)
+
+    def station_refraction(
+        self, altitude_deg: float, site: ObserverSite, weather: Atmosphere,
+    ) -> SkyRefraction:
+        """Evaluate a single geometric ray and retain the model domain status."""
+        return _facade_module().station_refraction(altitude_deg, site, weather)
+
     def find_local_crossings(self, request: LocalCrossingRequest) -> LocalCrossingResult:
         """Search the selected local horizon with this engine's planetary reader."""
         return _facade_module().find_local_crossings(request, reader=self._reader)
@@ -226,6 +278,43 @@ Canon: Moira Sovereign Facade Architecture; moira.facade core method policy.
     def local_clearance_at(self, request: LocalCrossingRequest, jd_ut1: float) -> LocalClearance:
         """Inspect the same local crossing calculation at a specified UT1 epoch."""
         return _facade_module().local_clearance_at(request, jd_ut1, reader=self._reader)
+
+    def local_rise_set(self, request: LocalCrossingRequest) -> LocalRiseSet:
+        """Report every crossing and select each unique rise and set."""
+        return _facade_module().local_rise_set(request, reader=self._reader)
+
+    def observed_local_space(
+        self, request: LocalCrossingRequest, jd_ut1: float,
+    ) -> ObservedLocalSpace:
+        """Return geometric Local Space and the chosen boundary comparison."""
+        return _facade_module().observed_local_space(request, jd_ut1, reader=self._reader)
+
+    def local_contact_report(
+        self, request: LocalCrossingRequest,
+        original: SolarEclipseLocalCircumstances | LunarEclipseLocalCircumstances | LunarOccultation,
+    ) -> ContactReport:
+        """Inspect the original eclipse or occultation epochs at the observer."""
+        return _facade_module().local_contact_report(request, original, reader=self._reader)
+
+    def local_observing_window(
+        self, request: LocalCrossingRequest,
+        original: (LunarCrescentDetails | PhasisSearchResult | GeneralVisibilityEvent
+                   | PlanetHeliacalEvent | PhysicalVisibilityEventResult),
+    ) -> ObservingWindow:
+        """Compare a visibility product with local line-of-sight intervals."""
+        return _facade_module().local_observing_window(request, original, reader=self._reader)
+
+    def observed_parans(
+        self, requests: tuple[LocalCrossingRequest, ...], *, orb_minutes: float = 4.0,
+    ) -> ObservedParans:
+        """Match local entries and exits with the conventional meridians."""
+        return _facade_module().observed_parans(requests, orb_minutes=orb_minutes, reader=self._reader)
+
+    def observed_solar_day(
+        self, request: LocalCrossingRequest, *, conventional: DailyPanchangaResult | None = None,
+    ) -> ObservedSolarDay:
+        """Compute observed hours alongside an optional conventional calendar."""
+        return _facade_module().observed_solar_day(request, conventional=conventional, reader=self._reader)
 
     def aspects(
         self,

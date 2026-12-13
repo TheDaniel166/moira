@@ -1135,7 +1135,17 @@ from .light_cone import (
     received_light_at,
     all_received_light_at,
 )
-from .observer import Atmosphere, ObserverSite, observer_from_geodetic
+from ._local_disc import LimitingRay
+from ._sky_refraction import SkyRefraction
+from .geodetic import GeodeticLocation
+from .observer import (
+    Atmosphere, ObserverSite, observer_from_geodetic, station_direction_at, station_refraction,
+)
+from .local_observation import (
+    ContactReport, LocalRiseSet, ObservedLocalSpace, ObservedParans,
+    ObservedSolarDay, ObservingWindow, local_contact_report, local_observing_window,
+    local_rise_set, observed_local_space, observed_parans, observed_solar_day,
+)
 from .local_horizon import (
     GeometricHorizonSample, LocalHorizon, RegisteredSkyline, register_apparent_skyline,
 )
@@ -2683,6 +2693,10 @@ __all__ = [
     "GeometricHorizonSample", "LocalHorizon", "RegisteredSkyline", "register_apparent_skyline",
     "LocalClearance", "LocalContact", "LocalCrossingRequest", "LocalCrossingResult",
     "LocalInterval", "LocalProvenance", "find_local_crossings", "local_clearance_at",
+    "GeodeticLocation", "SkyRefraction", "LimitingRay", "station_direction_at", "station_refraction",
+    "ContactReport", "LocalRiseSet", "ObservedLocalSpace", "ObservedParans",
+    "ObservedSolarDay", "ObservingWindow", "local_contact_report", "local_observing_window",
+    "local_rise_set", "observed_local_space", "observed_parans", "observed_solar_day",
     "SkyPosition", "CartesianPosition", "NodeData",
     "TrueLilithReductionTruth", "TrueLilithWithTruth", "AspectData",
     "NodesAndApsides", "nodes_and_apsides_at",

@@ -69,7 +69,12 @@ retrograde_periods(body, jd_start, jd_end)
 
 from __future__ import annotations
 
-from moira.observer import Atmosphere, ObserverSite, observer_from_geodetic
+from moira._local_disc import LimitingRay
+from moira._sky_refraction import SkyRefraction
+from moira.geodetic import GeodeticLocation
+from moira.observer import (
+    Atmosphere, ObserverSite, observer_from_geodetic, station_direction_at, station_refraction,
+)
 from moira.local_horizon import (
     GeometricHorizonSample, LocalHorizon, RegisteredSkyline, register_apparent_skyline,
 )
@@ -82,7 +87,6 @@ from moira.local_observation import (
     ObservedSolarDay, ObservingWindow, local_contact_report, local_observing_window,
     local_rise_set, observed_local_space, observed_parans, observed_solar_day,
 )
-from moira.observer import station_direction_at, station_refraction
 from moira.rise_set import (
     RiseSetPolicy,
     TwilightTimes,
@@ -108,6 +112,7 @@ __all__ = [
     "ObservedSolarDay", "ObservingWindow", "local_contact_report", "local_observing_window",
     "local_rise_set", "observed_local_space", "observed_parans", "observed_solar_day",
     "station_direction_at", "station_refraction",
+    "GeodeticLocation", "SkyRefraction", "LimitingRay",
     "RiseSetPolicy",
     "TwilightTimes",
     "find_phenomena",
