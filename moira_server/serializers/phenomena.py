@@ -138,6 +138,8 @@ from ..models.phenomena import (
     ParanThresholdCrossingResponse,
     PlanetHeliacalEventResponse,
     RetrogradePeriodResponse,
+    LocalCrossingsRequest,
+    LocalCrossingsResponse,
     RiseSetPhenomenaResponse,
     SolarBodyCircumstancesResponse,
     SolarEclipseFootprintContactsResponse,
@@ -273,6 +275,20 @@ def _serialize_horizon_instant(jd_ut1: float | None) -> EventInstantResponse | N
     return EventInstantResponse(
         jd_ut=jd_ut1,
         datetime_utc=utc_calendar_from_ut1(jd_ut1).isoformat(),
+    )
+
+
+def serialize_local_crossings(request: LocalCrossingsRequest, result) -> LocalCrossingsResponse:
+    """Echo the submitted survey, preserving contact order, reasons and evidence."""
+    return LocalCrossingsResponse(
+        request=request, contacts=tuple(asdict(c) for c in result.contacts),
+        clear_intervals=tuple(asdict(span) for span in result.clear_intervals),
+        unresolved=tuple(asdict(span) for span in result.unresolved),
+        initial_state=result.initial_state, final_state=result.final_state,
+        completeness=result.completeness, evaluation_count=result.evaluation_count,
+        provenance=asdict(result.provenance),
+        initial_point=asdict(result.initial_point) if result.initial_point else None,
+        final_point=asdict(result.final_point) if result.final_point else None,
     )
 
 
@@ -1345,6 +1361,7 @@ __all__ = [
     "serialize_paran_strength",
     "serialize_planet_heliacal_event",
     "serialize_retrograde_period",
+    "serialize_local_crossings",
     "serialize_rise_set_phenomena",
     "serialize_solar_body_circumstances",
     "serialize_solar_eclipse_footprint",

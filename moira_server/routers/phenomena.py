@@ -75,6 +75,8 @@ from ..models.phenomena import (
     PlanetHeliacalEventResponse,
     RetrogradePeriodSearchRequest,
     RetrogradePeriodSearchResponse,
+    LocalCrossingsRequest,
+    LocalCrossingsResponse,
     RiseSetPhenomenaRequest,
     RiseSetPhenomenaResponse,
     HorizonAvailabilityRequest,
@@ -128,6 +130,7 @@ from ..serializers.phenomena import (
     serialize_paran_site_result,
     serialize_planet_heliacal_event,
     serialize_retrograde_period,
+    serialize_local_crossings,
     serialize_rise_set_phenomena,
     serialize_solar_eclipse_footprint,
     serialize_solar_eclipse_cartography,
@@ -182,6 +185,7 @@ from ..services.phenomena import (
     compute_paran_site,
     compute_planet_heliacal_event,
     compute_retrograde_periods,
+    compute_local_crossings,
     compute_rise_set_phenomena,
     compute_horizon_availability,
     compute_rise_set_transit,
@@ -398,6 +402,15 @@ def horizon_availability_route(
     """Classify daily crossing availability at one geometric altitude."""
 
     return compute_horizon_availability(engine, request)
+
+
+@router.post("/rise-set/local-crossings", response_model=LocalCrossingsResponse)
+def local_crossings_route(
+    request: LocalCrossingsRequest,
+    engine: Moira = Depends(get_engine),
+) -> LocalCrossingsResponse:
+    """Find local line-of-sight contacts in a half-open UT1 window of up to two days."""
+    return serialize_local_crossings(request, compute_local_crossings(engine, request))
 
 
 @router.post("/rise-set/phenomena", response_model=RiseSetPhenomenaResponse)

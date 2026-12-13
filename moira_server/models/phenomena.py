@@ -325,6 +325,143 @@ class HorizonAvailabilityResponse(_StrictModel):
     method: str
 
 
+class _LocalModel(_StrictModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
+
+
+class LocalStationInput(_LocalModel):
+    latitude_deg: float
+    longitude_deg: float
+    ellipsoidal_height_m: float | None = None
+    orthometric_height_m: float | None = None
+    geoid_undulation_m: float | None = None
+    geoid_source: str | None = None
+    instrument_offset_m: float = 0.0
+    source: str = "caller"
+    coordinate_epoch: float | None = None
+    reference_frame: Literal["WGS84"] = "WGS84"
+
+
+class LocalWeatherInput(_LocalModel):
+    pressure_mbar: float
+    temperature_c: float
+    relative_humidity: float
+    source: str
+    observed_at: str | None = None
+    reference: bool = False
+    model: Literal["sinclair_optical_two_layer"] = "sinclair_optical_two_layer"
+    height_reference: Literal["orthometric"] = "orthometric"
+
+
+class LocalSkylineSampleInput(_LocalModel):
+    azimuth_deg: float
+    altitude_deg: float
+
+
+class LocalSkylineInput(_LocalModel):
+    site: LocalStationInput
+    profile_id: str
+    source_id: str
+    source_receipt_sha256: str
+    resolution_deg: float
+    uncertainty_deg: float
+    samples: list[LocalSkylineSampleInput] = Field(min_length=2, max_length=512)
+
+
+class LocalBoundaryInput(_LocalModel):
+    kind: Literal["level", "constant", "sea", "profile"]
+    altitude_deg: float | None = None
+    eye_above_water_m: float | None = None
+    sphere_radius_m: float | None = None
+    source: str = "caller"
+    vertical: Literal["WGS84_normal"] = "WGS84_normal"
+    angle_type: Literal["geometric", "apparent"] = "geometric"
+    skyline: LocalSkylineInput | None = None
+
+
+class LocalCrossingsRequest(_LocalModel):
+    """Local UT1 window, station and one complete geometric or apparent horizon."""
+
+    body: str = Field(min_length=1, max_length=128)
+    site: LocalStationInput
+    horizon: LocalBoundaryInput
+    start_jd_ut1: float
+    end_jd_ut1: float
+    star_product: Literal["astrometric", "apparent"] = "astrometric"
+    criterion: Literal["center", "any_disc", "full_disc"] = "center"
+    atmosphere: LocalWeatherInput | None = None
+    max_evaluations: int = Field(default=8192, ge=1, le=8192)
+
+
+class LocalLimbResponse(_LocalModel):
+    signed_distance_deg: float
+    boundary_azimuth_deg: float
+    boundary_altitude_deg: float
+    limb_azimuth_deg: float
+    limb_altitude_deg: float
+
+
+class LocalClearanceResponse(_LocalModel):
+    jd_ut1: float
+    azimuth_deg: float | None
+    geometric_altitude_deg: float | None
+    distance_km: float | None
+    boundary_deg: float | None
+    clearance_deg: float | None
+    reason: str | None
+    angular_radius_deg: float | None
+    limiting_ray: LocalLimbResponse | None
+    optical_status: str
+    apparent_altitude_deg: float | None
+    apparent_boundary_deg: float | None
+    apparent_limb_altitude_deg: float | None
+
+
+class LocalCrossingContactResponse(_LocalModel):
+    kind: Literal["entry", "exit", "touch"]
+    point: LocalClearanceResponse
+    lower_jd_ut1: float
+    upper_jd_ut1: float
+    timing_uncertainty_s: float | None
+
+
+class LocalIntervalResponse(_LocalModel):
+    start_jd_ut1: float
+    end_jd_ut1: float
+    reason: str | None
+
+
+class LocalCrossingProvenanceResponse(_LocalModel):
+    kernel: str | None
+    product: str
+    start_tt_minus_ut1_s: float
+    polar_motion_arcsec: tuple[float, float]
+    maximum_signal_rate_per_day: float
+    rate_receipt_sha256: str
+    kernel_sha256: str | None
+    polar_motion_status: str
+    eye_ellipsoidal_m: float | None
+    eye_orthometric_m: float | None
+    delta_t_source: str
+    time_scale: str
+    root_time_tolerance_s: float
+    method: str
+
+
+class LocalCrossingsResponse(_LocalModel):
+    request: LocalCrossingsRequest
+    contacts: tuple[LocalCrossingContactResponse, ...]
+    clear_intervals: tuple[LocalIntervalResponse, ...]
+    unresolved: tuple[LocalIntervalResponse, ...]
+    initial_state: str
+    final_state: str
+    completeness: Literal["enclosed_under_rate_bound", "unresolved"]
+    evaluation_count: int
+    provenance: LocalCrossingProvenanceResponse
+    initial_point: LocalClearanceResponse | None
+    final_point: LocalClearanceResponse | None
+
+
 class RiseSetPolicyRequest(_StrictModel):
     disc_reference: str = "limb"
     fixed_disc_size: bool = False
@@ -1902,6 +2039,8 @@ __all__ = [
     "RetrogradePeriodResponse",
     "RetrogradePeriodSearchRequest",
     "RetrogradePeriodSearchResponse",
+    "LocalCrossingsRequest",
+    "LocalCrossingsResponse",
     "RiseSetPhenomenaRequest",
     "RiseSetPhenomenaResponse",
     "RiseSetPolicyRequest",

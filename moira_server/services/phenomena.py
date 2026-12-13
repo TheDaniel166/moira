@@ -101,6 +101,7 @@ from ..models.phenomena import (
     ParanSiteRequest,
     ParanTargetRequest,
     RetrogradePeriodSearchRequest,
+    LocalCrossingsRequest,
     RiseSetPhenomenaRequest,
     HorizonAvailabilityRequest,
     HorizonAvailabilityResponse,
@@ -571,6 +572,46 @@ def compute_horizon_availability(engine: Moira, request: HorizonAvailabilityRequ
         minimum_altitude=result.minimum_altitude, maximum_altitude=result.maximum_altitude,
         sample_count=result.sample_count, method=result.method,
     )
+
+
+def compute_local_crossings(engine: Moira, request: LocalCrossingsRequest):
+    """Build the engine's typed request without inventing station or weather data."""
+    from datetime import datetime
+    from moira.heliacal import PhysicalHorizonProfile, PhysicalHorizonSample
+    from moira.sky.events import (
+        Atmosphere, GeometricHorizonSample, LocalCrossingRequest, LocalHorizon,
+        ObserverSite, RegisteredSkyline, register_apparent_skyline,
+    )
+
+    site = ObserverSite(**request.site.model_dump())
+    weather = None
+    if request.atmosphere is not None:
+        values = request.atmosphere.model_dump()
+        stamp = values["observed_at"]
+        if stamp is not None:
+            values["observed_at"] = datetime.fromisoformat(stamp.removesuffix("Z") + "+00:00"
+                                                          if stamp.endswith("Z") else stamp)
+        weather = Atmosphere(**values)
+    skyline = None
+    survey = request.horizon.skyline
+    if survey is not None:
+        origin = ObserverSite(**survey.site.model_dump())
+        accuracy = dict(resolution_deg=survey.resolution_deg, uncertainty_deg=survey.uncertainty_deg)
+        identity = dict(profile_id=survey.profile_id, source_id=survey.source_id,
+                        source_receipt_sha256=survey.source_receipt_sha256)
+        if request.horizon.angle_type == "apparent":
+            samples = tuple(PhysicalHorizonSample(s.azimuth_deg, s.altitude_deg) for s in survey.samples)
+            skyline = register_apparent_skyline(PhysicalHorizonProfile(samples, **identity),
+                                                origin, **accuracy)
+        else:
+            rows = tuple(GeometricHorizonSample(s.azimuth_deg, s.altitude_deg) for s in survey.samples)
+            skyline = RegisteredSkyline(origin, samples=rows, **accuracy, **identity)
+    horizon = LocalHorizon(**request.horizon.model_dump(exclude={"skyline"}), skyline=skyline)
+    return engine.find_local_crossings(LocalCrossingRequest(
+        request.body, site, horizon, request.start_jd_ut1, request.end_jd_ut1,
+        star_product=request.star_product, criterion=request.criterion,
+        atmosphere=weather, max_evaluations=request.max_evaluations,
+    ))
 
 
 def compute_rise_set_phenomena(engine: Moira, request: RiseSetPhenomenaRequest):
@@ -1334,6 +1375,7 @@ __all__ = [
     "compute_paran_site",
     "compute_planet_heliacal_event",
     "compute_retrograde_periods",
+    "compute_local_crossings",
     "compute_rise_set_phenomena",
     "compute_solar_eclipse_footprint",
     "compute_solar_eclipse_global_circumstances",
