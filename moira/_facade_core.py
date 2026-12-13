@@ -12,6 +12,8 @@ import sys
 from datetime import datetime
 from typing import Any
 
+from .local_crossings import LocalClearance, LocalCrossingRequest, LocalCrossingResult
+
 
 def _facade_module() -> Any:
     """Return the loaded public facade module for compatibility globals."""
@@ -216,6 +218,14 @@ Canon: Moira Sovereign Facade Architecture; moira.facade core method policy.
             observer_elev_m=elevation_m,
             reader=self._reader,
         )
+
+    def find_local_crossings(self, request: LocalCrossingRequest) -> LocalCrossingResult:
+        """Search the selected local horizon with this engine's planetary reader."""
+        return _facade_module().find_local_crossings(request, reader=self._reader)
+
+    def local_clearance_at(self, request: LocalCrossingRequest, jd_ut1: float) -> LocalClearance:
+        """Inspect the same local crossing calculation at a specified UT1 epoch."""
+        return _facade_module().local_clearance_at(request, jd_ut1, reader=self._reader)
 
     def aspects(
         self,

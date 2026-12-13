@@ -1135,6 +1135,14 @@ from .light_cone import (
     received_light_at,
     all_received_light_at,
 )
+from .observer import Atmosphere, ObserverSite, observer_from_geodetic
+from .local_horizon import (
+    GeometricHorizonSample, LocalHorizon, RegisteredSkyline, register_apparent_skyline,
+)
+from .local_crossings import (
+    LocalClearance, LocalContact, LocalCrossingRequest, LocalCrossingResult,
+    LocalInterval, LocalProvenance, find_local_crossings, local_clearance_at,
+)
 from .rise_set import (
     HorizonCrossingAvailability,
     HorizonCrossingState,
@@ -2671,6 +2679,10 @@ __all__ = [
     "PlanetData", "PlanetReductionBreakdown", "PlanetReductionStage",
     "PlanetRelativeReductionTruth", "PlanetRelativeWithTruth",
     "planet_reduction_breakdown_at",
+    "Atmosphere", "ObserverSite", "observer_from_geodetic",
+    "GeometricHorizonSample", "LocalHorizon", "RegisteredSkyline", "register_apparent_skyline",
+    "LocalClearance", "LocalContact", "LocalCrossingRequest", "LocalCrossingResult",
+    "LocalInterval", "LocalProvenance", "find_local_crossings", "local_clearance_at",
     "SkyPosition", "CartesianPosition", "NodeData",
     "TrueLilithReductionTruth", "TrueLilithWithTruth", "AspectData",
     "NodesAndApsides", "nodes_and_apsides_at",

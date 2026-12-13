@@ -369,6 +369,10 @@ from .stelliums import (
 )
 from .facade import (
     Chart, MissingEphemerisKernelError, Moira, __author__, __version__,
+    Atmosphere, ObserverSite, observer_from_geodetic,
+    GeometricHorizonSample, LocalHorizon, RegisteredSkyline, register_apparent_skyline,
+    LocalClearance, LocalContact, LocalCrossingRequest, LocalCrossingResult,
+    LocalInterval, LocalProvenance, find_local_crossings, local_clearance_at,
     JaiminiChart, ArgalaReference, CharaProjection,
     JaiminiSource, JaiminiRule, JaiminiConflict, JaiminiProfile,
     JaiminiProfileCatalogue, list_jaimini_profiles,
@@ -2061,6 +2065,10 @@ __all__ = [
     "PlanetReductionBreakdown",
     "PlanetReductionStage",
     "planet_reduction_breakdown_at",
+    "Atmosphere", "ObserverSite", "observer_from_geodetic",
+    "GeometricHorizonSample", "LocalHorizon", "RegisteredSkyline", "register_apparent_skyline",
+    "LocalClearance", "LocalContact", "LocalCrossingRequest", "LocalCrossingResult",
+    "LocalInterval", "LocalProvenance", "find_local_crossings", "local_clearance_at",
     "SkyPosition",
     "CartesianPosition",
     "NodeData",

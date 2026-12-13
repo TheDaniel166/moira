@@ -69,6 +69,20 @@ retrograde_periods(body, jd_start, jd_end)
 
 from __future__ import annotations
 
+from moira.observer import Atmosphere, ObserverSite, observer_from_geodetic
+from moira.local_horizon import (
+    GeometricHorizonSample, LocalHorizon, RegisteredSkyline, register_apparent_skyline,
+)
+from moira.local_crossings import (
+    LocalClearance, LocalContact, LocalCrossingRequest, LocalCrossingResult,
+    LocalInterval, LocalProvenance, find_local_crossings, local_clearance_at,
+)
+from moira.local_observation import (
+    ContactReport, LocalRiseSet, ObservedLocalSpace, ObservedParans,
+    ObservedSolarDay, ObservingWindow, local_contact_report, local_observing_window,
+    local_rise_set, observed_local_space, observed_parans, observed_solar_day,
+)
+from moira.observer import station_direction_at, station_refraction
 from moira.rise_set import (
     RiseSetPolicy,
     TwilightTimes,
@@ -86,6 +100,14 @@ from moira.stations import (
 
 __all__ = [
     # Rise / set / transit / twilight
+    "Atmosphere", "ObserverSite", "observer_from_geodetic",
+    "GeometricHorizonSample", "LocalHorizon", "RegisteredSkyline", "register_apparent_skyline",
+    "LocalClearance", "LocalContact", "LocalCrossingRequest", "LocalCrossingResult",
+    "LocalInterval", "LocalProvenance", "find_local_crossings", "local_clearance_at",
+    "ContactReport", "LocalRiseSet", "ObservedLocalSpace", "ObservedParans",
+    "ObservedSolarDay", "ObservingWindow", "local_contact_report", "local_observing_window",
+    "local_rise_set", "observed_local_space", "observed_parans", "observed_solar_day",
+    "station_direction_at", "station_refraction",
     "RiseSetPolicy",
     "TwilightTimes",
     "find_phenomena",
