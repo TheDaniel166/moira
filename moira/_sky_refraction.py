@@ -126,6 +126,16 @@ def reduce_sky_refraction(
     """
     if not requested:
         return SkyRefraction(geometric_altitude_deg, 0.0, "disabled")
+    column = _optical_column(observer_height_m, latitude_deg, pressure_mbar, temperature_c,
+                             relative_humidity)
+    if column is None:
+        return SkyRefraction(geometric_altitude_deg, 0.0, "outside_model_environment")
+    return _apply_column(geometric_altitude_deg, column)
+
+
+def _optical_column(observer_height_m, latitude_deg, pressure_mbar, temperature_c,
+                    relative_humidity):
+    """Prepare one static station atmosphere for either direction of the ray map."""
     if not (
         0 < pressure_mbar <= 1100
         and -60 <= temperature_c <= 50
@@ -133,23 +143,32 @@ def reduce_sky_refraction(
         and -500 <= observer_height_m <= 9000
         and -90 <= latitude_deg <= 90
     ):
-        return SkyRefraction(geometric_altitude_deg, 0.0, "outside_model_environment")
+        return None
 
     temperature = temperature_c + 273.15
     water_pressure = relative_humidity * (temperature / 247.1) ** _WATER_EXPONENT
     if water_pressure >= pressure_mbar:
-        return SkyRefraction(geometric_altitude_deg, 0.0, "outside_model_environment")
-    optical_radius, samples = _ray_samples(
+        return None
+    return _ray_samples(
         observer_height_m, latitude_deg, pressure_mbar, temperature, water_pressure,
     )
 
+
+def _bend(apparent_deg, column):
+    """Trace one outward ray from the supported apparent sky."""
+    optical_radius, samples = column
+    apparent = math.radians(apparent_deg)
+    impact = optical_radius * math.cos(apparent)
+    offset = (optical_radius * math.sin(apparent)) ** 2
+    return math.degrees(impact * math.fsum(
+        weight / math.sqrt(delta + offset) for delta, weight in samples
+    ))
+
+
+def _apply_column(geometric_altitude_deg, column):
+    """Invert a prepared column using the established bisection convention."""
     def bend(apparent_deg):
-        apparent = math.radians(apparent_deg)
-        impact = optical_radius * math.cos(apparent)
-        offset = (optical_radius * math.sin(apparent)) ** 2
-        return math.degrees(impact * math.fsum(
-            weight / math.sqrt(delta + offset) for delta, weight in samples
-        ))
+        return _bend(apparent_deg, column)
 
     minimum = -bend(0.0)
     if geometric_altitude_deg < minimum:
