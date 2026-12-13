@@ -1,0 +1,31 @@
+{
+  "witnesses": {
+    "vatican": "BAV, Vat. gr. 1291, f. 30v, fourth climate (Rhodes)",
+    "halma": "Halma, Tables manuelles astronomiques, part 2 (1823), pp. 28–29"
+  },
+  "columns": ["sign", "degree", "oblique_ascension_degrees", "oblique_ascension_minutes", "seasonal_hour_degrees", "seasonal_hour_minutes"],
+  "vatican_rows": [
+    ["Cancer", 7, 79, 7, 18, 5],
+    ["Cancer", 8, 80, 15, 18, 5],
+    ["Cancer", 11, 83, 41, 18, 4],
+    ["Cancer", 12, 84, 51, 18, 2],
+    ["Cancer", 14, 87, 12, 18, 0],
+    ["Cancer", 15, 88, 23, 17, 59],
+    ["Cancer", 19, 93, 7, 17, 55],
+    ["Leo", 22, 133, 41, 16, 48],
+    ["Leo", 23, 134, 55, 16, 45],
+    ["Leo", 24, 136, 9, 16, 42]
+  ],
+  "halma_french_rows": [
+    ["Cancer", 7, 79, 7, 18, 5],
+    ["Cancer", 8, 80, 15, 14, 5],
+    ["Cancer", 11, 83, 41, 18, 4],
+    ["Cancer", 12, 84, 51, 18, 2],
+    ["Cancer", 14, 87, 12, 18, 0],
+    ["Cancer", 15, 88, 23, 17, 59],
+    ["Cancer", 19, 93, 7, 17, 55],
+    ["Leo", 22, 133, 41, 16, 48],
+    ["Leo", 23, 134, 55, 16, 45],
+    ["Leo", 24, 136, 9, 16, 42]
+  ]
+}
