@@ -452,6 +452,24 @@
       "compatibility_notes": "wiki/03_release/COMPATIBILITY_NOTES_6.13.0.md"
     },
     {
+      "version": "6.12.1",
+      "date": "2026-11-03",
+      "title": "Native Transit Searches and Backward Aspect Grids",
+      "added": [],
+      "changed": [
+        "Website documentation exports run independently of engine releases."
+      ],
+      "fixed": [
+        "Transit searches again use native apparent longitudes when the reader and calculation settings support them.",
+        "Backward aspect grids for fixed longitudes return events in reverse chronological order."
+      ],
+      "validation": [
+        "Each release wheel exercises the compiled transit evaluator with a synthetic SPK. DE441 comparisons and analytic boundary cases check the numerical results separately."
+      ],
+      "release_notes": "wiki/03_release/RELEASE_NOTES_6.12.1.md",
+      "compatibility_notes": "wiki/03_release/COMPATIBILITY_NOTES_6.12.1.md"
+    },
+    {
       "version": "6.12.0",
       "date": "2026-11-02",
       "title": "Time Scales, Python 3.15 And Lilly Horary",

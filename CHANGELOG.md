@@ -9,13 +9,103 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Huber charts and timing
+
+- Python and REST pattern searches can now identify all 46 figures in the
+  Hubers’ illustrated index. Set `huber_catalogue=True` in Python or
+  `"huber_catalogue": true` in JSON to see each planet’s orb, one-way links
+  and which parts of a figure are complete.
+  [Huber aspect figures](wiki/02_standards/PATTERNS_BACKEND_STANDARD.md#huber-aspect-figures)
+- Huber House and Moon Node Charts in Python and REST, with projected
+  placements, sign boundaries, and planet-specific aspect evidence.
+  [Rules and worked examples](wiki/02_standards/HUBER_BACKEND_STANDARD.md#derived-charts)
 - Huber LifeClock timelines in Python and REST, including exact Age Point
   contacts, Nodal Age Point crossings and oppositions, and the Temperament
   Age Point spiral.
   [Rules and worked examples](wiki/02_standards/HUBER_BACKEND_STANDARD.md#lifeclock)
-- Huber House and Moon Node Charts in Python and REST, with projected
-  placements, sign boundaries, and planet-specific aspect evidence.
-  [Rules and worked examples](wiki/02_standards/HUBER_BACKEND_STANDARD.md#derived-charts)
+- Dynamic Counting compares sign and house scores. The Dynamic Quadrants
+  method maps placements onto nine phases. Partner Dynamic Quadrants
+  compares two people on that scale. Click Horoscopes compare two chart
+  layers. The Integration Chart shows aspects between the House Chart
+  and the Moon Node Chart.
+  [Chart comparisons](wiki/02_standards/HUBER_BACKEND_STANDARD.md#click-horoscopes)
+- The Local Horoscope and Local Age Point use the destination’s Koch houses.
+  The Family Model traces aspects between the Sun, Saturn and Moon in
+  their symbolic family roles. Seven Rays identifies the signs and chart
+  factors behind each assignment.
+  [Huber methods](wiki/02_standards/HUBER_BACKEND_STANDARD.md)
+- 14 new POST routes under `/v1/huber` expose these chart and timing methods,
+  including separate Nodal and Temperament Age Point queries.
+  [Huber REST routes](wiki/02_services/REST_API_REFERENCE.md#huber-derived-charts)
+
+#### Uranian astrology and the Hamburg School
+
+- Python can calculate sensitive points, find planetary pictures on a
+  chosen axis and discover axes from planetary pairs. Searches include
+  sums and differences. Pictures can also use signed declinations.
+  [Planetary pictures](wiki/02_standards/URANIAN_BACKEND_STANDARD.md#9-planetary-picture-profile)
+- Calculate placements on six Hamburg house wheels or in planet-centered
+  houses, apply Lefeldt’s house reflections and find planetary pictures
+  and shared axes across the six wheels.
+  [Hamburg houses](wiki/02_standards/URANIAN_BACKEND_STANDARD.md#10-hamburg-house-profile)
+- Forecasts combine natal, progressed, directed and transiting positions.
+  Search for activations of a fixed axis or solve longitude equations across
+  those layers. Differentiated charts and reciprocal comparisons are also
+  available.
+  [Forecasts and searches](wiki/02_standards/URANIAN_BACKEND_STANDARD.md#11-four-layer-forecast-and-activation-search)
+- Witte’s Personal Daily Horoscope, Earth Year chart with local returns and
+  activations, Progressive Year Horoscope, synodic lunations, lunation
+  profections and daily lunar charts.
+  [Timing methods](wiki/02_standards/URANIAN_BACKEND_STANDARD.md#12-personal-daily-horoscope)
+- Birth-time rectification compares candidate times against event equations
+  or estimates the natal Sun from recurring progressed aspects. Solar-arc
+  declination searches return parallels, contraparallels and the possible
+  arcs for a target declination.
+  [Rectification and directions](wiki/02_standards/URANIAN_BACKEND_STANDARD.md#15-wittes-birth-time-rectification)
+- 30 new POST routes under `/v1/uranian` expose these workflows. Fields
+  that accept exact angles also accept fraction strings such as `"1/60"`.
+  [Uranian REST routes](wiki/02_services/REST_API_REFERENCE.md#uranian-rest-admission-boundary)
+
+#### Ebertin cosmobiology
+
+- Python now builds natal cosmograms, compares charts on concentric 90°
+  rings and lists each factor’s aspects and midpoint contacts in a
+  Structural Picture. Contact Cosmograms can include a transit or
+  direction overlay.
+  [Natal cosmogram](docs/ebertin-cosmogram.md) ·
+  [Contact Cosmogram](docs/ebertin-contact-cosmogram.md) ·
+  [Structural Picture](docs/ebertin-structural-picture.md)
+- Python returns plot data and solved crossings for 45° graphic ephemerides
+  with moving planets and midpoints, and for declination ephemerides with
+  parallels and contraparallels. Life diagrams follow secondary progressions,
+  solar arcs or progressed declinations by age.
+  [Graphic ephemeris](docs/ebertin-graphic-ephemeris.md) ·
+  [Declination ephemeris](docs/ebertin-declination-ephemeris.md) ·
+  [Life diagrams](docs/ebertin-life-diagrams.md)
+
+#### Rudhyar lunations
+
+- Python identifies the eight natal lunation types and casts the New Moon
+  Before Birth chart. Forward and converse progressed timelines report the
+  ephemeris date and the corresponding symbolic life date separately.
+  [Lunation methods and examples](docs/rudhyar-lunations.md)
+- Progressed New Moon charts support directions at 1° per symbolic month.
+  Supply an elapsed month count or a life date within the cycle.
+  [Monthly directions](docs/rudhyar-lunations.md#directions-from-a-progressed-new-moon-chart)
+
+### Changed
+
+- REST planet and sky responses distinguish `jd_tt` for the requested civil
+  instant from `ephemeris_jd_tt` used by the reader. Chart responses report
+  `major_body_ephemeris_jd_tt` when major planets are present.
+  [Position and time-scale checks](wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md#relative-planets-and-dated-position-routes)
+- Chart-wheel collision groups report their `center_method`. When a group
+  has no unique circular mean, the first member by name anchors the labels.
+  Wheel configuration and scaled aspect orbs must be finite.
+  [Chart-wheel layout](wiki/02_services/REST_API_REFERENCE.md#chart-wheel-packet-truth)
+- PyPI publication reuses the successful acceptance and hardening checks
+  for the exact tagged commit on the release-candidate branch. Maintainers
+  can resume publication from `main` with an existing release tag.
 
 ### Fixed
 
@@ -24,7 +114,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of the projected longitude, excluding the nutation derivative in both
   equinox modes. Recalculate saved Mean Lilith positions and speeds when
   you need results from the corrected model.
-  [Issue #31](https://github.com/TheDaniel166/moira/issues/31)
+  [Issue #31](https://github.com/TheDaniel166/moira/issues/31) ·
+  [Original report #18](https://github.com/TheDaniel166/moira/issues/18)
+- Sky positions now use the Hohenkerk–Sinclair two-layer optical model for
+  refraction. Below the model’s horizon or outside its supported weather
+  and elevation range, Moira returns the airless altitude. REST
+  `refraction_truth` reports the geometric altitude, correction and status.
+  [Model limits and checks](wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md#relative-planets-and-dated-position-routes)
+- Single-planet REST calculations now use the ephemeris epoch and selected
+  nutation mode for the observer’s sidereal time. The `center` field
+  identifies whether the result is geocentric or topocentric. Planet and
+  sky responses report the corresponding obliquity and, for a supplied
+  observer, local sidereal time.
+- Station events now convert UT1 to UTC for display. REST rise, set,
+  transit, anti-transit and twilight times use the same conversion. The
+  underlying Julian days remain in UT1.
+  [Event timing checks](wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md#stations-and-retrograde-state)
+- `jd_from_datetime` rejects datetimes without a defined UTC offset.
+  `datetime_from_jd` rejects non-finite and out-of-range Julian days.
+- Horizontal coordinates retain precision near the zenith and nadir.
+  `ecliptic_to_equatorial` returns 0° for undefined right ascension at a
+  celestial pole. Use `transform_ecliptic_equatorial_with_truth` for a
+  nullable angle.
+- Sidereal longitudes just below 0° now wrap to just below 360°, keeping
+  them in Revati. An exact nakshatra quarter boundary starts the next pada.
+  `Moira.ayanamsa` and the REST ayanamsa and single-position nakshatra
+  routes respect the configured ephemeris reader.
+  [Sidereal checks](wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md#dated-ayanamsa-and-single-longitude-nakshatra-placement)
+- Jones chart shapes order tied longitudes by body name and report a 0°
+  occupied arc when all ten bodies coincide. Extended midpoint and
+  planetary-picture calculations retain `MC` regardless of input case.
+- Fixed-target aspect searches use exact passes to find narrow orb windows
+  between samples. Uranian equation and rectification searches and Ebertin
+  ephemerides require a zero residual to count a stationary touch or a
+  contact at a search boundary.
+
+### Validation
+
+- On the eight dates from [#18](https://github.com/TheDaniel166/moira/issues/18),
+  the maximum Mean Lilith longitude difference from `pyswisseph` 2.10.3.2
+  fell from 413.57″ in 7.0.0 to 1.83″ at matched TT. Both nutation modes
+  gave these values to the nearest 0.01″. Independent checks of longitude
+  and speed sampled 313,743 TT epochs from 4000 BCE through 8000 CE.
+  [Verification and sampling intervals](https://github.com/TheDaniel166/moira/issues/31#issuecomment-7637043912)
+- Expanded Light Box checks cover calendar and time conversions, coordinate
+  transforms, planetary positions, true lunar apogee, houses, aspect
+  strength, chart assembly and wheel geometry. Event checks include
+  conjunctions, stations, rise, set and twilight.
+  [Methods, reference data and limits](wiki/03_validation/LIGHT_BOX_CONFORMANCE_PROGRAM.md)
 
 ## [7.0.0] - 2026-12-01
 
@@ -33,7 +170,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Support for the official short- and long-span IMCCE INPOP19a TDB planetary
   kernels as optional ephemerides.
   [Planetary ephemeris configuration](docs/builtin_ephemeris.md)
-
 - Birth-moment paran contacts from fixed apparent directions, with a
   finite-distance Moon option for observer-dependent lunar horizon contacts.
   Results identify isolated contacts, non-isolated configurations, and
@@ -67,6 +203,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 31 new `Moira` facade methods and 15 typed REST endpoints expose the new
   locational calculations, including kernel-free requests for supplied geometry.
   [Astrocartography routes](wiki/02_services/REST_API_REFERENCE.md#astrocartography-routes)
+- Vimshottari birth balance by elapsed time in the birth nakshatra, based
+  on BPHS 46.16. The opt-in Python and REST methods return the lunar
+  ingress and egress in JD UT1 alongside the period tree.
+  [Rule and worked example](wiki/02_standards/DASHA_BACKEND_STANDARD.md#11-vimshottari-dasha)
+- Sunrise-derived chart Hora for Shadbala when requested, with an optional
+  IANA time zone and evidence of the applied Hora lord and sunrise.
+  [Chart Hora](wiki/02_standards/SHADBALA_BACKEND_STANDARD.md#chart-hora)
+- Raman's named Shadbala and Bhava Bala profile in Python and REST, with
+  a dated ephemeris projection and a kernel-free route for replaying
+  supplied operands.
+  [Raman full-strength profile](wiki/02_standards/SHADBALA_BACKEND_STANDARD.md#raman-full-strength-profile)
+- Deha periods at the sixth level of Vimshottari Dasha. Pass `levels=6`
+  for Python sequences and current-period queries. REST supports level
+  six on the current-period route and up to five levels for full sequences.
+  [Vimshottari levels and defaults](wiki/02_standards/DASHA_BACKEND_STANDARD.md#11-vimshottari-dasha)
+- The Python facade now offers `Moira.vimshopaka_bala` and
+  `Moira.vimshopaka_all` for divisional strength scores, plus
+  `Moira.kuta_profiles` and `Moira.kp_profiles` for the available matching
+  and Krishnamurti profiles.
+  [Python API reference](wiki/02_standards/API_REFERENCE.md)
 - Krishnamurti Reader VI's 249-number horary cusp lookup in Python and
   REST, with exact sidereal bounds and the sign, star, and sub lords.
   [Source collation and worked example](wiki/06_roadmap/VEDIC_WAVE_4_PRIMARY_SOURCE_CHECKPOINT.md#kp-249-horary-number-to-cusp-lookup)
@@ -168,7 +324,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The bundled asteroid SPK now serves Ceres, Pallas, Juno, Vesta, Chiron, and
   Pholus from 1600 to 2500. Additional asteroid positions are available through
   external catalogs.
-
 - Transit astrocartography can hold the natal equator, equinox, and Greenwich
   sidereal orientation fixed while mapping apparent geocentric transit
   directions. The existing REST transit route accepts `natal_jd_ut1` and
@@ -184,6 +339,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Śrīpati planetary Dig Bala now uses the angular house centers. Bhava Bala
+  uses the center sign for the house lord and directional class, and the
+  center longitude for aspects. Previously calculated strengths and
+  rankings can change.
+  [Dig Bala](wiki/02_standards/SHADBALA_BACKEND_STANDARD.md#dig-bala) ·
+  [Bhava Bala](wiki/02_standards/SHADBALA_BACKEND_STANDARD.md#bhava-bala-raman-part-ii)
+- `solar_return` and `POST /v1/returns/solar` select the first tropical
+  return within the requested Gregorian UT1 year. If there is no crossing,
+  Python raises `ValueError` and REST returns HTTP 422.
+  [Solar return dates](wiki/02_services/REST_API_REFERENCE.md#transits-returns-batch-and-visibility)
+- Monthly and sixty-hour Tājika charts close the annual cycle at the next
+  sidereal solar return, even when it falls in the same Gregorian year
+  or skips the next year.
+  [Tājika timing](wiki/02_services/REST_API_REFERENCE.md#raos-sixty-hour-tājika)
 - Locational geometry preserves small separations across Greenwich, the date
   line, and the poles. Paran and angular-line queries report unresolved
   branches where rounding obscures a contact, crossing, or tangency. Frozen
@@ -193,6 +362,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   names and canonical IDs before checking pairs. Relationship map routes
   return HTTP 422 for birth times outside the representable UTC range and
   for settings the selected construction cannot use.
+
+### Validation
+
+- The Windows audit compared 2,115,482 states across 13 routes with
+  DE441. The largest sampled differences were 5.114 mm in position and
+  0.000112 mm/s in velocity, rounded upward. An offline chart test
+  exercised all six bundled asteroids with network access and external
+  kernels blocked.
+  [7.0.0 validation](wiki/03_release/RELEASE_NOTES_7.0.0.md#validation)
 
 ## [6.15.0] - 2026-11-24
 
@@ -470,6 +648,13 @@ Tagged but never published. Its changes ship in 6.13.1.
   describes, instead of at the Ascendant's right ascension. Zariel cusps change.
 
 ## [6.12.1] - 2026-11-03
+
+### Changed
+
+- Website documentation exports now run independently of engine releases.
+  The wheel checks exercise the installed native transit evaluator with
+  a synthetic SPK on each platform.
+  [6.12.1 release notes](wiki/03_release/RELEASE_NOTES_6.12.1.md)
 
 ### Fixed
 - Restore native apparent longitude evaluation in transit searches. The shared
@@ -1581,6 +1766,16 @@ Tagged but never published. Its changes ship in 6.13.1.
   provenance are returned or fail closed. Frozen JPL Horizons and NASA SVS
   comparisons and native-versus-SPICE matrix checks cover geocentric,
   topocentric, holdout, and segment-boundary cases.
+- Native C++ cusp calculations for Placidus, Koch, Regiomontanus,
+  Campanus, Porphyry, Equal and Whole Sign houses, plus native local angle
+  calculations. The parity tests compare these results with the Python
+  calculations across epochs and latitudes.
+  [Native house tests](tests/unit/test_native_houses_parity.py)
+- Repeated nutation calculations at the same epoch reuse cached values
+  in Python and a per-thread cache in C++. The original benchmarks
+  measured `calculate_houses` at 18.8 µs, local angle reduction at
+  0.78 µs and a repeated nutation calculation at 0.19 µs.
+  [Original benchmark record](https://github.com/TheDaniel166/moira/commit/ea1d356537f0b6d4a53e11c1c3202d11d0c97fc5)
 - **House Dynamics & Instantaneous Cusp Speeds — Frontier 8**:
   - **Analytical Ground Truth Derivations (Part 1)**: Derived exact closed forms from first principles for fundamental angle velocities under Earth's diurnal rotation:
     - Midheaven: $\dot{\lambda}_{\text{MC}} = \omega_{\text{sidereal}} \frac{\cos \varepsilon}{1 - \sin^2 \varepsilon \sin^2 \lambda_{\text{MC}}}$ via `analytical_mc_speed()`.
@@ -1589,7 +1784,7 @@ Tagged but never published. Its changes ship in 6.13.1.
   - **Engine Core & Facade Integration (Part 2)**: Re-exported analytical functions and `house_dynamics_from_armc` at package root; integrated `Moira.house_dynamics(dt, latitude, longitude, system=...)` into `CoreFacadeMixin` for seamless high-level execution.
   - **Server Transport Layer (Part 3)**: Added Pydantic v2 schemas (`CuspSpeedResponse`, `HouseDynamicsRequest`, `HouseDynamicsResponse`) and registered endpoint `POST /v1/houses/dynamics` with timezone validation and custom step/policy forwarding.
   - **Analytical and Invariant Validation (Part 4)**: Validated across 9 house systems (Placidus, Koch, Regiomontanus, Campanus, Topocentric, Alcabitius, Porphyry, Equal, Whole Sign), 4 latitude regimes (London $+51.5^\circ$, Equator $0.0^\circ$, Sydney $-33.86^\circ$, Reykjavik $+64.1^\circ$), and 3 epochs (J2000, J1900, Modern 2026). Proved sub-millidegree/day internal analytical agreement ($< 0.0001^\circ/\text{day}$), equatorial horizon symmetry ($\dot{\lambda}_{\text{ASC}}(\theta) = \dot{\lambda}_{\text{MC}}(\theta + 90^\circ)$), and $O(h^4)$ Richardson convergence. This evidence is internal mathematical validation, not an external house-speed authority comparison.
-  - **Verification**: Validated across 90 automated tests in [`tests/unit/test_house_dynamics_oracle.py`](file:///c:/dev/moira/tests/unit/test_house_dynamics_oracle.py), 28 tests in [`tests/unit/test_house_dynamics.py`](file:///c:/dev/moira/tests/unit/test_house_dynamics.py), and 4 server contract tests in [`tests/server/test_server_house_dynamics_routes.py`](file:///c:/dev/moira/tests/server/test_server_house_dynamics_routes.py).
+  - **Verification**: Validated across 90 automated tests in [`tests/unit/test_house_dynamics_oracle.py`](tests/unit/test_house_dynamics_oracle.py), 28 tests in [`tests/unit/test_house_dynamics.py`](tests/unit/test_house_dynamics.py), and 4 server contract tests in [`tests/server/test_server_house_dynamics_routes.py`](tests/server/test_server_house_dynamics_routes.py).
 - **Primary Directions Frontier Triad: Placidian Mundane Parallels, Ptolemaic Mundane Aspects & Zodiacal Midpoints — Frontier 7**:
   - **Placidian Mundane Parallels & Contra-Parallels *In Mundo* (Part 1)**: Implemented true mundane parallel reflections across the Meridian ($f_{\text{par}} = -f_S$) and contra-parallel reflections across the Horizon ($f_{\text{contra}} = \text{copysign}(2.0 - |f_S|, f_S)$) via `compute_placidian_mundane_parallel_arc`. Direct and converse arcs evaluated with native equatorial acceleration. Added `PrimaryDirectionsPreset.PLACIDIAN_MUNDANE_PARALLEL`, `PrimaryDirectionRelationalKind.MUNDANE_PARALLEL`, `PrimaryDirectionRelationalKind.MUNDANE_CONTRA_PARALLEL`, `PrimaryDirectionMundaneParallelTarget`, and generator `resolve_primary_direction_mundane_parallel_targets`.
   - **Ptolemaic Mundane Aspects *In Mundo* (Part 2)**: Added proportional semi-arc trisections under Ptolemy's mundane projection model (`PrimaryDirectionMethod.PTOLEMY_SEMI_ARC`), expanding the existing Placidian semi-arc trisection to Ptolemaic semi-arcs with exact quadrant temporal hour fractions. Added `PrimaryDirectionsPreset.PTOLEMY_MUNDANE_ASPECT`.
@@ -1602,40 +1797,40 @@ Tagged but never published. Its changes ship in 6.13.1.
   - **Native Placidian Mundane Solver `_moira_native` (Part 3)**: Implemented C++ functions `placidian_required_ha`, `placidian_mundane_arc`, `compute_placidian_pair_arcs` (supporting traditional converse `'T'` and neo-converse `'N'`), and batched OpenMP matrix generator `compute_placidian_arcs_matrix` in `src/native/include/primary_directions.hpp` and registered pybind11 bindings in `src/native/bindings/moira_native.cpp`. Dispatched transparently in `moira/primary_directions/geometry.py` with zero-drift numerical parity ($|\Delta| < 10^{-12 \circ}$) against Python reference math.
   - **Verification**: Validated across dedicated unit test suites (`tests/unit/test_primary_directions_neo_converse.py`, `tests/unit/test_primary_directions_mundane_aspects.py`, `tests/unit/test_native_primary_directions_parity.py`) and updated transport route contracts (`tests/server/test_primary_directions_transport_contract.py`), passing all 395 primary directions tests.
 - **Primary Directions Bound Distributions, Dynamic Ephemeris Inversion & Chronological Life Timeline — Frontier 5**:
-  - **Terms/Bounds Boundaries & Distributor Engine (Part 1)**: Integrated traditional distribution through the terms/bounds (*distributor* / *particeps* and *participator* / *socius*). Implemented `resolve_primary_direction_bound_targets`, `DistributorPeriod`, and `resolve_distributor_chronology` in [`moira/primary_directions/distributor.py`](file:///c:/dev/moira/moira/primary_directions/distributor.py), partitioning 360° zodiacal boundary crossings under Egyptian and Ptolemaic bounds for direct and converse motions.
-  - **Dynamic Ephemeris Inversion (Part 2)**: Added keys `PrimaryDirectionKey.SOLAR_RA_DYNAMIC` and `PrimaryDirectionKey.SOLAR_LON_DYNAMIC` under `PrimaryDirectionKeyFamily.DYNAMIC`. Implemented rigorous bisection solvers `invert_solar_arc_ra` and `invert_solar_arc_lon` in [`moira/primary_directions/keys.py`](file:///c:/dev/moira/moira/primary_directions/keys.py), solving $\text{RA}_{\odot}(t_0 + Y) - \text{RA}_{\odot}(t_0) = \Delta$ and $\lambda_{\odot}(t_0 + Y) - \lambda_{\odot}(t_0) = \Delta$ down to $<10^{-6}$ days error (<0.1s calendar time) across perihelion/aphelion velocities within $<30$ ephemeris inquiries. Updated `convert_arc_to_time` and `PrimaryArc.years()` to seamlessly evaluate dynamic solar keys.
-  - **Chronological Life Timeline Engine & REST API Surface (Part 3)**: Implemented `compute_primary_directions_timeline` in [`moira/primary_directions/timeline.py`](file:///c:/dev/moira/moira/primary_directions/timeline.py) and `Moira.primary_directions_timeline` in [`moira/facade.py`](file:///c:/dev/moira/moira/facade.py), compiling all directional events into an ordered lifetime sequence enriched with distributor periods, bound names, and participator identities. Added REST route `POST /v1/primary-directions/timeline` with strict Pydantic v2 schemas (`PrimaryDirectionsTimelineRequest` and `PrimaryDirectionsTimelineResponse`).
+  - **Terms/Bounds Boundaries & Distributor Engine (Part 1)**: Integrated traditional distribution through the terms/bounds (*distributor* / *particeps* and *participator* / *socius*). Implemented `resolve_primary_direction_bound_targets`, `DistributorPeriod`, and `resolve_distributor_chronology` in [`moira/primary_directions/distributor.py`](moira/primary_directions/distributor.py), partitioning 360° zodiacal boundary crossings under Egyptian and Ptolemaic bounds for direct and converse motions.
+  - **Dynamic Ephemeris Inversion (Part 2)**: Added keys `PrimaryDirectionKey.SOLAR_RA_DYNAMIC` and `PrimaryDirectionKey.SOLAR_LON_DYNAMIC` under `PrimaryDirectionKeyFamily.DYNAMIC`. Implemented rigorous bisection solvers `invert_solar_arc_ra` and `invert_solar_arc_lon` in [`moira/primary_directions/keys.py`](moira/primary_directions/keys.py), solving $\text{RA}_{\odot}(t_0 + Y) - \text{RA}_{\odot}(t_0) = \Delta$ and $\lambda_{\odot}(t_0 + Y) - \lambda_{\odot}(t_0) = \Delta$ down to $<10^{-6}$ days error (<0.1s calendar time) across perihelion/aphelion velocities within $<30$ ephemeris inquiries. Updated `convert_arc_to_time` and `PrimaryArc.years()` to seamlessly evaluate dynamic solar keys.
+  - **Chronological Life Timeline Engine & REST API Surface (Part 3)**: Implemented `compute_primary_directions_timeline` in [`moira/primary_directions/timeline.py`](moira/primary_directions/timeline.py) and `Moira.primary_directions_timeline` in [`moira/facade.py`](moira/facade.py), compiling all directional events into an ordered lifetime sequence enriched with distributor periods, bound names, and participator identities. Added REST route `POST /v1/primary-directions/timeline` with strict Pydantic v2 schemas (`PrimaryDirectionsTimelineRequest` and `PrimaryDirectionsTimelineResponse`).
   - **Comprehensive Verification**: Validated across dedicated unit test suites (`tests/unit/test_primary_directions_bounds.py`, `tests/unit/test_primary_directions_dynamic_keys.py`, `tests/unit/test_primary_directions_timeline.py`) and server contract suite (`tests/server/test_server_primary_directions_timeline_routes.py`), achieving 100% pass across all 280+ primary directions tests.
 - **High-Latitude House Solvers Integration & Promotion — Frontier 4**:
-  - Re-founded pole projection onto the exact unitary cleared-denominator plane normal $\mathbf{n} = (-\sin \text{RA} \cos \phi_h, \cos \text{RA} \cos \phi_h, -\sin \phi_h)$ in [`moira/houses.py`](file:///c:/dev/moira/moira/houses.py) and native C++ [`src/native/include/houses.hpp`](file:///c:/dev/moira/src/native/include/houses.hpp), proving $\|\mathbf{n}\| = 1$ unconditionally for all pole heights $\phi_h \in [0^\circ, 90^\circ]$ and eliminating $\tan(\phi_h)$ division-by-zero singularities.
+  - Re-founded pole projection onto the exact unitary cleared-denominator plane normal $\mathbf{n} = (-\sin \text{RA} \cos \phi_h, \cos \text{RA} \cos \phi_h, -\sin \phi_h)$ in [`moira/houses.py`](moira/houses.py) and native C++ [`src/native/include/houses.hpp`](src/native/include/houses.hpp), proving $\|\mathbf{n}\| = 1$ unconditionally for all pole heights $\phi_h \in [0^\circ, 90^\circ]$ and eliminating $\tan(\phi_h)$ division-by-zero singularities.
   - Promoted Campanus, Regiomontanus, and Topocentric from quarantined experimental isolation into the primary **Integrated Branch Doctrine** alongside Placidus and Alcabitius.
   - Re-classified `HouseSystem.CAMPANUS`, `HouseSystem.REGIOMONTANUS`, and `HouseSystem.TOPOCENTRIC` as `polar_capable=True`. `_POLAR_SYSTEMS` reduced to `{HouseSystem.KOCH}` due to intrinsic diurnal semi-arc circumpolar collapse ($|\tan \phi \tan \delta_{\text{MC}}| > 1$).
   - Under `HousePolicy.default()`, charts at polar latitudes ($|\phi| \ge 90^\circ - \varepsilon$) with admissible ARMC now automatically deliver real Campanus, Regiomontanus, or Topocentric cusps (`effective_system=system`, `fallback=False`), falling back cleanly to Porphyry with full provenance only when geometry degenerates or cusps fold.
   - Added REST endpoint `POST /v1/houses/polar-admissibility` returning contiguous valid ARMC windows, valid fractions, sample counts, practical windows, and stability metrics.
-  - Added contract test suite in [`tests/server/test_server_polar_admissibility_routes.py`](file:///c:/dev/moira/tests/server/test_server_polar_admissibility_routes.py) (5/5 passing) and verified across all 141 house and parity tests.
+  - Added contract test suite in [`tests/server/test_server_polar_admissibility_routes.py`](tests/server/test_server_polar_admissibility_routes.py) (5/5 passing) and verified across all 141 house and parity tests.
 - **Primary Directions Native Under-Pole Arcs (`_moira_native`) — Frontier 3**:
-  - Implemented compiled native under-pole (*sub polo*) arc engine in [`src/native/include/primary_directions.hpp`](file:///c:/dev/moira/src/native/include/primary_directions.hpp) and registered pybind11 bindings in [`src/native/bindings/moira_native.cpp`](file:///c:/dev/moira/src/native/bindings/moira_native.cpp).
+  - Implemented compiled native under-pole (*sub polo*) arc engine in [`src/native/include/primary_directions.hpp`](src/native/include/primary_directions.hpp) and registered pybind11 bindings in [`src/native/bindings/moira_native.cpp`](src/native/bindings/moira_native.cpp).
   - Derived and implemented the branch-independent continuous vector/plane invariant $\sin ZD = |\text{transverse}| / \text{norm}$ where $\text{transverse} = \cos \delta \sin HA$ and $\text{meridional} = \cos \phi \cos \delta \cos HA + \sin \phi \sin \delta$, eliminating the classical meridian-distance $MD = 90^\circ$ singularity without piecewise inverse-tangent branching.
   - Implemented Regiomontanus/Campanus pole height solver (`regiomontanus_pole_height`), Topocentric pole height solver (`topocentric_pole_height`), oblique coordinate projector (`under_pole_w`), directed arc calculators (`regiomontanus_under_pole_arc`, `topocentric_under_pole_arc`), and role-exchanged pair solver (`compute_under_pole_pair_arcs`).
   - Formalized Jean-Baptiste Morin's True Converse Role-Exchange Law (*Astrologia Gallica* Book 22, Section I, Chapter 7 & Appendix 5): $\text{converse}(A \to B) = \text{direct}(B \to A)$ with rigorous asymmetric proof against circular negation ($\Delta_{\text{converse}} \neq 360^\circ - \Delta_{\text{direct}}$).
   - Built batched $N \times N$ matrix generator (`compute_under_pole_arcs_matrix`) with OpenMP multithreading and GIL-scoped release, achieving a **9.3x speedup** (reducing a 12-body 144-pair chart direction matrix from 0.503 ms to **0.054 ms**).
-  - Integrated native fast-paths into [`moira/primary_directions/geometry.py`](file:///c:/dev/moira/moira/primary_directions/geometry.py) with 100% pure-Python fallback preservation, verified to bit-level / sub-microarcsecond numerical parity ($|\Delta| < 10^{-12 \circ}$) across 284 passing tests in [`tests/unit/test_native_primary_directions_parity.py`](file:///c:/dev/moira/tests/unit/test_native_primary_directions_parity.py).
+  - Integrated native fast-paths into [`moira/primary_directions/geometry.py`](moira/primary_directions/geometry.py) with 100% pure-Python fallback preservation, verified to bit-level / sub-microarcsecond numerical parity ($|\Delta| < 10^{-12 \circ}$) across 284 passing tests in [`tests/unit/test_native_primary_directions_parity.py`](tests/unit/test_native_primary_directions_parity.py).
 - **Single-Pass Native Planetary Reduction Pipeline (`all_planets_at` Acceleration)**:
   - Accelerated 10-planet apparent geocentric reduction (`all_planets_at`) from 0.400 ms down to **0.319 ms** (3,131 charts/sec), reaching **0.227 ms** (>4,400 charts/sec) at the raw C++ evaluator substrate.
   - Implemented `evaluate_all_planets_apparent_with_speed` in `src/native/include/planetary_evaluator.hpp`, consolidating primary apparent coordinates and finite-difference rate evaluations ($t \pm 0.002$ days) into a single GIL-released native execution pass (`src/native/bindings/moira_native.cpp`).
   - Implemented thread-safe caching of resolved SPK Chebyshev segment evaluators (`resolved_segments_`) in `NativePlanetaryEvaluator`, eliminating heap allocations and mutex contention across consecutive chart evaluations.
   - Reduced Python orchestration function call overhead by 54% (from 783,001 down to 361,001 calls per 500 charts) while preserving sub-microarcsecond numerical parity ($\Delta \lambda < 10^{-12 \circ}$) with the pure-Python reference across DE441.
 - **Aspect-Pattern Qualitative Scoring (`v1-draft`) — Frontier 2**:
-  - Implemented qualitative geometric coherence and instantaneous motion scoring under the named policy `moira.pattern_coherence.qualitative.v1-draft` in [`moira/pattern_coherence.py`](file:///c:/dev/moira/moira/pattern_coherence.py), re-exported through [`moira/patterns.py`](file:///c:/dev/moira/moira/patterns.py) and available directly on `AspectPattern.evaluate_coherence()`.
+  - Implemented qualitative geometric coherence and instantaneous motion scoring under the named policy `moira.pattern_coherence.qualitative.v1-draft` in [`moira/pattern_coherence.py`](moira/pattern_coherence.py), re-exported through [`moira/patterns.py`](moira/patterns.py) and available directly on `AspectPattern.evaluate_coherence()`.
   - Replaced arbitrary composite percentage scoring with an auditable two-part result: **Coherence Band** (`Very strong`, `Strong`, `Moderate`, `Loose`, `Marginal`) and **Motion Qualifier** (`Motion unavailable`, `Partial motion`, `Station-sensitive`, `Exact`, `Applying`, `Separating`, `Mixed motion`).
   - Built conservative weakest-link ratio aggregation $R = \max(\text{actual\_orb} / \text{reference\_orb})$ over frozen reference orbs (Opposition $8^\circ$, Square $7^\circ$, Trine $7^\circ$, Sextile $5^\circ$, Quincunx $3^\circ$), preserving full-precision unrounded IEEE-754 angular deviations.
   - Added strict topological template validators for the six canonical configurations (*T-Square*, *Grand Trine*, *Grand Cross*, *Yod*, *Mystic Rectangle*, *Kite*), mapping required vs. supplemental links and cleanly returning `NOT_ASSESSED` for unsupported templates or non-zodiacal domains.
   - Evaluated motion qualifiers in strict precedence order using signed motion witnesses from `moira/aspects.py` and existing vessel motion states, ensuring speed reversals preserve geometric bands without predicting future perfection.
-  - Implemented comprehensive test suite in [`tests/unit/test_pattern_coherence_qualitative.py`](file:///c:/dev/moira/tests/unit/test_pattern_coherence_qualitative.py) (52/52 passing).
+  - Implemented comprehensive test suite in [`tests/unit/test_pattern_coherence_qualitative.py`](tests/unit/test_pattern_coherence_qualitative.py) (52/52 passing).
   - Added dedicated REST endpoint `POST /v1/patterns/coherence` returning `PatternCoherenceSearchResponse` with qualitative bands, motion qualifiers, limiting aspect ledgers, and plain-language summaries for chart patterns.
   - Enriched `POST /v1/patterns/find` to embed `coherence: PatternCoherenceResponse | None` on each `AspectPatternResponse` utilizing chart positions and instantaneous daily speeds.
   - Added Pydantic v2 strict models (`PatternCoherenceResponse`, `PatternCoherenceSearchResponse`, `PatternRequiredAspectLedgerResponse`), serializers, and service functions in `moira_server`.
-  - Added contract test suite in [`tests/server/test_server_pattern_coherence_routes.py`](file:///c:/dev/moira/tests/server/test_server_pattern_coherence_routes.py) (6/6 passing).
+  - Added contract test suite in [`tests/server/test_server_pattern_coherence_routes.py`](tests/server/test_server_pattern_coherence_routes.py) (6/6 passing).
 
 ### Fixed
 - **Conventional eclipse Saros identity**: Replaced the misleading
@@ -1662,6 +1857,10 @@ Tagged but never published. Its changes ship in 6.13.1.
 
 ## [6.8.2] - 2026-09-20
 
+The `v6.8.1` source tag already contains the pooled-kernel and catalog changes
+below. The [revision from v6.8.1 to v6.8.2](https://github.com/TheDaniel166/moira/compare/v6.8.1...v6.8.2)
+updated the version identifiers and release documents.
+
 ### Fixed
 - **KernelPool C++ Native Evaluator Admission & Indexing**:
   - Admitted `KernelPool` to `NativePlanetaryEvaluator` across all planetary reduction surfaces (`planets.py`), resolving the primary SPK reader (`de441.bsp`) to restore sub-millisecond compiled planetary reductions (0.53 ms) when hundreds of asteroid shards are loaded.
@@ -1676,14 +1875,9 @@ Tagged but never published. Its changes ship in 6.13.1.
   - Achieved **100% complete outer solar system coverage** for all numbered TNOs and Centaurs recognized by the Minor Planet Center and JPL SBDB.
   - Added 16 newly numbered and named outer solar system worlds: *(15810) Arawn*, *(37117) Narcissus*, *(38083) Rhadamanthus*, *(38628) Huya*, *(53311) Deucalion*, *(78888) Xewioso*, *(121725) Aphidas*, *(136120) Rumina*, *(229762) Mbabamwanawaresa*, *(341520) Mors-Somnus*, *(385571) Otrera*, *(385695) Clete*, *(523622) Robichon*, *(523794) 2015 RR245*, *(696315) Petraios*, and others.
   - Remediated 443 `AsteroidNNNN` placeholders: restored official IAU names for *(10946) Guyidong* and *(14380) Bussey*, and indexed official MPC provisional designations for the 441 unnamed bodies.
-  - All 449 shards verified with sub-nanometer ($< 1.5 \times 10^{-8}\text{ km}$) Chebyshev interpolation round-trip node errors.
+  - The reported Chebyshev interpolation round-trip errors at the sample
+    nodes were below 1.5 × 10⁻⁸ km (15 µm) across all 449 shards.
   - Bound sealed catalog release receipt `1956b613f072a0dbd78c45d74552dbadb169fafc64fe4d28f02261752e3b667e` into engine manifest and NAIF identity registry.
-- **Native Quadrant House Systems & Nutation Epoch Caching**:
-  - Accelerated `calculate_houses` from 128.6 µs to **18.8 µs** ($6.85\times$, >53,000 charts/sec) while strictly preserving sub-picodegree parity ($\le 10^{-11 \circ}$) with the pure-Python reference.
-  - Implemented high-performance native C++ solvers for **Placidus (`'P'`)**, **Koch (`'K'`)**, **Regiomontanus (`'R'`)**, **Campanus (`'C'`)**, **Porphyry (`'O'`)**, **Equal (`'E'`)**, and **Whole Sign (`'W'`)** in `src/native/include/houses.hpp`, evaluating in 0.45 to 1.9 µs natively with seamless fallback to Python on polar domain limits.
-  - Implemented thread-local epoch caching (`tl_nutation_cache`) and atomic series generation in C++ `nutation_2000r06(double jd_tt)` alongside Python `functools.lru_cache`, reducing repeated IAU 2000A trigonometric evaluations for chart epochs from 37.5 µs to **0.19 µs** ($197\times$ speedup).
-  - Accelerated sidereal angle reduction (`reduce_local_angles`) from 47.2 µs to **0.78 µs** ($57\times$ speedup).
-  - Added comprehensive parity gauntlets in `tests/unit/test_native_houses_parity.py` covering thousands of historical epochs ($-3000 \to +3000$ CE) and global latitudes.
 
 ## [6.8.0] - 2026-09-17
 
@@ -1936,8 +2130,10 @@ Detailed release and migration guidance is available in
   `F + Ω − l + 180°` from the same fundamental arguments as
   `mean_node()`. The 5.2.2 `nutation=` frame is unchanged. Modern
   longitudes move by less than 0.2″ versus the previous Meeus
-  polynomial. The several-arcminute residual versus Swiss
-  `SE_MEAN_APOG` is expected and is not a parity target.
+  polynomial. This version still omitted the ecliptic projection. That
+  omission explains most of the discrepancy with Swiss `SE_MEAN_APOG`
+  reported in [#18](https://github.com/TheDaniel166/moira/issues/18).
+  [Subsequent correction and verification](https://github.com/TheDaniel166/moira/issues/31#issuecomment-7637043912)
 - `true_node()` and `true_lilith()` `NodeData.speed` is now the circular
   finite-difference of the DE osculating true-of-date longitude (0.002-day
   TT step, same span as planetary longitude rates). The previous mean-rate
@@ -4194,6 +4390,10 @@ as part of `5.0.0`; public upgrade comparisons therefore begin at `4.2.1`.
 - Draconic and chart-shape engine unit tests, docstring governance, and the draconic and relationship REST route tests pass in the project virtual environment. The new public surface is additive; existing facade and REST semantics are unchanged.
 
 ## [3.4.2] - 2026-06-27
+
+The `v3.4.1` and `v3.4.2` tags point to the
+[same source commit](https://github.com/TheDaniel166/moira/commit/de1816cffb41e784d97bf678775974a56c9706d1).
+The package metadata at that commit reads `3.4.1`.
 
 ### Added
 - **Website Planet Pipeline Visibility**: Added first-class per-stage planetary reduction breakdowns to the REST pipeline surface, including ordered physical stages, arcsecond longitude deltas, compatibility intermediate longitudes, and pre-topocentric geocentric longitude.
