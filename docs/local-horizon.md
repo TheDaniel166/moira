@@ -338,10 +338,22 @@ score, visibility class and best time remain in `original`. Compare
 | Observing window | `planet_heliacal`, `visibility_event` | Supply `kind`, `jd_start` and optional `search_days` from 1 to 400. General visibility accepts a visibility `policy`. Any crescent details accompanying compact events are in `embedded_crescents`. |
 | Observing window | `physical_visibility` | Supply `phase`, `jd_start`, optional `search_days` from 1 to 400 and optional physical `policy`. Requires the server's visibility pack. |
 
-Contact reports retain nominal event times. The [documented scan-step
-sensitivity](observer-horizon-sources.md) still applies. A source search
-that returns no record gives `no_event`. For a returned record, inspect its
-own status and the local search's `unresolved` intervals independently.
+Contact reports retain nominal event times. For lunar occultations, the
+search checks the first and last scan intervals, including windows shorter
+than one step. It finds ingress and egress independently where the separation
+crosses 0.2605°. The scan step controls which close approaches can be
+distinguished. It does not set the duration of an event.
+
+Both contacts must fall within the requested UT1 interval. Exact contacts
+at the endpoints count. If the interval cuts through an event, widen it
+to include both contacts. The nominal routes return an empty `events` list
+when no complete event is found, and the observer report returns `no_event`.
+The [historical Mars comparison](observer-horizon-sources.md) preserves the
+original short-step error. The [current checks](../tests/integration/test_nominal_occultation_steps.py)
+compare the repaired search with the frozen default contacts at both heights.
+
+For a returned record, inspect its own status and the local search's
+`unresolved` intervals independently.
 For example, an unconfigured physical visibility pack yields HTTP 503.
 A configured pack with unavailable data can yield a `not_evaluable`
 source record together with a valid line-of-sight calculation.

@@ -127,6 +127,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Nominal lunar occultations of planets and stars now verify both contacts
+  independently. Fine scan steps no longer shorten the event, and a short
+  window can recover a complete event inside one step. Python and REST omit
+  events cut off by the requested interval. The nominal lunar radius and
+  totality rules are unchanged. [Contact reports](docs/local-horizon.md)
 - Single-angle lunar limb corrections now keep finite-distance perspective
   through the outline calculation. Missing angular coverage raises
   `LunarLimbProfileCoverageError` instead of reporting zero relief. Moira
