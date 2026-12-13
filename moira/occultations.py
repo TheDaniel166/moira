@@ -1090,7 +1090,10 @@ class _OccultationPathNotPresentError(ValueError):
     """No positive-clearance occultation exists at the supplied greatest epoch."""
 
 
-def _bisection_root(func, left: float, right: float, *, iterations: int = 48) -> float:
+def _bisection_root(
+    func, left: float, right: float, *, iterations: int = 48,
+    midpoint_on_stall: bool = False,
+) -> float:
     f_left = func(left)
     f_right = func(right)
     if f_left == 0.0:
@@ -1106,6 +1109,8 @@ def _bisection_root(func, left: float, right: float, *, iterations: int = 48) ->
     for _ in range(iterations):
         mid = (a + b) / 2.0
         if mid == a or mid == b:
+            if midpoint_on_stall:
+                return mid
             return a if abs(fa) <= abs(fb) else b
         fm = func(mid)
         if fm == 0.0:
@@ -3923,6 +3928,39 @@ def close_approaches(
     return sorted(results, key=lambda e: e.jd_ut)
 
 
+def _nominal_contact(
+    separation: Callable[[float], float],
+    inside: float,
+    edge: float,
+    limit: float,
+    step_days: float,
+) -> float | None:
+    """Bracket one contact from a strictly interior sample, stopping at the window limit."""
+    def margin(jd: float) -> float:
+        return separation(jd) - _MOON_MEAN_RADIUS_DEG
+
+    while True:
+        value = margin(edge)
+        if value == 0.0:
+            return edge
+        if value > 0.0:
+            # Keep the historical rounded midpoint when adjacent JDs straddle
+            # the root. Other occultation products prefer the smaller residual.
+            return _bisection_root(
+                margin, min(inside, edge), max(inside, edge),
+                iterations=40, midpoint_on_stall=True,
+            )
+        if edge == limit:
+            return None
+        inside = edge
+        if limit < edge:
+            edge = max(limit, edge - step_days)
+        else:
+            edge = min(limit, edge + step_days)
+        if edge == inside:
+            raise ValueError("step_days cannot advance the contact search")
+
+
 def _nominal_lunar_occultations(
     target: str,
     jd_start: float,
@@ -3932,55 +3970,39 @@ def _nominal_lunar_occultations(
     target_radius_deg: float,
 ) -> list[LunarOccultation]:
     """Search a target's angular separation using the nominal lunar radius."""
+    def separation(jd: float) -> float:
+        value = sep_func(jd)
+        if not math.isfinite(value):
+            raise ValueError("nominal lunar separation must be finite")
+        return value
+
     results: list[LunarOccultation] = []
     threshold = _MOON_MEAN_RADIUS_DEG
     jd = jd_start
-    sep_prev2 = sep_func(jd - step_days)
-    sep_prev1 = sep_func(jd)
+    sep_prev2 = separation(jd - step_days)
+    sep_prev1 = separation(jd)
 
     while jd < jd_end:
         jd_next = min(jd + step_days, jd_end)
-        sep_cur = sep_func(jd_next)
+        sep_cur = separation(jd_next)
 
         if sep_prev1 <= sep_prev2 and sep_prev1 <= sep_cur:
             left = max(jd_start, jd - step_days)
-            right = min(jd_end, jd_next)
-            jd_mid, sep_min = _bisect_minimum(sep_func, left, right, tol=1e-6)
-            if sep_min >= threshold:
-                sep_prev2 = sep_prev1
-                sep_prev1 = sep_cur
-                jd = jd_next
-                continue
-
-            lo, hi = left, jd_mid
-            for _ in range(40):
-                mid = (lo + hi) / 2.0
-                if sep_func(mid) < threshold:
-                    hi = mid
-                else:
-                    lo = mid
-            jd_ingress = (lo + hi) / 2.0
-
-            lo, hi = jd_mid, right
-            for _ in range(40):
-                mid = (lo + hi) / 2.0
-                if sep_func(mid) < threshold:
-                    lo = mid
-                else:
-                    hi = mid
-            jd_egress = (lo + hi) / 2.0
-
-            is_total = sep_min < (_MOON_MEAN_RADIUS_DEG - target_radius_deg)
-
-            if not results or abs(results[-1].jd_mid - jd_mid) > 1e-4:
-                results.append(LunarOccultation(
-                    target=target,
-                    jd_ingress=jd_ingress,
-                    jd_egress=jd_egress,
-                    jd_mid=jd_mid,
-                    min_separation=sep_min,
-                    is_total=is_total,
-                ))
+            right = jd_next
+            jd_mid, sep_min = _bisect_minimum(separation, left, right, tol=1e-6)
+            if sep_min < threshold:
+                ingress = _nominal_contact(separation, jd_mid, left, jd_start, step_days)
+                egress = _nominal_contact(separation, jd_mid, right, jd_end, step_days)
+                if (ingress is not None and egress is not None and ingress < jd_mid < egress
+                        and (not results or abs(results[-1].jd_mid - jd_mid) > 1e-4)):
+                    results.append(LunarOccultation(
+                        target=target,
+                        jd_ingress=ingress,
+                        jd_egress=egress,
+                        jd_mid=jd_mid,
+                        min_separation=sep_min,
+                        is_total=sep_min < threshold - target_radius_deg,
+                    ))
 
         sep_prev2 = sep_prev1
         sep_prev1 = sep_cur
