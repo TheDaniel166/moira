@@ -109,6 +109,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Single-angle lunar limb corrections now keep finite-distance perspective
+  through the outline calculation. Missing angular coverage raises
+  `LunarLimbProfileCoverageError` instead of reporting zero relief. Moira
+  processes USGS LOLA terrain in bounded batches, retaining one point per
+  angular bin. The historical NumPy reference remains unchanged.
 - Mean Lilith now projects the IERS mean lunar apogee onto the ecliptic
   using Simon et al. (1994) mean inclination. Its speed is the derivative
   of the projected longitude, excluding the nutation derivative in both
