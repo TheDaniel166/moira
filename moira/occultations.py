@@ -3923,44 +3923,17 @@ def close_approaches(
     return sorted(results, key=lambda e: e.jd_ut)
 
 
-def lunar_occultation(
+def _nominal_lunar_occultations(
     target: str,
     jd_start: float,
     jd_end: float,
-    step_days: float = 0.25,
-    observer_lat: float | None = None,
-    observer_lon: float | None = None,
-    observer_elev_m: float = 0.0,
-    reader: SpkReader | None = None,
+    step_days: float,
+    sep_func: Callable[[float], float],
+    target_radius_deg: float,
 ) -> list[LunarOccultation]:
-    """
-    Find all occultations of a planet by the Moon in a date range.
-
-    The Moon's angular radius (~0.26°) is used as the occultation threshold.
-    Ingress/egress are bracketed to ~1 minute precision.
-
-    Parameters
-    ----------
-    target     : planet name to check for occultation
-    jd_start   : search start JD
-    jd_end     : search end JD
-    step_days  : coarse scan step (default 0.25 day = 6 hours)
-    reader     : SpkReader (uses default if None)
-
-    Returns
-    -------
-    List of LunarOccultation events.
-    """
-    if reader is None:
-        reader = get_reader()
-
+    """Search a target's angular separation using the nominal lunar radius."""
     results: list[LunarOccultation] = []
-    threshold = _MOON_MEAN_RADIUS_DEG  # occultation when sep < Moon radius
-    if observer_lat is not None and observer_lon is not None:
-        sep_func = lambda t: _sep_between_topocentric(Body.MOON, target, t, observer_lat, observer_lon, observer_elev_m, reader)
-    else:
-        sep_func = lambda t: _sep_between(Body.MOON, target, t, reader)
-
+    threshold = _MOON_MEAN_RADIUS_DEG
     jd = jd_start
     sep_prev2 = sep_func(jd - step_days)
     sep_prev1 = sep_func(jd)
@@ -3997,8 +3970,7 @@ def lunar_occultation(
                     hi = mid
             jd_egress = (lo + hi) / 2.0
 
-            target_r = _PLANET_MEAN_RADIUS_DEG.get(target, 0.0)
-            is_total = sep_min < (_MOON_MEAN_RADIUS_DEG - target_r)
+            is_total = sep_min < (_MOON_MEAN_RADIUS_DEG - target_radius_deg)
 
             if not results or abs(results[-1].jd_mid - jd_mid) > 1e-4:
                 results.append(LunarOccultation(
@@ -4015,6 +3987,50 @@ def lunar_occultation(
         jd = jd_next
 
     return results
+
+
+def lunar_occultation(
+    target: str,
+    jd_start: float,
+    jd_end: float,
+    step_days: float = 0.25,
+    observer_lat: float | None = None,
+    observer_lon: float | None = None,
+    observer_elev_m: float = 0.0,
+    reader: SpkReader | None = None,
+) -> list[LunarOccultation]:
+    """
+    Find all occultations of a planet by the Moon in a date range.
+
+    The Moon's angular radius (~0.26°) is used as the occultation threshold.
+    Ingress/egress are bracketed to ~1 minute precision.
+
+    Parameters
+    ----------
+    target     : planet name to check for occultation
+    jd_start   : search start JD
+    jd_end     : search end JD
+    step_days  : coarse scan step (default 0.25 day = 6 hours)
+    reader     : SpkReader (uses default if None)
+
+    Returns
+    -------
+    List of LunarOccultation events.
+    """
+    if reader is None:
+        reader = get_reader()
+
+    def _moon_planet_sep(jd: float) -> float:
+        if observer_lat is not None and observer_lon is not None:
+            return _sep_between_topocentric(
+                Body.MOON, target, jd, observer_lat, observer_lon, observer_elev_m, reader,
+            )
+        return _sep_between(Body.MOON, target, jd, reader)
+
+    return _nominal_lunar_occultations(
+        target, jd_start, jd_end, step_days, _moon_planet_sep,
+        target_radius_deg=_PLANET_MEAN_RADIUS_DEG.get(target, 0.0),
+    )
 
 
 def lunar_occultation_path(
@@ -4252,59 +4268,9 @@ def lunar_star_occultation(
         moon = planet_at(Body.MOON, jd, reader=reader)
         return _angular_separation(moon.longitude, moon.latitude, star_lon, star_lat)
 
-    threshold = _MOON_MEAN_RADIUS_DEG
-    results: list[LunarOccultation] = []
-    jd = jd_start
-    sep_prev2 = _moon_star_sep(jd - step_days)
-    sep_prev1 = _moon_star_sep(jd)
-
-    while jd < jd_end:
-        jd_next = min(jd + step_days, jd_end)
-        sep_cur = _moon_star_sep(jd_next)
-
-        if sep_prev1 <= sep_prev2 and sep_prev1 <= sep_cur:
-            left = max(jd_start, jd - step_days)
-            right = min(jd_end, jd_next)
-            jd_mid, sep_min = _bisect_minimum(_moon_star_sep, left, right, tol=1e-6)
-            if sep_min >= threshold:
-                sep_prev2 = sep_prev1
-                sep_prev1 = sep_cur
-                jd = jd_next
-                continue
-
-            lo, hi = left, jd_mid
-            for _ in range(40):
-                mid = (lo + hi) / 2.0
-                if _moon_star_sep(mid) < threshold:
-                    hi = mid
-                else:
-                    lo = mid
-            jd_ingress = (lo + hi) / 2.0
-
-            lo, hi = jd_mid, right
-            for _ in range(40):
-                mid = (lo + hi) / 2.0
-                if _moon_star_sep(mid) < threshold:
-                    lo = mid
-                else:
-                    hi = mid
-            jd_egress = (lo + hi) / 2.0
-
-            if not results or abs(results[-1].jd_mid - jd_mid) > 1e-4:
-                results.append(LunarOccultation(
-                    target=star_name,
-                    jd_ingress=jd_ingress,
-                    jd_egress=jd_egress,
-                    jd_mid=jd_mid,
-                    min_separation=sep_min,
-                    is_total=(sep_min < _MOON_MEAN_RADIUS_DEG),
-                ))
-
-        sep_prev2 = sep_prev1
-        sep_prev1 = sep_cur
-        jd = jd_next
-
-    return results
+    return _nominal_lunar_occultations(
+        star_name, jd_start, jd_end, step_days, _moon_star_sep, target_radius_deg=0.0,
+    )
 
 
 def lunar_star_occultation_path(
