@@ -1,9 +1,8 @@
-"""Governance for the October 29 successor small-body orbital admission.
+"""Governance for successor small-body orbital admissions.
 
-The successor admits the sealed `moira-asteroids@2026.10.10.1` release against
-the same frozen September 28 Horizons authority fixture, for the four asteroid
-records only. The September receipt stays immutable; this test fails if its
-content changes.
+Successors bind their own sealed releases to the applicable frozen Horizons
+fixtures and locate each measurement in the declared corpus. The September
+receipt remains the immutable predecessor.
 """
 
 from __future__ import annotations
@@ -12,6 +11,13 @@ import hashlib
 import json
 import re
 from pathlib import Path
+
+from support.orbital_catalog_admission import (
+    CATALOG_RECORDS,
+    CURRENT_CATALOG_RECORDS,
+    CURRENT_CATALOG_RECORD_IDS,
+    admitted_release_for_record,
+)
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -118,6 +124,68 @@ def test_successor_records_its_scope_without_overstating_it() -> None:
     assert any("not admitted" in limitation for limitation in successor["limitations"])
 
 
+CURRENT_ASTEROID_SUCCESSOR_PATH = (
+    ORACLE / "small_body_orbital_catalog_admission_2026-12-01_asteroids.json"
+)
+CURRENT_ASTEROID_MANIFEST_PATH = MANIFEST_PATH.with_name("asteroids-2026.11.24.1.json")
+
+
+def test_current_asteroid_successor_binds_the_four_frozen_measurements() -> None:
+    successor = _load(CURRENT_ASTEROID_SUCCESSOR_PATH)
+    predecessor = _load(SUCCESSOR_PATH)
+    manifest_bytes = CURRENT_ASTEROID_MANIFEST_PATH.read_bytes()
+    manifest = json.loads(manifest_bytes)
+    authority = successor["authority_fixture"]
+    records = {record["body"]: record for record in _load(ROOT / authority["path"])["records"]}
+    (release,) = successor["catalog_release_identity"]
+    gates = successor["acceptance_gates"]
+    measurements = successor["measurements"]
+
+    assert successor["schema"] == predecessor["schema"]
+    assert successor["status"] == "admitted"
+    assert successor["predecessor"] == SUCCESSOR_PATH.relative_to(ROOT).as_posix()
+    assert authority == predecessor["authority_fixture"]
+    assert gates == predecessor["acceptance_gates"]
+    assert (release["catalog_id"], release["catalog_version"]) == (
+        "moira-asteroids", "2026.11.24.1",
+    )
+    assert release["manifest_sha256"] == hashlib.sha256(manifest_bytes).hexdigest()
+    assert release["body_count"] == manifest["body_count"]
+    assert release["shard_count"] == manifest["shard_count"]
+    assert release["authority_records"] == len(ASTEROID_BODIES)
+    assert release["authority_bodies"] == [row["body"] for row in measurements] == ASTEROID_BODIES
+    assert set(successor["excluded_records"]) == set(records) - set(ASTEROID_BODIES)
+
+    for row in measurements:
+        record = records[row["body"]]
+        assert row["case_key"] == record["case_key"]
+        assert row["jd_tdb"] == record["jd_tdb"]
+        (shard,) = [s for s in manifest["shards"] if record["body_naif_id"] in s["bodies"]]
+        receipt = successor["authority_shards"][row["body"]]
+        assert receipt["shard"] == shard["path"]
+        assert receipt["sha256"] == shard["sha256"]
+        assert receipt["bytes"] == shard["bytes"]
+        assert set(row["residuals"]) == set(gates)
+        assert all(0 <= error < gates[field] for field, error in row["residuals"].items())
+
+    assert successor["measured_maxima"] == {
+        field: max(row["residuals"][field] for row in measurements) for field in gates
+    }
+
+
+def test_current_manifest_admits_only_its_exact_asteroid_holdouts(tmp_path: Path) -> None:
+    altered_manifest = tmp_path / "manifest.json"
+    altered_manifest.write_bytes(CURRENT_ASTEROID_MANIFEST_PATH.read_bytes() + b"\n")
+    for record in CATALOG_RECORDS:
+        release = admitted_release_for_record(record, (CURRENT_ASTEROID_MANIFEST_PATH,))
+        if record["body"] in ASTEROID_BODIES:
+            assert release is not None
+            assert release["catalog_version"] == "2026.11.24.1"
+            assert admitted_release_for_record(record, (altered_manifest,)) is None
+        else:
+            assert release is None
+
+
 COMET_SUCCESSOR_PATH = ORACLE / "small_body_orbital_catalog_admission_2026-10-29_comets.json"
 COMET_MANIFEST_PATH = (
     ROOT / "tests" / "fixtures" / "small_body_release_manifests"
@@ -127,6 +195,27 @@ REFRESHED_FIXTURE_PATH = (
     ROOT / "tests" / "fixtures" / "horizons_orbital_elements_catalog_holdout_2026_10_29.json"
 )
 COMET_BODIES = ["1P/Halley", "2P/Encke"]
+
+
+def test_default_holdouts_use_current_comet_records_and_retain_historical_admissions() -> None:
+    assert CURRENT_CATALOG_RECORD_IDS == (
+        "Ceres@2026-09-28",
+        "Hektor@2026-09-28",
+        "Atira@2026-09-28",
+        "Apophis@2026-09-28",
+        "1P/Halley@2026-10-29",
+        "2P/Encke@2026-10-29",
+    )
+    historical_comets = [
+        record for record in CATALOG_RECORDS if record not in CURRENT_CATALOG_RECORDS
+    ]
+    assert [record["body"] for record in historical_comets] == COMET_BODIES
+    historical_manifest = COMET_MANIFEST_PATH.with_name("comets-2026.07.28.1.json")
+    for record in historical_comets:
+        assert admitted_release_for_record(record, (COMET_MANIFEST_PATH,)) is None
+        release = admitted_release_for_record(record, (historical_manifest,))
+        assert release is not None
+        assert release["catalog_version"] == "2026.07.28.1"
 
 
 def test_refreshed_fixture_repeats_the_frozen_queries_and_supersedes_only_comets() -> None:

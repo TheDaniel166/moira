@@ -24,6 +24,11 @@ The November 10, 2026 coverage rebuild archives the following manifest.
 - `asteroids-2026.11.10.2.json` with SHA-256
   `0021b645f3db6847e1b3d6a120a8eb4a39cf60fb8298e391aef676affdd2ab4b`.
 
+Bound by the December 1, 2026 four-asteroid successor admission:
+
+- `asteroids-2026.11.24.1.json`: SHA-256
+  `6ba756bfc291983b306986b7f0e51319c88795d9723b5e4d97e13dd6d8260173`.
+
 The packaged manifests live under `moira/kernels/asteroids/` and
 `moira/kernels/comets/`. A historical oracle receipt must not be relabelled to
 admit a different release or a different Horizons target solution. Git keeps

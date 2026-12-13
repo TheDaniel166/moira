@@ -21,8 +21,8 @@ from moira.orbits import (
 from moira.spk_reader import KernelPool
 from support.orbital_catalog_admission import (
     ACCEPTANCE_GATES as CATALOG_ACCEPTANCE_GATES,
-    CATALOG_RECORDS,
-    CATALOG_RECORD_IDS,
+    CURRENT_CATALOG_RECORDS,
+    CURRENT_CATALOG_RECORD_IDS,
     admitted_release_for_record,
 )
 
@@ -281,8 +281,8 @@ def test_packaged_six_asteroids_have_strict_receipted_elements(
 @pytest.mark.requires_ephemeris
 @pytest.mark.parametrize(
     "record",
-    CATALOG_RECORDS,
-    ids=CATALOG_RECORD_IDS,
+    CURRENT_CATALOG_RECORDS,
+    ids=CURRENT_CATALOG_RECORD_IDS,
 )
 def test_admitted_catalog_elements_match_current_frozen_horizons(
     record,
@@ -292,10 +292,9 @@ def test_admitted_catalog_elements_match_current_frozen_horizons(
         record,
         find_all_small_body_manifests(),
     )
-    if release is None:
-        pytest.skip(
-            f"the exact admitted release for {record['body']} is not installed"
-        )
+    assert release is not None, (
+        f"Current Horizons holdout for {record['body']} needs its exact admitted catalog release"
+    )
 
     pool = receipted_small_body_reader_pool
     result = osculating_elements(

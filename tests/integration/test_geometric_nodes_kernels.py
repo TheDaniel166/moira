@@ -9,12 +9,7 @@ import pytest
 
 from moira._ephemeris_time import _bind_ephemeris_time
 from moira._kernel_paths import find_all_small_body_manifests
-from moira._orbital_errors import (
-    OrbitalBodyNotLoadedError,
-    OrbitalCoverageError,
-    OrbitalFrameUnavailableError,
-    OrbitalKernelMissingError,
-)
+from moira._orbital_errors import OrbitalFrameUnavailableError
 from moira.constants import Body
 from moira.julian import tdb_to_tt
 from moira.orbits import OrbitalCenter, OrbitalFrame, OrbitShape, osculating_elements
@@ -24,8 +19,8 @@ from moira_server.models.nodes import GeometricNodeRequest
 from moira_server.services.nodes import compute_geometric_node
 from support.orbital_catalog_admission import (
     ACCEPTANCE_GATES as CATALOG_ACCEPTANCE_GATES,
-    CATALOG_RECORDS,
-    CATALOG_RECORD_IDS,
+    CURRENT_CATALOG_RECORDS,
+    CURRENT_CATALOG_RECORD_IDS,
     admitted_release_for_record,
 )
 
@@ -139,8 +134,8 @@ def test_geometric_node_service_serializes_the_real_core_receipt(
 @pytest.mark.requires_ephemeris
 @pytest.mark.parametrize(
     "record",
-    CATALOG_RECORDS,
-    ids=CATALOG_RECORD_IDS,
+    CURRENT_CATALOG_RECORDS,
+    ids=CURRENT_CATALOG_RECORD_IDS,
 )
 def test_loaded_catalog_geometric_nodes_are_exact_true_date_core_adapters(
     record,
@@ -151,17 +146,7 @@ def test_loaded_catalog_geometric_nodes_are_exact_true_date_core_adapters(
     jd_ut = _ut1_for_exact_tdb(epoch_tdb, pool)
     body_id = record["body_naif_id"]
 
-    try:
-        node = geometric_node(body_id, jd_ut, pool)
-    except (
-        OrbitalBodyNotLoadedError,
-        OrbitalCoverageError,
-        OrbitalKernelMissingError,
-    ) as exc:
-        pytest.skip(
-            f"governed runtime prerequisite unavailable for "
-            f"{record['body']}: {type(exc).__name__}"
-        )
+    node = geometric_node(body_id, jd_ut, pool)
     true_date = osculating_elements(
         body_id,
         jd_ut,
@@ -182,8 +167,8 @@ def test_loaded_catalog_geometric_nodes_are_exact_true_date_core_adapters(
 @pytest.mark.requires_ephemeris
 @pytest.mark.parametrize(
     "record",
-    CATALOG_RECORDS,
-    ids=CATALOG_RECORD_IDS,
+    CURRENT_CATALOG_RECORDS,
+    ids=CURRENT_CATALOG_RECORD_IDS,
 )
 def test_admitted_catalog_geometric_nodes_match_current_frozen_horizons(
     record,
@@ -193,10 +178,9 @@ def test_admitted_catalog_geometric_nodes_match_current_frozen_horizons(
         record,
         find_all_small_body_manifests(),
     )
-    if release is None:
-        pytest.skip(
-            f"the exact admitted release for {record['body']} is not installed"
-        )
+    assert release is not None, (
+        f"Current Horizons holdout for {record['body']} needs its exact admitted catalog release"
+    )
 
     pool = receipted_small_body_reader_pool
     epoch_tdb = record["jd_tdb"]
@@ -206,23 +190,13 @@ def test_admitted_catalog_geometric_nodes_match_current_frozen_horizons(
     # The frozen official Horizons holdout is J2000 ecliptic. Validate the
     # admitted release's bound state and gravity route at the identical TDB
     # instant.  The independent adapter test above proves true-date mapping.
-    try:
-        j2000 = osculating_elements(
-            body_id,
-            jd_ut,
-            center=OrbitalCenter.SUN,
-            frame=OrbitalFrame.J2000_ECLIPTIC,
-            reader=pool,
-        )
-    except (
-        OrbitalBodyNotLoadedError,
-        OrbitalCoverageError,
-        OrbitalKernelMissingError,
-    ) as exc:
-        pytest.skip(
-            f"governed runtime prerequisite unavailable for "
-            f"{record['body']}: {type(exc).__name__}"
-        )
+    j2000 = osculating_elements(
+        body_id,
+        jd_ut,
+        center=OrbitalCenter.SUN,
+        frame=OrbitalFrame.J2000_ECLIPTIC,
+        reader=pool,
+    )
     expected = record["elements_j2000_ecliptic_au_day"]
     assert j2000.shape is OrbitShape.ELLIPTIC
     assert j2000.semi_major_axis_au == pytest.approx(

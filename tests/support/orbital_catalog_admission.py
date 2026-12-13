@@ -28,6 +28,7 @@ ADMISSION_PATH = _ORACLE_DIR / "small_body_orbital_catalog_admission_2026-09-28.
 SUCCESSOR_ADMISSION_PATHS = (
     _ORACLE_DIR / "small_body_orbital_catalog_admission_2026-10-29.json",
     _ORACLE_DIR / "small_body_orbital_catalog_admission_2026-10-29_comets.json",
+    _ORACLE_DIR / "small_body_orbital_catalog_admission_2026-12-01_asteroids.json",
 )
 
 
@@ -51,6 +52,22 @@ CATALOG_RECORDS = tuple(
 )
 
 
+# Select replacements by the exact predecessor fixture and case key. Keep
+# the full record set available for the admissions that bind historical data.
+_SUPERSEDED_CATALOG_CASES = {
+    (replacement["fixture"], case_key)
+    for fixture in _FIXTURES.values()
+    if (replacement := fixture.get("supersedes")) is not None
+    for case_key in replacement["case_keys"]
+}
+CURRENT_CATALOG_RECORDS = tuple(
+    record
+    for record in CATALOG_RECORDS
+    if (record["authority_fixture"], record["case_key"])
+    not in _SUPERSEDED_CATALOG_CASES
+)
+
+
 def _fixture_date(name: str) -> str:
     """Return ``YYYY-MM-DD`` from a ``..._YYYY_MM_DD.json`` fixture name."""
     return "-".join(name.removesuffix(".json").rsplit("_", 3)[-3:])
@@ -58,9 +75,9 @@ def _fixture_date(name: str) -> str:
 
 # Test IDs name the body and its authority fixture date, e.g.
 # "2P/Encke@2026-10-29", because a refreshed fixture repeats a body.
-CATALOG_RECORD_IDS = tuple(
+CURRENT_CATALOG_RECORD_IDS = tuple(
     f"{record['body']}@{_fixture_date(record['authority_fixture'])}"
-    for record in CATALOG_RECORDS
+    for record in CURRENT_CATALOG_RECORDS
 )
 
 ADMISSION = json.loads(ADMISSION_PATH.read_text(encoding="utf-8"))
@@ -126,7 +143,8 @@ __all__ = [
     "ADMISSION_PATH",
     "AUTHORITY_FIXTURE_PATHS",
     "CATALOG_RECORDS",
-    "CATALOG_RECORD_IDS",
+    "CURRENT_CATALOG_RECORDS",
+    "CURRENT_CATALOG_RECORD_IDS",
     "FIXTURE",
     "FIXTURE_BYTES",
     "FIXTURE_PATH",
