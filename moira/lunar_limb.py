@@ -3056,7 +3056,7 @@ def _sample_lola_limb_elevation_m(
     cache_root: Path,
     query_half_width_km: float,
 ) -> float:
-    """Sample LOLA elevation near the limb using native substrate kernels."""
+    """Return the perspective-equivalent relief of the scalar convex envelope."""
     if moira_native is None:
         raise ImportError("Native Moira backend required for LOLA processing.")
 
@@ -3067,8 +3067,18 @@ def _sample_lola_limb_elevation_m(
     maxima = _scalar_limb_bin_maxima(
         observer_context, position_angle_deg, cache_root, bounds, urls,
     )
-    hull_pts = [moira_native.Point2D(e, n) for _, e, n, _ in maxima.values()]
-    silhouette_radius_km = _scalar_limb_intersection_km(hull_pts, position_angle_deg)
+    # Intersect each observer-to-point ray with the plane through the
+    # Moon's centre. Central projection preserves straight chords here.
+    # The equivalent radii used to rank samples do not have that property.
+    distance = observer_context.observer_distance_km
+    hull_pts = []
+    for _, east, north, depth in maxima.values():
+        scale = distance / (distance - depth)
+        hull_pts.append(moira_native.Point2D(east * scale, north * scale))
+    plane_radius = _scalar_limb_intersection_km(hull_pts, position_angle_deg)
+    # The angular separation is atan2(plane_radius, distance). Convert
+    # back to the same equivalent-radius convention as the native reducer.
+    silhouette_radius_km = distance * math.sin(math.atan2(plane_radius, distance))
     return silhouette_radius_km * 1000.0 - _LOLA_MEAN_RADIUS_M
 
 
@@ -3094,8 +3104,15 @@ def official_lunar_limb_profile_adjustment(
       reflector-fit rotation into DE421 ME
     - official USGS/LOLA COPC tiles for limb topography
 
-    ``jd_ut`` is UT1.  ``reader`` defaults to the active reader (or the default
-    kernel); there is no kernel-free fallback.  An earlier SPICE-only route timed
+    ``jd_ut`` is UT1. Supply a reader or use an active reader context.
+    Position angle runs east from sky north. The scalar product uses the
+    convex envelope of projected bin maxima, which can bridge valleys.
+    The reader's topocentric distance determines the tangent, perspective
+    and equivalent radius. The caller's ``moon_distance_km`` converts both
+    the equivalent and reference radii to angles for the final difference.
+    Missing angular support raises ``LunarLimbProfileCoverageError``.
+
+    An earlier SPICE-only route timed
     the Moon from UT1 through the UTC leap-second kernel, which for dates before
     1972 uses a fixed offset instead of Delta-T (up to 148 s in 1550) and has no
     label for a leap second; it also downloaded a second planetary kernel.  It
@@ -3107,15 +3124,18 @@ def official_lunar_limb_profile_adjustment(
     - `lola_query_half_width_km` controls the bounded COPC neighborhood sampled
       around the smooth-limb target. This is an explicit performance policy, not
       a hidden astronomical model change.
-    - widths below `250 km` are not admitted because narrower windows failed the
-      oracle safety sweep on the current validation corpus.
+    - widths below `250 km` are outside the validated query policy.
 
     """
+    lola_query_half_width_km = _finite_float("lola_query_half_width_km", lola_query_half_width_km)
     if lola_query_half_width_km < _MIN_LOLA_QUERY_HALF_WIDTH_KM:
         raise ValueError(
             f"lola_query_half_width_km must be at least {_MIN_LOLA_QUERY_HALF_WIDTH_KM} km."
         )
 
+    moon_distance_km = _finite_float("moon_distance_km", moon_distance_km)
+    if moon_distance_km <= MOON_RADIUS_KM:
+        raise ValueError("moon_distance_km must exceed the lunar reference radius")
     position_angle_deg = _finite_float("position_angle_deg", position_angle_deg) % 360.0
     cache_root = _default_cache_root()
     if reader is None:
@@ -3147,13 +3167,9 @@ def official_lunar_limb_profile_adjustment(
         lola_query_half_width_km,
     )
 
-    base_radius_deg = math.degrees(math.asin(max(-1.0, min(1.0, MOON_RADIUS_KM / moon_distance_km))))
-    adjusted_radius_deg = math.degrees(
-        math.asin(
-            max(
-                -1.0,
-                min(1.0, (MOON_RADIUS_KM + elevation_m / 1000.0) / moon_distance_km),
-            )
-        )
-    )
+    equivalent_radius_km = MOON_RADIUS_KM + elevation_m / 1000.0
+    if moon_distance_km <= equivalent_radius_km:
+        raise ValueError("moon_distance_km must exceed the equivalent limb radius")
+    base_radius_deg = math.degrees(math.asin(MOON_RADIUS_KM / moon_distance_km))
+    adjusted_radius_deg = math.degrees(math.asin(equivalent_radius_km / moon_distance_km))
     return adjusted_radius_deg - base_radius_deg

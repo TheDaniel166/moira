@@ -73,6 +73,73 @@ def test_single_on_ray_measurement_is_usable(monkeypatch):
     assert result == pytest.approx(expected, abs=1e-13)
 
 
+@pytest.mark.parametrize("angle", [0.0, 90.0, 270.0, 359.98])
+@pytest.mark.parametrize("distance", [330000.0, 360000.0, 384400.0, 410000.0])
+@pytest.mark.parametrize("height_m", [-2500.0, 0.0, 3200.0])
+def test_finite_distance_tangent_recovers_sphere(
+    monkeypatch, angle, distance, height_m
+):
+    # A tangent at P is perpendicular to OP, so P dot observer = |P|**2.
+    radius = MOON_RADIUS_KM + height_m / 1000
+    depth = radius**2 / distance
+    plane = math.sqrt(radius**2 - depth**2)
+    points = [_point(angle + i * 0.1, plane, depth) for i in range(-99, 100)]
+    actual = _adjustment(monkeypatch, points, angle=angle, distance=distance)
+    expected = math.degrees(
+        math.asin(radius / distance) - math.asin(MOON_RADIUS_KM / distance)
+    )
+    # Absolute degrees. At lunar distances this allows less than 1 micrometre
+    # of roundoff. It is a synthetic identity, not a terrain accuracy claim.
+    assert actual == pytest.approx(expected, abs=1e-13)
+
+
+@pytest.mark.parametrize("angle", [0.0, 31.0, 270.0, 359.98])
+@pytest.mark.parametrize("output_distance", [360000.0, 384400.0])
+def test_unequal_depth_chord_in_observer_plane(monkeypatch, angle, output_distance):
+    # Solve for the 3D point on the actual chord in the requested radial
+    # half-plane. No 2D hull or perspective rescaling enters this construction.
+    distance = 360000.0
+    a, b = math.radians(-0.31), math.radians(0.84)
+    r1, r2, t1, t2 = 1738.0, 1739.0, -55.0, 45.0
+    points = [
+        _point(angle - 0.31, r1, t1),
+        _point(angle + 0.84, r2, t2),
+        _point(angle, MOON_RADIUS_KM - 4, 0.0),  # a valley below this chord
+    ]
+    x1, x2 = r1 * math.sin(a), r2 * math.sin(b)
+    f = -x1 / (x2 - x1)
+    transverse = (1 - f) * r1 * math.cos(a) + f * r2 * math.cos(b)
+    along = distance - ((1 - f) * t1 + f * t2)
+    equivalent = distance * transverse / math.hypot(along, transverse)
+    expected = math.degrees(
+        math.asin(equivalent / output_distance)
+        - math.asin(MOON_RADIUS_KM / output_distance)
+    )
+    actual = _adjustment(
+        monkeypatch,
+        points,
+        angle=angle,
+        distance=distance,
+        output_distance=output_distance,
+    )
+    assert actual == pytest.approx(expected, abs=1e-13)
+
+
+@pytest.mark.parametrize("distance", [0.0, MOON_RADIUS_KM, math.nan, math.inf])
+def test_impossible_angular_distance_is_not_clamped(monkeypatch, distance):
+    with pytest.raises(ValueError, match="moon_distance_km"):
+        _adjustment(monkeypatch, [], output_distance=distance)
+
+
+def test_observer_inside_equivalent_silhouette_is_rejected(monkeypatch):
+    with pytest.raises(ValueError, match="equivalent limb radius"):
+        _adjustment(
+            monkeypatch,
+            [(0, 0, MOON_RADIUS_KM + 2)],
+            output_distance=MOON_RADIUS_KM + 1,
+        )
+
+
 def _cloud(points):
     return limb.moira_native.LolaPointCloud(*zip(*points))
 
