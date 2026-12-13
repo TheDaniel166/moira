@@ -14,11 +14,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Choose a WGS 84 observer, an explicit horizon and an optional station
   atmosphere with `Moira.find_local_crossings` or
   `POST /v1/rise-set/local-crossings`. Inspect a single direction with
-  `Moira.local_clearance_at`. Results include repeated crossings, touches,
-  clear and unresolved intervals, and the assumptions used in the search.
-- Compare terrain clearance with Local Space, eclipse and occultation epochs,
-  heliacal events, phasis and crescent windows. Explicit observed parans
-  and planetary hours retain their separate day and event rules. Existing
+  `Moira.local_clearance_at` or `POST /v1/rise-set/local-clearance`.
+  Search results include repeated crossings, touches, clear and unresolved
+  intervals, and the assumptions used in the search.
+- Convert a geodetic mark into a station, register an apparent skyline and
+  inspect airless directions and optical refraction through Python or REST.
+  Use `GET /v1/meta/routes?tag=observer` to discover the new routes.
+- Use the `Moira` façade and REST API to check local rise and set times
+  and compare terrain clearance with Local Space, eclipse and occultation
+  contacts, heliacal events, phasis and crescent windows. Observed parans
+  and planetary hours retain their own day and event rules. Existing
   rise/set, chart and calendar defaults are unchanged.
   [Local observations and worked example](docs/local-horizon.md)
 

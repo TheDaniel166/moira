@@ -252,3 +252,99 @@ Python and HTTP requests cover at most two days. The default cap is
 Valid searches containing unresolved spans return those spans in the
 normal result. The existing `/v1/rise-set/phenomena` contract is unchanged.
 See [transport parity tests](../tests/server/test_local_crossings_api.py).
+
+### Matching Python and HTTP calls
+
+The functions below are available from `moira`, `moira.facade` and
+`moira.sky.events`. The corresponding `Moira` methods use the instance's
+reader for astronomy. Site conversion, survey registration and refraction
+can run without an ephemeris. Every HTTP path below takes POST. Discover
+the additional routes with `GET /v1/meta/routes?tag=observer`. The original
+crossing search remains under `phenomena`.
+
+| `Moira` method | HTTP path | Request |
+|---|---|---|
+| `observer_from_geodetic` | `/v1/observer/from-geodetic` | `location` with `latitude_kind` set to `geodetic` and WGS 84 `datum` or `reference_frame`, optional mark, geoid and instrument data |
+| `register_apparent_skyline` | `/v1/observer/apparent-skyline` | The `skyline` survey described above |
+| `station_direction_at` | `/v1/observer/station-direction` | `site`, a supported solar system `body` and `jd_ut1` |
+| `station_refraction` | `/v1/observer/station-refraction` | `site`, geometric `altitude_deg` and `weather` using the atmosphere fields |
+| `find_local_crossings` | `/v1/rise-set/local-crossings` | The crossing request above |
+| `local_clearance_at` | `/v1/rise-set/local-clearance` | Crossing request with `jd_ut1` anywhere in the interval, including either endpoint |
+| `local_rise_set` | `/v1/rise-set/local` | Crossing request |
+| `observed_local_space` | `/v1/local-space/observed` | Crossing request with `jd_ut1` |
+| `observed_parans` | `/v1/parans/observed` | `requests` containing 2–16 single-day crossing requests, optional `orb_minutes` defaulting to 4 |
+| `observed_solar_day` | `/v1/planetary-hours/observed-solar-day` | `observation` containing a two-day Sun request, optional `conventional` request for `/v1/panchanga/day` |
+| `local_contact_report` | `/v1/observer/contact-report` | `observation` containing a crossing request and a separate `source` query |
+| `local_observing_window` | `/v1/observer/observing-window` | `observation` containing a crossing request and a separate `source` query |
+
+Reuse the returned `site` from the geodetic conversion and the entire
+apparent skyline response as `horizon`. The service stores neither.
+For a fixed star use the local clearance or observed Local Space route
+and select the stellar product explicitly when needed.
+
+For example, add `"jd_ut1": 2461119.7583339987` to the ridge request and
+post it to `/v1/local-space/observed`. At 06:12 UTC the Sun's center has
+altitude +0.767394°. The response gives `position.is_above = true` and
+`observation.clearance_deg = -1.232606` to six decimal places. The position
+is above the horizontal plane while the ridge still hides the Sun.
+The same check in Python continues the example above.
+
+```python
+epoch = 2461119.7583339987
+view = engine.observed_local_space(request, epoch)
+assert view.position.is_above and view.observation.clearance_deg < 0
+assert view.observation == engine.local_clearance_at(request, epoch)
+day = engine.local_rise_set(request)
+assert day.status == "unique" and day.search == result
+```
+
+### Contact and visibility sources
+
+In Python pass the original engine result as the second argument to
+`local_contact_report` or `local_observing_window`. Over HTTP, supply a
+source query so the server can compute the source result using the same
+reader and coordinates. The station's ellipsoidal eye height is used for
+local eclipse and occultation geometry. Visibility models retain their own
+atmosphere and horizon policies. The local comparison uses the observation's
+weather and boundary.
+
+For example, post the following request to `/v1/observer/observing-window`
+to compare Yallop's best time with a high western ridge.
+
+```json
+{
+  "observation": {
+    "body": "Moon",
+    "site": {"latitude_deg": 40, "longitude_deg": 0, "ellipsoidal_height_m": 0},
+    "horizon": {"kind": "constant", "altitude_deg": 45},
+    "start_jd_ut1": 2461119.5000006654,
+    "end_jd_ut1": 2461120.5000006654
+  },
+  "source": {"type": "crescent", "jd_midnight": 2461119.5000006654, "period": "evening"}
+}
+```
+
+The ridge blocks the entire sunset-to-moonset interval. The original
+score, visibility class and best time remain in `original`. Compare
+`requested_start_jd_ut1` and `requested_end_jd_ut1` with the clipped
+`search.request`. The local direction at best time is in `at_source_epochs`.
+
+| Route | `source.type` | Source fields and behavior |
+|---|---|---|
+| Contact report | `solar_eclipse`, `lunar_eclipse` | `jd_start` and optional `kind` select the next matching eclipse. Lunar `mode` defaults to `native`. Include every reported source epoch in the observation interval. |
+| Contact report | `lunar_occultation`, `lunar_star_occultation` | `target` names the planet or catalogue star. Use that target or the Moon as the body. The nominal search uses the observation interval and its standard 0.25-day scan step. |
+| Observing window | `crescent` | Supply `jd_midnight` and choose `evening` or `morning` for `period`. Morning results retain the original field names `moonset_jd_ut` and `sunset_jd_ut` for moonrise and sunrise. |
+| Observing window | `phasis` | Supply `jd_ut` and optional `window_days` up to 30 on either side. Events outside the local interval remain in the source record. |
+| Observing window | `planet_heliacal`, `visibility_event` | Supply `kind`, `jd_start` and optional `search_days` from 1 to 400. General visibility accepts a visibility `policy`. Any crescent details accompanying compact events are in `embedded_crescents`. |
+| Observing window | `physical_visibility` | Supply `phase`, `jd_start`, optional `search_days` from 1 to 400 and optional physical `policy`. Requires the server's visibility pack. |
+
+Contact reports retain nominal event times. The [documented scan-step
+sensitivity](observer-horizon-sources.md) still applies. A source search
+that returns no record gives `no_event`. For a returned record, inspect its
+own status and the local search's `unresolved` intervals independently.
+For example, an unconfigured physical visibility pack yields HTTP 503.
+A configured pack with unavailable data can yield a `not_evaluable`
+source record together with a valid line-of-sight calculation.
+
+See [observing route tests](../tests/server/test_observer_api.py) for
+full requests, error cases and comparisons with Python.
