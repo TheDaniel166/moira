@@ -1146,6 +1146,58 @@ def test_stac_lookup_queries_cell_interior_and_admits_unique_containing_tile(
     assert calls[0]["json"]["bbox"] == pytest.approx([7.49, 7.49, 7.51, 7.51])
 
 
+@pytest.mark.parametrize("latitude", [-90, 75])
+def test_polar_stac_world_bbox_uses_the_actual_tile_id(tmp_path, monkeypatch, latitude):
+    def feature(cell, bbox):
+        return {"id": cell, "bbox": bbox,
+                "assets": {"data": {"href": f"https://example.invalid/{cell}.copc.laz"}}}
+
+    north = latitude + 15
+    prefix = f"LolaRDR_{latitude}N{north}N_"
+    antimeridian = feature(prefix + "180E195E", [-180, latitude, 180, north])
+    neighbor = feature(prefix + "210E225E", [-150, latitude, -135, north])
+    response = SimpleNamespace(raise_for_status=lambda: None,
+                               json=lambda: {"features": [antimeridian, neighbor]})
+    monkeypatch.delenv("MOIRA_NO_DOWNLOAD", raising=False)
+    monkeypatch.setattr(lunar_limb, "_HAS_REQUESTS", True)
+    monkeypatch.setattr(lunar_limb, "requests", SimpleNamespace(post=lambda *args, **kwargs: response))
+    for longitude, expected in ((-180, antimeridian), (-150, neighbor)):
+        assert lunar_limb._lola_tile_asset_url(longitude, latitude, str(tmp_path)) == expected["assets"]["data"]["href"]
+    with pytest.raises(LunarLimbResourceError, match="got 0"):
+        lunar_limb._lola_tile_asset_url(-165, latitude, str(tmp_path))
+
+
+def test_scalar_limb_collection_ignores_empty_neighbors_but_requires_points(tmp_path, monkeypatch):
+    vectors = SimpleNamespace(observer_dir_moon=(1.0, 0.0, 0.0),
+                              sky_east_moon=(0.0, 1.0, 0.0),
+                              sky_north_moon=(0.0, 0.0, 1.0),
+                              observer_distance_km=384400.0)
+    projected = SimpleNamespace(east_km=(0.0,), north_km=(1738.0,),
+                                radius_km=(1738.0,), pa_deg=(0.0,))
+    filtered = SimpleNamespace(size=lambda: 1, project_to_sky_plane=lambda *args: projected)
+    point_cloud = SimpleNamespace(filter_by_position_angle=lambda *args: filtered)
+
+    def load_region(url, *args):
+        if url == "empty":
+            return lunar_limb._lola_tile_from_las([], url=url, max_points=100)
+        if url == "invalid":
+            return lunar_limb._lola_tile_from_las(None, url=url, max_points=100)
+        return SimpleNamespace(point_cloud=point_cloud)
+
+    monkeypatch.setattr(lunar_limb, "moira_native", SimpleNamespace(Vec3=lambda *args: args))
+    monkeypatch.setattr(lunar_limb, "_load_lola_tile_region", load_region)
+    result = lunar_limb._collect_lola_projected_points(
+        0, 0, vectors, 0, tmp_path, 250, tile_urls=("empty", "populated"),
+    )
+    assert result == ((0.0,), (1738.0,), (1738.0,), (0.0,), ("populated",))
+    with pytest.raises(LunarLimbResourceError, match="no points"):
+        lunar_limb._collect_lola_projected_points(0, 0, vectors, 0, tmp_path, 250, tile_urls=("empty",))
+    with pytest.raises(LunarLimbResourceError, match="invalid point collection"):
+        lunar_limb._collect_lola_projected_points(
+            0, 0, vectors, 0, tmp_path, 250, tile_urls=("populated", "invalid"),
+        )
+
+
 def test_lola_wkt_admission_requires_the_iau_2015_moon_xyz_sphere() -> None:
     admitted_wkt = (
         'GEODCRS["IAU_2015MoonXYZ",DATUM["Moon(2015)-Sphere",'

@@ -42,6 +42,11 @@ from functools import lru_cache
 from pathlib import Path
 from threading import RLock
 from tempfile import NamedTemporaryFile
+from typing import Mapping, Sequence
+
+from .constants import MOON_RADIUS_KM
+from .julian import J2000
+from .spk_reader import KernelReader, _INPOP19A, _reader_uses_inpop19a
 
 _requests_exc = None
 try:
@@ -73,15 +78,10 @@ except ImportError as exc:
     _HAS_SPICEYPY = False
     _spiceypy_exc = exc
 
-from .constants import MOON_RADIUS_KM
-from .julian import J2000
-from .spk_reader import KernelReader, _INPOP19A, _reader_uses_inpop19a
 try:
     from . import moira_native
 except ImportError:
     moira_native = None
-
-from typing import Mapping, Sequence
 
 __all__ = [
     "MAX_LUNAR_LIMB_EVENT_PROFILE_SLICES",
@@ -167,6 +167,10 @@ class LunarLimbResourceError(LunarLimbProfileError):
 
 class _NoLolaTileError(FileNotFoundError):
     """Private sentinel for an authoritative STAC query with no matching tile."""
+
+
+class _EmptyLolaRegionError(LunarLimbResourceError):
+    """A valid tile returned no points for the requested Cartesian region."""
 
 
 def _finite_float(name: str, value: object) -> float:
@@ -1572,6 +1576,16 @@ def _lola_tile_asset_url(lon_bin: int, lat_bin: int, cache_root_str: str) -> str
             west, south, east, north = (float(value) for value in feature_bbox[:4])
         except (TypeError, ValueError):
             continue
+        if west == -180.0 and east == 180.0:
+            # The polar antimeridian tile can advertise a world-spanning bbox.
+            # Its official ID still names the actual 15-degree RDR cell.
+            east_longitude = lon_bin % 360
+            cell_id = (
+                f"LolaRDR_{lat_bin}N{lat_bin + _LOLA_TILE_STEP_DEG}N_"
+                f"{east_longitude}E{east_longitude + _LOLA_TILE_STEP_DEG}E"
+            )
+            if feature.get("id") != cell_id:
+                continue
         if west < query_lon < east and south < query_lat < north:
             containing.append(feature)
     if len(containing) != 1:
@@ -1641,8 +1655,8 @@ def _lola_tile_from_las(
         raise LunarLimbResourceError(
             f"LOLA decoder returned an invalid point collection for {url}"
         ) from exc
-    if point_count <= 0:
-        raise LunarLimbResourceError(
+    if point_count == 0:
+        raise _EmptyLolaRegionError(
             f"LOLA Cartesian acquisition envelope returned no points for {url}"
         )
     if max_points is not None and point_count > max_points:
@@ -2167,6 +2181,7 @@ def _collect_lola_projected_points(
     all_radius: list[float] = []
     all_pa: list[float] = []
     admitted_urls: list[str] = []
+    empty_region_error = None
     obs_vec = moira_native.Vec3(*observer_context.observer_dir_moon)
     east_vec = moira_native.Vec3(*observer_context.sky_east_moon)
     north_vec = moira_native.Vec3(*observer_context.sky_north_moon)
@@ -2193,15 +2208,22 @@ def _collect_lola_projected_points(
                 f"{tile_url}"
             )
         if loaded_tiles is None:
-            tile = _load_lola_tile_region(
-                tile_url,
-                str(cache_root),
-                lon_deg,
-                lat_deg,
-                query_half_width_km,
-                None if expected_asset is None else expected_asset.byte_length,
-                None if expected_asset is None else expected_asset.sha256,
-            )
+            try:
+                tile = _load_lola_tile_region(
+                    tile_url,
+                    str(cache_root),
+                    lon_deg,
+                    lat_deg,
+                    query_half_width_km,
+                    None if expected_asset is None else expected_asset.byte_length,
+                    None if expected_asset is None else expected_asset.sha256,
+                )
+            except _EmptyLolaRegionError as exc:
+                # A candidate tile may intersect the angular acquisition
+                # envelope without containing any points in the scalar query.
+                if empty_region_error is None:
+                    empty_region_error = exc
+                continue
         else:
             try:
                 tile = loaded_tiles[tile_url]
@@ -2234,6 +2256,9 @@ def _collect_lola_projected_points(
         all_north.extend(float(value) for value in projected.north_km)
         all_radius.extend(float(value) for value in projected.radius_km)
         all_pa.extend(float(value) for value in projected.pa_deg)
+
+    if not all_east and empty_region_error is not None:
+        raise empty_region_error
 
     return (
         tuple(all_east),
