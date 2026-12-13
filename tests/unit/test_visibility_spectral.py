@@ -321,6 +321,7 @@ def _patch_public_assessment_dependencies(
         return (100.0, target_altitude_deg)
 
     monkeypatch.setattr("moira.heliacal._true_horizontal", horizontal)
+    monkeypatch.setattr("moira.heliacal._planet_occulted_by_sun", lambda *_args: False)
     monkeypatch.setattr(
         "moira.heliacal.apply_refraction",
         lambda altitude, **_kwargs: altitude,
@@ -1053,6 +1054,61 @@ def test_measured_total_route_rejects_latent_modeled_inputs() -> None:
     assert exc_info.value.reason == "background_components_conflict"
 
 
+@pytest.mark.parametrize(
+    ("distance", "separation", "expected"),
+    [
+        (300_000_000, 0.0, True),
+        (300_000_000, 0.2655, False),  # Mars partly overlaps the solar limb.
+        (100_000_000, 0.0, False),  # The target is nearer than the Sun.
+    ],
+)
+def test_full_solar_coverage_requires_the_farther_disc_and_both_limbs(
+    monkeypatch: pytest.MonkeyPatch, distance: int, separation: float, expected: bool,
+) -> None:
+    from moira.heliacal import _planet_occulted_by_sun
+
+    def sky(body, jd, lat, lon, height, *, grav_deflection, refraction):
+        assert (jd, lat, lon, height) == (2451545.0, -12, 80, 500)
+        assert grav_deflection is refraction is False
+        if body == Body.SUN:
+            return SimpleNamespace(right_ascension=0.0, declination=0.0, distance=150_000_000)
+        assert body == Body.MARS
+        return SimpleNamespace(right_ascension=separation, declination=0.0, distance=distance)
+
+    monkeypatch.setattr("moira.planets.sky_position_at", sky)
+    assert _planet_occulted_by_sun(Body.MARS, 2451545.0, -12, 80, 500) is expected
+
+
+def test_solar_coverage_distinguishes_missing_geometry_from_a_clear_disc(monkeypatch):
+    from moira.heliacal import _planet_occulted_by_sun
+    from moira.spk_reader import MissingKernelError
+
+    def missing(*args, **kwargs):
+        raise MissingKernelError("no planetary kernel")
+
+    monkeypatch.setattr("moira.planets.sky_position_at", missing)
+    assert _planet_occulted_by_sun(Body.MARS, 2451545.0, 0, 0, 0) is None
+    assert _planet_occulted_by_sun("Sirius", 2451545.0, 0, 0, 0) is None
+
+
+def test_physical_assessment_reports_solar_occultation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _patch_public_assessment_dependencies(monkeypatch)
+    monkeypatch.setattr("moira.heliacal._planet_occulted_by_sun", lambda *_args: True)
+
+    result = physical_visibility_assessment(
+        Body.MARS, 2460266.4992, 0.0, 180.0,
+        data_pack_config=VisibilityDataPackConfig(directory="unused"),
+        policy=_physical_policy(),
+    )
+
+    assert result.occulted_by_sun is True
+    assert result.observable is False
+    assert result.geometrically_visible is True
+    assert result.reason == "target_occulted_by_sun"
+
+
 def test_public_assessment_returns_evaluated_truth_and_receipts(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -1213,6 +1269,7 @@ def test_public_assessment_missing_pack_owned_profile_fails_closed(
         PhysicalVisibilityEvidenceState.MISSING_DEPENDENCY
     )
     assert result.reason == "target_spectral_profile_missing"
+    assert result.occulted_by_sun is False
     assert result.data_pack_receipt is not None
     assert result.visible is None
 

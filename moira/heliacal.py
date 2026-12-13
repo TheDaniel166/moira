@@ -2038,7 +2038,11 @@ class PhysicalVisibilityErrorBudgetReceipt:
 
 @dataclass(frozen=True, slots=True)
 class PhysicalVisibilityAssessment:
-    """Additive typed result for one physical single-epoch assessment."""
+    """Physical assessment for one instant.
+
+    A complete solar occultation prevents observation even above the local
+    horizon. The flag is None when the disc geometry was not evaluated.
+    """
 
     body: str
     jd_ut: float
@@ -2065,6 +2069,7 @@ class PhysicalVisibilityAssessment:
     error_budget_receipt: PhysicalVisibilityErrorBudgetReceipt | None
     components: tuple[VisibilityComponentReceipt, ...]
     horizon_receipt: PhysicalHorizonReceipt | None = None
+    occulted_by_sun: bool | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -3854,6 +3859,38 @@ def _true_horizontal(body: str, jd_ut: float, lat: float, lon: float) -> tuple[f
     return equatorial_to_horizontal(ra, dec, lst, lat)
 
 
+def _planet_occulted_by_sun(
+    body: str, jd_ut: float, lat: float, lon: float, observer_elevation_m: float,
+) -> bool | None:
+    """Test complete coverage of a planetary disc using airless topocentric geometry."""
+    from .constants import SUN_RADIUS_KM
+    from .eclipse_geometry import apparent_radius
+    from .occultations import _TOPOLOGY_JPL_EQUATORIAL_TARGET_RADII_KM, _angular_separation_equatorial
+    from .planets import sky_position_at
+    from .spk_reader import MissingKernelError
+
+    radius_km = _TOPOLOGY_JPL_EQUATORIAL_TARGET_RADII_KM.get(body)
+    if radius_km is None:
+        return None
+    try:
+        target = sky_position_at(
+            body, jd_ut, lat, lon, observer_elevation_m, grav_deflection=False, refraction=False,
+        )
+        sun = sky_position_at(
+            Body.SUN, jd_ut, lat, lon, observer_elevation_m, grav_deflection=False, refraction=False,
+        )
+    except MissingKernelError:
+        return None
+    separation = _angular_separation_equatorial(
+        target.right_ascension, target.declination, sun.right_ascension, sun.declination,
+    )
+    return (
+        target.distance > sun.distance
+        and separation + apparent_radius(radius_km, target.distance)
+        <= apparent_radius(SUN_RADIUS_KM, sun.distance)
+    )
+
+
 def _horizontal_separation_deg(
     azimuth_a_deg: float,
     altitude_a_deg: float,
@@ -4903,7 +4940,7 @@ class VisibilityAssessment:
                 "effective_limiting_magnitude", "apparent_magnitude",
                 "true_altitude_deg", "apparent_altitude_deg",
                 "local_horizon_altitude_deg", "solar_elongation_deg",
-                "is_geometrically_visible", "is_bright_enough", "observable",
+                "is_geometrically_visible", "is_bright_enough", "observable", "occulted_by_sun",
                 "lunar_crescent_details", "moonlight_sky_nanolamberts",
                 "extinction_adjusted_magnitude", "visibility_margin_magnitude",
                 "criterion_target_magnitude",
@@ -4964,6 +5001,7 @@ class VisibilityAssessment:
     point_source_threshold: PointSourceVisibilityThreshold | None = None
     dark_sky_nanolamberts: float | None = None
     total_sky_nanolamberts: float | None = None
+    occulted_by_sun: bool | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -5421,8 +5459,11 @@ def _physical_visibility_assessment_impl(
         apparent_target_altitude_deg
         >= target_local_horizon_altitude_deg
     )
+    occulted_by_sun = _planet_occulted_by_sun(
+        body, jd_ut, lat, lon, resolved_policy.atmosphere.observer_altitude_m,
+    )
 
-    if not geometrically_visible:
+    if occulted_by_sun or not geometrically_visible:
         return _physical_not_evaluable(
             body,
             jd_ut,
@@ -5430,7 +5471,7 @@ def _physical_visibility_assessment_impl(
             lon,
             resolved_policy,
             PhysicalVisibilityEvidenceState.NOT_APPLICABLE,
-            "target_below_local_horizon",
+            "target_occulted_by_sun" if occulted_by_sun else "target_below_local_horizon",
             data_pack_receipt=pack.receipt,
             atmosphere_receipt=atmosphere_receipt,
             validity_domain_receipt=_physical_domain_receipt(
@@ -5446,9 +5487,10 @@ def _physical_visibility_assessment_impl(
             relative_solar_azimuth_deg=(
                 relative_solar_azimuth_deg
             ),
-            geometrically_visible=False,
+            geometrically_visible=geometrically_visible,
             observable=False,
             horizon_receipt=horizon_receipt,
+            occulted_by_sun=occulted_by_sun,
         )
 
     try:
@@ -5482,6 +5524,7 @@ def _physical_visibility_assessment_impl(
             ),
             geometrically_visible=True,
             horizon_receipt=horizon_receipt,
+            occulted_by_sun=occulted_by_sun,
         )
     target_magnitude = photometry_context.apparent_magnitude
     phase_angle_deg = photometry_context.phase_angle_deg
@@ -5553,6 +5596,7 @@ def _physical_visibility_assessment_impl(
             ),
             geometrically_visible=True,
             horizon_receipt=horizon_receipt,
+            occulted_by_sun=occulted_by_sun,
         )
 
     try:
@@ -5625,6 +5669,7 @@ def _physical_visibility_assessment_impl(
             ),
             geometrically_visible=True,
             horizon_receipt=horizon_receipt,
+            occulted_by_sun=occulted_by_sun,
         )
 
     internal_profile = _TargetSpectralProfile(
@@ -5720,6 +5765,7 @@ def _physical_visibility_assessment_impl(
             ),
             geometrically_visible=True,
             horizon_receipt=horizon_receipt,
+            occulted_by_sun=occulted_by_sun,
         )
     except PhysicalVisibilityCompositionError as exc:
         evidence_state = (
@@ -5749,6 +5795,7 @@ def _physical_visibility_assessment_impl(
             ),
             geometrically_visible=True,
             horizon_receipt=horizon_receipt,
+            occulted_by_sun=occulted_by_sun,
         )
 
     return PhysicalVisibilityAssessment(
@@ -5791,6 +5838,7 @@ def _physical_visibility_assessment_impl(
             *_physical_horizon_component_receipts(resolved_policy),
         ),
         horizon_receipt=horizon_receipt,
+        occulted_by_sun=occulted_by_sun,
     )
 
 
@@ -7168,6 +7216,7 @@ def _physical_not_evaluable(
     geometrically_visible: bool | None = None,
     observable: bool | None = None,
     horizon_receipt: PhysicalHorizonReceipt | None = None,
+    occulted_by_sun: bool | None = None,
 ) -> PhysicalVisibilityAssessment:
     """Build one typed fail-closed assessment without fabricated truth."""
 
@@ -7188,6 +7237,7 @@ def _physical_not_evaluable(
         geometrically_visible=geometrically_visible,
         visible=None,
         observable=observable,
+        occulted_by_sun=occulted_by_sun,
         visibility_margin_magnitude=None,
         data_pack_receipt=data_pack_receipt,
         atmosphere_receipt=atmosphere_receipt,
@@ -7705,6 +7755,11 @@ def visibility_assessment(
     """
     Assess direct observability of a body at a single instant.
 
+    A planet behind the Sun is unobservable when its entire disc is covered.
+    The airless topocentric test excludes foreground transits and partial
+    coverage. The horizon flag is independent of this test. An unsupported
+    target or unavailable ephemeris leaves the occultation flag unset.
+
     This is the standalone public surface for the legacy limiting-magnitude
     criterion, the opt-in CRUMEY_2014_POINT_SOURCE physical path for unresolved
     planets and stars, and YALLOP_LUNAR_CRESCENT for the Moon.
@@ -7773,6 +7828,9 @@ def visibility_assessment(
     apparent_mag = _target_apparent_magnitude(body, jd_ut)
     is_geometrically_visible = apparent_altitude_deg >= environment.local_horizon_altitude_deg
     solar_elongation_deg = _target_signed_elongation(body, jd_ut)
+    occulted_by_sun = _planet_occulted_by_sun(
+        body, jd_ut, lat, lon, environment.observer_altitude_m,
+    )
 
     effective_limiting_magnitude: float | None = _effective_limiting_magnitude(
         resolved_policy
@@ -7951,6 +8009,10 @@ def visibility_assessment(
             criterion_applicable = False
             criterion_reason = "daylight_sun_above_horizon"
 
+    if occulted_by_sun:
+        criterion_applicable = False
+        criterion_reason = "target_occulted_by_sun"
+
     return VisibilityAssessment(
         body=body,
         jd_ut=jd_ut,
@@ -7983,6 +8045,7 @@ def visibility_assessment(
         point_source_threshold=point_threshold,
         dark_sky_nanolamberts=dark_sky_nl,
         total_sky_nanolamberts=total_sky_nl,
+        occulted_by_sun=occulted_by_sun,
     )
 
 

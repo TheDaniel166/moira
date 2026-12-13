@@ -48,6 +48,30 @@ def test_visibility_assessment_route_matches_engine_selected_truth(
 
 
 @pytest.mark.requires_ephemeris
+@pytest.mark.parametrize(
+    ("body", "jd_ut", "occulted"),
+    [
+        ("Mars", 2460266.4992, True),  # 2023-11-18 behind the Sun, NASA/JPL.
+        ("Mars", 2460265.4992, False),  # Outside the solar disc on the preceding day.
+        ("Venus", 2456084.56223, False),  # 2012 transit in front of the Sun, NASA/GSFC.
+    ],
+)
+def test_visibility_reports_solar_occultation_separately_from_transits(
+    client_with_engine: TestClient, moira_engine, body: str, jd_ut: float, occulted: bool,
+) -> None:
+    assert moira_engine.visibility_tonight(body, jd_ut, 0.0, 180.0).occulted_by_sun is occulted
+    response = client_with_engine.post(
+        "/v1/visibility/assessment", json={"body": body, "jd_ut": jd_ut, "lat": 0.0, "lon": 180.0},
+    )
+    assert response.status_code == 200
+    result = response.json()
+    assert (result["criterion_reason"] == "target_occulted_by_sun") is occulted
+    if occulted:
+        assert result["is_geometrically_visible"] is True
+        assert result["observable"] is False
+
+
+@pytest.mark.requires_ephemeris
 def test_visibility_tonight_route_matches_engine_alias_truth(
     client_with_engine: TestClient,
     moira_engine,

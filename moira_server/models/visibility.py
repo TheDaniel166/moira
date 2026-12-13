@@ -546,6 +546,7 @@ class PhysicalVisibilityAssessmentResponse(_StrictResponseModel):
     geometrically_visible: bool | None
     visible: bool | None
     observable: bool | None
+    occulted_by_sun: bool | None = None
     visibility_margin_magnitude: float | None
     data_pack_receipt: VisibilityDataPackReceiptResponse | None
     atmosphere_receipt: PhysicalAtmosphereReceiptResponse
