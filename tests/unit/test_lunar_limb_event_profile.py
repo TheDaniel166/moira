@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from dataclasses import FrozenInstanceError, replace
 import gc
 import hashlib
@@ -868,7 +869,7 @@ def test_profile_builder_rejects_external_tile_url_drift_before_collection(
     )
     monkeypatch.setattr(
         lunar_limb,
-        "_collect_lola_projected_points",
+        "_load_lola_tile_cartesian_region",
         lambda *_args, **_kwargs: (_ for _ in ()).throw(
             AssertionError("tile collection/decode must not begin")
         ),
@@ -1017,15 +1018,11 @@ def test_expected_lola_identity_fails_before_copc_decode(
     monkeypatch.setattr(lunar_limb, "CopcReader", RejectDecode)
 
     with pytest.raises(LunarLimbResourceError, match="SHA-256 mismatch"):
-        lunar_limb._load_lola_tile_region(
-            url,
-            str(tmp_path),
-            0.0,
-            0.0,
-            10.0,
-            len(payload),
-            "0" * 64,
-        )
+        with lunar_limb._open_lola_region(
+            url, tmp_path, lunar_limb._scalar_lola_bounds(0.0, 0.0, 10.0),
+            (len(payload), "0" * 64), 100,
+        ):
+            pytest.fail("an unverified asset was admitted")
     assert decode_called is False
 
 
@@ -1172,30 +1169,27 @@ def test_scalar_limb_collection_ignores_empty_neighbors_but_requires_points(tmp_
                               sky_east_moon=(0.0, 1.0, 0.0),
                               sky_north_moon=(0.0, 0.0, 1.0),
                               observer_distance_km=384400.0)
-    projected = SimpleNamespace(east_km=(0.0,), north_km=(1738.0,),
-                                radius_km=(1738.0,), pa_deg=(0.0,))
-    filtered = SimpleNamespace(size=lambda: 1, project_to_sky_plane=lambda *args: projected)
-    point_cloud = SimpleNamespace(filter_by_position_angle=lambda *args: filtered)
+    cloud = lunar_limb.moira_native.LolaPointCloud([0.0], [0.0], [1738.0])
 
-    def load_region(url, *args):
-        if url == "empty":
-            return lunar_limb._lola_tile_from_las([], url=url, max_points=100)
+    def clouds(url, *_):
         if url == "invalid":
-            return lunar_limb._lola_tile_from_las(None, url=url, max_points=100)
-        return SimpleNamespace(point_cloud=point_cloud)
+            raise LunarLimbResourceError("invalid point collection")
+        if url == "populated":
+            yield cloud
 
-    monkeypatch.setattr(lunar_limb, "moira_native", SimpleNamespace(Vec3=lambda *args: args))
-    monkeypatch.setattr(lunar_limb, "_load_lola_tile_region", load_region)
-    result = lunar_limb._collect_lola_projected_points(
-        0, 0, vectors, 0, tmp_path, 250, tile_urls=("empty", "populated"),
-    )
-    assert result == ((0.0,), (1738.0,), (1738.0,), (0.0,), ("populated",))
+    monkeypatch.setattr(lunar_limb, "_open_lola_region", lambda url, *_: nullcontext((url, None, [], 1)))
+    monkeypatch.setattr(lunar_limb, "_scalar_lola_clouds", clouds)
+    bounds = lunar_limb._scalar_lola_bounds(0, 0, 250)
+
+    def reduce_tiles(*urls):
+        return lunar_limb._scalar_limb_bin_maxima(vectors, 0, tmp_path, bounds, urls)
+
+    result = reduce_tiles("empty", "populated")
+    assert result[0][1:] == (0.0, 1738.0, 0.0)
     with pytest.raises(LunarLimbResourceError, match="no points"):
-        lunar_limb._collect_lola_projected_points(0, 0, vectors, 0, tmp_path, 250, tile_urls=("empty",))
+        reduce_tiles("empty")
     with pytest.raises(LunarLimbResourceError, match="invalid point collection"):
-        lunar_limb._collect_lola_projected_points(
-            0, 0, vectors, 0, tmp_path, 250, tile_urls=("populated", "invalid"),
-        )
+        reduce_tiles("populated", "invalid")
 
 
 def test_lola_wkt_admission_requires_the_iau_2015_moon_xyz_sphere() -> None:

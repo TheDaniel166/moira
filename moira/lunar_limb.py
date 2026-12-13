@@ -42,7 +42,7 @@ from functools import lru_cache
 from pathlib import Path
 from threading import RLock
 from tempfile import NamedTemporaryFile
-from typing import Mapping, Sequence
+from typing import Iterator, Mapping, Sequence
 
 from .constants import MOON_RADIUS_KM
 from .julian import J2000
@@ -148,6 +148,10 @@ _LOLA_RELIEF_BOUND_TOLERANCE_KM = 1.0e-6
 MAX_LUNAR_LIMB_EVENT_PROFILE_SLICES = 4_096
 _MAX_CONTACT_LOLA_TILES = 96
 _MAX_CONTACT_LOLA_POINTS_PER_TILE = 32_000_000
+# COPC nodes are indivisible. The largest node in the 10-degree polar
+# regression has 275,891 points. Bound both compressed and decoded records.
+_MAX_SCALAR_LOLA_BATCH_POINTS = 320_000
+_MAX_SCALAR_LOLA_BATCH_BYTES = 32 * 1024 * 1024
 _MAX_CONTACT_LOLA_NODE_POINTS_TOTAL = 384_000_000
 _MAX_CONTACT_LOLA_TILE_PROJECTIONS = 320
 _MAX_CONTACT_LOLA_POINT_PROJECTION_WORK = 6_100_000_000
@@ -1726,27 +1730,21 @@ def _load_lola_tile(
     )
 
 
-def _load_lola_tile_cartesian_region(
+@contextmanager
+def _open_lola_region(
     url: str,
-    cache_root_str: str,
+    cache_root: Path,
     query_bounds: _LolaCartesianBounds,
-    expected_byte_length: int | None = None,
-    expected_sha256: str | None = None,
-    *,
-    max_points: int = _MAX_CONTACT_LOLA_POINTS_PER_TILE,
-    max_decompression_points: int = _MAX_CONTACT_LOLA_POINTS_PER_TILE,
-) -> _LolaTile:
-    """Decode one bounded COPC selection without process-global retention."""
+    expected_identity: tuple[int, str] | None,
+    max_decompression_points: int,
+):
+    """Admit the asset, coordinate frame and COPC work before either decode path."""
 
     _require_laspy()
     if moira_native is None:
         raise ImportError("Native Moira backend required for LOLA processing.")
     if not isinstance(query_bounds, _LolaCartesianBounds):
         raise TypeError("query_bounds must be a _LolaCartesianBounds")
-    if isinstance(max_points, bool) or not isinstance(max_points, int):
-        raise TypeError("max_points must be an integer")
-    if max_points <= 0:
-        raise ValueError("max_points must be positive")
     if (
         isinstance(max_decompression_points, bool)
         or not isinstance(max_decompression_points, int)
@@ -1755,11 +1753,6 @@ def _load_lola_tile_cartesian_region(
     if max_decompression_points <= 0:
         raise ValueError("max_decompression_points must be positive")
 
-    expected_identity = _optional_resource_identity(
-        expected_byte_length,
-        expected_sha256,
-    )
-    cache_root = Path(cache_root_str)
     tile_path = _download_file(
         url,
         cache_root / "lola_tiles" / Path(url).name,
@@ -1768,7 +1761,7 @@ def _load_lola_tile_cartesian_region(
 
     if tile_path.suffixes[-2:] != [".copc", ".laz"]:
         raise LunarLimbResourceError(
-            "contact-profile spatial acquisition requires a .copc.laz asset; "
+            "LOLA spatial acquisition requires a .copc.laz asset; "
             f"received {tile_path.name!r}"
         )
 
@@ -1787,6 +1780,8 @@ def _load_lola_tile_cartesian_region(
             query_bounds=laspy_bounds,
             level_range=None,
         )
+        if any(node.point_count < 0 for node in nodes):
+            raise LunarLimbResourceError(f"LOLA COPC query has a negative point count for {url}")
         decompression_upper_bound = sum(int(node.point_count) for node in nodes)
         if decompression_upper_bound > max_decompression_points:
             raise LunarLimbResourceError(
@@ -1794,6 +1789,29 @@ def _load_lola_tile_cartesian_region(
                 f"{decompression_upper_bound} points, exceeding the remaining "
                 f"admitted bound {max_decompression_points}"
             )
+        yield reader, laspy_bounds, nodes, decompression_upper_bound
+
+
+def _load_lola_tile_cartesian_region(
+    url: str,
+    cache_root_str: str,
+    query_bounds: _LolaCartesianBounds,
+    expected_byte_length: int | None = None,
+    expected_sha256: str | None = None,
+    *,
+    max_points: int = _MAX_CONTACT_LOLA_POINTS_PER_TILE,
+    max_decompression_points: int = _MAX_CONTACT_LOLA_POINTS_PER_TILE,
+) -> _LolaTile:
+    """Decode one bounded COPC selection without process-global retention."""
+
+    if isinstance(max_points, bool) or not isinstance(max_points, int):
+        raise TypeError("max_points must be an integer")
+    if max_points <= 0:
+        raise ValueError("max_points must be positive")
+    identity = _optional_resource_identity(expected_byte_length, expected_sha256)
+    with _open_lola_region(
+        url, Path(cache_root_str), query_bounds, identity, max_decompression_points,
+    ) as (reader, laspy_bounds, _, decompression_upper_bound):
         las = reader.query(bounds=laspy_bounds)
     return _lola_tile_from_las(
         las,
@@ -1803,16 +1821,12 @@ def _load_lola_tile_cartesian_region(
     )
 
 
-def _load_lola_tile_region(
-    url: str,
-    cache_root_str: str,
+def _scalar_lola_bounds(
     center_lon_deg: float,
     center_lat_deg: float,
     half_width_km: float,
-    expected_byte_length: int | None = None,
-    expected_sha256: str | None = None,
-) -> _LolaTile:
-    """Compatibility cube wrapper around the non-retaining region loader."""
+) -> _LolaCartesianBounds:
+    """Return the compatibility cube around the finite-distance tangent."""
 
     width = _finite_float("half_width_km", half_width_km)
     if width <= 0.0:
@@ -1824,16 +1838,9 @@ def _load_lola_tile_region(
         MOON_RADIUS_KM * math.cos(lat) * math.sin(lon),
         MOON_RADIUS_KM * math.sin(lat),
     )
-    bounds = _LolaCartesianBounds(
+    return _LolaCartesianBounds(
         tuple(value - width for value in center),
         tuple(value + width for value in center),
-    )
-    return _load_lola_tile_cartesian_region(
-        url,
-        cache_root_str,
-        bounds,
-        expected_byte_length,
-        expected_sha256,
     )
 
 
@@ -2153,120 +2160,108 @@ def _lola_common_cartesian_query_bounds(
     return _lola_cartesian_query_bounds(caps)
 
 
-def _collect_lola_projected_points(
-    lon_deg: float,
-    lat_deg: float,
+def _scalar_lola_node_batches(nodes: Sequence, point_size: int) -> Iterator[list]:
+    """Partition in laspy's file order, preserving the last equal maximum."""
+    batch = []
+    points = compressed = 0
+    for node in sorted(nodes, key=lambda n: n.offset):
+        count, size = node.point_count, node.byte_size
+        if count == 0:
+            continue
+        if (
+            count < 0 or size <= 0 or point_size <= 0
+            or count > _MAX_SCALAR_LOLA_BATCH_POINTS
+            or max(count * point_size, size) > _MAX_SCALAR_LOLA_BATCH_BYTES
+        ):
+            raise LunarLimbResourceError("LOLA COPC node outside the scalar decode limits")
+        if (
+            points + count > _MAX_SCALAR_LOLA_BATCH_POINTS
+            or (points + count) * point_size > _MAX_SCALAR_LOLA_BATCH_BYTES
+            or compressed + size > _MAX_SCALAR_LOLA_BATCH_BYTES
+        ):
+            yield batch
+            batch = []
+            points = compressed = 0
+        batch.append(node)
+        points += count
+        compressed += size
+    if batch:
+        yield batch
+
+
+def _scalar_lola_clouds(reader, bounds, nodes: Sequence) -> Iterator:
+    """Decode only a bounded set of COPC nodes at once, clipping as in laspy 2.7."""
+    # CopcReader.query materializes the entire region. Keep the dependency
+    # on its node primitive local and never fall back to an unbounded query.
+    decode = getattr(reader, "_fetch_and_decompress_points_of_nodes", None)
+    if not callable(decode):
+        raise LunarLimbResourceError("laspy COPC bounded node decoding is unavailable")
+    header = reader.header
+    # Use the same inclusive raw XYZ comparisons and ties-to-even rounding
+    # as CopcReader.query. Don't round the terrain coordinates themselves.
+    lower, upper = (
+        tuple(round(float((v - o) / s)) for v, o, s in zip(edge, header.offsets, header.scales))
+        for edge in (bounds.mins, bounds.maxs)
+    )
+    for batch in _scalar_lola_node_batches(nodes, header.point_format.size):
+        points = decode(batch)
+        try:
+            decoded_count = len(points)
+        except TypeError as exc:
+            raise LunarLimbResourceError("LOLA COPC returned an invalid point collection") from exc
+        if decoded_count != sum(node.point_count for node in batch):
+            raise LunarLimbResourceError("LOLA COPC decoded point count differs from node count")
+        keep = (
+            (points.X >= lower[0]) & (points.X <= upper[0])
+            & (points.Y >= lower[1]) & (points.Y <= upper[1])
+            & (points.Z >= lower[2]) & (points.Z <= upper[2])
+        )
+        if keep.any():
+            selected = points[keep]
+            yield moira_native.LolaPointCloud(
+                (selected.x / 1000.0).tolist(),
+                (selected.y / 1000.0).tolist(),
+                (selected.z / 1000.0).tolist(),
+            )
+
+
+def _scalar_limb_bin_maxima(
     observer_context: _ObserverLimbContext,
     position_angle_deg: float,
     cache_root: Path,
-    query_half_width_km: float,
-    position_angle_half_width_deg: float = _LIMB_PA_WINDOW_DEG,
-    tile_urls: Sequence[str] | None = None,
+    bounds: _LolaCartesianBounds,
+    tile_urls: Sequence[str],
     expected_lola_assets: Mapping[str, LunarLimbAssetIdentity] | None = None,
-    loaded_tiles: Mapping[str, _LolaTile] | None = None,
-) -> tuple[
-    tuple[float, ...],
-    tuple[float, ...],
-    tuple[float, ...],
-    tuple[float, ...],
-    tuple[str, ...],
-]:
-    """Load, native-filter, and native-project the bounded official LOLA cloud."""
-
-    if moira_native is None:
-        raise ImportError("Native Moira backend required for LOLA processing.")
-
-    all_east: list[float] = []
-    all_north: list[float] = []
-    all_radius: list[float] = []
-    all_pa: list[float] = []
-    admitted_urls: list[str] = []
-    empty_region_error = None
-    obs_vec = moira_native.Vec3(*observer_context.observer_dir_moon)
-    east_vec = moira_native.Vec3(*observer_context.sky_east_moon)
-    north_vec = moira_native.Vec3(*observer_context.sky_north_moon)
-
-    resolved_tile_urls = (
-        tuple(tile_urls)
-        if tile_urls is not None
-        else _lola_envelope_tile_urls(
-            observer_context,
-            position_angle_deg,
-            position_angle_half_width_deg,
-            cache_root,
-        )
-    )
-    for tile_url in resolved_tile_urls:
-        expected_asset = (
-            None
-            if expected_lola_assets is None
-            else expected_lola_assets.get(tile_url)
-        )
-        if expected_lola_assets is not None and expected_asset is None:
-            raise LunarLimbResourceError(
-                "LOLA tile URL lacks an externally admitted byte identity: "
-                f"{tile_url}"
-            )
-        if loaded_tiles is None:
-            try:
-                tile = _load_lola_tile_region(
-                    tile_url,
-                    str(cache_root),
-                    lon_deg,
-                    lat_deg,
-                    query_half_width_km,
-                    None if expected_asset is None else expected_asset.byte_length,
-                    None if expected_asset is None else expected_asset.sha256,
+) -> dict[int, tuple[float, float, float, float]]:
+    """Keep only (equivalent radius, east, north, depth) per rounded PA bin."""
+    _admit_expected_lola_tile_urls(tile_urls, expected_lola_assets)
+    observer = moira_native.Vec3(*observer_context.observer_dir_moon)
+    east = moira_native.Vec3(*observer_context.sky_east_moon)
+    north = moira_native.Vec3(*observer_context.sky_north_moon)
+    maxima: dict[int, tuple[float, float, float, float]] = {}
+    cumulative_points = 0
+    has_points = False
+    for url in tile_urls:
+        asset = None if expected_lola_assets is None else expected_lola_assets[url]
+        identity = None if asset is None else (asset.byte_length, asset.sha256)
+        limit = _lola_predecode_node_limit(cumulative_points, cumulative_points, 1)
+        with _open_lola_region(url, cache_root, bounds, identity, limit) as region:
+            reader, selection, nodes, count = region
+            cumulative_points += count
+            for cloud in _scalar_lola_clouds(reader, selection, nodes):
+                has_points = True
+                # Include far-side summits and depressions. Self-occlusion is
+                # decided by the largest apparent radius, never by depth alone.
+                winners = cloud.project_scalar_limb_bins(
+                    observer, east, north, observer_context.observer_distance_km,
+                    position_angle_deg, _LIMB_PA_WINDOW_DEG, _LIMB_BIN_WIDTH_DEG,
                 )
-            except _EmptyLolaRegionError as exc:
-                # A candidate tile may intersect the angular acquisition
-                # envelope without containing any points in the scalar query.
-                if empty_region_error is None:
-                    empty_region_error = exc
-                continue
-        else:
-            try:
-                tile = loaded_tiles[tile_url]
-            except KeyError as exc:
-                raise LunarLimbResourceError(
-                    f"builder-local LOLA tile was not loaded for {tile_url}"
-                ) from exc
-        admitted_urls.append(tile_url)
-        # Contact profiles use the complete radial envelope.  A near-side
-        # visibility filter can discard a far-side summit that defines the
-        # apparent silhouette, while the legacy mean-minus-1-km floor can
-        # erase a real depression.  The outermost projected point in each PA
-        # bin supplies self-occlusion directly, so only the bounded PA filter
-        # is lawful here.
-        filtered_pc = tile.point_cloud.filter_by_position_angle(
-            east_vec,
-            north_vec,
-            position_angle_deg,
-            position_angle_half_width_deg,
-        )
-        if filtered_pc.size() == 0:
-            continue
-        projected = filtered_pc.project_to_sky_plane(
-            obs_vec,
-            east_vec,
-            north_vec,
-            observer_context.observer_distance_km,
-        )
-        all_east.extend(float(value) for value in projected.east_km)
-        all_north.extend(float(value) for value in projected.north_km)
-        all_radius.extend(float(value) for value in projected.radius_km)
-        all_pa.extend(float(value) for value in projected.pa_deg)
-
-    if not all_east and empty_region_error is not None:
-        raise empty_region_error
-
-    return (
-        tuple(all_east),
-        tuple(all_north),
-        tuple(all_radius),
-        tuple(all_pa),
-        tuple(dict.fromkeys(admitted_urls)),
-    )
+                for index, radius, e, n, depth in winners:
+                    if index not in maxima or radius >= maxima[index][0]:
+                        maxima[index] = (radius, e, n, depth)
+    if not has_points:
+        raise _EmptyLolaRegionError("LOLA Cartesian acquisition envelope returned no points")
+    return maxima
 
 
 def _profile_slice_from_bin_maxima(
@@ -3033,8 +3028,6 @@ def build_lola_rdr_lunar_limb_event_profile(
     )
 
 
-
-
 def _scalar_limb_intersection_km(
     points: Sequence["moira_native.Point2D"], position_angle_deg: float,
 ) -> float:
@@ -3063,40 +3056,19 @@ def _sample_lola_limb_elevation_m(
     cache_root: Path,
     query_half_width_km: float,
 ) -> float:
-    """
-    Sample LOLA elevation near the limb using native substrate kernels.
-    """
+    """Sample LOLA elevation near the limb using native substrate kernels."""
     if moira_native is None:
         raise ImportError("Native Moira backend required for LOLA processing.")
 
-    all_east, all_north, all_radius, all_pa, _ = _collect_lola_projected_points(
-        lon_deg,
-        lat_deg,
-        observer_context,
-        position_angle_deg,
-        cache_root,
-        query_half_width_km,
+    bounds = _scalar_lola_bounds(lon_deg, lat_deg, query_half_width_km)
+    urls = _lola_envelope_tile_urls(
+        observer_context, position_angle_deg, _LIMB_PA_WINDOW_DEG, cache_root,
     )
-        
-    # 3. Global Binning
-    bins = moira_native.bin_by_position_angle(all_pa, position_angle_deg, _LIMB_BIN_WIDTH_DEG)
-    
-    # 4. Lexsort and selection of max radius per bin
-    indices = moira_native.lexsort_by_bin_and_radius(bins, all_radius)
-    
-    # Extract the point with maximum radius for each bin
-    # Since lexsort is (bin, radius) ascending, the last occurrence of each bin is the max
-    best_indices: list[int] = []
-    if len(indices) > 0:
-        for i in range(len(indices) - 1):
-            if bins[indices[i]] != bins[indices[i+1]]:
-                best_indices.append(indices[i])
-        best_indices.append(indices[-1])
-        
-    hull_pts = [moira_native.Point2D(all_east[i], all_north[i]) for i in best_indices]
-    
+    maxima = _scalar_limb_bin_maxima(
+        observer_context, position_angle_deg, cache_root, bounds, urls,
+    )
+    hull_pts = [moira_native.Point2D(e, n) for _, e, n, _ in maxima.values()]
     silhouette_radius_km = _scalar_limb_intersection_km(hull_pts, position_angle_deg)
-
     return silhouette_radius_km * 1000.0 - _LOLA_MEAN_RADIUS_M
 
 

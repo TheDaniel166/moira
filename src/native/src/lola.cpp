@@ -349,6 +349,66 @@ SkyPlaneProjection LolaPointCloud::project_to_sky_plane(
     return result;
 }
 
+std::vector<ScalarLimbBin> LolaPointCloud::project_scalar_limb_bins(
+    const Vec3& observer_dir,
+    const Vec3& sky_east,
+    const Vec3& sky_north,
+    double observer_distance_km,
+    double target_pa_deg,
+    double half_width_deg,
+    double bin_width_deg) const
+{
+    constexpr const char* operation = "project_scalar_limb_bins";
+    validate_sky_basis(observer_dir, sky_east, sky_north, operation);
+    validate_observer_distance(observer_distance_km, operation);
+    if (!std::isfinite(target_pa_deg) || !std::isfinite(half_width_deg)
+        || !std::isfinite(bin_width_deg) || half_width_deg <= 0.0
+        || half_width_deg >= 180.0 || bin_width_deg <= 0.0) {
+        throw std::invalid_argument("project_scalar_limb_bins: invalid PA window or bin width");
+    }
+    const double side = std::round(half_width_deg / bin_width_deg);
+    if (side > (MAX_PA_BIN_COUNT - 1) / 2) {
+        throw std::invalid_argument("project_scalar_limb_bins: too many bins");
+    }
+    const int offset = static_cast<int>(side);
+    std::vector<std::optional<ScalarLimbBin>> maxima(2 * offset + 1);
+    const double center = normalized_degrees(target_pa_deg);
+    constexpr double RAD_TO_DEG = 180.0 / 3.141592653589793238462643383279502884;
+
+    for (size_t i = 0; i < size_; ++i) {
+        const double x = x_[i], y = y_[i], z = z_[i];
+        const double east = x * sky_east[0] + y * sky_east[1] + z * sky_east[2];
+        const double north = x * sky_north[0] + y * sky_north[1] + z * sky_north[2];
+        if (!std::isfinite(east) || !std::isfinite(north)) {
+            throw std::invalid_argument("project_scalar_limb_bins: non-finite sky coordinates");
+        }
+        // Preserve filter_by_position_angle's origin exclusion and closed
+        // endpoints. The event profile uses a different half-open grid.
+        if (std::abs(east) < 1e-15 && std::abs(north) < 1e-15) continue;
+        double pa = std::atan2(east, north) * RAD_TO_DEG;
+        if (pa < 0.0) pa += FULL_CIRCLE_DEG;
+        double delta = pa - center;
+        if (delta > 180.0) delta -= FULL_CIRCLE_DEG;
+        if (delta <= -180.0) delta += FULL_CIRCLE_DEG;
+        if (std::abs(delta) > half_width_deg) continue;
+
+        const int index = static_cast<int>(std::round(delta / bin_width_deg));
+        const double depth = x * observer_dir[0] + y * observer_dir[1] + z * observer_dir[2];
+        const double radius = perspective_equivalent_radius(
+            std::hypot(east, north), depth, observer_distance_km, operation);
+        auto& winner = maxima[index + offset];
+        if (!winner || radius >= std::get<1>(*winner)) {
+            winner.emplace(index, radius, east, north, depth);
+        }
+    }
+
+    std::vector<ScalarLimbBin> result;
+    for (const auto& winner : maxima) {
+        if (winner) result.push_back(*winner);
+    }
+    return result;
+}
+
 SkyPlanePaBinMaxima LolaPointCloud::project_max_radius_per_pa_bin(
     const Vec3& observer_dir,
     const Vec3& sky_east,

@@ -4,6 +4,7 @@
 #include <vector>
 #include <cstddef>
 #include <optional>
+#include <tuple>
 #include "geometry.hpp"
 
 /**
@@ -48,6 +49,10 @@ struct FilterResult;
 struct BinnedPoints;
 struct MaxPerBin;
 struct Point2D;
+
+// Signed rounded bin, perspective-equivalent radius, plane east, plane north,
+// and depth toward the observer. All distances are in kilometres.
+using ScalarLimbBin = std::tuple<int, double, double, double, double>;
 
 /**
  * @brief Efficient container for LOLA point cloud data.
@@ -173,6 +178,17 @@ public:
         const Vec3& sky_east,
         const Vec3& sky_north,
         double observer_distance_km) const;
+
+    // Closed angular window with nearest-centre bins. The last equal maximum
+    // wins, matching stable lexsort followed by taking each bin's last row.
+    std::vector<ScalarLimbBin> project_scalar_limb_bins(
+        const Vec3& observer_dir,
+        const Vec3& sky_east,
+        const Vec3& sky_north,
+        double observer_distance_km,
+        double target_pa_deg,
+        double half_width_deg,
+        double bin_width_deg) const;
 
     /**
      * @brief Fuse sky projection with exact position-angle bin reduction.

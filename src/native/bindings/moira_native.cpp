@@ -2320,6 +2320,17 @@ PYBIND11_MODULE(_moira_native, m) {
             py::arg("observer_distance_km") =
                 std::numeric_limits<double>::infinity())
         .def(
+            "project_scalar_limb_bins",
+            &lola::LolaPointCloud::project_scalar_limb_bins,
+            py::arg("observer_dir"),
+            py::arg("sky_east"),
+            py::arg("sky_north"),
+            py::arg("observer_distance_km"),
+            py::arg("target_pa_deg"),
+            py::arg("half_width_deg"),
+            py::arg("bin_width_deg"),
+            py::call_guard<py::gil_scoped_release>())
+        .def(
             "project_max_radius_per_pa_bin",
             &lola::LolaPointCloud::project_max_radius_per_pa_bin,
             py::arg("observer_dir"),
