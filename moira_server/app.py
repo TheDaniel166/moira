@@ -90,6 +90,7 @@ from .routers import (
     phase_router,
     planetary_moons_router,
     phenomena_router,
+    observer_router,
     eclipse_diagnostics_router,
     eclipse_evidence_router,
     paran_packet_router,
@@ -201,6 +202,7 @@ def create_app(config: ServerConfig | None = None) -> FastAPI:
     app.include_router(batch_router)
     app.include_router(visibility_router)
     app.include_router(phenomena_router)
+    app.include_router(observer_router)
     app.include_router(eclipse_diagnostics_router)
     app.include_router(eclipse_evidence_router)
     app.include_router(paran_packet_router)  # Website-only paran/star composition packet

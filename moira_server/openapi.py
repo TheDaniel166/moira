@@ -451,6 +451,12 @@ _TAG_DEFINITIONS: tuple[dict[str, str], ...] = (
         "x-family": "phenomena",
     },
     {
+        "name": "observer",
+        "x-displayName": "Local observations",
+        "description": "WGS 84 stations, local horizon clearance and optional observing companions.",
+        "x-family": "phenomena",
+    },
+    {
         "name": "phenomena",
         "x-displayName": "Phenomena",
         "description": "Stations, void Moon, rise-set, eclipses, occultations, heliacal, and paran surfaces.",

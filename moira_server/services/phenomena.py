@@ -10,6 +10,7 @@ from moira.asteroids import ASTEROID_NAIF
 from moira.eclipse import EclipseCalculator, next_solar_eclipse_at_location
 from moira.heliacal import (
     HeliacalEventKind,
+    VisibilityPolicy,
     VisibilitySearchPolicy,
     phasis_events_near,
     planet_acronychal_rising,
@@ -575,43 +576,9 @@ def compute_horizon_availability(engine: Moira, request: HorizonAvailabilityRequ
 
 
 def compute_local_crossings(engine: Moira, request: LocalCrossingsRequest):
-    """Build the engine's typed request without inventing station or weather data."""
-    from datetime import datetime
-    from moira.heliacal import PhysicalHorizonProfile, PhysicalHorizonSample
-    from moira.sky.events import (
-        Atmosphere, GeometricHorizonSample, LocalCrossingRequest, LocalHorizon,
-        ObserverSite, RegisteredSkyline, register_apparent_skyline,
-    )
+    from .observer_inputs import local_crossing_input
 
-    site = ObserverSite(**request.site.model_dump())
-    weather = None
-    if request.atmosphere is not None:
-        values = request.atmosphere.model_dump()
-        stamp = values["observed_at"]
-        if stamp is not None:
-            values["observed_at"] = datetime.fromisoformat(stamp.removesuffix("Z") + "+00:00"
-                                                          if stamp.endswith("Z") else stamp)
-        weather = Atmosphere(**values)
-    skyline = None
-    survey = request.horizon.skyline
-    if survey is not None:
-        origin = ObserverSite(**survey.site.model_dump())
-        accuracy = dict(resolution_deg=survey.resolution_deg, uncertainty_deg=survey.uncertainty_deg)
-        identity = dict(profile_id=survey.profile_id, source_id=survey.source_id,
-                        source_receipt_sha256=survey.source_receipt_sha256)
-        if request.horizon.angle_type == "apparent":
-            samples = tuple(PhysicalHorizonSample(s.azimuth_deg, s.altitude_deg) for s in survey.samples)
-            skyline = register_apparent_skyline(PhysicalHorizonProfile(samples, **identity),
-                                                origin, **accuracy)
-        else:
-            rows = tuple(GeometricHorizonSample(s.azimuth_deg, s.altitude_deg) for s in survey.samples)
-            skyline = RegisteredSkyline(origin, samples=rows, **accuracy, **identity)
-    horizon = LocalHorizon(**request.horizon.model_dump(exclude={"skyline"}), skyline=skyline)
-    return engine.find_local_crossings(LocalCrossingRequest(
-        request.body, site, horizon, request.start_jd_ut1, request.end_jd_ut1,
-        star_product=request.star_product, criterion=request.criterion,
-        atmosphere=weather, max_evaluations=request.max_evaluations,
-    ))
+    return engine.find_local_crossings(local_crossing_input(engine, request))
 
 
 def compute_rise_set_phenomena(engine: Moira, request: RiseSetPhenomenaRequest):
@@ -1107,7 +1074,9 @@ def compute_planet_heliacal_event(engine: Moira, request: HeliacalPlanetEventReq
         )
 
 
-def compute_general_visibility_event(engine: Moira, request: GeneralVisibilityEventRequest):
+def compute_general_visibility_event(
+    engine: Moira, request: GeneralVisibilityEventRequest, *, visibility_policy: VisibilityPolicy | None = None,
+):
     _require_finite(request.jd_start, "jd_start")
     _validate_lat_lon(request.lat, request.lon)
     if request.search_window_days <= 0:
@@ -1121,6 +1090,7 @@ def compute_general_visibility_event(engine: Moira, request: GeneralVisibilityEv
             request.jd_start,
             request.lat,
             request.lon,
+            visibility_policy=visibility_policy,
             search_policy=VisibilitySearchPolicy(search_window_days=request.search_window_days),
         )
 
