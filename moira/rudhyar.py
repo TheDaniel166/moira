@@ -17,7 +17,7 @@ from .constants import Body, HouseSystem
 from .houses import HousePolicy
 from .planets import all_planets_at
 from .progressions import ProgressionTimeKeyPolicy
-from .spk_reader import KernelReader, get_reader
+from .spk_reader import S_PER_DAY, T0, KernelReader, get_reader
 from .transits import CrossingSearchTruth, SyzygySearchWithTruth
 
 __all__ = [
@@ -39,6 +39,7 @@ _CONVERSE_SOURCE = "https://www.khaldea.com/rudhyar/astroarticles/converseprogre
 _PHASE_SPAN = 45
 _PHASE_TARGETS = tuple(range(0, 360, _PHASE_SPAN))
 _MAX_DAILY_ADVANCE = _PHASE_SPAN / 2
+_ANGULAR_ROUNDOFF = 4 * ulp(360.0)
 # Look back far enough to bracket the previous New Moon even at an exact birth conjunction.
 _CONTEXT_DAYS = 33
 
@@ -77,7 +78,7 @@ class RudhyarLunationEvent:
     phase: RudhyarLunationPhase
     target_elongation_deg: int
     ephemeris_jd_ut1: float
-    age_years: float
+    age_years: float | Fraction
     life_jd_ut1: float
     sun_longitude_deg: float
     moon_longitude_deg: float
@@ -124,11 +125,12 @@ class RudhyarProgressedNewMoonChart:
 
 @dataclass(frozen=True, slots=True)
 class RudhyarDirectedPosition:
-    """One planet's radix and directed ecliptic longitudes."""
+    """One planet's longitudes and exact assignment in the fixed radix houses."""
 
     body: str
     radix_longitude_deg: float
     longitude_deg: float
+    radix_house: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -240,7 +242,9 @@ def _phase_crossings(
 
     left, left_luminaries = start, luminaries(start)
     while left < end:
-        right = min(left + 1.0, end)
+        # Keep the requested endpoints and take interior samples on integer
+        # days. Adding 1 to a fractional JD can round up across a spacing seam.
+        right = min(float(floor(left) + 1), end)
         if not 0.0 < right - left <= 1.0:
             raise ValueError("Rudhyar lunation search requires day resolution")
         right_luminaries = luminaries(right)
@@ -264,6 +268,16 @@ def _exact_when_needed(value: Fraction) -> float | Fraction:
     """Represent exact inputs as floats when their values survive rounding."""
     rounded = float(value)
     return rounded if rounded == value else value
+
+
+def _symbolic_epoch(natal: float, exact_age: Fraction, year_days: float) -> tuple[float | Fraction, float]:
+    """Keep the age inside its exact search window when JD subtraction rounds."""
+    age = _exact_when_needed(exact_age)
+    if isinstance(age, Fraction):
+        life_jd = _finite(Fraction(natal) + age * Fraction(year_days), "life JD UT1")
+    else:
+        life_jd = natal + age * year_days
+    return age, life_jd
 
 
 def _age_bounds(start_age_years: Real, end_age_years: Real) -> tuple[Fraction, Fraction]:
@@ -322,10 +336,10 @@ def rudhyar_progressed_lunation_cycle(
     for target, lower, jd, (sun, moon) in _phase_crossings(
         float(floor(start_jd) - _CONTEXT_DAYS), scan_end, reader, _PHASE_TARGETS,
     ):
-        age = jd - natal
+        age, life_jd = _symbolic_epoch(natal, Fraction(jd) - Fraction(natal), year_days)
         event = RudhyarLunationEvent(
             _PHASES[target // _PHASE_SPAN], target, jd, age,
-            natal + age * year_days, sun, moon, _phase_residual(sun, moon, target), (lower, jd),
+            life_jd, sun, moon, _phase_residual(sun, moon, target), (lower, jd),
         )
         if target == 0 and jd <= start_epoch:
             preceding = event if jd < start_epoch else None
@@ -364,7 +378,8 @@ def rudhyar_converse_lunation_cycle(
     targets = tuple(index * _PHASE_SPAN for index, phase in enumerate(_PHASES) if phase in selected)
 
     # Reversing age [a, b) gives (natal - b, natal - a] in ephemeris time.
-    lower_epoch, upper_epoch = Fraction(natal) - end_age, Fraction(natal) - start_age
+    natal_epoch = Fraction(natal)
+    lower_epoch, upper_epoch = natal_epoch - end_age, natal_epoch - start_age
     first_jd = _finite(lower_epoch, "lower ephemeris epoch")
     last_jd = _finite(upper_epoch, "upper ephemeris epoch")
     if not (
@@ -378,10 +393,10 @@ def rudhyar_converse_lunation_cycle(
     if start_age < end_age and scan_start < scan_end:
         reader = get_reader() if reader is None else reader
         for target, lower, jd, (sun, moon) in _phase_crossings(scan_start, scan_end, reader, targets):
-            age = natal - jd
+            age, life_jd = _symbolic_epoch(natal, natal_epoch - Fraction(jd), year_days)
             events.append(RudhyarLunationEvent(
                 _PHASES[target // _PHASE_SPAN], target, jd, age,
-                natal + age * year_days, sun, moon, _phase_residual(sun, moon, target), (lower, jd),
+                life_jd, sun, moon, _phase_residual(sun, moon, target), (lower, jd),
                 direction="converse",
             ))
     return RudhyarConverseLunationCycle(
@@ -390,20 +405,8 @@ def rudhyar_converse_lunation_cycle(
     )
 
 
-def rudhyar_progressed_new_moon_chart(
-    event: RudhyarLunationEvent,
-    latitude: Real,
-    longitude: Real,
-    *,
-    house_system: str = HouseSystem.PLACIDUS,
-    house_policy: HousePolicy | None = None,
-    reader: KernelReader | None = None,
-) -> RudhyarProgressedNewMoonChart:
-    """Cast the solved New Moon chart at the person's actual childhood location.
-
-    Supply the location at the post-birth ephemeris event. Placidus is Moira's
-    ordinary chart default. Supply the source system when reproducing a plate.
-    """
+def _new_moon_receipt(event: RudhyarLunationEvent) -> tuple[float, float]:
+    """Validate a direct event's fields and derive its angular error bound."""
     if not (
         isinstance(event, RudhyarLunationEvent)
         and event.direction == "direct"
@@ -421,21 +424,71 @@ def rudhyar_progressed_new_moon_chart(
         raise ValueError("event epoch must lie in its exact or adjacent-float New Moon bracket")
     event_sun = _finite(event.sun_longitude_deg, "event Sun longitude")
     event_moon = _finite(event.moon_longitude_deg, "event Moon longitude")
-    event_residual = _finite(event.residual_deg, "event angular residual")
+    _finite(event.residual_deg, "event angular residual")
     if not (0.0 <= event_sun < 360.0 and 0.0 <= event_moon < 360.0):
         raise ValueError("event luminary longitudes must lie in [0, 360)")
+    width = upper - lower
+    if width:
+        # SPK evaluates (JD - J2000) in binary64 days and then seconds.
+        # Near JD zero both grids are coarser than consecutive UT1 floats.
+        # An exact root (zero width) still requires zero angular separation.
+        offset_days = jd - T0
+        width = max(width, ulp(offset_days), ulp(offset_days * S_PER_DAY) / S_PER_DAY)
+    return jd, width * _MAX_DAILY_ADVANCE + _ANGULAR_ROUNDOFF
+
+
+def _check_new_moon_geometry(
+    event: RudhyarLunationEvent, sun: float, moon: float, angular_bound: float, subject: str,
+) -> None:
+    """Check conjunction geometry and agreement with the event's receipt."""
+    sun = _finite(sun, "Sun longitude")
+    moon = _finite(moon, "Moon longitude")
+    if not (0.0 <= sun < 360.0 and 0.0 <= moon < 360.0):
+        raise ValueError(f"{subject} luminary longitudes must lie in [0, 360)")
+    residual = _phase_residual(sun, moon, 0)
+    if abs(residual) > angular_bound:
+        raise ValueError(f"{subject} epoch does not contain a New Moon within the supplied bracket precision")
+    if max(
+        abs(sun - event.sun_longitude_deg),
+        abs(moon - event.moon_longitude_deg),
+        abs(residual - event.residual_deg),
+    ) > _ANGULAR_ROUNDOFF:
+        raise ValueError(f"event luminary positions or residual do not agree with the {subject}")
+
+
+def _check_new_moon_chart(
+    event: RudhyarLunationEvent, chart: ChartContext, jd: float, angular_bound: float,
+) -> None:
+    """Verify a located chart against the event it represents."""
+    if chart.jd_ut != jd:
+        raise ValueError("chart epoch must match its New Moon event epoch")
+    _check_new_moon_geometry(
+        event, chart.planets[Body.SUN].longitude, chart.planets[Body.MOON].longitude,
+        angular_bound, "chart",
+    )
+
+
+def rudhyar_progressed_new_moon_chart(
+    event: RudhyarLunationEvent,
+    latitude: Real,
+    longitude: Real,
+    *,
+    house_system: str = HouseSystem.PLACIDUS,
+    house_policy: HousePolicy | None = None,
+    reader: KernelReader | None = None,
+) -> RudhyarProgressedNewMoonChart:
+    """Cast the solved New Moon chart at the person's actual childhood location.
+
+    Supply the location at the post-birth ephemeris event. Placidus is Moira's
+    ordinary chart default. Supply the source system when reproducing a plate.
+    """
+    jd, angular_bound = _new_moon_receipt(event)
 
     chart = create_chart(
         jd, _finite(latitude, "latitude"), _finite(longitude, "longitude"),
         house_system=house_system, reader=reader, policy=house_policy,
     )
-    sun, moon = chart.planets[Body.SUN].longitude, chart.planets[Body.MOON].longitude
-    residual = _phase_residual(sun, moon, 0)
-    angular_roundoff = 4 * ulp(360.0)
-    if abs(residual) > (upper - lower) * _MAX_DAILY_ADVANCE + angular_roundoff:
-        raise ValueError("chart epoch does not contain a New Moon within the supplied bracket precision")
-    if max(abs(sun - event_sun), abs(moon - event_moon), abs(residual - event_residual)) > angular_roundoff:
-        raise ValueError("event luminary positions or residual do not agree with the New Moon chart")
+    _check_new_moon_chart(event, chart, jd, angular_bound)
     return RudhyarProgressedNewMoonChart(event, chart)
 
 
@@ -444,25 +497,42 @@ def _wrapped_longitude(angle: Fraction) -> float:
     return min(float(angle % 360), nextafter(360.0, 0.0))
 
 
+def _directed_position(
+    body: str, radix: float, arc: Fraction, cusps: tuple[Fraction, ...],
+) -> RudhyarDirectedPosition:
+    """Assign the exact directed angle to the radix's half-open house arcs."""
+    exact = (Fraction(radix) + arc) % 360
+    rounded = _wrapped_longitude(exact)
+    if rounded > exact and rounded in cusps:
+        rounded = nextafter(rounded, -inf)
+    house = next((
+        index
+        for index, (lower, upper) in enumerate(zip(cusps, cusps[1:] + cusps[:1]), 1)
+        if (exact - lower) % 360 < (upper - lower) % 360
+    ), None)
+    return RudhyarDirectedPosition(body, radix, rounded, house)
+
+
 def rudhyar_progressed_new_moon_directions(
     chart: RudhyarProgressedNewMoonChart, elapsed_months: Real,
 ) -> RudhyarProgressedNewMoonDirections:
     """Advance the chart's planets by 1° per elapsed symbolic month."""
     if not isinstance(chart, RudhyarProgressedNewMoonChart):
         raise ValueError("chart must be a RudhyarProgressedNewMoonChart")
-    if chart.event.direction != "direct" or chart.event.phase is not RudhyarLunationPhase.NEW_MOON:
-        raise ValueError("chart must carry a direct New Moon event")
+    jd, angular_bound = _new_moon_receipt(chart.event)
+    _check_new_moon_chart(chart.event, chart.chart, jd, angular_bound)
     months = _exact_number(elapsed_months, "elapsed symbolic months")
     if months < 0:
         raise ValueError("elapsed symbolic months must be nonnegative")
     arc = months % 360
+    cusps = () if chart.chart.houses is None else tuple(map(Fraction, chart.chart.houses.cusps))
     positions = tuple(
-        RudhyarDirectedPosition(body, planet.longitude, _wrapped_longitude(Fraction(planet.longitude) + arc))
+        _directed_position(body, planet.longitude, arc, cusps)
         for body, planet in chart.chart.planets.items()
     )
+    lunation_point = next(position.longitude_deg for position in positions if position.body == Body.SUN)
     return RudhyarProgressedNewMoonDirections(
-        chart, _exact_when_needed(months), _wrapped_longitude(arc),
-        _wrapped_longitude(Fraction(chart.event.sun_longitude_deg) + arc), positions,
+        chart, _exact_when_needed(months), _wrapped_longitude(arc), lunation_point, positions,
     )
 
 
@@ -485,22 +555,20 @@ def rudhyar_progressed_new_moon_directions_at(
     opening = chart.event
     if opening != cycle.preceding_new_moon and opening not in cycle.events:
         raise ValueError("cycle must contain the chart's opening New Moon")
-    closing = next((
+    closing = min((
         event for event in cycle.events
         if event.phase is RudhyarLunationPhase.NEW_MOON and event.ephemeris_jd_ut1 > opening.ephemeris_jd_ut1
-    ), None)
+    ), key=lambda event: event.ephemeris_jd_ut1, default=None)
     if closing is None or closing.ephemeris_jd_ut1 - opening.ephemeris_jd_ut1 > _CONTEXT_DAYS:
         raise ValueError("cycle must contain the immediate next New Moon")
+    _, angular_bound = _new_moon_receipt(closing)
+    _check_new_moon_geometry(
+        closing, closing.sun_longitude_deg, closing.moon_longitude_deg, angular_bound, "closing event",
+    )
     for event in (opening, closing):
-        age = event.ephemeris_jd_ut1 - cycle.natal_jd_ut1
-        if (
-            event.phase is not RudhyarLunationPhase.NEW_MOON
-            or event.direction != "direct"
-            or event.target_elongation_deg != 0
-            or age < 0
-            or event.age_years != age
-            or event.life_jd_ut1 != cycle.natal_jd_ut1 + age * year_days
-        ):
+        exact_age = Fraction(event.ephemeris_jd_ut1) - Fraction(cycle.natal_jd_ut1)
+        age, expected_life_jd = _symbolic_epoch(cycle.natal_jd_ut1, exact_age, year_days)
+        if event.age_years != age or event.life_jd_ut1 != expected_life_jd:
             raise ValueError("the cycle's bounding New Moons must agree with its natal epoch and time key")
     if closing.life_jd_ut1 <= opening.life_jd_ut1:
         raise ValueError("the bounding New Moons must have distinct, increasing life epochs")

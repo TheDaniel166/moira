@@ -10,6 +10,7 @@ import pytest
 import moira
 from moira import Body, facade
 from moira import rudhyar
+from moira.chart import ChartContext
 from moira.cycles import SynodicPhase
 from moira.progressions import ProgressionTimeKeyPolicy
 from moira.rudhyar import (
@@ -164,7 +165,7 @@ def synthetic_radix(synthetic_luminaries):
     key = ProgressionTimeKeyPolicy(tropical_year_days=365.25)
     cycle = rudhyar_progressed_lunation_cycle(_NATAL, 0, 65, reader=synthetic_luminaries, time_key=key)
     opening = cycle.events[0]
-    radix = SimpleNamespace(planets={
+    radix = ChartContext(opening.ephemeris_jd_ut1, opening.ephemeris_jd_ut1, 0, 0, planets={
         Body.SUN: SimpleNamespace(longitude=350.0),
         Body.MOON: SimpleNamespace(longitude=350.0),
         Body.MARS: SimpleNamespace(longitude=20.0),
@@ -226,6 +227,35 @@ def test_date_based_directions_use_the_immediate_closing_event_and_key(synthetic
         rudhyar_progressed_new_moon_directions_at(
             chart, replace(cycle, time_key=ProgressionTimeKeyPolicy()), start,
         )
+
+
+def test_monthly_directions_recheck_the_radix_epoch_and_luminaries(synthetic_radix):
+    radix, cycle = synthetic_radix
+    event = radix.event
+    changed_jd = event.ephemeris_jd_ut1 + 1
+    changed_epoch = replace(event, ephemeris_jd_ut1=changed_jd, bracket_ut1=(changed_jd, changed_jd))
+    with pytest.raises(ValueError, match="chart epoch must match"):
+        rudhyar_progressed_new_moon_directions(replace(radix, event=changed_epoch), 40)
+
+    changed_luminaries = replace(event, sun_longitude_deg=20, moon_longitude_deg=20)
+    forged_radix = replace(radix, event=changed_luminaries)
+    with pytest.raises(ValueError, match="luminary positions or residual"):
+        rudhyar_progressed_new_moon_directions(forged_radix, 40)
+    with pytest.raises(ValueError, match="luminary positions or residual"):
+        rudhyar_progressed_new_moon_directions_at(
+            forged_radix, replace(cycle, events=(changed_luminaries, *cycle.events[1:])),
+            event.life_jd_ut1,
+        )
+
+
+def test_date_based_directions_reject_a_relabelled_full_moon(synthetic_radix):
+    radix, cycle = synthetic_radix
+    full = cycle.events[4]
+    assert full.phase is RudhyarLunationPhase.FULL_MOON
+    mislabeled = replace(full, phase=RudhyarLunationPhase.NEW_MOON, target_elongation_deg=0)
+    forged_cycle = replace(cycle, events=tuple(mislabeled if event == full else event for event in cycle.events))
+    with pytest.raises(ValueError, match="closing event epoch does not contain a New Moon"):
+        rudhyar_progressed_new_moon_directions_at(radix, forged_cycle, radix.event.life_jd_ut1)
 
 
 @pytest.mark.parametrize(

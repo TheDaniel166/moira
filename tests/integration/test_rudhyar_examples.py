@@ -191,6 +191,75 @@ def test_rudhyars_two_published_converse_new_moons(planetary_reader):
     assert prenatal.conjunction.jd_ut == first.ephemeris_jd_ut1
 
 
+def test_converse_scan_crosses_a_julian_day_spacing_boundary(planetary_reader):
+    birth = float(2**21 + 40)
+    whole = rudhyar_converse_lunation_cycle(birth, 0, 41, reader=planetary_reader)
+    assert len(whole.events) == 2
+    for cutoff in (40.3, 40.8):
+        sliced = rudhyar_converse_lunation_cycle(birth, 0, cutoff, reader=planetary_reader)
+        assert sliced.events == whole.events
+
+
+def test_forward_age_and_directions_preserve_exact_windows_near_jd_zero(planetary_reader):
+    birth = 0.1
+    wide = rudhyar_progressed_lunation_cycle(birth, 0, 62, reader=planetary_reader)
+    new = next(e for e in wide.events if e.phase is RudhyarLunationPhase.NEW_MOON)
+    age = Fraction(new.ephemeris_jd_ut1) - Fraction(birth)
+    epsilon = abs(age - Fraction(float(age))) / 2
+    assert epsilon > 0
+    before = rudhyar_progressed_lunation_cycle(birth, age - epsilon, age, reader=planetary_reader)
+    after = rudhyar_progressed_lunation_cycle(birth, age, age + epsilon, reader=planetary_reader)
+    assert before.events == ()
+    assert after.events == (new,)
+    assert after.start_age_years == new.age_years < after.end_age_years
+    assert new.life_jd_ut1 == float(Fraction(birth) + age * Fraction(wide.time_key.tropical_year_days))
+    lower, upper = new.bracket_ut1
+    previous = all_planets_at(lower, bodies=(Body.SUN, Body.MOON), reader=planetary_reader)
+    separation = remainder(previous[Body.MOON].longitude - previous[Body.SUN].longitude, 360.0)
+    assert lower == nextafter(upper, -inf)
+    assert separation < 0 < new.residual_deg
+    false_root = replace(new, bracket_ut1=(upper, upper))
+    with pytest.raises(ValueError, match="does not contain a New Moon"):
+        rudhyar_progressed_new_moon_chart(false_root, 0, 0, reader=planetary_reader)
+    chart = rudhyar_progressed_new_moon_chart(new, 0, 0, reader=planetary_reader)
+    assert rudhyar_progressed_new_moon_directions_at(chart, wide, new.life_jd_ut1).arc_deg == 0
+
+
+def test_converse_reports_exact_age_in_a_window_near_jd_zero(planetary_reader):
+    birth = 0.1
+    wide = rudhyar_converse_lunation_cycle(birth, 0, 40, reader=planetary_reader)
+    (event,) = wide.events
+    exact_age = Fraction(birth) - Fraction(event.ephemeris_jd_ut1)
+    epsilon = abs(exact_age - Fraction(float(exact_age))) / 2
+    assert epsilon > 0
+    assert event.age_years == exact_age
+    assert event.life_jd_ut1 == float(Fraction(birth) + exact_age * Fraction(wide.time_key.tropical_year_days))
+    before = rudhyar_converse_lunation_cycle(birth, exact_age - epsilon, exact_age, reader=planetary_reader)
+    after = rudhyar_converse_lunation_cycle(birth, exact_age, exact_age + epsilon, reader=planetary_reader)
+    assert before.events == ()
+    assert after.events == wide.events
+    assert after.start_age_years <= after.events[0].age_years < after.end_age_years
+
+
+def test_monthly_directions_preserve_exact_roosevelt_radix_cusp_ownership(planetary_reader):
+    natal = julian_day(1882, 1, 31, 1.75)
+    timeline = rudhyar_progressed_lunation_cycle(natal, 0, 20, reader=planetary_reader)
+    new = next(event for event in timeline.events if event.phase is RudhyarLunationPhase.NEW_MOON)
+    radix = rudhyar_progressed_new_moon_chart(
+        new, 41.781, -73.933, house_system=HouseSystem.CAMPANUS, reader=planetary_reader,
+    )
+    epsilon = Fraction(1, 2**70)
+    for house, cusp in enumerate(radix.chart.houses.cusps, 1):
+        arc = (Fraction(cusp) - Fraction(new.sun_longitude_deg)) % 360
+        for offset, owner in ((-epsilon, (house - 2) % 12 + 1), (0, house), (epsilon, house)):
+            result = rudhyar_progressed_new_moon_directions(radix, arc + offset)
+            sun = next(p for p in result.positions if p.body == Body.SUN)
+            assert sun.radix_house == owner
+            assert sun.longitude_deg == result.lunation_longitude_deg
+            if offset < 0 and cusp > 0:
+                assert sun.longitude_deg == nextafter(cusp, -inf)
+
+
 def test_progressed_chart_checks_actual_conjunction_and_event_receipt(planetary_reader):
     natal = julian_day(1882, 1, 31, 1.75)
     timeline = rudhyar_progressed_lunation_cycle(natal, 0, 20, reader=planetary_reader)
